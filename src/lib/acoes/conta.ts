@@ -41,7 +41,7 @@ export async function cadastrar(formData: FormData) {
     password: senha,
     options: { data: { nome: texto(formData, "nome", 120) }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/perfil` },
   });
-  if (error) redirect(`/cadastro?erro=${error.code === "user_already_exists" ? "existe" : "geral"}`);
+  if (error) redirect(`/cadastro?erro=${error.code === "user_already_exists" ? "existe" : error.code === "over_email_send_rate_limit" ? "espera" : "geral"}`);
   redirect("/cadastro?ok=1");
 }
 

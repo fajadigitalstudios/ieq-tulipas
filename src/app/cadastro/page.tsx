@@ -10,6 +10,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 const erros: Record<string, string> = {
   senha: "A senha precisa ter pelo menos 8 caracteres.",
   existe: "Já existe uma conta com esse e-mail. Tente entrar.",
+  espera: "Já enviamos um e-mail de confirmação há pouco. Confira sua caixa de entrada (e o spam) ou tente de novo em 1 minuto.",
   geral: "Não foi possível criar a conta agora.",
 };
 
