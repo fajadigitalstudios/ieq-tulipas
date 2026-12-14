@@ -38,7 +38,7 @@ export function JogoMemoria({ logado, infantil = false }: { logado: boolean; inf
   useEffect(() => {
     if (!fim || !logado || infantil || salvo) return;
     const pontos = Math.max(10, 200 - (jogadas - qtd) * 10);
-    criarClienteNavegador().rpc("registrar_pontuacao", { p_jogo: "memoria", p_pontos: pontos, p_ranking: true }).then(() => setSalvo(true));
+    criarClienteNavegador().rpc("registrar_pontuacao", { p_jogo: "memoria_biblica", p_pontos: pontos, p_ranking: true }).then(() => setSalvo(true));
   }, [fim, logado, infantil, salvo, jogadas, qtd]);
 
   function virar(i: number) {

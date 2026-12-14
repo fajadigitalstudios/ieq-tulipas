@@ -9,10 +9,14 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   if (!usuario) redirect("/entrar?voltar=/painel");
   if (!usuario.eEquipe) redirect("/perfil");
 
+  const editor = usuario.eAdmin || usuario.papeis.includes("editor");
   const itens = [
     ["/painel", "Resumo"],
+    ...(editor ? [["/painel/conteudo", "Conteúdo"], ["/painel/configuracoes", "Dados da igreja"]] : []),
     ["/painel/moderacao", "Moderação"],
+    ["/painel/interessados", "Interessados"],
     ["/painel/qr", "QR Code"],
+    ...(usuario.eAdmin ? [["/painel/pessoas", "Pessoas"], ["/painel/historico", "Histórico"]] : []),
   ];
   return (
     <>

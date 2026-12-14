@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { entidades } from "@/config/painel";
+import { exigirEditor } from "@/lib/painel";
+import { Container, Subtitulo } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Conteúdo" };
+
+export default async function Conteudo() {
+  const u = await exigirEditor();
+  const visiveis = entidades.filter((e) => !e.oculta && (!e.somenteAdmin || u.eAdmin));
+  const grupos = [...new Set(visiveis.map((e) => e.grupo))];
+
+  return (
+    <Container className="py-10">
+      <Subtitulo>Conteúdo do site</Subtitulo>
+      <p className="mt-1 text-apagado">Escolha o que quer mudar. Tudo que você salva aparece no site na hora.</p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <Link href="/painel/configuracoes" className="rounded-2xl bg-texto p-5 text-fundo">
+          <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Geral</span>
+          <span className="block text-lg font-bold">Dados da igreja, horários e Pix</span>
+          <span className="block text-sm text-zinc-300">Endereço, WhatsApp, redes, horários dos cultos.</span>
+        </Link>
+      </div>
+      {grupos.map((g) => (
+        <section key={g} className="mt-8">
+          <h2 className="mb-3 font-titulo text-3xl tracking-wide">{g}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {visiveis
+              .filter((e) => e.grupo === g)
+              .map((e) => (
+                <Link key={e.slug} href={`/painel/conteudo/${e.slug}`} className="rounded-2xl border border-linha p-5 hover:border-texto">
+                  <span className="block text-lg font-bold">{e.nome}</span>
+                  {e.descricao && <span className="block text-sm text-apagado">{e.descricao}</span>}
+                </Link>
+              ))}
+          </div>
+        </section>
+      ))}
+    </Container>
+  );
+}

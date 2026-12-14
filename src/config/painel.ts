@@ -1,0 +1,669 @@
+/**
+ * Tudo que o painel consegue editar. Cada entrada vira uma tela de lista + formulário.
+ * Para liberar uma tabela nova no painel, basta acrescentar uma entrada aqui.
+ */
+
+export type TipoCampo =
+  | "texto"
+  | "textoLongo" // aceita ## títulos, - listas, **negrito**
+  | "numero"
+  | "booleano"
+  | "selecao"
+  | "data"
+  | "dataHora" // horário de Brasília
+  | "lista" // uma linha por item (text[])
+  | "listaJson" // uma linha por item (jsonb array)
+  | "tags" // separado por vírgula (text[])
+  | "imagem" // URL + envio de arquivo
+  | "relacao" // escolhe um item de outra tabela
+  | "slug"
+  | "opcaoCerta"; // número da alternativa certa (1 = primeira), salvo como índice 0
+
+export type Campo = {
+  nome: string;
+  rotulo: string;
+  tipo: TipoCampo;
+  obrigatorio?: boolean;
+  ajuda?: string;
+  opcoes?: [string, string][];
+  relacao?: { tabela: string; colunas: string; rotulo: (r: Record<string, unknown>) => string; ordem?: string };
+  padrao?: string | number | boolean;
+  /** Não aparece ao editar (ex.: chave natural). */
+  soAoCriar?: boolean;
+};
+
+export type Filho = { entidade: string; fk: string; rotulo: string };
+
+export type Entidade = {
+  slug: string;
+  tabela: string;
+  nome: string;
+  singular: string;
+  grupo: string;
+  descricao?: string;
+  chave?: string[];
+  titulo: string;
+  subtitulo?: string;
+  ordem: { coluna: string; asc?: boolean };
+  campos: Campo[];
+  filhos?: Filho[];
+  /** Só aparece dentro do item pai, não na lista principal. */
+  oculta?: boolean;
+  somenteAdmin?: boolean;
+  podeCriar?: boolean;
+  podeApagar?: boolean;
+  /** Link para ver no site. */
+  verNoSite?: (r: Record<string, unknown>) => string | null;
+  /** Colunas que o banco esconde e precisam ser lidas por função. */
+  leituraEspecial?: "aula" | "quizPergunta";
+};
+
+// ---------------------------------------------------------------- campos comuns
+const status: Campo = {
+  nome: "status",
+  rotulo: "Situação",
+  tipo: "selecao",
+  padrao: "rascunho",
+  opcoes: [
+    ["rascunho", "Rascunho (só a equipe vê)"],
+    ["publicado", "Publicado"],
+    ["agendado", "Agendado (publica na data abaixo)"],
+    ["arquivado", "Arquivado"],
+  ],
+};
+const publicarEm: Campo = { nome: "publicar_em", rotulo: "Publicar em", tipo: "dataHora", ajuda: "Só vale para Agendado." };
+const demo: Campo = { nome: "demo", rotulo: "Conteúdo de demonstração", tipo: "booleano", ajuda: "Mostra a faixa amarela “aguardando validação”. Desmarque quando o texto for oficial." };
+const ordem: Campo = { nome: "ordem", rotulo: "Ordem", tipo: "numero", padrao: 0, ajuda: "Menor aparece primeiro." };
+const slug: Campo = { nome: "slug", rotulo: "Endereço (slug)", tipo: "slug", ajuda: "Parte final do link. Deixe vazio para gerar pelo título." };
+const midiaProvedor: Campo = {
+  nome: "midia_provedor",
+  rotulo: "Onde está o vídeo/áudio",
+  tipo: "selecao",
+  opcoes: [["", "—"], ["youtube", "YouTube"], ["vimeo", "Vimeo"], ["spotify", "Spotify"], ["arquivo", "Arquivo"], ["outro", "Outro"]],
+};
+const midiaId: Campo = { nome: "midia_id", rotulo: "Código do vídeo", tipo: "texto", ajuda: "No YouTube, o que vem depois de watch?v= (ex.: dQw4w9WgXcQ)." };
+const midiaUrl: Campo = { nome: "midia_url", rotulo: "Link do arquivo (se não for YouTube)", tipo: "texto" };
+
+const rel = (tabela: string, colunas = "id, titulo", rotulo = (r: Record<string, unknown>) => String(r.titulo ?? r.nome ?? r.id), ordemRel?: string): Campo["relacao"] => ({ tabela, colunas, rotulo, ordem: ordemRel });
+
+const diasSemana: [string, string][] = [["", "—"], ["0", "Domingo"], ["1", "Segunda"], ["2", "Terça"], ["3", "Quarta"], ["4", "Quinta"], ["5", "Sexta"], ["6", "Sábado"]];
+
+// ---------------------------------------------------------------- entidades
+export const entidades: Entidade[] = [
+  // ---------- Site
+  {
+    slug: "paginas",
+    tabela: "paginas",
+    nome: "Páginas de texto",
+    singular: "página",
+    grupo: "Site",
+    descricao: "Sou novo, Hoje (QR Code), Contato, Doutrina.",
+    titulo: "titulo",
+    subtitulo: "slug",
+    ordem: { coluna: "slug", asc: true },
+    verNoSite: (r) => ({ "sou-novo": "/sou-novo", hoje: "/hoje", contato: "/contato", doutrina: "/igreja/doutrina" } as Record<string, string>)[String(r.slug)] ?? null,
+    campos: [
+      { ...slug, obrigatorio: true },
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "resumo", rotulo: "Resumo", tipo: "texto" },
+      { nome: "corpo", rotulo: "Texto", tipo: "textoLongo" },
+      status,
+      publicarEm,
+      demo,
+    ],
+  },
+
+  // ---------- Igreja
+  {
+    slug: "pastores",
+    tabela: "pastores",
+    nome: "Pastores",
+    singular: "pastor",
+    grupo: "Igreja",
+    titulo: "nome",
+    subtitulo: "funcao",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: () => "/igreja/pastores",
+    campos: [
+      { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true },
+      { nome: "funcao", rotulo: "Função", tipo: "texto" },
+      { nome: "foto_url", rotulo: "Foto", tipo: "imagem", ajuda: "Só publique com autorização da pessoa." },
+      { nome: "bio", rotulo: "Bio", tipo: "textoLongo" },
+      { nome: "trajetoria", rotulo: "Trajetória", tipo: "textoLongo" },
+      { nome: "instagram", rotulo: "Link do Instagram", tipo: "texto" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "historia",
+    tabela: "historia_niveis",
+    nome: "História (5 níveis)",
+    singular: "nível da história",
+    grupo: "Igreja",
+    chave: ["nivel"],
+    titulo: "titulo",
+    subtitulo: "subtitulo",
+    ordem: { coluna: "ordem", asc: true },
+    podeCriar: false,
+    podeApagar: false,
+    verNoSite: (r) => `/igreja/historia/${r.nivel}`,
+    filhos: [{ entidade: "marcos", fk: "nivel", rotulo: "Marcos (linha do tempo)" }],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "subtitulo", rotulo: "Subtítulo", tipo: "texto" },
+      { nome: "introducao", rotulo: "Texto", tipo: "textoLongo" },
+      { nome: "capa_url", rotulo: "Imagem de capa", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "marcos",
+    tabela: "historia_marcos",
+    nome: "Marcos da história",
+    singular: "marco",
+    grupo: "Igreja",
+    oculta: true,
+    titulo: "titulo",
+    subtitulo: "ano",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      {
+        nome: "nivel",
+        rotulo: "Nível",
+        tipo: "selecao",
+        obrigatorio: true,
+        opcoes: [["local", "Local"], ["regional", "Regional"], ["estadual", "Estadual"], ["nacional", "Nacional"], ["mundial", "Mundial"]],
+      },
+      { nome: "ano", rotulo: "Ano", tipo: "numero" },
+      { nome: "data_texto", rotulo: "Data por extenso (opcional)", tipo: "texto", ajuda: "Ex.: “Março de 1998”. Se vazio, mostra o ano." },
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "texto", rotulo: "Texto", tipo: "textoLongo" },
+      { nome: "fonte", rotulo: "Fonte", tipo: "texto" },
+      { nome: "foto_url", rotulo: "Foto", tipo: "imagem" },
+      ordem,
+    ],
+  },
+  {
+    slug: "grupos",
+    tabela: "grupos",
+    nome: "Grupos e ministérios",
+    singular: "grupo",
+    grupo: "Igreja",
+    titulo: "nome",
+    subtitulo: "proposito",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: (r) => `/igreja/grupos/${r.slug}`,
+    filhos: [{ entidade: "lideres", fk: "grupo_id", rotulo: "Liderança" }],
+    campos: [
+      { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "tipo", rotulo: "Tipo", tipo: "selecao", opcoes: [["ministerio", "Ministério"], ["grupo_missionario", "Grupo missionário"]], padrao: "ministerio" },
+      { nome: "proposito", rotulo: "Propósito (uma frase)", tipo: "texto" },
+      { nome: "historia", rotulo: "Sobre o grupo", tipo: "textoLongo" },
+      { nome: "atividades", rotulo: "O que fazemos (uma por linha)", tipo: "lista" },
+      { nome: "dia_semana", rotulo: "Dia do encontro", tipo: "selecao", opcoes: diasSemana },
+      { nome: "horario", rotulo: "Horário", tipo: "texto", ajuda: "Ex.: 19h30" },
+      { nome: "local", rotulo: "Local", tipo: "texto" },
+      { nome: "publico", rotulo: "Público", tipo: "tags", ajuda: "Separado por vírgula: mulheres, casais, jovens, adolescentes, criancas, todos" },
+      { nome: "interesses", rotulo: "Interesses", tipo: "tags" },
+      { nome: "foto_url", rotulo: "Foto", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "lideres",
+    tabela: "grupo_lideres",
+    nome: "Líderes de grupo",
+    singular: "líder",
+    grupo: "Igreja",
+    oculta: true,
+    titulo: "nome",
+    subtitulo: "funcao",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "grupo_id", rotulo: "Grupo", tipo: "relacao", obrigatorio: true, relacao: rel("grupos", "id, nome", undefined, "ordem") },
+      { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true },
+      { nome: "funcao", rotulo: "Função", tipo: "texto" },
+      { nome: "foto_url", rotulo: "Foto", tipo: "imagem" },
+      { nome: "autorizado", rotulo: "Autorizou aparecer no site", tipo: "booleano", ajuda: "Sem isso, o nome não aparece para o público." },
+      ordem,
+    ],
+  },
+
+  // ---------- Agenda
+  {
+    slug: "eventos",
+    tabela: "eventos",
+    nome: "Agenda (cultos e eventos)",
+    singular: "evento",
+    grupo: "Agenda",
+    titulo: "titulo",
+    subtitulo: "inicio",
+    ordem: { coluna: "inicio", asc: false },
+    verNoSite: (r) => `/agenda/${r.slug}`,
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      {
+        nome: "tipo",
+        rotulo: "Tipo",
+        tipo: "selecao",
+        padrao: "culto",
+        opcoes: [["culto", "Culto"], ["encontro", "Encontro"], ["acao_social", "Ação social"], ["oficina", "Oficina"], ["lancamento_curso", "Lançamento de curso"], ["estreia", "Estreia"], ["outro", "Outro"]],
+      },
+      { nome: "inicio", rotulo: "Começa", tipo: "dataHora", obrigatorio: true },
+      { nome: "fim", rotulo: "Termina", tipo: "dataHora" },
+      { nome: "local", rotulo: "Local", tipo: "texto" },
+      { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo" },
+      { nome: "imagem_url", rotulo: "Imagem", tipo: "imagem" },
+      { nome: "vagas", rotulo: "Vagas", tipo: "numero", ajuda: "Vazio = sem inscrição." },
+      { nome: "inscricao_aberta", rotulo: "Inscrições abertas", tipo: "booleano" },
+      { nome: "link_online", rotulo: "Link online (reunião)", tipo: "texto" },
+      { nome: "ao_vivo_url", rotulo: "Link da transmissão ao vivo", tipo: "texto" },
+      { nome: "gravacao_url", rotulo: "Link da gravação", tipo: "texto" },
+      { nome: "grupo_id", rotulo: "Grupo responsável", tipo: "relacao", relacao: rel("grupos", "id, nome", undefined, "ordem") },
+      status,
+      publicarEm,
+      demo,
+    ],
+  },
+
+  // ---------- Assistir
+  {
+    slug: "pregacoes",
+    tabela: "pregacoes",
+    nome: "Pregações",
+    singular: "pregação",
+    grupo: "Assistir",
+    titulo: "titulo",
+    subtitulo: "data",
+    ordem: { coluna: "data", asc: false },
+    verNoSite: (r) => `/assistir/${r.slug}`,
+    filhos: [
+      { entidade: "referencias", fk: "pregacao_id", rotulo: "Referências bíblicas" },
+      { entidade: "perguntas", fk: "pregacao_id", rotulo: "Perguntas (Depois do culto)" },
+      { entidade: "quizzes", fk: "pregacao_id", rotulo: "Quiz da semana" },
+    ],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "pregador", rotulo: "Pregador", tipo: "texto", obrigatorio: true },
+      { nome: "data", rotulo: "Data", tipo: "data", obrigatorio: true },
+      { nome: "serie_id", rotulo: "Série", tipo: "relacao", relacao: rel("series") },
+      { nome: "passagem_principal", rotulo: "Passagem principal", tipo: "texto" },
+      { nome: "resumo", rotulo: "Resumo", tipo: "textoLongo" },
+      { nome: "pontos", rotulo: "Pontos principais (um por linha)", tipo: "lista" },
+      { nome: "temas", rotulo: "Temas", tipo: "tags", ajuda: "Separado por vírgula." },
+      midiaProvedor,
+      midiaId,
+      midiaUrl,
+      { nome: "orientacao", rotulo: "Formato do vídeo", tipo: "selecao", padrao: "horizontal", opcoes: [["horizontal", "Horizontal (16:9)"], ["vertical", "Vertical (9:16)"]] },
+      { nome: "duracao_seg", rotulo: "Duração (segundos)", tipo: "numero" },
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      { nome: "transcricao", rotulo: "Transcrição", tipo: "textoLongo" },
+      status,
+      publicarEm,
+      demo,
+    ],
+  },
+  {
+    slug: "referencias",
+    tabela: "pregacao_referencias",
+    nome: "Referências da pregação",
+    singular: "referência",
+    grupo: "Assistir",
+    oculta: true,
+    titulo: "referencia",
+    subtitulo: "frase",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "pregacao_id", rotulo: "Pregação", tipo: "relacao", obrigatorio: true, relacao: rel("pregacoes", "id, titulo", undefined, "data") },
+      { nome: "referencia", rotulo: "Referência", tipo: "texto", obrigatorio: true, ajuda: "Ex.: João 3:16" },
+      { nome: "minuto_seg", rotulo: "Momento no vídeo (segundos)", tipo: "numero" },
+      { nome: "frase", rotulo: "Frase", tipo: "texto" },
+      { nome: "revisada", rotulo: "Revisada", tipo: "booleano" },
+      ordem,
+    ],
+  },
+  {
+    slug: "perguntas",
+    tabela: "pregacao_perguntas",
+    nome: "Perguntas da pregação",
+    singular: "pergunta",
+    grupo: "Assistir",
+    oculta: true,
+    titulo: "pergunta",
+    subtitulo: "tipo",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "pregacao_id", rotulo: "Pregação", tipo: "relacao", obrigatorio: true, relacao: rel("pregacoes", "id, titulo", undefined, "data") },
+      { nome: "pergunta", rotulo: "Pergunta", tipo: "texto", obrigatorio: true },
+      { nome: "tipo", rotulo: "Para", tipo: "selecao", padrao: "reflexao", opcoes: [["reflexao", "Reflexão pessoal"], ["grupo", "Grupo"]] },
+      ordem,
+    ],
+  },
+  {
+    slug: "series",
+    tabela: "series",
+    nome: "Séries",
+    singular: "série",
+    grupo: "Assistir",
+    titulo: "titulo",
+    subtitulo: "descricao",
+    ordem: { coluna: "titulo", asc: true },
+    filhos: [{ entidade: "pregacoes", fk: "serie_id", rotulo: "Pregações da série" }],
+    campos: [{ nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true }, slug, { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo" }, { nome: "capa_url", rotulo: "Capa", tipo: "imagem" }, status, demo],
+  },
+  {
+    slug: "playlists",
+    tabela: "playlists",
+    nome: "Playlists de louvor",
+    singular: "playlist",
+    grupo: "Assistir",
+    titulo: "titulo",
+    subtitulo: "descricao",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: () => "/assistir/louvores",
+    filhos: [{ entidade: "musicas", fk: "playlist_id", rotulo: "Músicas" }],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "descricao", rotulo: "Descrição", tipo: "texto" },
+      { nome: "tema", rotulo: "Tema", tipo: "texto" },
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "musicas",
+    tabela: "playlist_itens",
+    nome: "Músicas",
+    singular: "música",
+    grupo: "Assistir",
+    oculta: true,
+    titulo: "titulo",
+    subtitulo: "artista",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "playlist_id", rotulo: "Playlist", tipo: "relacao", obrigatorio: true, relacao: rel("playlists") },
+      { nome: "titulo", rotulo: "Música", tipo: "texto", obrigatorio: true },
+      { nome: "artista", rotulo: "Artista", tipo: "texto" },
+      { nome: "provedor", rotulo: "Onde está", tipo: "selecao", obrigatorio: true, padrao: "youtube", opcoes: [["youtube", "YouTube"], ["spotify", "Spotify"], ["arquivo", "Arquivo"], ["outro", "Outro"]] },
+      { nome: "midia_id", rotulo: "Código", tipo: "texto", ajuda: "YouTube: código do vídeo. Spotify: track/CÓDIGO." },
+      { nome: "url", rotulo: "Link (se for arquivo)", tipo: "texto" },
+      { nome: "duracao_seg", rotulo: "Duração (segundos)", tipo: "numero" },
+      ordem,
+    ],
+  },
+
+  // ---------- Estudar
+  {
+    slug: "trilhas",
+    tabela: "trilhas",
+    nome: "Faculdade: trilhas",
+    singular: "trilha",
+    grupo: "Estudar",
+    descricao: "As 4 seções do catálogo da Faculdade.",
+    titulo: "titulo",
+    subtitulo: "categoria",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: () => "/estudar/faculdade",
+    filhos: [{ entidade: "cursos", fk: "trilha_id", rotulo: "Cursos desta trilha" }],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "categoria", rotulo: "Categoria", tipo: "selecao", obrigatorio: true, opcoes: [["novos_membros", "Novos membros"], ["grupos", "Grupos"], ["temas_biblicos", "Temas bíblicos"], ["comunidade", "Comunidade"]] },
+      { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo" },
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "cursos",
+    tabela: "cursos",
+    nome: "Faculdade: cursos",
+    singular: "curso",
+    grupo: "Estudar",
+    titulo: "titulo",
+    subtitulo: "subtitulo",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: (r) => `/estudar/faculdade/${r.slug}`,
+    filhos: [
+      { entidade: "modulos", fk: "curso_id", rotulo: "Módulos" },
+      { entidade: "aulas", fk: "curso_id", rotulo: "Aulas" },
+      { entidade: "turmas", fk: "curso_id", rotulo: "Turmas" },
+    ],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "trilha_id", rotulo: "Trilha", tipo: "relacao", obrigatorio: true, relacao: rel("trilhas", "id, titulo", undefined, "ordem") },
+      { nome: "subtitulo", rotulo: "Subtítulo", tipo: "texto" },
+      { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo" },
+      { nome: "formato", rotulo: "Formato", tipo: "selecao", padrao: "sob_demanda", opcoes: [["sob_demanda", "No seu ritmo (online)"], ["presencial", "Presencial (com turmas)"], ["hibrido", "Híbrido"]] },
+      {
+        nome: "categoria_comunidade",
+        rotulo: "Área (cursos para a comunidade)",
+        tipo: "selecao",
+        opcoes: [["", "—"], ["ingles", "Inglês"], ["informatica", "Informática"], ["inclusao_digital", "Inclusão digital"], ["photoshop", "Photoshop"], ["criatividade", "Criatividade"], ["trabalho", "Trabalho"], ["cidadania", "Cidadania"], ["vida_pratica", "Vida prática"]],
+      },
+      { nome: "carga_horaria_min", rotulo: "Carga horária (minutos)", tipo: "numero" },
+      { nome: "instrutor_nome", rotulo: "Instrutor", tipo: "texto" },
+      { nome: "pre_requisitos", rotulo: "Pré-requisitos", tipo: "texto" },
+      { nome: "criterio_conclusao", rotulo: "Conclusão", tipo: "selecao", padrao: "todas_aulas", opcoes: [["todas_aulas", "Assistir todas as aulas"], ["aulas_e_quiz", "Aulas + quiz"], ["presenca", "Presença"]] },
+      { nome: "emite_comprovante", rotulo: "Emite comprovante", tipo: "booleano" },
+      { nome: "destaque_home", rotulo: "Destacar na página inicial", tipo: "booleano" },
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      ordem,
+      status,
+      publicarEm,
+      demo,
+    ],
+  },
+  {
+    slug: "modulos",
+    tabela: "modulos",
+    nome: "Módulos",
+    singular: "módulo",
+    grupo: "Estudar",
+    oculta: true,
+    titulo: "titulo",
+    ordem: { coluna: "ordem", asc: true },
+    filhos: [{ entidade: "aulas", fk: "modulo_id", rotulo: "Aulas deste módulo" }],
+    campos: [{ nome: "curso_id", rotulo: "Curso", tipo: "relacao", obrigatorio: true, relacao: rel("cursos") }, { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true }, ordem],
+  },
+  {
+    slug: "aulas",
+    tabela: "aulas",
+    nome: "Aulas",
+    singular: "aula",
+    grupo: "Estudar",
+    oculta: true,
+    leituraEspecial: "aula",
+    titulo: "titulo",
+    subtitulo: "slug",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "curso_id", rotulo: "Curso", tipo: "relacao", obrigatorio: true, relacao: rel("cursos") },
+      { nome: "modulo_id", rotulo: "Módulo", tipo: "relacao", obrigatorio: true, relacao: rel("modulos", "id, titulo, cursos(titulo)", (r) => `${(r.cursos as { titulo?: string } | null)?.titulo ?? ""} › ${r.titulo}`, "ordem") },
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "aberta", rotulo: "Aula grátis (aberta sem matrícula)", tipo: "booleano" },
+      { nome: "texto", rotulo: "Conteúdo", tipo: "textoLongo" },
+      midiaProvedor,
+      midiaId,
+      midiaUrl,
+      { nome: "duracao_seg", rotulo: "Duração (segundos)", tipo: "numero" },
+      { nome: "referencias", rotulo: "Leituras bíblicas (uma por linha)", tipo: "lista" },
+      { nome: "atividade", rotulo: "Atividade", tipo: "textoLongo" },
+      ordem,
+    ],
+  },
+  {
+    slug: "turmas",
+    tabela: "turmas",
+    nome: "Turmas",
+    singular: "turma",
+    grupo: "Estudar",
+    oculta: true,
+    titulo: "nome",
+    subtitulo: "inicio",
+    ordem: { coluna: "inicio", asc: true },
+    campos: [
+      { nome: "curso_id", rotulo: "Curso", tipo: "relacao", obrigatorio: true, relacao: rel("cursos") },
+      { nome: "nome", rotulo: "Nome da turma", tipo: "texto", obrigatorio: true },
+      { nome: "formato", rotulo: "Formato", tipo: "selecao", padrao: "presencial", opcoes: [["presencial", "Presencial"], ["hibrido", "Híbrido"], ["online", "Online"]] },
+      { nome: "local", rotulo: "Local", tipo: "texto" },
+      { nome: "inicio", rotulo: "Início", tipo: "dataHora" },
+      { nome: "fim", rotulo: "Fim", tipo: "dataHora" },
+      { nome: "vagas", rotulo: "Vagas", tipo: "numero", obrigatorio: true },
+      { nome: "inscricao_aberta", rotulo: "Inscrições abertas", tipo: "booleano", padrao: true },
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "quizzes",
+    tabela: "quizzes",
+    nome: "Quizzes",
+    singular: "quiz",
+    grupo: "Estudar",
+    titulo: "titulo",
+    subtitulo: "semana",
+    ordem: { coluna: "semana", asc: false },
+    verNoSite: (r) => `/estudar/quiz/${r.id}`,
+    filhos: [{ entidade: "perguntas-quiz", fk: "quiz_id", rotulo: "Perguntas" }],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "descricao", rotulo: "Descrição", tipo: "texto" },
+      { nome: "pregacao_id", rotulo: "Pregação", tipo: "relacao", relacao: rel("pregacoes", "id, titulo", undefined, "data") },
+      { nome: "semana", rotulo: "Semana de", tipo: "data" },
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "perguntas-quiz",
+    tabela: "quiz_perguntas",
+    nome: "Perguntas do quiz",
+    singular: "pergunta",
+    grupo: "Estudar",
+    oculta: true,
+    leituraEspecial: "quizPergunta",
+    titulo: "enunciado",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "quiz_id", rotulo: "Quiz", tipo: "relacao", obrigatorio: true, relacao: rel("quizzes") },
+      { nome: "enunciado", rotulo: "Pergunta", tipo: "texto", obrigatorio: true },
+      { nome: "opcoes", rotulo: "Alternativas (uma por linha)", tipo: "listaJson", obrigatorio: true },
+      { nome: "correta", rotulo: "Número da alternativa certa", tipo: "opcaoCerta", obrigatorio: true, ajuda: "1 = primeira linha, 2 = segunda..." },
+      { nome: "explicacao", rotulo: "Explicação (aparece depois de responder)", tipo: "texto" },
+      { nome: "referencia", rotulo: "Referência bíblica", tipo: "texto" },
+      ordem,
+    ],
+  },
+  {
+    slug: "planos",
+    tabela: "planos_leitura",
+    nome: "Planos de leitura",
+    singular: "plano",
+    grupo: "Estudar",
+    titulo: "titulo",
+    subtitulo: "descricao",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: (r) => `/estudar/planos/${r.slug}`,
+    filhos: [{ entidade: "dias-plano", fk: "plano_id", rotulo: "Leituras de cada dia" }],
+    campos: [
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "descricao", rotulo: "Descrição", tipo: "texto" },
+      { nome: "dias", rotulo: "Quantidade de dias", tipo: "numero", obrigatorio: true },
+      { nome: "livro", rotulo: "Livro", tipo: "texto" },
+      { nome: "tema", rotulo: "Tema", tipo: "texto" },
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+  {
+    slug: "dias-plano",
+    tabela: "plano_dias",
+    nome: "Dias do plano",
+    singular: "dia",
+    grupo: "Estudar",
+    oculta: true,
+    chave: ["plano_id", "dia"],
+    titulo: "dia",
+    subtitulo: "leituras",
+    ordem: { coluna: "dia", asc: true },
+    campos: [
+      { nome: "plano_id", rotulo: "Plano", tipo: "relacao", obrigatorio: true, soAoCriar: true, relacao: rel("planos_leitura") },
+      { nome: "dia", rotulo: "Dia", tipo: "numero", obrigatorio: true, soAoCriar: true },
+      { nome: "leituras", rotulo: "Leituras (uma por linha)", tipo: "lista", obrigatorio: true, ajuda: "Ex.: Marcos 1" },
+      { nome: "reflexao", rotulo: "Reflexão", tipo: "textoLongo" },
+    ],
+  },
+  {
+    slug: "biblia",
+    tabela: "biblia_versoes",
+    nome: "Versões da Bíblia",
+    singular: "versão",
+    grupo: "Estudar",
+    descricao: "Ative só versões com licença verificada.",
+    somenteAdmin: true,
+    chave: ["sigla"],
+    titulo: "sigla",
+    subtitulo: "nome",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "sigla", rotulo: "Sigla", tipo: "texto", obrigatorio: true, soAoCriar: true },
+      { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true },
+      { nome: "licenca_status", rotulo: "Licença", tipo: "selecao", padrao: "pendente", opcoes: [["pendente", "Aguardando"], ["verificada", "Verificada"], ["recusada", "Recusada"]] },
+      { nome: "ativa", rotulo: "Ativa no site", tipo: "booleano" },
+      { nome: "fornecedor", rotulo: "Fornecedor", tipo: "texto" },
+      { nome: "fornecedor_id", rotulo: "Código no fornecedor", tipo: "texto" },
+      { nome: "atribuicao", rotulo: "Texto de direitos autorais", tipo: "texto" },
+      { nome: "restricoes", rotulo: "Restrições da licença", tipo: "texto" },
+      ordem,
+    ],
+  },
+
+  // ---------- Kids
+  {
+    slug: "kids",
+    tabela: "kids_conteudos",
+    nome: "Área Kids",
+    singular: "conteúdo kids",
+    grupo: "Kids",
+    titulo: "titulo",
+    subtitulo: "tipo",
+    ordem: { coluna: "ordem", asc: true },
+    verNoSite: () => "/kids",
+    campos: [
+      { nome: "tipo", rotulo: "Tipo", tipo: "selecao", obrigatorio: true, opcoes: [["historia", "História"], ["video", "Vídeo"], ["musica", "Música"], ["jogo", "Jogo"]] },
+      { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "descricao", rotulo: "Descrição", tipo: "texto" },
+      midiaProvedor,
+      midiaId,
+      midiaUrl,
+      { nome: "capa_url", rotulo: "Capa", tipo: "imagem" },
+      ordem,
+      status,
+      demo,
+    ],
+  },
+];
+
+export const entidadePorSlug = (s: string) => entidades.find((e) => e.slug === s);
+export const chaveDe = (e: Entidade) => e.chave ?? ["id"];
+export const idDoRegistro = (e: Entidade, r: Record<string, unknown>) => chaveDe(e).map((k) => String(r[k])).join("~");

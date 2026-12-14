@@ -2035,6 +2035,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      buscar_pessoas: {
+        Args: { p_busca: string }
+        Returns: {
+          apelido: string
+          criado_em: string
+          email: string
+          id: string
+          nome: string
+          papeis: Database["public"]["Enums"]["papel"][]
+        }[]
+      }
       cancelar_inscricao: { Args: { p_id: string }; Returns: undefined }
       conteudo_aula: {
         Args: { p_aula: string }
@@ -2124,6 +2135,25 @@ export type Database = {
       }
       na_sala: { Args: { p_sala: string }; Returns: boolean }
       pedir_retirada_testemunho: { Args: { p_id: string }; Returns: undefined }
+      quiz_perguntas_equipe: {
+        Args: { p_quiz: string }
+        Returns: {
+          correta: number
+          enunciado: string
+          explicacao: string | null
+          id: string
+          opcoes: NonNullable<Json>
+          ordem: number
+          quiz_id: string
+          referencia: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "quiz_perguntas"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       ranking: {
         Args: { p_jogo: string; p_limite?: number }
         Returns: {

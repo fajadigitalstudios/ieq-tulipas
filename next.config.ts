@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   // Renderização dinâmica clássica: as páginas leem a sessão (cookies) do Supabase.
   cacheComponents: false,
   partialPrefetching: false,
+  // Envio de fotos pelo painel (o bucket aceita até 10 MB)
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "fuhzlyxgkxhhlwgumnad.supabase.co" },

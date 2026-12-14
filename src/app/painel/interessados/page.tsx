@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { marcarInteresseAtendido } from "@/lib/acoes/pessoas";
+import { Container, Selo, Subtitulo, Vazio } from "@/components/ui";
+
+export const metadata: Metadata = { title: "Interessados em grupos" };
+
+export default async function Interessados() {
+  const supabase = await criarClienteServidor();
+  const { data: lista } = await supabase.from("grupo_interesses").select("id, contato, mensagem, atendido, criado_em, user_id, grupos(nome)").order("atendido").order("criado_em", { ascending: false }).limit(200);
+  const ids = [...new Set((lista ?? []).map((l) => l.user_id))];
+  const { data: perfis } = ids.length ? await supabase.from("perfis").select("id, nome").in("id", ids) : { data: [] };
+  const nome = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
+
+  return (
+    <Container className="py-10">
+      <Subtitulo>Quem quer participar de um grupo</Subtitulo>
+      <div className="mt-6 space-y-3">
+        {!lista?.length && <Vazio>Ninguém por enquanto.</Vazio>}
+        {lista?.map((l) => (
+          <div key={l.id} className={`rounded-2xl border p-4 ${l.atendido ? "border-linha opacity-60" : "border-texto"}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <strong>{nome.get(l.user_id) ?? "—"}</strong>
+              <Selo cor="azul">{l.grupos?.nome}</Selo>
+              {l.atendido && <Selo cor="verde">atendido</Selo>}
+            </div>
+            {l.contato && <p className="mt-1 text-sm">Contato: {l.contato}</p>}
+            {l.mensagem && <p className="mt-1 text-sm text-apagado">{l.mensagem}</p>}
+            <form action={marcarInteresseAtendido} className="mt-2">
+              <input type="hidden" name="id" value={l.id} />
+              <input type="hidden" name="atendido" value={l.atendido ? "0" : "1"} />
+              <button className="text-sm font-semibold underline underline-offset-4">{l.atendido ? "Marcar como pendente" : "Marcar como atendido"}</button>
+            </form>
+          </div>
+        ))}
+      </div>
+    </Container>
+  );
+}

@@ -11,7 +11,7 @@ export default async function Jogos() {
   const supabase = await criarClienteServidor();
   const [usuario, { data: ranking }, { data: quiz }] = await Promise.all([
     usuarioAtual(),
-    supabase.rpc("ranking", { p_jogo: "memoria", p_limite: 10 }),
+    supabase.rpc("ranking", { p_jogo: "memoria_biblica", p_limite: 10 }),
     supabase.from("quizzes").select("id, titulo").order("semana", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
