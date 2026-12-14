@@ -1,0 +1,52 @@
+import type { Metadata, Viewport } from "next";
+import { Bebas_Neue, Inter } from "next/font/google";
+import "./globals.css";
+import { igreja } from "@/config/igreja";
+import { Cabecalho } from "@/components/cabecalho";
+import { Rodape } from "@/components/rodape";
+import { NavInferior } from "@/components/nav-inferior";
+import { PlayerProvider } from "@/components/player";
+import { ForaDoKids } from "@/components/fora-do-kids";
+import { siteUrl } from "@/lib/dados";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const bebas = Bebas_Neue({ variable: "--font-bebas", weight: "400", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
+  title: { default: `${igreja.sigla} — ${igreja.cidade}`, template: `%s · ${igreja.sigla}` },
+  description: `${igreja.nome}. Cultos, mensagens, estudos, grupos e agenda.`,
+  applicationName: igreja.sigla,
+  icons: { icon: igreja.marca.simbolo, apple: igreja.marca.simbolo },
+  openGraph: { siteName: igreja.sigla, locale: "pt_BR", type: "website" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="pt-BR" className={`${inter.variable} ${bebas.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-texto focus:px-4 focus:py-2 focus:text-fundo">
+          Pular para o conteúdo
+        </a>
+        <PlayerProvider>
+          <ForaDoKids>
+            <Cabecalho />
+          </ForaDoKids>
+          <main id="conteudo" className="flex-1">
+            {children}
+          </main>
+          <ForaDoKids>
+            <Rodape />
+          </ForaDoKids>
+          <NavInferior />
+        </PlayerProvider>
+      </body>
+    </html>
+  );
+}

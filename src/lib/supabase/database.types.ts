@@ -1,0 +1,2316 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      auditoria: {
+        Row: {
+          acao: string
+          ator: string | null
+          criado_em: string
+          detalhes: Json | null
+          entidade: string
+          entidade_id: string | null
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          ator?: string | null
+          criado_em?: string
+          detalhes?: Json | null
+          entidade: string
+          entidade_id?: string | null
+          id?: never
+        }
+        Update: {
+          acao?: string
+          ator?: string | null
+          criado_em?: string
+          detalhes?: Json | null
+          entidade?: string
+          entidade_id?: string | null
+          id?: never
+        }
+        Relationships: []
+      }
+      aulas: {
+        Row: {
+          aberta: boolean
+          atividade: string | null
+          curso_id: string
+          duracao_seg: number | null
+          id: string
+          materiais: NonNullable<Json>
+          midia_id: string | null
+          midia_provedor: string | null
+          midia_url: string | null
+          modulo_id: string
+          ordem: number
+          referencias: string[]
+          slug: string
+          texto: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberta?: boolean
+          atividade?: string | null
+          curso_id: string
+          duracao_seg?: number | null
+          id?: string
+          materiais?: NonNullable<Json>
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          modulo_id: string
+          ordem?: number
+          referencias?: string[]
+          slug: string
+          texto?: string | null
+          titulo: string
+        }
+        Update: {
+          aberta?: boolean
+          atividade?: string | null
+          curso_id?: string
+          duracao_seg?: number | null
+          id?: string
+          materiais?: NonNullable<Json>
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          modulo_id?: string
+          ordem?: number
+          referencias?: string[]
+          slug?: string
+          texto?: string | null
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aulas_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aulas_modulo_id_fkey"
+            columns: ["modulo_id"]
+            isOneToOne: false
+            referencedRelation: "modulos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      biblia_favoritos: {
+        Row: {
+          criado_em: string
+          id: string
+          nota: string | null
+          referencia: string
+          user_id: string
+          versao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          nota?: string | null
+          referencia: string
+          user_id?: string
+          versao?: string | null
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          nota?: string | null
+          referencia?: string
+          user_id?: string
+          versao?: string | null
+        }
+        Relationships: []
+      }
+      biblia_versoes: {
+        Row: {
+          ativa: boolean
+          atribuicao: string | null
+          fornecedor: string | null
+          fornecedor_id: string | null
+          idioma: string
+          licenca_status: string
+          nome: string
+          ordem: number
+          restricoes: string | null
+          sigla: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativa?: boolean
+          atribuicao?: string | null
+          fornecedor?: string | null
+          fornecedor_id?: string | null
+          idioma?: string
+          licenca_status?: string
+          nome: string
+          ordem?: number
+          restricoes?: string | null
+          sigla: string
+        }
+        Update: {
+          ativa?: boolean
+          atribuicao?: string | null
+          fornecedor?: string | null
+          fornecedor_id?: string | null
+          idioma?: string
+          licenca_status?: string
+          nome?: string
+          ordem?: number
+          restricoes?: string | null
+          sigla?: string
+        }
+        Relationships: []
+      }
+      configuracoes: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave: string
+          demo: boolean
+          publico: boolean
+          valor: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave: string
+          demo?: boolean
+          publico?: boolean
+          valor: NonNullable<Json>
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave?: string
+          demo?: boolean
+          publico?: boolean
+          valor?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      cursos: {
+        Row: {
+          atualizado_em: string
+          capa_url: string | null
+          carga_horaria_min: number | null
+          categoria_comunidade: string | null
+          criterio_conclusao: string
+          demo: boolean
+          descricao: string | null
+          destaque_home: boolean
+          emite_comprovante: boolean
+          formato: string
+          id: string
+          instrutor_nome: string | null
+          materiais: NonNullable<Json>
+          ordem: number
+          pre_requisito_ids: string[]
+          pre_requisitos: string | null
+          publicar_em: string | null
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo: string | null
+          titulo: string
+          trilha_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          capa_url?: string | null
+          carga_horaria_min?: number | null
+          categoria_comunidade?: string | null
+          criterio_conclusao?: string
+          demo?: boolean
+          descricao?: string | null
+          destaque_home?: boolean
+          emite_comprovante?: boolean
+          formato?: string
+          id?: string
+          instrutor_nome?: string | null
+          materiais?: NonNullable<Json>
+          ordem?: number
+          pre_requisito_ids?: string[]
+          pre_requisitos?: string | null
+          publicar_em?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo?: string | null
+          titulo: string
+          trilha_id?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          capa_url?: string | null
+          carga_horaria_min?: number | null
+          categoria_comunidade?: string | null
+          criterio_conclusao?: string
+          demo?: boolean
+          descricao?: string | null
+          destaque_home?: boolean
+          emite_comprovante?: boolean
+          formato?: string
+          id?: string
+          instrutor_nome?: string | null
+          materiais?: NonNullable<Json>
+          ordem?: number
+          pre_requisito_ids?: string[]
+          pre_requisitos?: string | null
+          publicar_em?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo?: string | null
+          titulo?: string
+          trilha_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cursos_trilha_id_fkey"
+            columns: ["trilha_id"]
+            isOneToOne: false
+            referencedRelation: "trilhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documentos: {
+        Row: {
+          atualizado_em: string
+          conteudo: NonNullable<Json>
+          criado_em: string
+          id: string
+          modelo: string | null
+          pregacao_id: string | null
+          tipo: string
+          titulo: string
+          user_id: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          conteudo?: NonNullable<Json>
+          criado_em?: string
+          id?: string
+          modelo?: string | null
+          pregacao_id?: string | null
+          tipo: string
+          titulo?: string
+          user_id?: string
+          versao?: number
+        }
+        Update: {
+          atualizado_em?: string
+          conteudo?: NonNullable<Json>
+          criado_em?: string
+          id?: string
+          modelo?: string | null
+          pregacao_id?: string | null
+          tipo?: string
+          titulo?: string
+          user_id?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documentos_pregacao_id_fkey"
+            columns: ["pregacao_id"]
+            isOneToOne: false
+            referencedRelation: "pregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eventos: {
+        Row: {
+          ao_vivo_url: string | null
+          atualizado_em: string
+          demo: boolean
+          descricao: string | null
+          fim: string | null
+          fuso: string
+          gravacao_url: string | null
+          grupo_id: string | null
+          id: string
+          imagem_url: string | null
+          inicio: string
+          inscricao_aberta: boolean
+          link_online: string | null
+          local: string | null
+          publicar_em: string | null
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          tipo: string
+          titulo: string
+          vagas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ao_vivo_url?: string | null
+          atualizado_em?: string
+          demo?: boolean
+          descricao?: string | null
+          fim?: string | null
+          fuso?: string
+          gravacao_url?: string | null
+          grupo_id?: string | null
+          id?: string
+          imagem_url?: string | null
+          inicio: string
+          inscricao_aberta?: boolean
+          link_online?: string | null
+          local?: string | null
+          publicar_em?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo?: string
+          titulo: string
+          vagas?: number | null
+        }
+        Update: {
+          ao_vivo_url?: string | null
+          atualizado_em?: string
+          demo?: boolean
+          descricao?: string | null
+          fim?: string | null
+          fuso?: string
+          gravacao_url?: string | null
+          grupo_id?: string | null
+          id?: string
+          imagem_url?: string | null
+          inicio?: string
+          inscricao_aberta?: boolean
+          link_online?: string | null
+          local?: string | null
+          publicar_em?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo?: string
+          titulo?: string
+          vagas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eventos_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_show_jogadores: {
+        Row: {
+          apelido: string
+          id: string
+          pontos: number
+          sala_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          apelido: string
+          id?: string
+          pontos?: number
+          sala_id: string
+          user_id?: string
+        }
+        Update: {
+          apelido?: string
+          id?: string
+          pontos?: number
+          sala_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_show_jogadores_sala_id_fkey"
+            columns: ["sala_id"]
+            isOneToOne: false
+            referencedRelation: "game_show_salas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_show_respostas: {
+        Row: {
+          correta: boolean
+          criado_em: string
+          jogador_id: string
+          opcao: number
+          pergunta: number
+          sala_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          correta: boolean
+          criado_em?: string
+          jogador_id: string
+          opcao: number
+          pergunta: number
+          sala_id: string
+        }
+        Update: {
+          correta?: boolean
+          criado_em?: string
+          jogador_id?: string
+          opcao?: number
+          pergunta?: number
+          sala_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_show_respostas_jogador_id_fkey"
+            columns: ["jogador_id"]
+            isOneToOne: false
+            referencedRelation: "game_show_jogadores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_show_respostas_sala_id_fkey"
+            columns: ["sala_id"]
+            isOneToOne: false
+            referencedRelation: "game_show_salas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_show_salas: {
+        Row: {
+          anfitriao_id: string
+          codigo: string
+          criado_em: string
+          estado: string
+          id: string
+          pergunta_atual: number
+          pergunta_inicio: string | null
+          quiz_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anfitriao_id?: string
+          codigo?: string
+          criado_em?: string
+          estado?: string
+          id?: string
+          pergunta_atual?: number
+          pergunta_inicio?: string | null
+          quiz_id: string
+        }
+        Update: {
+          anfitriao_id?: string
+          codigo?: string
+          criado_em?: string
+          estado?: string
+          id?: string
+          pergunta_atual?: number
+          pergunta_inicio?: string | null
+          quiz_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_show_salas_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grupo_interesses: {
+        Row: {
+          atendido: boolean
+          contato: string | null
+          criado_em: string
+          grupo_id: string
+          id: string
+          mensagem: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atendido?: boolean
+          contato?: string | null
+          criado_em?: string
+          grupo_id: string
+          id?: string
+          mensagem?: string | null
+          user_id?: string
+        }
+        Update: {
+          atendido?: boolean
+          contato?: string | null
+          criado_em?: string
+          grupo_id?: string
+          id?: string
+          mensagem?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grupo_interesses_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grupo_lideres: {
+        Row: {
+          autorizado: boolean
+          foto_url: string | null
+          funcao: string | null
+          grupo_id: string
+          id: string
+          nome: string
+          ordem: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          autorizado?: boolean
+          foto_url?: string | null
+          funcao?: string | null
+          grupo_id: string
+          id?: string
+          nome: string
+          ordem?: number
+          user_id?: string | null
+        }
+        Update: {
+          autorizado?: boolean
+          foto_url?: string | null
+          funcao?: string | null
+          grupo_id?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grupo_lideres_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grupo_membros: {
+        Row: {
+          bio_autorizada: boolean
+          criado_em: string
+          funcao: string
+          grupo_id: string
+          historia: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio_autorizada?: boolean
+          criado_em?: string
+          funcao?: string
+          grupo_id: string
+          historia?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          bio_autorizada?: boolean
+          criado_em?: string
+          funcao?: string
+          grupo_id?: string
+          historia?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grupo_membros_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grupos: {
+        Row: {
+          atividades: string[]
+          atualizado_em: string
+          demo: boolean
+          dia_semana: number | null
+          foto_url: string | null
+          galeria: NonNullable<Json>
+          historia: string | null
+          horario: string | null
+          id: string
+          interesses: string[]
+          local: string | null
+          nome: string
+          ordem: number
+          proposito: string | null
+          publico: string[]
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atividades?: string[]
+          atualizado_em?: string
+          demo?: boolean
+          dia_semana?: number | null
+          foto_url?: string | null
+          galeria?: NonNullable<Json>
+          historia?: string | null
+          horario?: string | null
+          id?: string
+          interesses?: string[]
+          local?: string | null
+          nome: string
+          ordem?: number
+          proposito?: string | null
+          publico?: string[]
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo?: string
+        }
+        Update: {
+          atividades?: string[]
+          atualizado_em?: string
+          demo?: boolean
+          dia_semana?: number | null
+          foto_url?: string | null
+          galeria?: NonNullable<Json>
+          historia?: string | null
+          horario?: string | null
+          id?: string
+          interesses?: string[]
+          local?: string | null
+          nome?: string
+          ordem?: number
+          proposito?: string | null
+          publico?: string[]
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo?: string
+        }
+        Relationships: []
+      }
+      historia_marcos: {
+        Row: {
+          ano: number | null
+          data_texto: string | null
+          fonte: string | null
+          foto_url: string | null
+          id: string
+          nivel: Database["public"]["Enums"]["nivel_historia"]
+          ordem: number
+          texto: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          ano?: number | null
+          data_texto?: string | null
+          fonte?: string | null
+          foto_url?: string | null
+          id?: string
+          nivel: Database["public"]["Enums"]["nivel_historia"]
+          ordem?: number
+          texto?: string | null
+          titulo: string
+        }
+        Update: {
+          ano?: number | null
+          data_texto?: string | null
+          fonte?: string | null
+          foto_url?: string | null
+          id?: string
+          nivel?: Database["public"]["Enums"]["nivel_historia"]
+          ordem?: number
+          texto?: string | null
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "historia_marcos_nivel_fkey"
+            columns: ["nivel"]
+            isOneToOne: false
+            referencedRelation: "historia_niveis"
+            referencedColumns: ["nivel"]
+          },
+        ]
+      }
+      historia_niveis: {
+        Row: {
+          atualizado_em: string
+          capa_url: string | null
+          demo: boolean
+          fontes: NonNullable<Json>
+          introducao: string | null
+          nivel: Database["public"]["Enums"]["nivel_historia"]
+          ordem: number
+          status: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          capa_url?: string | null
+          demo?: boolean
+          fontes?: NonNullable<Json>
+          introducao?: string | null
+          nivel: Database["public"]["Enums"]["nivel_historia"]
+          ordem: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo?: string | null
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          capa_url?: string | null
+          demo?: boolean
+          fontes?: NonNullable<Json>
+          introducao?: string | null
+          nivel?: Database["public"]["Enums"]["nivel_historia"]
+          ordem?: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          subtitulo?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
+      inscricoes: {
+        Row: {
+          atualizado_em: string
+          chave_idempotencia: string | null
+          criado_em: string
+          evento_id: string | null
+          id: string
+          presente: boolean | null
+          status: Database["public"]["Enums"]["status_inscricao"]
+          turma_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          chave_idempotencia?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: string
+          presente?: boolean | null
+          status: Database["public"]["Enums"]["status_inscricao"]
+          turma_id?: string | null
+          user_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          chave_idempotencia?: string | null
+          criado_em?: string
+          evento_id?: string | null
+          id?: string
+          presente?: boolean | null
+          status?: Database["public"]["Enums"]["status_inscricao"]
+          turma_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inscricoes_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "eventos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inscricoes_turma_fk"
+            columns: ["turma_id"]
+            isOneToOne: false
+            referencedRelation: "turmas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jogos_placar: {
+        Row: {
+          criado_em: string
+          id: string
+          jogo: string
+          no_ranking: boolean
+          pontos: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          jogo: string
+          no_ranking?: boolean
+          pontos: number
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          jogo?: string
+          no_ranking?: boolean
+          pontos?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      kids_conteudos: {
+        Row: {
+          capa_url: string | null
+          demo: boolean
+          descricao: string | null
+          id: string
+          midia_id: string | null
+          midia_provedor: string | null
+          midia_url: string | null
+          ordem: number
+          status: Database["public"]["Enums"]["status_publicacao"]
+          tipo: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          ordem?: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          ordem?: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      matriculas: {
+        Row: {
+          concluido_em: string | null
+          criado_em: string
+          curso_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          concluido_em?: string | null
+          criado_em?: string
+          curso_id: string
+          user_id?: string
+        }
+        Update: {
+          concluido_em?: string | null
+          criado_em?: string
+          curso_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matriculas_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderacao_log: {
+        Row: {
+          acao: Database["public"]["Enums"]["status_moderacao"]
+          ator: string | null
+          criado_em: string
+          entidade: string
+          entidade_id: string
+          id: number
+          nota: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acao: Database["public"]["Enums"]["status_moderacao"]
+          ator?: string | null
+          criado_em?: string
+          entidade: string
+          entidade_id: string
+          id?: never
+          nota?: string | null
+        }
+        Update: {
+          acao?: Database["public"]["Enums"]["status_moderacao"]
+          ator?: string | null
+          criado_em?: string
+          entidade?: string
+          entidade_id?: string
+          id?: never
+          nota?: string | null
+        }
+        Relationships: []
+      }
+      modulos: {
+        Row: {
+          curso_id: string
+          id: string
+          ordem: number
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          curso_id: string
+          id?: string
+          ordem?: number
+          titulo: string
+        }
+        Update: {
+          curso_id?: string
+          id?: string
+          ordem?: number
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modulos_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oracao_oramos: {
+        Row: {
+          criado_em: string
+          oracao_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          oracao_id: string
+          user_id?: string
+        }
+        Update: {
+          criado_em?: string
+          oracao_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oracao_oramos_oracao_id_fkey"
+            columns: ["oracao_id"]
+            isOneToOne: false
+            referencedRelation: "oracoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      oracoes: {
+        Row: {
+          anonimo: boolean
+          atualizado_em: string
+          autor_id: string | null
+          criado_em: string
+          id: string
+          nome_exibicao: string | null
+          nota_moderacao: string | null
+          oramos: number
+          status: Database["public"]["Enums"]["status_moderacao"]
+          texto: string
+          visibilidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          anonimo?: boolean
+          atualizado_em?: string
+          autor_id?: string | null
+          criado_em?: string
+          id?: string
+          nome_exibicao?: string | null
+          nota_moderacao?: string | null
+          oramos?: number
+          status?: Database["public"]["Enums"]["status_moderacao"]
+          texto: string
+          visibilidade?: string
+        }
+        Update: {
+          anonimo?: boolean
+          atualizado_em?: string
+          autor_id?: string | null
+          criado_em?: string
+          id?: string
+          nome_exibicao?: string | null
+          nota_moderacao?: string | null
+          oramos?: number
+          status?: Database["public"]["Enums"]["status_moderacao"]
+          texto?: string
+          visibilidade?: string
+        }
+        Relationships: []
+      }
+      paginas: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          blocos: NonNullable<Json>
+          corpo: string | null
+          demo: boolean
+          id: string
+          publicar_em: string | null
+          resumo: string | null
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          blocos?: NonNullable<Json>
+          corpo?: string | null
+          demo?: boolean
+          id?: string
+          publicar_em?: string | null
+          resumo?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          blocos?: NonNullable<Json>
+          corpo?: string | null
+          demo?: boolean
+          id?: string
+          publicar_em?: string | null
+          resumo?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo?: string
+        }
+        Relationships: []
+      }
+      papeis_usuarios: {
+        Row: {
+          concedido_por: string | null
+          criado_em: string
+          papel: Database["public"]["Enums"]["papel"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          concedido_por?: string | null
+          criado_em?: string
+          papel: Database["public"]["Enums"]["papel"]
+          user_id: string
+        }
+        Update: {
+          concedido_por?: string | null
+          criado_em?: string
+          papel?: Database["public"]["Enums"]["papel"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      pastores: {
+        Row: {
+          atualizado_em: string
+          bio: string | null
+          demo: boolean
+          foto_url: string | null
+          funcao: string
+          id: string
+          instagram: string | null
+          nome: string
+          ordem: number
+          status: Database["public"]["Enums"]["status_publicacao"]
+          trajetoria: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          bio?: string | null
+          demo?: boolean
+          foto_url?: string | null
+          funcao: string
+          id?: string
+          instagram?: string | null
+          nome: string
+          ordem?: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          trajetoria?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          bio?: string | null
+          demo?: boolean
+          foto_url?: string | null
+          funcao?: string
+          id?: string
+          instagram?: string | null
+          nome?: string
+          ordem?: number
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          trajetoria?: string | null
+        }
+        Relationships: []
+      }
+      perfis: {
+        Row: {
+          apelido: string | null
+          atualizado_em: string
+          avatar_url: string | null
+          criado_em: string
+          id: string
+          idioma: string
+          nome: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          apelido?: string | null
+          atualizado_em?: string
+          avatar_url?: string | null
+          criado_em?: string
+          id: string
+          idioma?: string
+          nome?: string | null
+        }
+        Update: {
+          apelido?: string | null
+          atualizado_em?: string
+          avatar_url?: string | null
+          criado_em?: string
+          id?: string
+          idioma?: string
+          nome?: string | null
+        }
+        Relationships: []
+      }
+      plano_dias: {
+        Row: {
+          dia: number
+          leituras: string[]
+          plano_id: string
+          reflexao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dia: number
+          leituras: string[]
+          plano_id: string
+          reflexao?: string | null
+        }
+        Update: {
+          dia?: number
+          leituras?: string[]
+          plano_id?: string
+          reflexao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plano_dias_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "planos_leitura"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plano_inscricoes: {
+        Row: {
+          iniciado_em: string
+          lembrete: boolean
+          lembrete_hora: string | null
+          plano_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          iniciado_em?: string
+          lembrete?: boolean
+          lembrete_hora?: string | null
+          plano_id: string
+          user_id?: string
+        }
+        Update: {
+          iniciado_em?: string
+          lembrete?: boolean
+          lembrete_hora?: string | null
+          plano_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plano_inscricoes_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "planos_leitura"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plano_progresso: {
+        Row: {
+          concluido_em: string
+          dia: number
+          plano_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          concluido_em?: string
+          dia: number
+          plano_id: string
+          user_id?: string
+        }
+        Update: {
+          concluido_em?: string
+          dia?: number
+          plano_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plano_progresso_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "planos_leitura"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      planos_leitura: {
+        Row: {
+          capa_url: string | null
+          demo: boolean
+          descricao: string | null
+          dias: number
+          id: string
+          livro: string | null
+          ordem: number
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          tema: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          dias: number
+          id?: string
+          livro?: string | null
+          ordem?: number
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tema?: string | null
+          titulo: string
+        }
+        Update: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          dias?: number
+          id?: string
+          livro?: string | null
+          ordem?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tema?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
+      playlist_itens: {
+        Row: {
+          artista: string | null
+          duracao_seg: number | null
+          id: string
+          midia_id: string | null
+          ordem: number
+          playlist_id: string
+          provedor: string
+          titulo: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          artista?: string | null
+          duracao_seg?: number | null
+          id?: string
+          midia_id?: string | null
+          ordem?: number
+          playlist_id: string
+          provedor: string
+          titulo: string
+          url?: string | null
+        }
+        Update: {
+          artista?: string | null
+          duracao_seg?: number | null
+          id?: string
+          midia_id?: string | null
+          ordem?: number
+          playlist_id?: string
+          provedor?: string
+          titulo?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlist_itens_playlist_id_fkey"
+            columns: ["playlist_id"]
+            isOneToOne: false
+            referencedRelation: "playlists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      playlists: {
+        Row: {
+          capa_url: string | null
+          demo: boolean
+          descricao: string | null
+          id: string
+          ordem: number
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          tema: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          ordem?: number
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tema?: string | null
+          titulo: string
+        }
+        Update: {
+          capa_url?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          ordem?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          tema?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
+      pregacao_perguntas: {
+        Row: {
+          id: string
+          ordem: number
+          pergunta: string
+          pregacao_id: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          ordem?: number
+          pergunta: string
+          pregacao_id: string
+          tipo?: string
+        }
+        Update: {
+          id?: string
+          ordem?: number
+          pergunta?: string
+          pregacao_id?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pregacao_perguntas_pregacao_id_fkey"
+            columns: ["pregacao_id"]
+            isOneToOne: false
+            referencedRelation: "pregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pregacao_referencias: {
+        Row: {
+          frase: string | null
+          id: string
+          minuto_seg: number | null
+          ordem: number
+          pregacao_id: string
+          referencia: string
+          revisada: boolean
+          sugerida: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          frase?: string | null
+          id?: string
+          minuto_seg?: number | null
+          ordem?: number
+          pregacao_id: string
+          referencia: string
+          revisada?: boolean
+          sugerida?: boolean
+        }
+        Update: {
+          frase?: string | null
+          id?: string
+          minuto_seg?: number | null
+          ordem?: number
+          pregacao_id?: string
+          referencia?: string
+          revisada?: boolean
+          sugerida?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pregacao_referencias_pregacao_id_fkey"
+            columns: ["pregacao_id"]
+            isOneToOne: false
+            referencedRelation: "pregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pregacoes: {
+        Row: {
+          atualizado_em: string
+          capa_url: string | null
+          data: string
+          demo: boolean
+          duracao_seg: number | null
+          id: string
+          midia_id: string | null
+          midia_provedor: string | null
+          midia_url: string | null
+          orientacao: string
+          passagem_principal: string | null
+          pontos: string[]
+          pregador: string
+          publicar_em: string | null
+          resumo: string | null
+          serie_id: string | null
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          temas: string[]
+          titulo: string
+          transcricao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          capa_url?: string | null
+          data: string
+          demo?: boolean
+          duracao_seg?: number | null
+          id?: string
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          orientacao?: string
+          passagem_principal?: string | null
+          pontos?: string[]
+          pregador: string
+          publicar_em?: string | null
+          resumo?: string | null
+          serie_id?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          temas?: string[]
+          titulo: string
+          transcricao?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          capa_url?: string | null
+          data?: string
+          demo?: boolean
+          duracao_seg?: number | null
+          id?: string
+          midia_id?: string | null
+          midia_provedor?: string | null
+          midia_url?: string | null
+          orientacao?: string
+          passagem_principal?: string | null
+          pontos?: string[]
+          pregador?: string
+          publicar_em?: string | null
+          resumo?: string | null
+          serie_id?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          temas?: string[]
+          titulo?: string
+          transcricao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pregacoes_serie_id_fkey"
+            columns: ["serie_id"]
+            isOneToOne: false
+            referencedRelation: "series"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      presencas: {
+        Row: {
+          data: string
+          presente: boolean
+          registrado_por: string | null
+          turma_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: string
+          presente?: boolean
+          registrado_por?: string | null
+          turma_id: string
+          user_id: string
+        }
+        Update: {
+          data?: string
+          presente?: boolean
+          registrado_por?: string | null
+          turma_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "presencas_turma_id_fkey"
+            columns: ["turma_id"]
+            isOneToOne: false
+            referencedRelation: "turmas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      progresso_aulas: {
+        Row: {
+          atualizado_em: string
+          aula_id: string
+          concluida: boolean
+          curso_id: string
+          posicao_seg: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          aula_id: string
+          concluida?: boolean
+          curso_id: string
+          posicao_seg?: number
+          user_id?: string
+        }
+        Update: {
+          atualizado_em?: string
+          aula_id?: string
+          concluida?: boolean
+          curso_id?: string
+          posicao_seg?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "progresso_aulas_aula_id_fkey"
+            columns: ["aula_id"]
+            isOneToOne: false
+            referencedRelation: "aulas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "progresso_aulas_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_perguntas: {
+        Row: {
+          correta: number
+          enunciado: string
+          explicacao: string | null
+          id: string
+          opcoes: NonNullable<Json>
+          ordem: number
+          quiz_id: string
+          referencia: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          correta: number
+          enunciado: string
+          explicacao?: string | null
+          id?: string
+          opcoes: NonNullable<Json>
+          ordem?: number
+          quiz_id: string
+          referencia?: string | null
+        }
+        Update: {
+          correta?: number
+          enunciado?: string
+          explicacao?: string | null
+          id?: string
+          opcoes?: NonNullable<Json>
+          ordem?: number
+          quiz_id?: string
+          referencia?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_perguntas_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_tentativas: {
+        Row: {
+          acertos: number
+          criado_em: string
+          id: string
+          quiz_id: string
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acertos: number
+          criado_em?: string
+          id?: string
+          quiz_id: string
+          total: number
+          user_id: string
+        }
+        Update: {
+          acertos?: number
+          criado_em?: string
+          id?: string
+          quiz_id?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_tentativas_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quizzes: {
+        Row: {
+          aula_id: string | null
+          demo: boolean
+          descricao: string | null
+          id: string
+          pregacao_id: string | null
+          semana: string | null
+          status: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          aula_id?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          pregacao_id?: string | null
+          semana?: string | null
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        Update: {
+          aula_id?: string | null
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          pregacao_id?: string | null
+          semana?: string | null
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quizzes_aula_id_fkey"
+            columns: ["aula_id"]
+            isOneToOne: false
+            referencedRelation: "aulas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quizzes_pregacao_id_fkey"
+            columns: ["pregacao_id"]
+            isOneToOne: false
+            referencedRelation: "pregacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      series: {
+        Row: {
+          capa_url: string | null
+          criado_em: string
+          demo: boolean
+          descricao: string | null
+          id: string
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          criado_em?: string
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        Update: {
+          capa_url?: string | null
+          criado_em?: string
+          demo?: boolean
+          descricao?: string | null
+          id?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo?: string
+        }
+        Relationships: []
+      }
+      testemunhos: {
+        Row: {
+          anonimo: boolean
+          atualizado_em: string
+          autor_id: string | null
+          criado_em: string
+          id: string
+          nome_exibicao: string | null
+          nota_moderacao: string | null
+          pedido_retirada: boolean
+          status: Database["public"]["Enums"]["status_moderacao"]
+          texto: string
+          titulo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anonimo?: boolean
+          atualizado_em?: string
+          autor_id?: string | null
+          criado_em?: string
+          id?: string
+          nome_exibicao?: string | null
+          nota_moderacao?: string | null
+          pedido_retirada?: boolean
+          status?: Database["public"]["Enums"]["status_moderacao"]
+          texto: string
+          titulo?: string | null
+        }
+        Update: {
+          anonimo?: boolean
+          atualizado_em?: string
+          autor_id?: string | null
+          criado_em?: string
+          id?: string
+          nome_exibicao?: string | null
+          nota_moderacao?: string | null
+          pedido_retirada?: boolean
+          status?: Database["public"]["Enums"]["status_moderacao"]
+          texto?: string
+          titulo?: string | null
+        }
+        Relationships: []
+      }
+      traducoes: {
+        Row: {
+          atualizado_em: string
+          campo: string
+          entidade: string
+          entidade_id: string
+          id: string
+          idioma: string
+          origem: string
+          revisado: boolean
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          campo: string
+          entidade: string
+          entidade_id: string
+          id?: string
+          idioma: string
+          origem?: string
+          revisado?: boolean
+          texto: string
+        }
+        Update: {
+          atualizado_em?: string
+          campo?: string
+          entidade?: string
+          entidade_id?: string
+          id?: string
+          idioma?: string
+          origem?: string
+          revisado?: boolean
+          texto?: string
+        }
+        Relationships: []
+      }
+      trilhas: {
+        Row: {
+          capa_url: string | null
+          categoria: string
+          demo: boolean
+          descricao: string | null
+          grupo_id: string | null
+          id: string
+          nivel: string | null
+          ordem: number
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          categoria: string
+          demo?: boolean
+          descricao?: string | null
+          grupo_id?: string | null
+          id?: string
+          nivel?: string | null
+          ordem?: number
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        Update: {
+          capa_url?: string | null
+          categoria?: string
+          demo?: boolean
+          descricao?: string | null
+          grupo_id?: string | null
+          id?: string
+          nivel?: string | null
+          ordem?: number
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trilhas_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      turmas: {
+        Row: {
+          curso_id: string
+          demo: boolean
+          encontros: NonNullable<Json>
+          fim: string | null
+          formato: string
+          id: string
+          inicio: string | null
+          inscricao_aberta: boolean
+          instrutor_id: string | null
+          local: string | null
+          nome: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          vagas: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          curso_id: string
+          demo?: boolean
+          encontros?: NonNullable<Json>
+          fim?: string | null
+          formato?: string
+          id?: string
+          inicio?: string | null
+          inscricao_aberta?: boolean
+          instrutor_id?: string | null
+          local?: string | null
+          nome: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          vagas?: number | null
+        }
+        Update: {
+          curso_id?: string
+          demo?: boolean
+          encontros?: NonNullable<Json>
+          fim?: string | null
+          formato?: string
+          id?: string
+          inicio?: string | null
+          inscricao_aberta?: boolean
+          instrutor_id?: string | null
+          local?: string | null
+          nome?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          vagas?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "turmas_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      cancelar_inscricao: { Args: { p_id: string }; Returns: undefined }
+      conteudo_aula: {
+        Args: { p_aula: string }
+        Returns: {
+          atividade: string
+          duracao_seg: number
+          id: string
+          materiais: Json
+          midia_id: string
+          midia_provedor: string
+          midia_url: string
+          referencias: string[]
+          texto: string
+          titulo: string
+        }[]
+      }
+      corrigir_quiz: {
+        Args: { p_quiz: string; p_respostas: Json }
+        Returns: {
+          acertou: boolean
+          correta: number
+          explicacao: string
+          pergunta_id: string
+          referencia: string
+        }[]
+      }
+      definir_papel: {
+        Args: {
+          p_alvo: string
+          p_conceder: boolean
+          p_papel: Database["public"]["Enums"]["papel"]
+        }
+        Returns: undefined
+      }
+      e_equipe: { Args: Record<PropertyKey, never>; Returns: boolean }
+      e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
+      e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      e_membro_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      entrar_na_sala: {
+        Args: { p_apelido: string; p_codigo: string }
+        Returns: string
+      }
+      fila_moderacao: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          autor_id: string
+          criado_em: string
+          entidade: string
+          id: string
+          nome_exibicao: string
+          pedido_retirada: boolean
+          status: Database["public"]["Enums"]["status_moderacao"]
+          texto: string
+          titulo: string
+          visibilidade: string
+        }[]
+      }
+      inscrever: {
+        Args: { p_chave?: string; p_evento?: string; p_turma?: string }
+        Returns: {
+          atualizado_em: string
+          chave_idempotencia: string | null
+          criado_em: string
+          evento_id: string | null
+          id: string
+          presente: boolean | null
+          status: Database["public"]["Enums"]["status_inscricao"]
+          turma_id: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "inscricoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      matriculado: { Args: { p_curso: string }; Returns: boolean }
+      moderar: {
+        Args: {
+          p_acao: Database["public"]["Enums"]["status_moderacao"]
+          p_entidade: string
+          p_id: string
+          p_nota?: string
+        }
+        Returns: undefined
+      }
+      na_sala: { Args: { p_sala: string }; Returns: boolean }
+      pedir_retirada_testemunho: { Args: { p_id: string }; Returns: undefined }
+      ranking: {
+        Args: { p_jogo: string; p_limite?: number }
+        Returns: {
+          apelido: string
+          recorde: number
+        }[]
+      }
+      registrar_auditoria: {
+        Args: {
+          p_acao: string
+          p_detalhes?: Json
+          p_entidade: string
+          p_id: string
+        }
+        Returns: undefined
+      }
+      registrar_pontuacao: {
+        Args: { p_jogo: string; p_pontos: number; p_ranking?: boolean }
+        Returns: undefined
+      }
+      responder_game_show: {
+        Args: { p_opcao: number; p_sala: string }
+        Returns: boolean
+      }
+      tem_papel: {
+        Args: { p: Database["public"]["Enums"]["papel"] }
+        Returns: boolean
+      }
+      visivel: {
+        Args: {
+          p_publicar_em: string
+          p_status: Database["public"]["Enums"]["status_publicacao"]
+        }
+        Returns: boolean
+      }
+    }
+    Enums: {
+      nivel_historia: "local" | "regional" | "estadual" | "nacional" | "mundial"
+      papel: "admin" | "editor" | "moderador" | "instrutor" | "lider"
+      status_inscricao: "confirmada" | "espera" | "cancelada"
+      status_moderacao:
+        | "pendente"
+        | "aprovado"
+        | "devolvido"
+        | "rejeitado"
+        | "retirado"
+        | "arquivado"
+      status_publicacao: "rascunho" | "agendado" | "publicado" | "arquivado"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      nivel_historia: ["local", "regional", "estadual", "nacional", "mundial"],
+      papel: ["admin", "editor", "moderador", "instrutor", "lider"],
+      status_inscricao: ["confirmada", "espera", "cancelada"],
+      status_moderacao: [
+        "pendente",
+        "aprovado",
+        "devolvido",
+        "rejeitado",
+        "retirado",
+        "arquivado",
+      ],
+      status_publicacao: ["rascunho", "agendado", "publicado", "arquivado"],
+    },
+  },
+} as const
