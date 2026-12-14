@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Entrar" };
 const erros: Record<string, string> = {
   credenciais: "E-mail ou senha incorretos.",
   google: "Não foi possível entrar com o Google agora.",
-  link: "O link expirou ou já foi usado. Peça outro.",
+  link: "Esse link já foi usado ou venceu. Se você estava confirmando sua conta, ela pode já estar confirmada: tente entrar com e-mail e senha aqui embaixo.",
 };
 
 export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
