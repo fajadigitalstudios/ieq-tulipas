@@ -4,6 +4,7 @@ import { entrarComGoogle, entrarComSenha } from "@/lib/acoes/conta";
 import { CaixaAuth } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
+import { CampoSenha } from "@/components/campo-senha";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -46,7 +47,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
         </label>
         <label className="block text-sm font-semibold">
           Senha
-          <input name="senha" type="password" autoComplete="current-password" required className={`${campo} mt-1`} />
+          <CampoSenha className={campo} autoComplete="current-password" />
         </label>
         <button className={`${botaoForm} w-full`}>Entrar</button>
       </form>

@@ -4,6 +4,7 @@ import { cadastrar } from "@/lib/acoes/conta";
 import { CaixaAuth } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
+import { CampoSenha } from "@/components/campo-senha";
 
 export const metadata: Metadata = { title: "Criar conta" };
 
@@ -38,7 +39,7 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
         </label>
         <label className="block text-sm font-semibold">
           Senha (mínimo 8 caracteres)
-          <input name="senha" type="password" autoComplete="new-password" minLength={8} required className={`${campo} mt-1`} />
+          <CampoSenha className={campo} autoComplete="new-password" minLength={8} />
         </label>
         <button className={`${botaoForm} w-full`}>Criar conta</button>
       </form>
