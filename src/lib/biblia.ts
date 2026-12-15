@@ -91,13 +91,20 @@ export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Liv
       fetch(`${base}/bibles/${versao.id}/passages/${livro.usfm}.${capitulo}?format=html`, { headers, cache: "no-store" }),
       fetch(`${base}/bibles/${versao.id}`, { headers, cache: "no-store" }),
     ]);
-    if (!rp.ok || !rv.ok) return null;
+    if (!rp.ok || !rv.ok) {
+      console.error("[youversion]", livro.usfm, capitulo, "passagem", rp.status, (await rp.text()).slice(0, 200), "versao", rv.status, (await rv.text()).slice(0, 200));
+      return null;
+    }
     const passagem = (await rp.json()) as { content?: string };
     const meta = (await rv.json()) as { copyright?: string; promotional_content?: string };
     const atribuicao = meta.copyright?.trim() || meta.promotional_content?.trim();
-    if (!passagem.content || !atribuicao) return null;
+    if (!passagem.content || !atribuicao) {
+      console.error("[youversion] sem conteudo ou atribuicao", Object.keys(passagem), Object.keys(meta));
+      return null;
+    }
     return { html: passagem.content, atribuicao, fonteCss: `${base}/fonts/1/stylesheet?app_key=${encodeURIComponent(chave)}` };
-  } catch {
+  } catch (e) {
+    console.error("[youversion] erro", e);
     return null;
   }
 }
