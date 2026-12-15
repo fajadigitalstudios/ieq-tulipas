@@ -59,3 +59,12 @@ export async function removerFavorito(formData: FormData) {
   await supabase.from("biblia_favoritos").delete().eq("referencia", referencia);
   revalidatePath("/estudar/biblia/favoritos");
 }
+
+/** Versículos de um capítulo (Bíblia Livre) para o montador de devocional. */
+export async function versiculosDoCapitulo(slug: string, capitulo: number): Promise<{ livro: string; versos: [number, string][] } | null> {
+  const { livroPorSlug, lerCapitulo } = await import("@/lib/biblia");
+  const livro = livroPorSlug(String(slug).slice(0, 40));
+  if (!livro) return null;
+  const versos = await lerCapitulo(livro, Number(capitulo));
+  return versos ? { livro: livro.nome, versos } : null;
+}

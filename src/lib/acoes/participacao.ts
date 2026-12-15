@@ -64,11 +64,10 @@ export async function enviarOracao(formData: FormData) {
 export async function marcarOramos(formData: FormData) {
   const id = texto(formData, "id", 64);
   const supabase = await exigirLogin("/oracoes");
-  const { data } = await supabase.auth.getClaims();
-  const uid = data!.claims.sub;
-  const { error } = await supabase.from("oracao_oramos").insert({ oracao_id: id, user_id: uid });
-  if (error) await supabase.from("oracao_oramos").delete().eq("oracao_id", id).eq("user_id", uid);
+  // Quarto de guerra: 1º toque = "Orando", 2º toque = "Já orei"
+  await supabase.rpc("alternar_oracao", { p_oracao: id });
   revalidatePath("/oracoes");
+  revalidatePath("/");
 }
 
 export async function enviarTestemunho(formData: FormData) {

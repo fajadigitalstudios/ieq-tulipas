@@ -97,3 +97,43 @@ export async function emitirCertificado(formData: FormData) {
   revalidatePath(`/estudar/faculdade/${slug}`);
   redirect(`/certificado/${data}`);
 }
+
+export type Devocional = {
+  tema: string;
+  base?: string;
+  introducao?: string;
+  versiculos: { ref: string; texto: string; nota: string }[];
+  aplicacao?: string;
+  oracao?: string;
+  publico?: "eu" | "outra_pessoa" | "grupo";
+};
+
+/** Salva o devocional montado com versículos e anotações (só o dono lê). */
+export async function salvarDevocional(formData: FormData) {
+  const id = texto(formData, "id", 64);
+  const { supabase, uid } = await logado("/estudar/meus-documentos");
+  let d: Devocional;
+  try {
+    d = JSON.parse(texto(formData, "dados", 100000)) as Devocional;
+  } catch {
+    redirect("/estudar/meus-documentos?erro=1");
+  }
+  const curto = (s: unknown, n: number) => String(s ?? "").slice(0, n);
+  const conteudo: Json = {
+    tema: curto(d.tema, 160),
+    base: curto(d.base, 200),
+    introducao: curto(d.introducao, 5000),
+    versiculos: (Array.isArray(d.versiculos) ? d.versiculos : []).slice(0, 60).map((v) => ({ ref: curto(v.ref, 80), texto: curto(v.texto, 2000), nota: curto(v.nota, 5000) })),
+    aplicacao: curto(d.aplicacao, 5000),
+    oracao: curto(d.oracao, 3000),
+    publico: ["eu", "outra_pessoa", "grupo"].includes(String(d.publico)) ? String(d.publico) : "eu",
+  };
+  const titulo = curto(d.tema, 160).trim() || "Meu devocional";
+  if (id) {
+    await supabase.from("documentos").update({ titulo, conteudo }).eq("id", id);
+    revalidatePath(`/estudar/meus-documentos/${id}`);
+    redirect(`/estudar/meus-documentos/${id}?salvo=1`);
+  }
+  const { data } = await supabase.from("documentos").insert({ user_id: uid, tipo: "devocional", modelo: "pregacao", titulo, conteudo }).select("id").single();
+  redirect(`/estudar/meus-documentos/${data?.id ?? ""}?salvo=1`);
+}

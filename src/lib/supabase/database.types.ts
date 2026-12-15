@@ -1075,18 +1075,24 @@ export type Database = {
       }
       oracao_oramos: {
         Row: {
+          atualizado_em: string
           criado_em: string
+          estado: string
           oracao_id: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          atualizado_em?: string
           criado_em?: string
+          estado?: string
           oracao_id: string
           user_id?: string
         }
         Update: {
+          atualizado_em?: string
           criado_em?: string
+          estado?: string
           oracao_id?: string
           user_id?: string
         }
@@ -1110,6 +1116,7 @@ export type Database = {
           nome_exibicao: string | null
           nota_moderacao: string | null
           oramos: number
+          orando: number
           status: Database["public"]["Enums"]["status_moderacao"]
           texto: string
           visibilidade: string
@@ -1124,6 +1131,7 @@ export type Database = {
           nome_exibicao?: string | null
           nota_moderacao?: string | null
           oramos?: number
+          orando?: number
           status?: Database["public"]["Enums"]["status_moderacao"]
           texto: string
           visibilidade?: string
@@ -1137,6 +1145,7 @@ export type Database = {
           nome_exibicao?: string | null
           nota_moderacao?: string | null
           oramos?: number
+          orando?: number
           status?: Database["public"]["Enums"]["status_moderacao"]
           texto?: string
           visibilidade?: string
@@ -2096,6 +2105,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      alternar_oracao: { Args: { p_oracao: string }; Returns: string }
       buscar_pessoas: {
         Args: { p_busca: string }
         Returns: {

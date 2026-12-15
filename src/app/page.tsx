@@ -10,13 +10,18 @@ import { dataCurta, dataSimples, hora } from "@/lib/tempo";
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, passagem_principal").order("data", { ascending: false }).limit(3),
     supabase.from("cursos").select("slug, titulo, subtitulo").eq("destaque_home", true).limit(1).maybeSingle(),
+    supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
+    supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
   ]);
+  const orandoAgora = (pedidos ?? []).reduce((n, p) => n + p.orando, 0);
+  const iconeCurso: Record<string, string> = { saude: "🚑", ingles: "🇺🇸", frances: "🇫🇷", criatividade: "🎨", financas: "💰" };
 
   const proximo = proximoCulto(horarios);
   const grade = agruparHorarios(horarios);
@@ -113,6 +118,72 @@ export default async function Inicio() {
           </div>
         </Container>
       </section>
+
+      {/* Vida com Deus: oração, devocional e testemunhos em destaque */}
+      <section className="py-14">
+        <Container>
+          <p className="text-sm font-bold uppercase tracking-[0.25em] text-apagado">Vida com Deus</p>
+          <h2 className="mt-1 font-titulo text-5xl tracking-wide sm:text-6xl">Ore, medite e compartilhe</h2>
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
+            <Link href="/oracoes" className="group relative flex min-h-80 flex-col overflow-hidden rounded-3xl bg-zinc-950 p-7 text-white lg:row-span-2">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.3),transparent_65%)]" aria-hidden />
+              <span className="relative text-5xl" aria-hidden>🕯️</span>
+              <p className="relative mt-3 font-titulo text-5xl leading-none tracking-wide">Quarto de Guerra</p>
+              <p className="relative mt-3 text-white/80">Peça oração e ore pelos pedidos da igreja. Toque em “Vou orar” e depois em “Já orei”.</p>
+              <ul className="relative mt-5 space-y-2">
+                {(pedidos ?? []).slice(0, 3).map((p) => (
+                  <li key={p.id} className="line-clamp-2 rounded-2xl bg-white/10 p-3 text-sm">
+                    “{p.texto}” <span className="text-white/60">· {p.nome_exibicao}</span>
+                  </li>
+                ))}
+              </ul>
+              <span className="relative mt-auto pt-6 font-semibold">
+                <span className="mr-3 rounded-full bg-amber-400 px-3 py-1 text-sm text-zinc-900">🔥 {orandoAgora} orando agora</span>
+                Entrar no quarto →
+              </span>
+            </Link>
+            <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="flex flex-col rounded-3xl bg-amarelo p-7 text-texto transition hover:-translate-y-1 lg:col-span-2">
+              <span className="text-5xl" aria-hidden>📖</span>
+              <p className="mt-3 font-titulo text-5xl leading-none tracking-wide">Monte seu devocional</p>
+              <p className="mt-2 max-w-xl">Escolha um tema, separe os versículos, escreva suas anotações e salve em PDF para meditar, pregar ou evangelizar alguém.</p>
+              <span className="mt-4 font-semibold underline underline-offset-4">Começar agora →</span>
+            </Link>
+            <Link href="/testemunhos" className="flex flex-col rounded-3xl bg-suave p-7 transition hover:-translate-y-1">
+              <span className="text-5xl" aria-hidden>🙌</span>
+              <p className="mt-3 font-titulo text-4xl leading-none tracking-wide">Testemunhos</p>
+              {testemunho ? (
+                <p className="mt-2 line-clamp-3 italic text-apagado">“{testemunho.titulo ?? testemunho.texto}” · {testemunho.nome_exibicao}</p>
+              ) : (
+                <p className="mt-2 text-apagado">Conte o que Deus fez na sua vida.</p>
+              )}
+              <span className="mt-auto pt-4 font-semibold underline underline-offset-4">Ler e contar o meu →</span>
+            </Link>
+            <Link href="/estudar/jogos" className="flex flex-col rounded-3xl bg-azul p-7 text-white transition hover:-translate-y-1">
+              <span className="text-5xl" aria-hidden>🎮</span>
+              <p className="mt-3 font-titulo text-4xl leading-none tracking-wide">Jogos bíblicos</p>
+              <p className="mt-2 text-white/85">Quizzes, desafios e jogos para aprender se divertindo.</p>
+              <span className="mt-auto pt-4 font-semibold underline underline-offset-4">Jogar →</span>
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      {/* Cursos livres */}
+      {!!cursosLivres?.length && (
+        <Secao titulo="Cursos livres com certificado" acao={{ href: "/estudar/faculdade", rotulo: "Ver todos" }} className="bg-suave">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {cursosLivres.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/estudar/faculdade/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-5 transition hover:-translate-y-1">
+                  <span className="text-4xl" aria-hidden>{iconeCurso[c.categoria_comunidade ?? ""] ?? "🎓"}</span>
+                  <span className="mt-2 font-bold leading-tight">{c.titulo}</span>
+                  <span className="mt-auto pt-2 text-sm text-apagado">{Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60))}h · grátis</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Secao>
+      )}
 
       {/* Atalhos */}
       <Secao titulo="Para você">
