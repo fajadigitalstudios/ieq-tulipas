@@ -11,6 +11,7 @@ import {
   VERSOES_YOUVERSION,
   versoesDisponiveis,
   vizinhos,
+  ultimoErroYouVersion,
 } from "@/lib/biblia";
 
 export async function generateMetadata({ params }: PageProps<"/estudar/biblia/[livro]/[capitulo]">): Promise<Metadata> {
@@ -85,7 +86,7 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
       </h1>
       <p className="mt-1 text-sm text-apagado">Capítulo {capitulo} de {totalCapitulos(livro)}</p>
       {falhou && (
-        <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">A {sigla} não carregou agora. Mostrando a {VERSAO_LIVRE.nome}.</p>
+        <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">A {sigla} não carregou agora. Mostrando a {VERSAO_LIVRE.nome}. <span className="block text-xs text-apagado">[diag] {ultimoErroYouVersion}</span></p>
       )}
 
       <div className="mt-6">{navegacao}</div>

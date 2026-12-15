@@ -79,6 +79,7 @@ export function versoesDisponiveis() {
 }
 
 export type CapituloYouVersion = { html: string; atribuicao: string; fonteCss: string };
+export let ultimoErroYouVersion = "";
 
 /** Busca um capítulo no YouVersion. Sem cache próprio: a licença não permite guardar cópia do texto. */
 export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Livro, capitulo: number): Promise<CapituloYouVersion | null> {
@@ -92,6 +93,7 @@ export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Liv
       fetch(`${base}/bibles/${versao.id}`, { headers, cache: "no-store" }),
     ]);
     if (!rp.ok || !rv.ok) {
+      ultimoErroYouVersion = `passagem ${rp.status} ${(await rp.clone().text()).slice(0, 160)} | versao ${rv.status} ${(await rv.clone().text()).slice(0, 160)}`;
       console.error("[youversion]", livro.usfm, capitulo, "passagem", rp.status, (await rp.text()).slice(0, 200), "versao", rv.status, (await rv.text()).slice(0, 200));
       return null;
     }
@@ -99,11 +101,13 @@ export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Liv
     const meta = (await rv.json()) as { copyright?: string; promotional_content?: string };
     const atribuicao = meta.copyright?.trim() || meta.promotional_content?.trim();
     if (!passagem.content || !atribuicao) {
+      ultimoErroYouVersion = `sem conteudo: ${Object.keys(passagem).join(",")} / ${Object.keys(meta).join(",")}`;
       console.error("[youversion] sem conteudo ou atribuicao", Object.keys(passagem), Object.keys(meta));
       return null;
     }
     return { html: passagem.content, atribuicao, fonteCss: `${base}/fonts/1/stylesheet?app_key=${encodeURIComponent(chave)}` };
   } catch (e) {
+    ultimoErroYouVersion = String(e);
     console.error("[youversion] erro", e);
     return null;
   }
