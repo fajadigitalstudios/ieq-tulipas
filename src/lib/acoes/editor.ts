@@ -86,15 +86,24 @@ export async function salvarRegistro(formData: FormData) {
     redirect(`${base}/${id}?erro=${encodeURIComponent("Preencha: " + faltando.map((c) => c.rotulo).join(", "))}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
 
+  // Campo vazio em coluna que o banco não aceita vazia (ordem, situação, tipo...):
+  // deixa o banco usar o valor padrão em vez de recusar.
+  for (const [k, v] of Object.entries(dados)) {
+    if (v === null && NAO_NULOS.has(k)) delete dados[k];
+  }
+
   const db = await bancoLivre();
   let novoId = id;
   if (novo) {
-    const { data, error } = await db.from(e.tabela).insert(dados).select(chaveDe(e).join(", ")).single();
-    if (error) redirect(`${base}/novo?erro=${encodeURIComponent(traduzirErro(error.message))}`);
-    novoId = idDoRegistro(e, data as unknown as Record<string, unknown>);
+    // O id é criado aqui para não precisar pedir a linha de volta ao banco
+    // (aulas e perguntas do quiz têm colunas escondidas que não podem ser lidas de volta).
+    if (chaveDe(e).length === 1 && chaveDe(e)[0] === "id") dados.id = crypto.randomUUID();
+    const { error } = await db.from(e.tabela).insert(dados);
+    if (error) redirect(`${base}/novo?erro=${encodeURIComponent(traduzirErro(error.message, e.campos))}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+    novoId = idDoRegistro(e, dados);
   } else {
     const { error } = await filtrarPorChave(db.from(e.tabela).update(dados), e, id);
-    if (error) redirect(`${base}/${id}?erro=${encodeURIComponent(traduzirErro(error.message))}`);
+    if (error) redirect(`${base}/${id}?erro=${encodeURIComponent(traduzirErro(error.message, e.campos))}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
 
   revalidatePath("/", "layout");
@@ -115,9 +124,19 @@ export async function apagarRegistro(formData: FormData) {
   redirect(voltar.startsWith("/painel") ? voltar : `/painel/conteudo/${e.slug}`);
 }
 
-function traduzirErro(m: string) {
+/** Colunas que o banco não aceita vazias, mas que têm valor padrão. */
+const NAO_NULOS = new Set([
+  "ordem", "status", "tipo", "formato", "orientacao", "licenca_status", "criterio_conclusao", "idioma",
+  "demo", "aberta", "ativa", "autorizado", "revisada", "inscricao_aberta", "destaque_home", "emite_comprovante",
+  "atividades", "interesses", "publico", "pontos", "temas", "referencias",
+]);
+
+function traduzirErro(m: string, campos: Campo[] = []) {
+  const nulo = m.match(/null value in column "([^"]+)"/i);
+  if (nulo) return `Preencha o campo “${campos.find((c) => c.nome === nulo[1])?.rotulo ?? nulo[1]}”.`;
   if (/duplicate key|unique/i.test(m)) return "Já existe um item com esse endereço (slug) ou chave. Troque e tente de novo.";
-  if (/row-level security|permission denied/i.test(m)) return "Sua conta não tem permissão para isso.";
+  if (/row-level security/i.test(m)) return "Sua conta não tem permissão para isso.";
+  if (/permission denied/i.test(m)) return `O banco recusou a operação (${m}). Avise o suporte técnico.`;
   if (/foreign key/i.test(m)) return "Este item está ligado a outros (ex.: aulas, inscrições). Apague ou mude esses primeiro.";
   if (/check constraint/i.test(m)) return "Algum valor está fora do permitido. Confira os campos.";
   return m;

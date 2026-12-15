@@ -126,7 +126,7 @@ export const entidades: Entidade[] = [
     verNoSite: () => "/igreja/pastores",
     campos: [
       { nome: "nome", rotulo: "Nome", tipo: "texto", obrigatorio: true },
-      { nome: "funcao", rotulo: "Função", tipo: "texto" },
+      { nome: "funcao", rotulo: "Função", tipo: "texto", obrigatorio: true, ajuda: "Ex.: Pastor presidente, Pastora, Pastor auxiliar." },
       { nome: "foto_url", rotulo: "Foto", tipo: "imagem", ajuda: "Só publique com autorização da pessoa." },
       { nome: "bio", rotulo: "Bio", tipo: "textoLongo" },
       { nome: "trajetoria", rotulo: "Trajetória", tipo: "textoLongo" },
