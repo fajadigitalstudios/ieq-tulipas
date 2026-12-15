@@ -1,3 +1,5 @@
+import { usuarioAtual } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { siteUrl } from "@/lib/dados";
@@ -13,6 +15,8 @@ const destinos = [
 ];
 
 export default async function Qr({ searchParams }: PageProps<"/painel/qr">) {
+  const u = await usuarioAtual();
+  if (!u || !(u.eEditor)) redirect("/painel?sem_permissao=1");
   const { p } = await searchParams;
   const caminho = destinos.find(([c]) => c === p)?.[0] ?? "/hoje";
   const url = `${siteUrl()}${caminho}`;

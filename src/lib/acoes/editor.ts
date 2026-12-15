@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entidadePorSlug, chaveDe, idDoRegistro, type Campo } from "@/config/painel";
-import { bancoLivre, exigirEditor, filtrarPorChave, localParaIso } from "@/lib/painel";
+import { bancoLivre, exigirAcesso, filtrarPorChave, itemPermitido, lerRegistro, localParaIso } from "@/lib/painel";
 
 const slugificar = async (s: string) =>
   s
@@ -59,15 +59,19 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
 export async function salvarRegistro(formData: FormData) {
   const e = entidadePorSlug(String(formData.get("__entidade")));
   if (!e) redirect("/painel/conteudo");
-  await exigirEditor(e);
+  const acesso = await exigirAcesso(e);
   const id = String(formData.get("__id") ?? "novo");
   const novo = id === "novo";
   const voltar = String(formData.get("__voltar") ?? "");
   const base = `/painel/conteudo/${e.slug}`;
+  const semPermissao = `${base}?erro=${encodeURIComponent("Sua conta não pode mexer neste item.")}`;
+  if (novo && !acesso.podeCriar) redirect(semPermissao);
+  if (!novo && !itemPermitido(acesso, await lerRegistro(e, id))) redirect(semPermissao);
 
   const dados: Record<string, unknown> = {};
   try {
-    for (const c of e.campos) {
+    // Só os campos que esta pessoa vê: os escondidos ficam como estão no banco.
+    for (const c of acesso.campos) {
       if (!novo && c.soAoCriar) continue;
       dados[c.nome] = await converter(c, formData, e.tabela);
     }
@@ -81,7 +85,11 @@ export async function salvarRegistro(formData: FormData) {
     dados[campoSlug.nome] = await slugificar(String(dados.titulo ?? dados.nome ?? "")) || crypto.randomUUID().slice(0, 8);
   }
 
-  const faltando = e.campos.filter((c) => c.obrigatorio && (novo || !c.soAoCriar) && (dados[c.nome] == null || dados[c.nome] === "" || (Array.isArray(dados[c.nome]) && !(dados[c.nome] as unknown[]).length)));
+  if (acesso.restrito && !acesso.restrito.valores.includes(String(dados[acesso.restrito.coluna] ?? id))) {
+    redirect(`${base}/${id}?erro=${encodeURIComponent("Escolha um dos grupos que você lidera.")}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+  }
+
+  const faltando = acesso.campos.filter((c) => c.obrigatorio && (novo || !c.soAoCriar) && (dados[c.nome] == null || dados[c.nome] === "" || (Array.isArray(dados[c.nome]) && !(dados[c.nome] as unknown[]).length)));
   if (faltando.length) {
     redirect(`${base}/${id}?erro=${encodeURIComponent("Preencha: " + faltando.map((c) => c.rotulo).join(", "))}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
@@ -112,9 +120,10 @@ export async function salvarRegistro(formData: FormData) {
 
 export async function apagarRegistro(formData: FormData) {
   const e = entidadePorSlug(String(formData.get("__entidade")));
-  if (!e || e.podeApagar === false) redirect("/painel/conteudo");
-  await exigirEditor(e);
+  if (!e) redirect("/painel/conteudo");
+  const acesso = await exigirAcesso(e);
   const id = String(formData.get("__id"));
+  if (!acesso.podeApagar || !itemPermitido(acesso, await lerRegistro(e, id))) redirect(`/painel/conteudo/${e.slug}?erro=${encodeURIComponent("Sua conta não pode apagar este item.")}`);
   const voltar = String(formData.get("__voltar") ?? "") || `/painel/conteudo/${e.slug}`;
   const db = await bancoLivre();
   const res = (await filtrarPorChave(db.from(e.tabela).delete({ count: "exact" }), e, id)) as { error: { message: string } | null; count?: number | null };

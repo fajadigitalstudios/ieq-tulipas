@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { entidadePorSlug, idDoRegistro } from "@/config/painel";
-import { exigirEditor, lerLista, textoDaLista } from "@/lib/painel";
+import { exigirAcesso, lerLista, textoDaLista } from "@/lib/painel";
 import { Container, Selo, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 
@@ -11,13 +11,13 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
   const [{ entidade }, sp] = await Promise.all([params, searchParams]);
   const e = entidadePorSlug(entidade);
   if (!e) notFound();
-  await exigirEditor(e);
+  const acesso = await exigirAcesso(e);
 
   // ?f=coluna:valor filtra pelos itens de um "pai" (ex.: aulas de um curso)
   const f = typeof sp.f === "string" && sp.f.includes(":") ? { coluna: sp.f.split(":")[0], valor: sp.f.split(":").slice(1).join(":") } : undefined;
   const busca = typeof sp.q === "string" ? sp.q : "";
-  const voltar = typeof sp.voltar === "string" ? sp.voltar : "/painel/conteudo";
-  const { linhas, erro } = await lerLista(e, f, busca);
+  const voltar = typeof sp.voltar === "string" ? sp.voltar : acesso.u.eEditor ? "/painel/conteudo" : "/painel";
+  const { linhas, erro } = await lerLista(e, f, busca, acesso.restrito);
   const qsFiltro = f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(voltar)}` : "";
   const aqui = `/painel/conteudo/${e.slug}${qsFiltro}`;
 
@@ -30,8 +30,9 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
         <div>
           <Subtitulo>{e.nome}</Subtitulo>
           {e.descricao && <p className="text-apagado">{e.descricao}</p>}
+          {acesso.restrito && <p className="text-apagado">Você vê aqui só o que é dos grupos que você lidera.</p>}
         </div>
-        {e.podeCriar !== false && (
+        {acesso.podeCriar && (
           <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="rounded-full bg-texto px-5 py-3 text-sm font-semibold text-fundo">
             + Novo {e.singular}
           </Link>
@@ -44,7 +45,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
         </form>
       )}
       {sp.apagado && <div className="mt-4"><Aviso tipo="ok">Apagado. Já saiu do site.</Aviso></div>}
-      {erro && <div className="mt-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+      {(erro || typeof sp.erro === "string") && <div className="mt-4"><Aviso tipo="erro">{erro ?? String(sp.erro)}</Aviso></div>}
 
       <div className="mt-6">
         {!linhas.length ? (

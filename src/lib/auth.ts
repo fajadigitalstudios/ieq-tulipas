@@ -10,19 +10,31 @@ export async function usuarioAtual() {
   const id = data?.claims?.sub;
   if (!id) return null;
 
-  const [{ data: perfil }, { data: papeis }] = await Promise.all([
+  const [{ data: perfil }, { data: papeis }, { data: liderancas }] = await Promise.all([
     supabase.from("perfis").select("id, nome, apelido, avatar_url, idioma").eq("id", id).maybeSingle(),
     supabase.from("papeis_usuarios").select("papel").eq("user_id", id),
+    supabase.from("grupo_membros").select("grupo_id").eq("user_id", id).eq("funcao", "lider").eq("status", "ativo"),
   ]);
 
   const lista = (papeis ?? []).map((p) => p.papel);
+  const eAdmin = lista.includes("admin");
+  /** Grupos que a pessoa lidera (líder edita só estes). */
+  const gruposLiderados = (liderancas ?? []).map((l) => l.grupo_id);
   return {
     id,
     email: (data?.claims?.email as string | undefined) ?? null,
     perfil,
     papeis: lista,
-    eEquipe: lista.length > 0,
-    eAdmin: lista.includes("admin"),
+    gruposLiderados,
+    /** Tem acesso ao painel (qualquer papel ou liderança de grupo). */
+    eEquipe: lista.length > 0 || gruposLiderados.length > 0,
+    /** Super admin: tudo, inclusive pessoas e acessos. */
+    eAdmin,
+    /** Edita o site inteiro (super admin; "editor" fica para uso futuro). */
+    eEditor: eAdmin || lista.includes("editor"),
+    /** Cuida da agenda de eventos da igreja. */
+    eSecretaria: eAdmin || lista.includes("secretaria"),
+    eLider: gruposLiderados.length > 0,
   };
 }
 

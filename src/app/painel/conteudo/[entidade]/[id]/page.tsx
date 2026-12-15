@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { entidadePorSlug, entidades } from "@/config/painel";
-import { exigirEditor, lerRegistro, opcoesRelacao } from "@/lib/painel";
+import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
 import { salvarRegistro, apagarRegistro } from "@/lib/acoes/editor";
 import { CampoForm } from "@/components/painel/campo-form";
 import { Container, Subtitulo, botaoForm } from "@/components/ui";
@@ -12,20 +12,24 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   const [{ entidade, id: idBruto }, sp] = await Promise.all([params, searchParams]);
   const e = entidadePorSlug(entidade);
   if (!e) notFound();
-  await exigirEditor(e);
+  const acesso = await exigirAcesso(e);
   const id = decodeURIComponent(idBruto);
   const novo = id === "novo";
-  if (novo && e.podeCriar === false) notFound();
+  if (novo && !acesso.podeCriar) notFound();
 
   const registro = novo ? null : await lerRegistro(e, id);
-  if (!novo && !registro) notFound();
+  if (!novo && (!registro || !itemPermitido(acesso, registro))) notFound();
 
   // Campo fixado pelo item pai (ex.: novo marco dentro do nível "local")
   const f = typeof sp.f === "string" && sp.f.includes(":") ? { coluna: sp.f.split(":")[0], valor: sp.f.split(":").slice(1).join(":") } : null;
   const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/painel") ? sp.voltar : `/painel/conteudo/${e.slug}`;
+  const restrito = acesso.restrito;
 
-  const campos = e.campos.filter((c) => novo || !c.soAoCriar);
-  const opcoes = Object.fromEntries(await Promise.all(campos.filter((c) => c.tipo === "relacao").map(async (c) => [c.nome, await opcoesRelacao(c)] as const)));
+  // Líder: o evento tem que ser de um grupo dele (campo obrigatório e só com os grupos dele).
+  const campos = acesso.campos.filter((c) => novo || !c.soAoCriar).map((c) => (restrito && c.nome === restrito.coluna && c.tipo === "relacao" ? { ...c, obrigatorio: true } : c));
+  const opcoes = Object.fromEntries(
+    await Promise.all(campos.filter((c) => c.tipo === "relacao").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
+  );
   const linkSite = registro && e.verNoSite ? e.verNoSite(registro) : null;
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";
 
@@ -48,7 +52,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
 
-      {!novo && !!e.filhos?.length && (
+      {!novo && !restrito && !!e.filhos?.length && (
         <div className="mt-6 flex flex-wrap gap-2">
           {e.filhos.map((fi) => {
             const valorPai = String(registro![fi.fk === "nivel" ? "nivel" : "id"]);
@@ -82,7 +86,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         </div>
       </form>
 
-      {!novo && e.podeApagar !== false && (
+      {!novo && acesso.podeApagar && (
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 p-4">
           <p className="text-sm text-apagado">Quer só esconder do site? Mude a Situação para Rascunho. Apagar não tem volta.</p>
           <BotaoApagar acao={apagarRegistro} entidade={e.slug} id={id} voltar={voltar} nome={`este ${e.singular}`} />

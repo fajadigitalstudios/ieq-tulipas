@@ -1,3 +1,5 @@
+import { usuarioAtual } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { marcarInteresseAtendido } from "@/lib/acoes/pessoas";
@@ -6,6 +8,8 @@ import { Container, Selo, Subtitulo, Vazio } from "@/components/ui";
 export const metadata: Metadata = { title: "Interessados em grupos" };
 
 export default async function Interessados() {
+  const u = await usuarioAtual();
+  if (!u || !(u.eEditor || u.eLider)) redirect("/painel?sem_permissao=1");
   const supabase = await criarClienteServidor();
   const { data: lista } = await supabase.from("grupo_interesses").select("id, contato, mensagem, atendido, criado_em, user_id, grupos(nome)").order("atendido").order("criado_em", { ascending: false }).limit(200);
   const ids = [...new Set((lista ?? []).map((l) => l.user_id))];

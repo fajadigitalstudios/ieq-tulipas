@@ -3,20 +3,22 @@ import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { Container } from "@/components/ui";
 
-/** Painel da equipe: só quem tem algum papel (admin, editor, moderador, instrutor, líder). */
+/** Painel da equipe: super admin, secretaria, líderes de grupo (e papéis antigos). Cada um vê só o que pode mexer. */
 export default async function LayoutPainel({ children }: LayoutProps<"/painel">) {
   const usuario = await usuarioAtual();
   if (!usuario) redirect("/entrar?voltar=/painel");
   if (!usuario.eEquipe) redirect("/perfil");
 
-  const editor = usuario.eAdmin || usuario.papeis.includes("editor");
+  const u = usuario;
   const itens = [
     ["/painel", "Resumo"],
-    ...(editor ? [["/painel/conteudo", "Conteúdo"], ["/painel/configuracoes", "Dados da igreja"]] : []),
-    ["/painel/moderacao", "Moderação"],
-    ["/painel/interessados", "Interessados"],
-    ["/painel/qr", "QR Code"],
-    ...(usuario.eAdmin ? [["/painel/pessoas", "Pessoas"], ["/painel/historico", "Histórico"]] : []),
+    ...(u.eEditor ? [["/painel/conteudo", "Conteúdo"], ["/painel/configuracoes", "Dados da igreja"]] : []),
+    ...(!u.eEditor && (u.eSecretaria || u.eLider) ? [["/painel/conteudo/eventos", "Agenda"]] : []),
+    ...(!u.eEditor && u.eLider ? [["/painel/conteudo/grupos", u.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo"]] : []),
+    ...(u.eAdmin || u.papeis.includes("moderador") ? [["/painel/moderacao", "Moderação"]] : []),
+    ...(u.eEditor || u.eLider ? [["/painel/interessados", "Interessados"]] : []),
+    ...(u.eEditor ? [["/painel/qr", "QR Code"]] : []),
+    ...(u.eAdmin ? [["/painel/pessoas", "Pessoas e acessos"], ["/painel/historico", "Histórico"]] : []),
   ];
   return (
     <>

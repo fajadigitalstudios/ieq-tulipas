@@ -2043,6 +2043,7 @@ export type Database = {
           email: string
           id: string
           nome: string
+          lidera: Json
           papeis: Database["public"]["Enums"]["papel"][]
         }[]
       }
@@ -2082,6 +2083,11 @@ export type Database = {
       }
       e_equipe: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
+      definir_lider: {
+        Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
+        Returns: undefined
+      }
+      e_lider: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
       e_membro_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
       entrar_na_sala: {
@@ -2192,7 +2198,7 @@ export type Database = {
     }
     Enums: {
       nivel_historia: "local" | "regional" | "estadual" | "nacional" | "mundial"
-      papel: "admin" | "editor" | "moderador" | "instrutor" | "lider"
+      papel: "admin" | "editor" | "moderador" | "instrutor" | "lider" | "secretaria"
       status_inscricao: "confirmada" | "espera" | "cancelada"
       status_moderacao:
         | "pendente"
@@ -2330,7 +2336,7 @@ export const Constants = {
   public: {
     Enums: {
       nivel_historia: ["local", "regional", "estadual", "nacional", "mundial"],
-      papel: ["admin", "editor", "moderador", "instrutor", "lider"],
+      papel: ["admin", "editor", "moderador", "instrutor", "lider", "secretaria"],
       status_inscricao: ["confirmada", "espera", "cancelada"],
       status_moderacao: [
         "pendente",

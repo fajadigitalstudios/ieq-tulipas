@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { usuarioAtual } from "@/lib/auth";
+import { usuarioAtual, type Usuario } from "@/lib/auth";
 import { chaveDe, type Campo, type Entidade } from "@/config/painel";
 
 export type Registro = Record<string, unknown>;
@@ -11,14 +11,58 @@ export async function bancoLivre() {
   return (await criarClienteServidor()) as unknown as SupabaseClient;
 }
 
-/** Quem pode editar conteúdo: editor ou admin. */
-export async function exigirEditor(entidade?: Entidade) {
+/** Telas gerais do painel (dados da igreja etc.): só quem edita o site inteiro. */
+export async function exigirEditor() {
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/painel");
-  const pode = u.eAdmin || u.papeis.includes("editor") || (entidade?.slug.startsWith("quiz") && u.papeis.includes("instrutor"));
-  if (!pode) redirect("/painel?sem_permissao=1");
-  if (entidade?.somenteAdmin && !u.eAdmin) redirect("/painel?sem_permissao=1");
+  if (!u.eEditor) redirect("/painel?sem_permissao=1");
   return u;
+}
+
+/**
+ * "tudo": edita todos os itens. "meusGrupos": líder de grupo, só os itens dos grupos que lidera.
+ * Super admin edita tudo. Secretaria: agenda inteira. Líder: o próprio grupo e os eventos dele.
+ */
+export type Escopo = "tudo" | "meusGrupos";
+
+/** Coluna que liga o item ao grupo, usada para limitar o líder. */
+const COLUNA_GRUPO: Record<string, string> = { eventos: "grupo_id", grupos: "id" };
+/** O que o líder não mexe no próprio grupo/evento. */
+const ESCONDIDO_DO_LIDER: Record<string, string[]> = { grupos: ["slug", "tipo", "ordem", "status", "demo"], eventos: ["demo"] };
+
+export function escopoDe(u: Usuario, e: Entidade): Escopo | null {
+  if (e.somenteAdmin) return u.eAdmin ? "tudo" : null;
+  if (u.eEditor) return "tudo";
+  if (e.slug.includes("quiz") && u.papeis.includes("instrutor")) return "tudo";
+  if (e.slug === "eventos" && u.eSecretaria) return "tudo";
+  if (COLUNA_GRUPO[e.slug] && u.eLider) return "meusGrupos";
+  return null;
+}
+
+/** Confere a permissão e diz o que a pessoa pode fazer nesta seção. */
+export async function exigirAcesso(e: Entidade) {
+  const u = await usuarioAtual();
+  if (!u) redirect("/entrar?voltar=/painel");
+  const escopo = escopoDe(u, e);
+  if (!escopo) redirect("/painel?sem_permissao=1");
+  const lider = escopo === "meusGrupos";
+  const escondidos = lider ? (ESCONDIDO_DO_LIDER[e.slug] ?? []) : [];
+  return {
+    u,
+    escopo,
+    campos: e.campos.filter((c) => !escondidos.includes(c.nome)),
+    podeCriar: e.podeCriar !== false && !(lider && e.slug === "grupos"),
+    podeApagar: e.podeApagar !== false && !(lider && e.slug === "grupos"),
+    /** Para o líder: só itens destes grupos. */
+    restrito: lider ? { coluna: COLUNA_GRUPO[e.slug], valores: u.gruposLiderados } : null,
+  };
+}
+export type Acesso = Awaited<ReturnType<typeof exigirAcesso>>;
+
+/** O item pertence a um grupo que o líder cuida? (Sem restrição, sempre sim.) */
+export function itemPermitido(a: Acesso, r: Registro | null) {
+  if (!a.restrito || !r) return true;
+  return a.restrito.valores.includes(String(r[a.restrito.coluna] ?? ""));
 }
 
 export function colunasLista(e: Entidade) {
@@ -32,9 +76,10 @@ export function colunasLista(e: Entidade) {
   return [...cols].join(", ");
 }
 
-export async function lerLista(e: Entidade, filtro?: { coluna: string; valor: string }, busca?: string) {
+export async function lerLista(e: Entidade, filtro?: { coluna: string; valor: string }, busca?: string, restrito?: { coluna: string; valores: string[] } | null) {
   const db = await bancoLivre();
   let q = db.from(e.tabela).select(colunasLista(e)).order(e.ordem.coluna, { ascending: e.ordem.asc ?? true }).limit(300);
+  if (restrito) q = q.in(restrito.coluna, restrito.valores.length ? restrito.valores : ["00000000-0000-0000-0000-000000000000"]);
   if (filtro) q = q.eq(filtro.coluna, filtro.valor);
   if (busca) q = q.ilike(e.titulo, `%${busca}%`);
   const { data, error } = await q;
@@ -73,10 +118,11 @@ export async function lerRegistro(e: Entidade, id: string): Promise<Registro | n
   return (data as Registro) ?? null;
 }
 
-export async function opcoesRelacao(c: Campo) {
+export async function opcoesRelacao(c: Campo, soIds?: string[]) {
   if (!c.relacao) return [];
   const db = await bancoLivre();
   let q = db.from(c.relacao.tabela).select(c.relacao.colunas).limit(500);
+  if (soIds) q = q.in("id", soIds.length ? soIds : ["00000000-0000-0000-0000-000000000000"]);
   if (c.relacao.ordem) q = q.order(c.relacao.ordem);
   const { data } = await q;
   return ((data ?? []) as unknown as Registro[]).map((r) => [String(r.id), c.relacao!.rotulo(r)] as [string, string]);

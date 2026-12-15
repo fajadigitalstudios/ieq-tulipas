@@ -1,27 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { entidades } from "@/config/painel";
-import { exigirEditor } from "@/lib/painel";
+import { redirect } from "next/navigation";
+import { usuarioAtual } from "@/lib/auth";
+import { escopoDe } from "@/lib/painel";
 import { Container, Subtitulo } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Conteúdo" };
 
 export default async function Conteudo() {
-  const u = await exigirEditor();
-  const visiveis = entidades.filter((e) => !e.oculta && (!e.somenteAdmin || u.eAdmin));
+  const u = await usuarioAtual();
+  if (!u) redirect("/entrar?voltar=/painel/conteudo");
+  // Cada pessoa vê só as seções que pode mexer.
+  const visiveis = entidades.filter((e) => !e.oculta && escopoDe(u, e));
+  if (!visiveis.length) redirect("/painel?sem_permissao=1");
   const grupos = [...new Set(visiveis.map((e) => e.grupo))];
 
   return (
     <Container className="py-10">
       <Subtitulo>Conteúdo do site</Subtitulo>
       <p className="mt-1 text-apagado">Escolha o que quer mudar. Tudo que você salva aparece no site na hora.</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      {u.eEditor && <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link href="/painel/configuracoes" className="rounded-2xl bg-texto p-5 text-fundo">
           <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Geral</span>
           <span className="block text-lg font-bold">Dados da igreja, horários e Pix</span>
           <span className="block text-sm text-zinc-300">Endereço, WhatsApp, redes, horários dos cultos.</span>
         </Link>
-      </div>
+      </div>}
       {grupos.map((g) => (
         <section key={g} className="mt-8">
           <h2 className="mb-3 font-titulo text-3xl tracking-wide">{g}</h2>

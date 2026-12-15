@@ -2,19 +2,36 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { alterarPapel } from "@/lib/acoes/pessoas";
+import { alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 
-export const metadata: Metadata = { title: "Pessoas e papéis" };
+export const metadata: Metadata = { title: "Pessoas e acessos" };
 
-const papeis = [
-  ["admin", "Admin", "Tudo, inclusive papéis e Pix"],
-  ["editor", "Editor", "Edita o conteúdo do site"],
-  ["moderador", "Moderador", "Aprova orações e testemunhos"],
-  ["instrutor", "Instrutor", "Turmas e quizzes"],
-  ["lider", "Líder", "Grupos"],
+/** Acessos que o super admin dá. Uma pessoa pode ter vários (ex.: super admin e líder de grupo). */
+const principais = [
+  ["admin", "Super admin", "Edita o site inteiro, dá e tira acessos, vê o histórico."],
+  ["secretaria", "Secretaria", "Cuida da agenda: marca, muda e apaga os eventos da igreja."],
 ] as const;
+/** Papéis antigos: só aparecem em quem já tem, para poder tirar. */
+const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", instrutor: "Instrutor", lider: "Líder (antigo)" };
+
+type Lidera = { id: string; nome: string }[];
+
+function BotaoPapel({ alvo, papel, rotulo, tem, q }: { alvo: string; papel: string; rotulo: string; tem: boolean; q: string }) {
+  return (
+    <form action={alterarPapel}>
+      <input type="hidden" name="alvo" value={alvo} />
+      <input type="hidden" name="papel" value={papel} />
+      <input type="hidden" name="conceder" value={tem ? "0" : "1"} />
+      <input type="hidden" name="q" value={q} />
+      <button aria-pressed={tem} title={tem ? `Tirar acesso de ${rotulo}` : `Dar acesso de ${rotulo}`} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${tem ? "border-texto bg-texto text-fundo" : "border-linha text-apagado hover:border-texto"}`}>
+        {tem ? "✓ " : "+ "}
+        {rotulo}
+      </button>
+    </form>
+  );
+}
 
 export default async function Pessoas({ searchParams }: PageProps<"/painel/pessoas">) {
   const sp = await searchParams;
@@ -22,51 +39,94 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
   if (!u?.eAdmin) redirect("/painel?sem_permissao=1");
   const q = typeof sp.q === "string" ? sp.q : "";
   const supabase = await criarClienteServidor();
-  const { data: pessoas } = await supabase.rpc("buscar_pessoas", { p_busca: q });
+  const [{ data: pessoas }, { data: grupos }] = await Promise.all([
+    supabase.rpc("buscar_pessoas", { p_busca: q }),
+    supabase.from("grupos").select("id, nome").order("nome"),
+  ]);
 
   return (
     <Container className="py-10">
-      <Subtitulo>Pessoas e papéis</Subtitulo>
-      <p className="mt-1 text-apagado">Contas novas não têm papel nenhum. Dê só o necessário. Toda mudança fica no histórico.</p>
-      <ul className="mt-3 grid gap-1 text-sm text-apagado sm:grid-cols-2">
-        {papeis.map(([, r, d]) => (
-          <li key={r}><strong className="text-texto">{r}:</strong> {d}</li>
+      <Subtitulo>Pessoas e acessos</Subtitulo>
+      <p className="mt-1 text-apagado">
+        Quem cria conta no site já é <strong className="text-texto">membro</strong>: guarda o próprio progresso, planos, anotações e inscrições. Aqui você dá acessos a mais. Toda mudança fica no histórico.
+      </p>
+      <ul className="mt-4 grid gap-2 text-sm text-apagado sm:grid-cols-3">
+        {principais.map(([, r, d]) => (
+          <li key={r} className="rounded-xl bg-suave p-3">
+            <strong className="block text-texto">{r}</strong>
+            {d}
+          </li>
         ))}
+        <li className="rounded-xl bg-suave p-3">
+          <strong className="block text-texto">Líder de grupo</strong>
+          Edita só o próprio grupo e os eventos dele, e vê os interessados.
+        </li>
       </ul>
       <div className="mt-4 space-y-2">
-        {sp.ok && <Aviso tipo="ok">Papel atualizado.</Aviso>}
+        {sp.ok && <Aviso tipo="ok">Acesso atualizado.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
       <form className="mt-6 max-w-sm">
         <input name="q" defaultValue={q} placeholder="Buscar por nome ou e-mail" aria-label="Buscar pessoa" className={campo} />
       </form>
+      <p className="mt-2 text-sm text-apagado">A pessoa precisa ter criado a conta no site para aparecer aqui.</p>
       <div className="mt-6 space-y-3">
         {!pessoas?.length && <Vazio>Ninguém encontrado.</Vazio>}
-        {pessoas?.map((p) => (
-          <div key={p.id} className="rounded-2xl border border-linha p-4">
-            <p className="font-semibold">
-              {p.nome || p.apelido || "(sem nome)"} {p.id === u.id && <span className="text-sm text-apagado">(você)</span>}
-            </p>
-            <p className="text-sm text-apagado">{p.email}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {papeis.map(([papel, rotulo]) => {
-                const tem = p.papeis?.includes(papel);
-                return (
-                  <form key={papel} action={alterarPapel}>
+        {pessoas?.map((p) => {
+          const lidera = (Array.isArray(p.lidera) ? p.lidera : []) as Lidera;
+          const idsLidera = new Set(lidera.map((g) => g.id));
+          const livres = (grupos ?? []).filter((g) => !idsLidera.has(g.id));
+          const extras = (p.papeis ?? []).filter((x) => x in antigos);
+          return (
+            <div key={p.id} className="rounded-2xl border border-linha p-4">
+              <p className="font-semibold">
+                {p.nome || p.apelido || "(sem nome)"} {p.id === u.id && <span className="text-sm text-apagado">(você)</span>}
+              </p>
+              <p className="text-sm text-apagado">{p.email}</p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {principais.map(([papel, rotulo]) => (
+                  <BotaoPapel key={papel} alvo={p.id} papel={papel} rotulo={rotulo} tem={!!p.papeis?.includes(papel)} q={q} />
+                ))}
+                {extras.map((papel) => (
+                  <BotaoPapel key={papel} alvo={p.id} papel={papel} rotulo={antigos[papel]} tem q={q} />
+                ))}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold">Líder de:</span>
+                {!lidera.length && <span className="text-apagado">nenhum grupo</span>}
+                {lidera.map((g) => (
+                  <form key={g.id} action={alterarLider}>
                     <input type="hidden" name="alvo" value={p.id} />
-                    <input type="hidden" name="papel" value={papel} />
-                    <input type="hidden" name="conceder" value={tem ? "0" : "1"} />
+                    <input type="hidden" name="grupo" value={g.id} />
+                    <input type="hidden" name="conceder" value="0" />
                     <input type="hidden" name="q" value={q} />
-                    <button aria-pressed={tem} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${tem ? "border-texto bg-texto text-fundo" : "border-linha text-apagado"}`}>
-                      {tem ? "✓ " : "+ "}
-                      {rotulo}
+                    <button title={`Tirar liderança de ${g.nome}`} className="rounded-full border border-texto bg-texto px-3 py-1.5 font-semibold text-fundo">
+                      {g.nome} ✕
                     </button>
                   </form>
-                );
-              })}
+                ))}
+                {!!livres.length && (
+                  <form action={alterarLider} className="flex items-center gap-2">
+                    <input type="hidden" name="alvo" value={p.id} />
+                    <input type="hidden" name="conceder" value="1" />
+                    <input type="hidden" name="q" value={q} />
+                    <select name="grupo" aria-label="Grupo para liderar" defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
+                      <option value="">Escolher grupo…</option>
+                      {livres.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.nome}
+                        </option>
+                      ))}
+                    </select>
+                    <button className="rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear líder</button>
+                  </form>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </Container>
   );

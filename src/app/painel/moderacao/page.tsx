@@ -1,3 +1,5 @@
+import { usuarioAtual } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { moderar } from "@/lib/acoes/painel";
@@ -8,6 +10,8 @@ import { dataCurta } from "@/lib/tempo";
 export const metadata: Metadata = { title: "Moderação" };
 
 export default async function Moderacao({ searchParams }: PageProps<"/painel/moderacao">) {
+  const u = await usuarioAtual();
+  if (!u || !(u.eAdmin || u.papeis.includes("moderador"))) redirect("/painel?sem_permissao=1");
   const sp = await searchParams;
   const supabase = await criarClienteServidor();
   const { data: fila, error } = await supabase.rpc("fila_moderacao");
