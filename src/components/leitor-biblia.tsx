@@ -47,6 +47,16 @@ function versiculoNoClique(raiz: HTMLElement, alvo: Node): number | null {
   return achado;
 }
 
+/** O nó de texto exatamente sob o dedo/mouse (o alvo do clique é o parágrafo inteiro). */
+function noNoPonto(x: number, y: number): Node | null {
+  const doc = document as Document & {
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node } | null;
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+  };
+  if (doc.caretPositionFromPoint) return doc.caretPositionFromPoint(x, y)?.offsetNode ?? null;
+  return doc.caretRangeFromPoint?.(x, y)?.startContainer ?? null;
+}
+
 function pintar(nome: string, faixas: (Range | null)[]) {
   if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
   const validas = faixas.filter((f): f is Range => Boolean(f));
@@ -89,7 +99,7 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
   const aoClicar = useCallback((e: React.MouseEvent) => {
     const r = raiz.current;
     if (!r || window.getSelection()?.toString()) return;
-    const n = versiculoNoClique(r, e.target as Node);
+    const n = versiculoNoClique(r, noNoPonto(e.clientX, e.clientY) ?? (e.target as Node));
     if (!n) return;
     e.preventDefault();
     setAviso(null);
