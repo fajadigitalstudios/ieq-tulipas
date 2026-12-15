@@ -43,6 +43,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
           <input name="q" defaultValue={busca} placeholder="Buscar pelo título" aria-label="Buscar" className={campo} />
         </form>
       )}
+      {sp.apagado && <div className="mt-4"><Aviso tipo="ok">Apagado. Já saiu do site.</Aviso></div>}
       {erro && <div className="mt-4"><Aviso tipo="erro">{erro}</Aviso></div>}
 
       <div className="mt-6">

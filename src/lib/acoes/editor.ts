@@ -116,12 +116,13 @@ export async function apagarRegistro(formData: FormData) {
   await exigirEditor(e);
   const id = String(formData.get("__id"));
   const voltar = String(formData.get("__voltar") ?? "") || `/painel/conteudo/${e.slug}`;
-  if (formData.get("confirmar") !== "on") redirect(`/painel/conteudo/${e.slug}/${id}?erro=${encodeURIComponent("Marque a confirmação para apagar.")}`);
   const db = await bancoLivre();
-  const { error } = await filtrarPorChave(db.from(e.tabela).delete(), e, id);
-  if (error) redirect(`/painel/conteudo/${e.slug}/${id}?erro=${encodeURIComponent(traduzirErro(error.message))}`);
+  const res = (await filtrarPorChave(db.from(e.tabela).delete({ count: "exact" }), e, id)) as { error: { message: string } | null; count?: number | null };
+  const error = res.error ?? (res.count === 0 ? { message: "Nada foi apagado: o item não foi encontrado ou sua conta não pode apagá-lo." } : null);
+  if (error) redirect(`/painel/conteudo/${e.slug}/${encodeURIComponent(id)}?erro=${encodeURIComponent(traduzirErro(error.message, e.campos))}`);
   revalidatePath("/", "layout");
-  redirect(voltar.startsWith("/painel") ? voltar : `/painel/conteudo/${e.slug}`);
+  const destino = voltar.startsWith("/painel") ? voltar : `/painel/conteudo/${e.slug}`;
+  redirect(`${destino}${destino.includes("?") ? "&" : "?"}apagado=1`);
 }
 
 /** Colunas que o banco não aceita vazias, mas que têm valor padrão. */

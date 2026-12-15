@@ -6,6 +6,7 @@ import { salvarRegistro, apagarRegistro } from "@/lib/acoes/editor";
 import { CampoForm } from "@/components/painel/campo-form";
 import { Container, Subtitulo, botaoForm } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { BotaoApagar } from "@/components/painel/botao-apagar";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
   const [{ entidade, id: idBruto }, sp] = await Promise.all([params, searchParams]);
@@ -82,19 +83,10 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
       </form>
 
       {!novo && e.podeApagar !== false && (
-        <details className="mt-10 rounded-2xl border border-red-200 p-4">
-          <summary className="cursor-pointer font-semibold text-red-700">Apagar este {e.singular}</summary>
-          <form action={apagarRegistro} className="mt-3 space-y-3">
-            <input type="hidden" name="__entidade" value={e.slug} />
-            <input type="hidden" name="__id" value={id} />
-            <input type="hidden" name="__voltar" value={voltar} />
-            <p className="text-sm text-apagado">Isto não pode ser desfeito. Se quiser só esconder do site, mude a Situação para Rascunho ou Arquivado.</p>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="confirmar" /> Sim, quero apagar
-            </label>
-            <button className="rounded-full bg-red-700 px-5 py-2 text-sm font-semibold text-white">Apagar</button>
-          </form>
-        </details>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 p-4">
+          <p className="text-sm text-apagado">Quer só esconder do site? Mude a Situação para Rascunho. Apagar não tem volta.</p>
+          <BotaoApagar acao={apagarRegistro} entidade={e.slug} id={id} voltar={voltar} nome={`este ${e.singular}`} />
+        </div>
       )}
     </Container>
   );
