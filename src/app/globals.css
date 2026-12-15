@@ -106,3 +106,13 @@ body {
 .kids-pular { animation: kids-pular 0.9s ease-in-out infinite; }
 .kids-tremer { animation: kids-tremer 0.3s ease-in-out 2; }
 .kids-aparecer { animation: kids-aparecer 0.35s ease-out both; }
+
+/* Tradutor do site: esconde a barra e os balões do Google */
+.goog-te-banner-frame,
+iframe.skiptranslate,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+font[style] { background: transparent !important; box-shadow: none !important; }

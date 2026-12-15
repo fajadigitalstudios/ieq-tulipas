@@ -71,8 +71,15 @@ export function Cartao({ href, titulo, texto, rotulo, children, className = "" }
   );
 }
 
-export function Grade({ children, colunas = 3 }: { children: ReactNode; colunas?: 2 | 3 | 4 }) {
+export function Grade({ children, colunas = 3, rolar = false }: { children: ReactNode; colunas?: 2 | 3 | 4; rolar?: boolean }) {
   const c = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[colunas];
+  // No celular, "rolar" vira uma fileira que desliza para o lado
+  if (rolar)
+    return (
+      <div className={`-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:w-[78%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto ${c}`}>
+        {children}
+      </div>
+    );
   return <div className={`grid gap-4 ${c}`}>{children}</div>;
 }
 
@@ -116,7 +123,7 @@ export function Vazio({ children }: { children: ReactNode }) {
 
 export function Secao({ titulo, children, acao, className = "" }: { titulo?: string; children: ReactNode; acao?: { href: string; rotulo: string }; className?: string }) {
   return (
-    <section className={`py-10 ${className}`}>
+    <section className={`py-8 sm:py-10 ${className}`}>
       <Container>
         {titulo && (
           <div className="mb-5 flex items-end justify-between gap-4">

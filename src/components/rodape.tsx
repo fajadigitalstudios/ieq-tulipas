@@ -40,7 +40,7 @@ export async function Rodape() {
         ))}
       </div>
       <div className="mx-auto max-w-6xl border-t border-zinc-800 px-5 pt-6 text-xs text-zinc-500">
-        © {new Date().getFullYear()} {igreja.nome}. Feito com Tessalônica. ·{" "}
+        © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica. ·{" "}
         <Link href="/privacidade" className="underline underline-offset-2 hover:text-fundo">Privacidade</Link> ·{" "}
         <Link href="/termos" className="underline underline-offset-2 hover:text-fundo">Termos de uso</Link>
       </div>

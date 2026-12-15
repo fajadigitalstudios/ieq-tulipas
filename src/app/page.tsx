@@ -8,6 +8,17 @@ import { AvisoDemo, Botao, Cartao, Container, Grade, Secao, Selo } from "@/compo
 import { IconeMapa, IconeRelogio } from "@/components/icones";
 import { dataCurta, dataSimples, hora } from "@/lib/tempo";
 
+const atalhos: [string, string, string, string][] = [
+  ["/oracoes", "🕯️", "Orar", "bg-zinc-900"],
+  ["/estudar/meus-documentos/novo?tipo=devocional", "📖", "Devocional", "bg-amarelo"],
+  ["/estudar/biblia", "✝️", "Bíblia", "bg-suave"],
+  ["/assistir", "▶️", "Assistir", "bg-red-100"],
+  ["/estudar/faculdade", "🎓", "Cursos", "bg-emerald-100"],
+  ["/estudar/jogos", "🎮", "Jogos", "bg-blue-100"],
+  ["/agenda", "📅", "Agenda", "bg-violet-100"],
+  ["/kids", "🧸", "Kids", "bg-pink-100"],
+];
+
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
   const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }] = await Promise.all([
@@ -33,15 +44,15 @@ export default async function Inicio() {
 
       {/* Abertura */}
       <section className="relative overflow-hidden bg-texto text-fundo">
-        <Container className="grid items-center gap-10 py-16 md:grid-cols-[1.2fr_1fr] md:py-24">
+        <Container className="grid items-center gap-10 py-10 md:grid-cols-[1.2fr_1fr] md:py-24">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.25em] text-zinc-400">{igreja.cidade}</p>
-            <h1 className="mt-3 font-titulo text-6xl leading-[0.9] tracking-wide sm:text-8xl">
+            <h1 className="mt-3 font-titulo text-[3.4rem] leading-[0.9] tracking-wide sm:text-8xl">
               Bem-vindo
-              <br />à {igreja.sigla}
+              <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg text-zinc-300">{igreja.slogan} Venha como você está.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="mt-4 max-w-md text-zinc-300 sm:mt-5 sm:text-lg">{igreja.slogan} Venha como você está.</p>
+            <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
               <Botao href="#visita" variante="claro">
                 Planejar minha visita
               </Botao>
@@ -57,16 +68,34 @@ export default async function Inicio() {
         <div className="faixa-quadrantes h-1.5" />
       </section>
 
+      {/* Acesso rápido: tudo o que o site oferece, à mão */}
+      <nav aria-label="Acesso rápido" className="border-b border-linha">
+        <Container className="py-5 sm:py-6">
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-3">
+            {atalhos.map(([href, emoji, rotulo, cor]) => (
+              <li key={href}>
+                <Link href={href} className="group flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight sm:text-sm">
+                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl transition group-hover:-translate-y-0.5 sm:h-16 sm:w-16 sm:text-3xl ${cor}`} aria-hidden>
+                    {emoji}
+                  </span>
+                  {rotulo}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
       {/* Próximo culto */}
       <section id="visita" className="scroll-mt-20 border-b border-linha">
-        <Container className="grid gap-6 py-10 md:grid-cols-3">
-          <div className="rounded-2xl bg-suave p-6 md:col-span-1">
+        <Container className="grid gap-3 py-6 sm:gap-6 sm:py-10 md:grid-cols-3">
+          <div className="rounded-2xl bg-suave p-5 sm:p-6 md:col-span-1">
             <p className="flex items-center gap-2 text-sm font-semibold text-apagado">
               <IconeRelogio className="h-5 w-5" /> Próximo culto
             </p>
             {proximo ? (
               <>
-                <p className="mt-2 font-titulo text-5xl tracking-wide">
+                <p className="mt-2 font-titulo text-4xl tracking-wide sm:text-5xl">
                   {proximo.quando} · {proximo.hora.replace(":", "h")}
                 </p>
                 <p className="text-apagado">{proximo.nome}</p>
@@ -80,18 +109,18 @@ export default async function Inicio() {
               <p className="mt-2 text-apagado">Horários em breve.</p>
             )}
           </div>
-          <div className="rounded-2xl border border-linha p-6">
+          <div className="rounded-2xl border border-linha p-5 sm:p-6">
             <p className="text-sm font-semibold text-apagado">Horários</p>
             <ul className="mt-2 space-y-1">
               {grade.map((g) => (
                 <li key={g.dia} className="flex justify-between gap-4">
-                  <span className="font-semibold">{g.dia}</span>
+                  <span className="font-semibold">{/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(g.dia) ? `${g.dia}-feira` : g.dia}</span>
                   <span>{g.horas.join(" e ")}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-linha p-6">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-linha p-5 sm:p-6">
             <div>
               <p className="flex items-center gap-2 text-sm font-semibold text-apagado">
                 <IconeMapa className="h-5 w-5" /> Onde estamos
@@ -120,49 +149,49 @@ export default async function Inicio() {
       </section>
 
       {/* Vida com Deus: oração, devocional e testemunhos em destaque */}
-      <section className="py-14">
+      <section className="py-10 sm:py-14">
         <Container>
           <p className="text-sm font-bold uppercase tracking-[0.25em] text-apagado">Vida com Deus</p>
-          <h2 className="mt-1 font-titulo text-5xl tracking-wide sm:text-6xl">Ore, medite e compartilhe</h2>
-          <div className="mt-8 grid gap-5 lg:grid-cols-3">
-            <Link href="/oracoes" className="group relative flex min-h-80 flex-col overflow-hidden rounded-3xl bg-zinc-950 p-7 text-white lg:row-span-2">
+          <h2 className="mt-1 font-titulo text-4xl tracking-wide sm:text-6xl">Ore, medite e compartilhe</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-3">
+            <Link href="/oracoes" className="group relative col-span-2 flex flex-col overflow-hidden rounded-3xl bg-zinc-950 p-5 text-white sm:p-7 lg:col-span-1 lg:row-span-2 lg:min-h-80">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.3),transparent_65%)]" aria-hidden />
-              <span className="relative text-5xl" aria-hidden>🕯️</span>
-              <p className="relative mt-3 font-titulo text-5xl leading-none tracking-wide">Quarto de Guerra</p>
+              <span className="relative text-4xl sm:text-5xl" aria-hidden>🕯️</span>
+              <p className="relative mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Quarto de Guerra</p>
               <p className="relative mt-3 text-white/80">Peça oração e ore pelos pedidos da igreja. Toque em “Vou orar” e depois em “Já orei”.</p>
               <ul className="relative mt-5 space-y-2">
-                {(pedidos ?? []).slice(0, 3).map((p) => (
-                  <li key={p.id} className="line-clamp-2 rounded-2xl bg-white/10 p-3 text-sm">
+                {(pedidos ?? []).slice(0, 3).map((p, i) => (
+                  <li key={p.id} className={`${i > 1 ? "hidden sm:block " : ""}line-clamp-2 rounded-2xl bg-white/10 p-3 text-sm`}>
                     “{p.texto}” <span className="text-white/60">· {p.nome_exibicao}</span>
                   </li>
                 ))}
               </ul>
-              <span className="relative mt-auto pt-6 font-semibold">
-                <span className="mr-3 rounded-full bg-amber-400 px-3 py-1 text-sm text-zinc-900">🔥 {orandoAgora} orando agora</span>
+              <span className="relative mt-auto flex flex-wrap items-center gap-3 pt-5 font-semibold">
+                <span className="rounded-full bg-amber-400 px-3 py-1 text-sm text-zinc-900">🔥 {orandoAgora} orando agora</span>
                 Entrar no quarto →
               </span>
             </Link>
-            <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="flex flex-col rounded-3xl bg-amarelo p-7 text-texto transition hover:-translate-y-1 lg:col-span-2">
-              <span className="text-5xl" aria-hidden>📖</span>
-              <p className="mt-3 font-titulo text-5xl leading-none tracking-wide">Monte seu devocional</p>
-              <p className="mt-2 max-w-xl">Escolha um tema, separe os versículos, escreva suas anotações e salve em PDF para meditar, pregar ou evangelizar alguém.</p>
+            <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="col-span-2 flex flex-col rounded-3xl bg-amarelo p-5 text-texto transition hover:-translate-y-1 sm:p-7">
+              <span className="text-4xl sm:text-5xl" aria-hidden>📖</span>
+              <p className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Monte seu devocional</p>
+              <p className="mt-2 max-w-xl text-sm sm:text-base">Escolha um tema, separe os versículos, escreva suas anotações e salve em PDF para meditar, pregar ou evangelizar alguém.</p>
               <span className="mt-4 font-semibold underline underline-offset-4">Começar agora →</span>
             </Link>
-            <Link href="/testemunhos" className="flex flex-col rounded-3xl bg-suave p-7 transition hover:-translate-y-1">
-              <span className="text-5xl" aria-hidden>🙌</span>
-              <p className="mt-3 font-titulo text-4xl leading-none tracking-wide">Testemunhos</p>
+            <Link href="/testemunhos" className="flex flex-col rounded-3xl bg-suave p-4 transition hover:-translate-y-1 sm:p-7">
+              <span className="text-3xl sm:text-5xl" aria-hidden>🙌</span>
+              <p className="mt-2 font-titulo text-3xl leading-none tracking-wide sm:mt-3 sm:text-4xl">Testemunhos</p>
               {testemunho ? (
-                <p className="mt-2 line-clamp-3 italic text-apagado">“{testemunho.titulo ?? testemunho.texto}” · {testemunho.nome_exibicao}</p>
+                <p className="mt-2 line-clamp-3 text-sm italic text-apagado sm:text-base">“{testemunho.titulo ?? testemunho.texto}” · {testemunho.nome_exibicao}</p>
               ) : (
-                <p className="mt-2 text-apagado">Conte o que Deus fez na sua vida.</p>
+                <p className="mt-2 text-sm text-apagado sm:text-base">Conte o que Deus fez na sua vida.</p>
               )}
-              <span className="mt-auto pt-4 font-semibold underline underline-offset-4">Ler e contar o meu →</span>
+              <span className="mt-auto pt-3 text-sm font-semibold underline underline-offset-4 sm:pt-4 sm:text-base">Ler e contar →</span>
             </Link>
-            <Link href="/estudar/jogos" className="flex flex-col rounded-3xl bg-azul p-7 text-white transition hover:-translate-y-1">
-              <span className="text-5xl" aria-hidden>🎮</span>
-              <p className="mt-3 font-titulo text-4xl leading-none tracking-wide">Jogos bíblicos</p>
-              <p className="mt-2 text-white/85">Quizzes, desafios e jogos para aprender se divertindo.</p>
-              <span className="mt-auto pt-4 font-semibold underline underline-offset-4">Jogar →</span>
+            <Link href="/estudar/jogos" className="flex flex-col rounded-3xl bg-azul p-4 text-white transition hover:-translate-y-1 sm:p-7">
+              <span className="text-3xl sm:text-5xl" aria-hidden>🎮</span>
+              <p className="mt-2 font-titulo text-3xl leading-none tracking-wide sm:mt-3 sm:text-4xl">Jogos bíblicos</p>
+              <p className="mt-2 text-sm text-white/85 sm:text-base">Mahjong, quizzes, blocos e a aldeia de Belém.</p>
+              <span className="mt-auto pt-3 text-sm font-semibold underline underline-offset-4 sm:pt-4 sm:text-base">Jogar →</span>
             </Link>
           </div>
         </Container>
@@ -171,7 +200,7 @@ export default async function Inicio() {
       {/* Cursos livres */}
       {!!cursosLivres?.length && (
         <Secao titulo="Cursos livres com certificado" acao={{ href: "/estudar/faculdade", rotulo: "Ver todos" }} className="bg-suave">
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5 [&>li]:w-40 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-auto">
             {cursosLivres.map((c) => (
               <li key={c.slug}>
                 <Link href={`/estudar/faculdade/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-5 transition hover:-translate-y-1">
@@ -185,19 +214,9 @@ export default async function Inicio() {
         </Secao>
       )}
 
-      {/* Atalhos */}
-      <Secao titulo="Para você">
-        <Grade colunas={4}>
-          <Cartao href="/assistir" rotulo="Assistir" titulo="Mensagens e cultos" texto="Assista de onde estiver." />
-          <Cartao href="/estudar/faculdade" rotulo="Estudar" titulo="Faculdade IEQ Tulipas" texto="Cursos, trilhas e turmas." />
-          <Cartao href="/igreja/grupos" rotulo="Pertencer" titulo="Grupos e ministérios" texto="Encontre o seu lugar." />
-          <Cartao href="/oracoes" rotulo="Cuidar" titulo="Pedido de oração" texto="A gente ora com você." />
-        </Grade>
-      </Secao>
-
       {/* Agenda */}
       <Secao titulo="Agenda" acao={{ href: "/agenda", rotulo: "Ver tudo" }} className="bg-suave">
-        <Grade colunas={4}>
+        <Grade colunas={4} rolar>
           {eventos.map((e) => (
             <Cartao key={e.id} href={`/agenda/${e.slug}`} rotulo={`${dataCurta(e.inicio)} · ${hora(e.inicio)}`} titulo={e.titulo} texto={e.local} />
           ))}
@@ -206,7 +225,7 @@ export default async function Inicio() {
 
       {/* Mensagens */}
       <Secao titulo="Últimas mensagens" acao={{ href: "/assistir", rotulo: "Todas" }}>
-        <Grade>
+        <Grade rolar>
           {(pregacoes ?? []).map((p) => (
             <Cartao key={p.slug} href={`/assistir/${p.slug}`} rotulo={dataSimples(p.data)} titulo={p.titulo} texto={[p.pregador, p.passagem_principal].filter(Boolean).join(" · ")} />
           ))}
@@ -215,9 +234,9 @@ export default async function Inicio() {
 
       {destaque && (
         <Secao>
-          <Link href={`/estudar/faculdade/${destaque.slug}`} className="block overflow-hidden rounded-3xl bg-texto p-8 text-fundo sm:p-12">
+          <Link href={`/estudar/faculdade/${destaque.slug}`} className="block overflow-hidden rounded-3xl bg-texto p-6 text-fundo sm:p-12">
             <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Curso para a comunidade</p>
-            <p className="mt-2 font-titulo text-5xl tracking-wide">{destaque.titulo}</p>
+            <p className="mt-2 font-titulo text-4xl tracking-wide sm:text-5xl">{destaque.titulo}</p>
             <p className="mt-2 text-zinc-300">{destaque.subtitulo}</p>
             <span className="mt-6 inline-block font-semibold underline underline-offset-4">Saiba mais →</span>
           </Link>

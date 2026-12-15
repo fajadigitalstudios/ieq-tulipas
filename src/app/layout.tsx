@@ -8,6 +8,7 @@ import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player";
 import { ForaDoKids } from "@/components/fora-do-kids";
 import { siteUrl } from "@/lib/dados";
+import { Tradutor } from "@/components/tradutor";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const bebas = Bebas_Neue({ variable: "--font-bebas", weight: "400", subsets: ["latin"] });
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Rodape />
           </ForaDoKids>
           <NavInferior />
+          <Tradutor />
         </PlayerProvider>
       </body>
     </html>
