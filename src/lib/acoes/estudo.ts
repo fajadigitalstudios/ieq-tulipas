@@ -87,3 +87,13 @@ export async function marcarDia(formData: FormData) {
   if (error) await supabase.from("plano_progresso").delete().eq("plano_id", planoId).eq("user_id", uid).eq("dia", dia);
   revalidatePath(`/estudar/planos/${slug}`);
 }
+
+export async function emitirCertificado(formData: FormData) {
+  const cursoId = texto(formData, "curso_id", 64);
+  const slug = texto(formData, "slug", 120);
+  const { supabase } = await logado(`/estudar/faculdade/${slug}/prova`);
+  const { data, error } = await supabase.rpc("emitir_certificado", { p_curso: cursoId });
+  if (error || !data) redirect(`/estudar/faculdade/${slug}/prova?erro=${encodeURIComponent(error?.message ?? "Não foi possível emitir")}`);
+  revalidatePath(`/estudar/faculdade/${slug}`);
+  redirect(`/certificado/${data}`);
+}

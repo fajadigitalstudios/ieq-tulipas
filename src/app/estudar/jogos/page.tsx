@@ -12,7 +12,7 @@ export default async function Jogos() {
   const [usuario, { data: ranking }, { data: quiz }] = await Promise.all([
     usuarioAtual(),
     supabase.rpc("ranking", { p_jogo: "memoria_biblica", p_limite: 10 }),
-    supabase.from("quizzes").select("id, titulo").order("semana", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("quizzes").select("id, titulo").is("curso_id", null).order("semana", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   return (

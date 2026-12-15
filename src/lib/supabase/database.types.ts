@@ -183,6 +183,45 @@ export type Database = {
         }
         Relationships: []
       }
+      certificados: {
+        Row: {
+          codigo: string
+          curso_id: string
+          emitido_em: string
+          id: string
+          nome: string
+          nota: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string
+          curso_id: string
+          emitido_em?: string
+          id?: string
+          nome: string
+          nota: number
+          user_id: string
+        }
+        Update: {
+          codigo?: string
+          curso_id?: string
+          emitido_em?: string
+          id?: string
+          nome?: string
+          nota?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificados_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes: {
         Row: {
           atualizado_em: string
@@ -222,11 +261,15 @@ export type Database = {
           descricao: string | null
           destaque_home: boolean
           emite_comprovante: boolean
+          fonte_nome: string | null
+          fonte_url: string | null
           formato: string
           id: string
           instrutor_nome: string | null
           materiais: NonNullable<Json>
+          nota_minima: number
           ordem: number
+          playlist_url: string | null
           pre_requisito_ids: string[]
           pre_requisitos: string | null
           publicar_em: string | null
@@ -247,11 +290,15 @@ export type Database = {
           descricao?: string | null
           destaque_home?: boolean
           emite_comprovante?: boolean
+          fonte_nome?: string | null
+          fonte_url?: string | null
           formato?: string
           id?: string
           instrutor_nome?: string | null
           materiais?: NonNullable<Json>
+          nota_minima?: number
           ordem?: number
+          playlist_url?: string | null
           pre_requisito_ids?: string[]
           pre_requisitos?: string | null
           publicar_em?: string | null
@@ -271,11 +318,15 @@ export type Database = {
           descricao?: string | null
           destaque_home?: boolean
           emite_comprovante?: boolean
+          fonte_nome?: string | null
+          fonte_url?: string | null
           formato?: string
           id?: string
           instrutor_nome?: string | null
           materiais?: NonNullable<Json>
+          nota_minima?: number
           ordem?: number
+          playlist_url?: string | null
           pre_requisito_ids?: string[]
           pre_requisitos?: string | null
           publicar_em?: string | null
@@ -1762,6 +1813,7 @@ export type Database = {
       quizzes: {
         Row: {
           aula_id: string | null
+          curso_id: string | null
           demo: boolean
           descricao: string | null
           id: string
@@ -1773,6 +1825,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aula_id?: string | null
+          curso_id?: string | null
           demo?: boolean
           descricao?: string | null
           id?: string
@@ -1783,6 +1836,7 @@ export type Database = {
         }
         Update: {
           aula_id?: string | null
+          curso_id?: string | null
           demo?: boolean
           descricao?: string | null
           id?: string
@@ -1797,6 +1851,13 @@ export type Database = {
             columns: ["aula_id"]
             isOneToOne: false
             referencedRelation: "aulas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quizzes_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
             referencedColumns: ["id"]
           },
           {
@@ -2042,8 +2103,8 @@ export type Database = {
           criado_em: string
           email: string
           id: string
-          nome: string
           lidera: Json
+          nome: string
           papeis: Database["public"]["Enums"]["papel"][]
         }[]
       }
@@ -2073,6 +2134,10 @@ export type Database = {
           referencia: string
         }[]
       }
+      definir_lider: {
+        Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
+        Returns: undefined
+      }
       definir_papel: {
         Args: {
           p_alvo: string
@@ -2083,13 +2148,10 @@ export type Database = {
       }
       e_equipe: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
-      definir_lider: {
-        Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
-        Returns: undefined
-      }
       e_lider: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
       e_membro_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      emitir_certificado: { Args: { p_curso: string }; Returns: string }
       entrar_na_sala: {
         Args: { p_apelido: string; p_codigo: string }
         Returns: string
@@ -2184,9 +2246,25 @@ export type Database = {
         Args: { p_opcao: number; p_sala: string }
         Returns: boolean
       }
+      salvar_posicao: {
+        Args: { p_aula: string; p_seg: number }
+        Returns: undefined
+      }
       tem_papel: {
         Args: { p: Database["public"]["Enums"]["papel"] }
         Returns: boolean
+      }
+      verificar_certificado: {
+        Args: { p_codigo: string }
+        Returns: {
+          carga_horaria_min: number
+          codigo: string
+          curso: string
+          emitido_em: string
+          fonte_nome: string
+          nome: string
+          nota: number
+        }[]
       }
       visivel: {
         Args: {
@@ -2198,7 +2276,13 @@ export type Database = {
     }
     Enums: {
       nivel_historia: "local" | "regional" | "estadual" | "nacional" | "mundial"
-      papel: "admin" | "editor" | "moderador" | "instrutor" | "lider" | "secretaria"
+      papel:
+        | "admin"
+        | "editor"
+        | "moderador"
+        | "instrutor"
+        | "lider"
+        | "secretaria"
       status_inscricao: "confirmada" | "espera" | "cancelada"
       status_moderacao:
         | "pendente"
@@ -2336,7 +2420,14 @@ export const Constants = {
   public: {
     Enums: {
       nivel_historia: ["local", "regional", "estadual", "nacional", "mundial"],
-      papel: ["admin", "editor", "moderador", "instrutor", "lider", "secretaria"],
+      papel: [
+        "admin",
+        "editor",
+        "moderador",
+        "instrutor",
+        "lider",
+        "secretaria",
+      ],
       status_inscricao: ["confirmada", "espera", "cancelada"],
       status_moderacao: [
         "pendente",

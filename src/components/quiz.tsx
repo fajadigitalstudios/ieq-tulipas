@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 
 type Pergunta = { id: string; enunciado: string; opcoes: string[] };
 type Resultado = { pergunta_id: string; acertou: boolean; correta: number; explicacao: string | null; referencia: string | null };
 
-export function Quiz({ quizId, perguntas }: { quizId: string; perguntas: Pergunta[] }) {
+export function Quiz({ quizId, perguntas, depois, minimo }: { quizId: string; perguntas: Pergunta[]; depois?: ReactNode; minimo?: number }) {
   const [respostas, setRespostas] = useState<Record<string, number>>({});
   const [resultado, setResultado] = useState<Record<string, Resultado> | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -29,6 +29,10 @@ export function Quiz({ quizId, perguntas }: { quizId: string; perguntas: Pergunt
         <p role="status" className="rounded-2xl bg-texto p-6 text-center font-titulo text-4xl tracking-wide text-fundo">
           {acertos} de {perguntas.length} acertos
         </p>
+      )}
+      {resultado && depois && (minimo === undefined || (acertos / perguntas.length) * 100 >= minimo) && depois}
+      {resultado && minimo !== undefined && (acertos / perguntas.length) * 100 < minimo && (
+        <p className="rounded-2xl bg-suave p-4 text-center">Faltou pouco! Você precisa de {minimo}% de acertos. Reveja as aulas e tente de novo.</p>
       )}
       {perguntas.map((p, i) => {
         const r = resultado?.[p.id];

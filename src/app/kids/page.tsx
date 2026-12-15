@@ -5,6 +5,7 @@ import { igreja } from "@/config/igreja";
 import { SaidaKids } from "@/components/saida-kids";
 import Link from "next/link";
 import { JOGOS_KIDS } from "@/components/kids/catalogo";
+import { MUSICAS } from "@/components/kids/musicas";
 
 export const metadata: Metadata = { title: "Área Kids" };
 
@@ -38,7 +39,14 @@ export default async function Kids() {
             </li>
           ))}
         </ul>
-        <Link href="/kids/jogos" className="mt-8 flex items-center justify-between gap-4 rounded-3xl bg-amarelo p-6 text-texto shadow-lg transition active:scale-95">
+        <Link href="/kids/musicas" className="mt-8 flex items-center justify-between gap-4 rounded-3xl bg-red-500 p-6 text-white shadow-lg transition active:scale-95">
+          <span>
+            <span className="block font-titulo text-5xl leading-none tracking-wide">Músicas 📺</span>
+            <span className="mt-1 block text-lg font-semibold">{MUSICAS.length} músicas para cantar e dançar</span>
+          </span>
+          <span className="text-6xl" aria-hidden="true">🎵💃🙌</span>
+        </Link>
+        <Link href="/kids/jogos" className="mt-4 flex items-center justify-between gap-4 rounded-3xl bg-amarelo p-6 text-texto shadow-lg transition active:scale-95">
           <span>
             <span className="block font-titulo text-5xl leading-none tracking-wide">Jogos 🎮</span>
             <span className="mt-1 block text-lg font-semibold">{JOGOS_KIDS.length} joguinhos da Bíblia para brincar</span>

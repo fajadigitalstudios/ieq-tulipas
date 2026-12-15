@@ -7,6 +7,7 @@ import { inscrever } from "@/lib/acoes/participacao";
 import { AvisoDemo, Botao, Container, Selo, TopoPagina, botaoForm } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
+import { CreditoCanal } from "@/components/credito-canal";
 import { dataLonga, duracao, hora } from "@/lib/tempo";
 
 export async function generateMetadata({ params }: PageProps<"/estudar/faculdade/[curso]">) {
@@ -23,13 +24,19 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
   if (!c) notFound();
 
   const usuario = await usuarioAtual();
-  const [{ data: modulos }, { data: turmas }, matricula, progresso] = await Promise.all([
+  const [{ data: modulos }, { data: turmas }, matricula, progresso, { data: prova }, certificado] = await Promise.all([
     supabase.from("modulos").select("id, titulo, ordem, aulas(id, slug, titulo, duracao_seg, aberta, ordem)").eq("curso_id", c.id).order("ordem"),
     supabase.from("turmas").select("*").eq("curso_id", c.id).order("inicio"),
     usuario ? supabase.from("matriculas").select("curso_id").eq("curso_id", c.id).eq("user_id", usuario.id).maybeSingle().then((r) => r.data) : null,
-    usuario ? supabase.from("progresso_aulas").select("aula_id").eq("curso_id", c.id).eq("user_id", usuario.id).eq("concluida", true).then((r) => r.data ?? []) : [],
+    usuario ? supabase.from("progresso_aulas").select("aula_id, concluida, atualizado_em").eq("curso_id", c.id).eq("user_id", usuario.id).order("atualizado_em", { ascending: false }).then((r) => r.data ?? []) : [],
+    supabase.from("quizzes").select("id").eq("curso_id", c.id).maybeSingle(),
+    usuario ? supabase.from("certificados").select("codigo").eq("curso_id", c.id).eq("user_id", usuario.id).maybeSingle().then((r) => r.data) : null,
   ]);
-  const feitas = new Set(progresso.map((p) => p.aula_id));
+  const feitas = new Set(progresso.filter((p) => p.concluida).map((p) => p.aula_id));
+  const todas = (modulos ?? []).flatMap((m) => [...m.aulas].sort((a, b) => a.ordem - b.ordem));
+  // Continuar: a última aula aberta que ainda não foi concluída; senão, a primeira pendente
+  const ultima = progresso.find((p) => !p.concluida)?.aula_id;
+  const continuar = todas.find((a) => a.id === ultima) ?? todas.find((a) => !feitas.has(a.id));
   const total = (modulos ?? []).reduce((n, m) => n + m.aulas.length, 0);
   const voltar = `/estudar/faculdade/${c.slug}`;
 
@@ -44,6 +51,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
         <div>
           <Markdown texto={c.descricao} />
+          <CreditoCanal canal={c.fonte_nome} canalUrl={c.fonte_url} />
           {c.pre_requisitos && <p className="mt-4 text-sm text-apagado">Pré-requisitos: {c.pre_requisitos}</p>}
 
           <h2 className="mt-8 font-titulo text-3xl tracking-wide">Conteúdo</h2>
@@ -93,6 +101,22 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-linha">
                   <div className="h-full bg-texto" style={{ width: `${total ? (feitas.size / total) * 100 : 0}%` }} />
                 </div>
+                {continuar && (
+                  <Botao href={`${voltar}/${continuar.slug}`} className="mt-4 w-full">
+                    {feitas.size || progresso.length ? "▶ Continuar de onde parei" : "▶ Começar a primeira aula"}
+                  </Botao>
+                )}
+                {prova && (
+                  <div className="mt-4 border-t border-linha pt-4">
+                    {certificado ? (
+                      <Botao href={`/certificado/${certificado.codigo}`} className="w-full">🎓 Ver meu certificado</Botao>
+                    ) : feitas.size >= total ? (
+                      <Botao href={`${voltar}/prova`} className="w-full">📝 Fazer a prova final</Botao>
+                    ) : (
+                      <p className="text-sm text-apagado">📝 A prova final e o certificado são liberados quando você concluir todas as aulas.</p>
+                    )}
+                  </div>
+                )}
               </>
             ) : c.formato === "sob_demanda" ? (
               usuario ? (
