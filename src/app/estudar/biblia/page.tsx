@@ -36,7 +36,7 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
 
   return (
     <>
-      <TopoPagina titulo="Bíblia" resumo={`Leia a Bíblia completa na versão ${VERSAO_LIVRE.nome}. Outras versões entram conforme as licenças forem liberadas.`} voltar={{ href: "/estudar", rotulo: "Estudar" }}>
+      <TopoPagina titulo="Bíblia" resumo="Leia a Bíblia completa na NVI ou na Bíblia Livre. Troque a versão no topo de cada capítulo." voltar={{ href: "/estudar", rotulo: "Estudar" }}>
         <form action="/estudar/biblia/ir" className="mt-6 flex max-w-xl flex-wrap gap-2">
           <label className="sr-only" htmlFor="ref">Ir para</label>
           <input id="ref" name="ref" placeholder="Ex.: João 3:16, Salmos 23, Gn 1" className={`${campo} min-w-0 flex-1`} />
