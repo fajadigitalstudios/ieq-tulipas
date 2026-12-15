@@ -80,3 +80,11 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Bíblia: versículos favoritos e selecionado (CSS Custom Highlight API) */
+::highlight(versiculo-favorito) {
+  background-color: #fef3c7;
+}
+::highlight(versiculo-selecionado) {
+  background-color: #bfdbfe;
+}

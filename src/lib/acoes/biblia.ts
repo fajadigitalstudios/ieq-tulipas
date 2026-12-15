@@ -1,0 +1,61 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { criarClienteServidor } from "@/lib/supabase/server";
+
+/** Referência no padrão USFM: "JHN.3.16". */
+const REF = /^[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}$/;
+
+export type EstadoVersiculo = { ok: true; favorito: boolean; nota: string | null } | { ok: false; erro: string };
+
+async function usuario() {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getClaims();
+  return { supabase, id: data?.claims?.sub ?? null };
+}
+
+/** Marca ou desmarca um versículo como favorito (vale para todas as versões). */
+export async function alternarFavorito(referencia: string, versao: string): Promise<EstadoVersiculo> {
+  if (!REF.test(referencia)) return { ok: false, erro: "Versículo inválido." };
+  const { supabase, id } = await usuario();
+  if (!id) return { ok: false, erro: "Entre na sua conta para salvar favoritos." };
+
+  const { data: existentes } = await supabase.from("biblia_favoritos").select("id").eq("referencia", referencia);
+  if (existentes?.length) {
+    const { error } = await supabase.from("biblia_favoritos").delete().eq("referencia", referencia);
+    if (error) return { ok: false, erro: "Não foi possível remover agora." };
+    revalidatePath("/estudar/biblia/favoritos");
+    return { ok: true, favorito: false, nota: null };
+  }
+  const { error } = await supabase.from("biblia_favoritos").insert({ referencia, versao: versao.slice(0, 12) });
+  if (error) return { ok: false, erro: "Não foi possível salvar agora." };
+  revalidatePath("/estudar/biblia/favoritos");
+  return { ok: true, favorito: true, nota: null };
+}
+
+/** Salva a anotação de um versículo (e marca como favorito). Nota vazia apaga a anotação. */
+export async function salvarNota(referencia: string, versao: string, nota: string): Promise<EstadoVersiculo> {
+  if (!REF.test(referencia)) return { ok: false, erro: "Versículo inválido." };
+  const { supabase, id } = await usuario();
+  if (!id) return { ok: false, erro: "Entre na sua conta para anotar." };
+  const texto = nota.trim().slice(0, 2000) || null;
+
+  const { data: existentes } = await supabase.from("biblia_favoritos").select("id").eq("referencia", referencia).order("criado_em");
+  const atual = existentes?.[0];
+  const { error } = atual
+    ? await supabase.from("biblia_favoritos").update({ nota: texto }).eq("id", atual.id)
+    : await supabase.from("biblia_favoritos").insert({ referencia, versao: versao.slice(0, 12), nota: texto });
+  if (error) return { ok: false, erro: "Não foi possível salvar a anotação agora." };
+  revalidatePath("/estudar/biblia/favoritos");
+  return { ok: true, favorito: true, nota: texto };
+}
+
+/** Remove um favorito pela página "Meus favoritos". */
+export async function removerFavorito(formData: FormData) {
+  const referencia = String(formData.get("referencia") ?? "");
+  if (!REF.test(referencia)) return;
+  const { supabase, id } = await usuario();
+  if (!id) return;
+  await supabase.from("biblia_favoritos").delete().eq("referencia", referencia);
+  revalidatePath("/estudar/biblia/favoritos");
+}

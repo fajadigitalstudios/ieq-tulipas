@@ -42,6 +42,7 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
           <input id="ref" name="ref" placeholder="Ex.: João 3:16, Salmos 23, Gn 1" className={`${campo} min-w-0 flex-1`} />
           <button className="min-h-12 rounded-full bg-texto px-6 font-semibold text-fundo hover:bg-zinc-800">Abrir</button>
         </form>
+        <Link href="/estudar/biblia/favoritos" className="mt-4 inline-block font-semibold underline">★ Meus favoritos e anotações</Link>
         {typeof nao === "string" && (
           <p className="mt-3 text-sm font-semibold text-red-700">Não encontrei “{nao}”. Tente o nome do livro e o capítulo, ex.: Romanos 8.</p>
         )}

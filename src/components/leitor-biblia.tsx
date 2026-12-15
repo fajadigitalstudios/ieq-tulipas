@@ -1,0 +1,207 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { alternarFavorito, salvarNota } from "@/lib/acoes/biblia";
+
+type Marcado = Record<number, { nota: string | null }>;
+
+type Props = {
+  children: ReactNode;
+  usfm: string;
+  livroNome: string;
+  capitulo: number;
+  versao: string;
+  logado: boolean;
+  iniciais: Marcado;
+  caminho: string;
+};
+
+/** Faixa de texto de um versículo: Bíblia Livre usa <p data-v>, a NVI usa marcadores <span class="yv-v" v="N">. */
+function faixaDoVersiculo(raiz: HTMLElement, n: number): Range | null {
+  const range = document.createRange();
+  const p = raiz.querySelector(`[data-v="${n}"]`);
+  if (p) {
+    range.selectNodeContents(p);
+    return range;
+  }
+  const marcadores = [...raiz.querySelectorAll<HTMLElement>(".yv-v[v]")];
+  const i = marcadores.findIndex((m) => Number(m.getAttribute("v")) === n);
+  if (i < 0) return null;
+  range.setStartAfter(marcadores[i]);
+  const prox = marcadores.slice(i + 1).find((m) => Number(m.getAttribute("v")) > n);
+  if (prox) range.setEndBefore(prox);
+  else range.setEnd(raiz, raiz.childNodes.length);
+  return range;
+}
+
+function versiculoNoClique(raiz: HTMLElement, alvo: Node): number | null {
+  const el = alvo instanceof Element ? alvo : alvo.parentElement;
+  const p = el?.closest<HTMLElement>("[data-v]");
+  if (p && raiz.contains(p)) return Number(p.dataset.v);
+  let achado: number | null = null;
+  for (const m of raiz.querySelectorAll<HTMLElement>(".yv-v[v]")) {
+    if (m === alvo || m.compareDocumentPosition(alvo) & Node.DOCUMENT_POSITION_FOLLOWING) achado = Number(m.getAttribute("v"));
+    else break;
+  }
+  return achado;
+}
+
+function pintar(nome: string, faixas: (Range | null)[]) {
+  if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
+  const validas = faixas.filter((f): f is Range => Boolean(f));
+  if (validas.length) CSS.highlights.set(nome, new Highlight(...validas));
+  else CSS.highlights.delete(nome);
+}
+
+export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, logado, iniciais, caminho }: Props) {
+  const raiz = useRef<HTMLDivElement>(null);
+  const [marcados, setMarcados] = useState<Marcado>(iniciais);
+  const [sel, setSel] = useState<number | null>(null);
+  const [editando, setEditando] = useState(false);
+  const [rascunho, setRascunho] = useState("");
+  const [aviso, setAviso] = useState<string | null>(null);
+  const [pendente, iniciar] = useTransition();
+
+  // Destaques: favoritos em amarelo, selecionado em azul.
+  useEffect(() => {
+    const r = raiz.current;
+    if (!r) return;
+    pintar("versiculo-favorito", Object.keys(marcados).map((n) => faixaDoVersiculo(r, Number(n))));
+    pintar("versiculo-selecionado", sel ? [faixaDoVersiculo(r, sel)] : []);
+  }, [marcados, sel]);
+
+  useEffect(() => () => pintar("versiculo-favorito", []), []);
+
+  // Link com #v16 abre o versículo já selecionado.
+  useEffect(() => {
+    const m = location.hash.match(/^#v(\d+)$/);
+    const r = raiz.current;
+    if (!m || !r) return;
+    const n = Number(m[1]);
+    const faixa = faixaDoVersiculo(r, n);
+    if (!faixa) return;
+    setSel(n);
+    const alvo = r.querySelector(`[data-v="${n}"]`) ?? r.querySelector(`.yv-v[v="${n}"]`)?.parentElement;
+    alvo?.scrollIntoView({ block: "center" });
+  }, []);
+
+  const aoClicar = useCallback((e: React.MouseEvent) => {
+    const r = raiz.current;
+    if (!r || window.getSelection()?.toString()) return;
+    const n = versiculoNoClique(r, e.target as Node);
+    if (!n) return;
+    e.preventDefault();
+    setAviso(null);
+    setEditando(false);
+    setSel((atual) => (atual === n ? null : n));
+  }, []);
+
+  const ref = sel ? `${usfm}.${capitulo}.${sel}` : "";
+  const marcado = sel ? marcados[sel] : undefined;
+
+  function favoritar() {
+    if (!sel) return;
+    const n = sel;
+    iniciar(async () => {
+      const r = await alternarFavorito(`${usfm}.${capitulo}.${n}`, versao);
+      if (!r.ok) return setAviso(r.erro);
+      setMarcados((m) => {
+        const novo = { ...m };
+        if (r.favorito) novo[n] = { nota: r.nota };
+        else delete novo[n];
+        return novo;
+      });
+      setAviso(r.favorito ? "Salvo nos seus favoritos." : "Removido dos favoritos.");
+    });
+  }
+
+  function guardarNota() {
+    if (!sel) return;
+    const n = sel;
+    iniciar(async () => {
+      const r = await salvarNota(`${usfm}.${capitulo}.${n}`, versao, rascunho);
+      if (!r.ok) return setAviso(r.erro);
+      setMarcados((m) => ({ ...m, [n]: { nota: r.nota } }));
+      setEditando(false);
+      setAviso(r.nota ? "Anotação salva." : "Anotação apagada.");
+    });
+  }
+
+  async function copiarLink() {
+    if (!sel) return;
+    const url = `${location.origin}${caminho}#v${sel}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setAviso("Link copiado.");
+    } catch {
+      setAviso(url);
+    }
+  }
+
+  const botao = "min-h-11 rounded-full border-2 border-texto px-4 text-sm font-semibold hover:bg-suave disabled:opacity-50";
+
+  return (
+    <>
+      <div ref={raiz} onClick={aoClicar} className="cursor-pointer">
+        {children}
+      </div>
+      <p className="mt-6 text-sm text-apagado">Toque num versículo para favoritar, anotar ou compartilhar.</p>
+
+      {sel && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 shadow-2xl backdrop-blur" role="dialog" aria-label={`${livroNome} ${capitulo}:${sel}`}>
+          <div className="mx-auto max-w-3xl px-4 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <strong>
+                {livroNome} {capitulo}:{sel} <span className="text-sm font-normal text-apagado">({versao})</span>
+              </strong>
+              <button type="button" onClick={() => setSel(null)} className="h-10 w-10 rounded-full text-xl hover:bg-suave" aria-label="Fechar">×</button>
+            </div>
+
+            {marcado?.nota && !editando && <p className="mt-2 whitespace-pre-wrap rounded-xl bg-suave p-3 text-sm">{marcado.nota}</p>}
+
+            {editando ? (
+              <div className="mt-2">
+                <textarea
+                  value={rascunho}
+                  onChange={(e) => setRascunho(e.target.value)}
+                  maxLength={2000}
+                  rows={3}
+                  autoFocus
+                  placeholder="O que Deus falou com você neste versículo?"
+                  className="w-full rounded-xl border-2 border-linha bg-fundo p-3 text-base focus:border-texto focus:outline-none"
+                />
+                <div className="mt-2 flex gap-2">
+                  <button type="button" onClick={guardarNota} disabled={pendente} className="min-h-11 rounded-full bg-texto px-5 text-sm font-semibold text-fundo disabled:opacity-50">
+                    {pendente ? "Salvando..." : "Salvar anotação"}
+                  </button>
+                  <button type="button" onClick={() => setEditando(false)} className={botao}>Cancelar</button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {logado ? (
+                  <>
+                    <button type="button" onClick={favoritar} disabled={pendente} className={botao} aria-pressed={Boolean(marcado)}>
+                      {marcado ? "★ Favorito" : "☆ Favoritar"}
+                    </button>
+                    <button type="button" onClick={() => { setRascunho(marcado?.nota ?? ""); setEditando(true); setAviso(null); }} className={botao}>
+                      ✎ {marcado?.nota ? "Editar anotação" : "Anotar"}
+                    </button>
+                  </>
+                ) : (
+                  <Link href={`/entrar?voltar=${encodeURIComponent(`${caminho}#v${sel}`)}`} className={`${botao} inline-flex items-center`}>
+                    Entre para favoritar e anotar
+                  </Link>
+                )}
+                <button type="button" onClick={copiarLink} className={botao}>🔗 Copiar link</button>
+              </div>
+            )}
+            {aviso && <p className="mt-2 break-all text-sm text-apagado" role="status">{aviso}</p>}
+            <span className="sr-only">{ref}</span>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
+import { LeitorBiblia } from "@/components/leitor-biblia";
+import { criarClienteServidor } from "@/lib/supabase/server";
 import {
   lerCapitulo,
   lerCapituloYouVersion,
@@ -37,6 +39,18 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
   const versiculos = !yv || falhou ? await lerCapitulo(livro, capitulo) : null;
   const siglaMostrada = falhou ? VERSAO_LIVRE.sigla : sigla;
 
+  const supabase = await criarClienteServidor();
+  const { data: claims } = await supabase.auth.getClaims();
+  const logado = Boolean(claims?.claims?.sub);
+  const marcados: Record<number, { nota: string | null }> = {};
+  if (logado) {
+    const { data: favs } = await supabase.from("biblia_favoritos").select("referencia, nota").like("referencia", `${livro.usfm}.${capitulo}.%`);
+    for (const f of favs ?? []) {
+      const n = Number(f.referencia.split(".")[2]);
+      if (n) marcados[n] = { nota: marcados[n]?.nota ?? f.nota };
+    }
+  }
+
   const { anterior, proximo } = vizinhos(livro, capitulo);
   const q = siglaMostrada === disponiveis[0].sigla ? "" : `?v=${siglaMostrada}`;
   const link = (x: { livro: { slug: string }; capitulo: number }) => `/estudar/biblia/${x.livro.slug}/${x.capitulo}${q}`;
@@ -53,7 +67,7 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
   );
 
   return (
-    <Container className="max-w-3xl py-10">
+    <Container className="max-w-3xl pb-48 pt-10">
       {externo && (
         <>
           <link rel="stylesheet" href="https://cdn.youversion.com/platform/1/bible.css" precedence="default" />
@@ -90,18 +104,28 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
 
       <div className="mt-6">{navegacao}</div>
 
+      <LeitorBiblia
+        usfm={livro.usfm}
+        livroNome={livro.nome}
+        capitulo={capitulo}
+        versao={siglaMostrada}
+        logado={logado}
+        iniciais={marcados}
+        caminho={`/estudar/biblia/${livro.slug}/${capitulo}${q}`}
+      >
       {externo ? (
         <article data-yv-sdk="" data-slot="yv-bible-renderer" className="mt-8" dangerouslySetInnerHTML={{ __html: externo.html }} />
       ) : (
         <div className="mt-8 space-y-1 text-lg leading-relaxed">
           {versiculos?.map(([n, texto]) => (
-            <p key={n} id={`v${n}`} className="scroll-mt-24 rounded-lg px-2 py-1 target:bg-amber-100">
+            <p key={n} id={`v${n}`} data-v={n} className="scroll-mt-24 rounded-lg px-2 py-1">
               <a href={`#v${n}`} className="mr-2 align-super text-xs font-bold text-apagado no-underline hover:text-texto">{n}</a>
               {texto}
             </p>
           ))}
         </div>
       )}
+      </LeitorBiblia>
 
       <div className="mt-10">{navegacao}</div>
       <p className="mt-10 border-t border-linha pt-4 text-xs text-apagado">
