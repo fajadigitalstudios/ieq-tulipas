@@ -88,3 +88,21 @@ body {
 ::highlight(versiculo-selecionado) {
   background-color: #bfdbfe;
 }
+
+/* Área Kids: animações dos jogos */
+@keyframes kids-pular {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-18px) scale(1.1); }
+}
+@keyframes kids-tremer {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+@keyframes kids-aparecer {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.kids-pular { animation: kids-pular 0.9s ease-in-out infinite; }
+.kids-tremer { animation: kids-tremer 0.3s ease-in-out 2; }
+.kids-aparecer { animation: kids-aparecer 0.35s ease-out both; }

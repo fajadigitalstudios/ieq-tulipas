@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { JOGOS_KIDS } from "@/components/kids/catalogo";
+import { JogoKids } from "@/components/kids/jogos";
+
+export function generateStaticParams() {
+  return JOGOS_KIDS.map((j) => ({ slug: j.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/kids/jogos/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const jogo = JOGOS_KIDS.find((j) => j.slug === slug);
+  return { title: jogo ? `${jogo.titulo} · Área Kids` : "Área Kids" };
+}
+
+export default async function PaginaJogoKids({ params }: PageProps<"/kids/jogos/[slug]">) {
+  const { slug } = await params;
+  if (!JOGOS_KIDS.some((j) => j.slug === slug)) notFound();
+  return (
+    <div className="min-h-dvh bg-gradient-to-b from-azul to-roxo pb-12 text-white">
+      <JogoKids slug={slug} />
+    </div>
+  );
+}

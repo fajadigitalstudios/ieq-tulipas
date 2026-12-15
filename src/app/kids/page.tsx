@@ -3,7 +3,8 @@ import Image from "next/image";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { igreja } from "@/config/igreja";
 import { SaidaKids } from "@/components/saida-kids";
-import { JogoMemoria } from "@/components/jogo-memoria";
+import Link from "next/link";
+import { JOGOS_KIDS } from "@/components/kids/catalogo";
 
 export const metadata: Metadata = { title: "Área Kids" };
 
@@ -37,10 +38,13 @@ export default async function Kids() {
             </li>
           ))}
         </ul>
-        <section className="mt-10 rounded-3xl bg-white p-5 text-texto">
-          <h2 className="mb-3 font-titulo text-4xl tracking-wide">Jogo da memória</h2>
-          <JogoMemoria logado={false} infantil />
-        </section>
+        <Link href="/kids/jogos" className="mt-8 flex items-center justify-between gap-4 rounded-3xl bg-amarelo p-6 text-texto shadow-lg transition active:scale-95">
+          <span>
+            <span className="block font-titulo text-5xl leading-none tracking-wide">Jogos 🎮</span>
+            <span className="mt-1 block text-lg font-semibold">{JOGOS_KIDS.length} joguinhos da Bíblia para brincar</span>
+          </span>
+          <span className="text-6xl" aria-hidden="true">{JOGOS_KIDS.slice(0, 3).map((j) => j.emoji).join("")}</span>
+        </Link>
       </div>
     </div>
   );
