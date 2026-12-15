@@ -93,7 +93,7 @@ export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Liv
       fetch(`${base}/bibles/${versao.id}`, { headers, cache: "no-store" }),
     ]);
     if (!rp.ok || !rv.ok) {
-      ultimoErroYouVersion = `passagem ${rp.status} ${(await rp.clone().text()).slice(0, 160)} | versao ${rv.status} ${(await rv.clone().text()).slice(0, 160)}`;
+      ultimoErroYouVersion = `tamanho ${chave.length} espacos ${/\s/.test(process.env.YVP_APP_KEY ?? "")} | passagem ${rp.status} ${(await rp.clone().text()).slice(0, 160)} | versao ${rv.status} ${(await rv.clone().text()).slice(0, 160)}`;
       console.error("[youversion]", livro.usfm, capitulo, "passagem", rp.status, (await rp.text()).slice(0, 200), "versao", rv.status, (await rv.text()).slice(0, 200));
       return null;
     }
