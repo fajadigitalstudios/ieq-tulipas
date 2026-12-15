@@ -5,6 +5,7 @@ import { CaixaAuth } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
+import { BotaoGoogle } from "@/components/botao-google";
 
 export const metadata: Metadata = { title: "Criar conta" };
 
@@ -28,6 +29,13 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
   return (
     <CaixaAuth titulo="Criar conta">
       {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+      <BotaoGoogle />
+      <p className="mt-2 text-center text-sm text-apagado">Mais rápido: cria a conta com um clique, sem senha.</p>
+
+      <div className="my-6 flex items-center gap-3 text-sm text-apagado">
+        <span className="h-px flex-1 bg-linha" /> ou com e-mail <span className="h-px flex-1 bg-linha" />
+      </div>
+
       <form action={cadastrar} className="space-y-3">
         <label className="block text-sm font-semibold">
           Nome
