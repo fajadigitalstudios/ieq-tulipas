@@ -1,6 +1,6 @@
 import indiceBlivre from "@/data/biblia/blivre/indice.json";
 
-export type Livro = { codigo: string; slug: string; nome: string; testamento: "AT" | "NT" };
+export type Livro = { codigo: string; usfm: string; slug: string; nome: string; testamento: "AT" | "NT" };
 
 /** Os 66 livros, na ordem, com o código do arquivo de texto e o endereço amigável. */
 const DADOS: [string, string, string][] = [
@@ -23,7 +23,10 @@ const DADOS: [string, string, string][] = [
   ["2JO", "2-joao", "2 João"], ["3JO", "3-joao", "3 João"], ["JUD", "judas", "Judas"], ["REV", "apocalipse", "Apocalipse"],
 ];
 
-export const LIVROS: Livro[] = DADOS.map(([codigo, slug, nome], i) => ({ codigo, slug, nome, testamento: i < 39 ? "AT" : "NT" }));
+/** Códigos USFM (padrão do YouVersion) que diferem dos códigos dos arquivos da Bíblia Livre. */
+const USFM: Record<string, string> = {SOL: "SNG", EZE: "EZK", JOE: "JOL", NAH: "NAM", MAR: "MRK", JOH: "JHN", PHI: "PHP", JAM: "JAS", "1JO": "1JN", "2JO": "2JN", "3JO": "3JN"};
+
+export const LIVROS: Livro[] = DADOS.map(([codigo, slug, nome], i) => ({ codigo, usfm: USFM[codigo] ?? codigo, slug, nome, testamento: i < 39 ? "AT" : "NT" }));
 
 export const VERSAO_LIVRE = {
   sigla: "BLIVRE",
@@ -58,4 +61,43 @@ export function vizinhos(livro: Livro, capitulo: number) {
   const proximo =
     capitulo < totalCapitulos(livro) ? { livro, capitulo: capitulo + 1 } : i < LIVROS.length - 1 ? { livro: LIVROS[i + 1], capitulo: 1 } : null;
   return { anterior, proximo };
+}
+
+/* ---------- Versões do YouVersion Platform (licença Biblica Fast-track) ---------- */
+
+export type VersaoYouVersion = { sigla: string; nome: string; id: number };
+
+/** Versões licenciadas pelo YouVersion. O texto é buscado na hora e não é guardado (regra da licença). */
+export const VERSOES_YOUVERSION: VersaoYouVersion[] = [{ sigla: "NVI", nome: "Nova Versão Internacional", id: 129 }];
+
+export function chaveYouVersion() {
+  return process.env.YVP_APP_KEY?.trim() || null;
+}
+
+export function versoesDisponiveis() {
+  return [...(chaveYouVersion() ? VERSOES_YOUVERSION.map((v) => ({ sigla: v.sigla, nome: v.nome })) : []), { sigla: VERSAO_LIVRE.sigla, nome: VERSAO_LIVRE.nome }];
+}
+
+export type CapituloYouVersion = { html: string; atribuicao: string; fonteCss: string };
+
+/** Busca um capítulo no YouVersion. Sem cache próprio: a licença não permite guardar cópia do texto. */
+export async function lerCapituloYouVersion(versao: VersaoYouVersion, livro: Livro, capitulo: number): Promise<CapituloYouVersion | null> {
+  const chave = chaveYouVersion();
+  if (!chave || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > totalCapitulos(livro)) return null;
+  const base = "https://api.youversion.com/v1";
+  const headers = { "X-YVP-App-Key": chave };
+  try {
+    const [rp, rv] = await Promise.all([
+      fetch(`${base}/bibles/${versao.id}/passages/${livro.usfm}.${capitulo}?format=html`, { headers, cache: "no-store" }),
+      fetch(`${base}/bibles/${versao.id}`, { headers, cache: "no-store" }),
+    ]);
+    if (!rp.ok || !rv.ok) return null;
+    const passagem = (await rp.json()) as { content?: string };
+    const meta = (await rv.json()) as { copyright?: string; promotional_content?: string };
+    const atribuicao = meta.copyright?.trim() || meta.promotional_content?.trim();
+    if (!passagem.content || !atribuicao) return null;
+    return { html: passagem.content, atribuicao, fonteCss: `${base}/fonts/1/stylesheet?app_key=${encodeURIComponent(chave)}` };
+  } catch {
+    return null;
+  }
 }
