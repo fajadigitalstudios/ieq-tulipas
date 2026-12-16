@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Botao, Cartao, Container, Grade, TopoPagina, Vazio } from "@/components/ui";
+import { Botao, Container, TopoPagina, Vazio } from "@/components/ui";
+import { CartaoCurso } from "@/components/cartao-curso";
 
 export const metadata: Metadata = { title: "Meus cursos" };
 
@@ -11,7 +12,7 @@ export default async function MeusCursos() {
   if (!usuario) redirect("/entrar?voltar=/perfil/cursos");
   const supabase = await criarClienteServidor();
   const [{ data: matriculas }, { data: progresso }, { data: certificados }] = await Promise.all([
-    supabase.from("matriculas").select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, aulas(count))").eq("user_id", usuario.id),
+    supabase.from("matriculas").select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome, aulas(count))").eq("user_id", usuario.id),
     supabase.from("progresso_aulas").select("curso_id").eq("user_id", usuario.id).eq("concluida", true),
     supabase.from("certificados").select("codigo, curso_id").eq("user_id", usuario.id),
   ]);
@@ -22,29 +23,29 @@ export default async function MeusCursos() {
   return (
     <>
       <TopoPagina titulo="Meus cursos" voltar={{ href: "/perfil", rotulo: "Perfil" }} />
-      <Container className="py-10">
+      <Container className="py-6 sm:py-10">
         {!matriculas?.length ? (
           <div className="space-y-4">
             <Vazio>Você ainda não começou nenhum curso.</Vazio>
             <Botao href="/estudar/faculdade">Ver a Faculdade</Botao>
           </div>
         ) : (
-          <Grade>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {matriculas.map((m) => {
               const total = (m.cursos?.aulas as unknown as { count: number }[] | undefined)?.[0]?.count ?? 0;
               const f = feitas.get(m.curso_id) ?? 0;
+              if (!m.cursos) return null;
               return (
-                <Cartao key={m.curso_id} href={`/estudar/faculdade/${m.cursos?.slug}`} rotulo={m.concluido_em ? "Concluído" : `${f} de ${total} aulas`} titulo={m.cursos?.titulo ?? ""} texto={m.cursos?.subtitulo}>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-linha">
-                    <div className="h-full bg-texto" style={{ width: `${total ? (f / total) * 100 : 0}%` }} />
-                  </div>
-                  {certs.get(m.curso_id) && (
-                    <p className="mt-3 text-sm font-semibold">🎓 Certificado emitido</p>
-                  )}
-                </Cartao>
+                <li key={m.curso_id} className="flex flex-col gap-2">
+                  <CartaoCurso c={m.cursos} progresso={m.concluido_em ? 100 : total ? Math.round((f / total) * 100) : 0} />
+                  <p className="px-1 text-xs font-semibold text-apagado">
+                    {m.concluido_em ? "✓ Concluído" : `${f} de ${total} aulas`}
+                    {certs.get(m.curso_id) && " · 🎓 Certificado"}
+                  </p>
+                </li>
               );
             })}
-          </Grade>
+          </ul>
         )}
       </Container>
     </>
