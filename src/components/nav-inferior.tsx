@@ -11,7 +11,7 @@ export function NavInferior() {
   if (caminho.startsWith("/kids")) return null; // A Área Kids tem navegação própria
 
   return (
-    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
         {navInferior.map((item) => {
           const ativo = item.href === "/" ? caminho === "/" : caminho.startsWith(item.href);
@@ -21,9 +21,11 @@ export function NavInferior() {
               <Link
                 href={item.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${ativo ? "text-texto" : "text-zinc-400"}`}
+                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${ativo ? "text-texto" : "text-zinc-500"}`}
               >
-                <Icone className="h-6 w-6" />
+                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${ativo ? "bg-amarelo" : ""}`}>
+                  <Icone className="h-6 w-6" />
+                </span>
                 {item.rotulo}
               </Link>
             </li>

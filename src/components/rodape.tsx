@@ -1,36 +1,52 @@
 import Image from "next/image";
 import Link from "next/link";
 import { igreja } from "@/config/igreja";
-import { configuracao, type ConfigIgreja } from "@/lib/dados";
+import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
 
 const colunas = [
-  { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos e ministérios"], ["/igreja/contribua", "Contribua"]] },
+  { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
   { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/contato", "Contato"]] },
-  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/faculdade", "Faculdade"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
+  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/faculdade", "Cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
 ];
 
 export async function Rodape() {
   const { valor: cfg } = await configuracao<ConfigIgreja>("igreja");
+  const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
+  const redes = ([
+    whatsapp && ([whatsapp, "💬", "WhatsApp"] as const),
+    cfg?.instagram && ([cfg.instagram, "📸", "Instagram"] as const),
+    cfg?.youtube && ([cfg.youtube, "▶️", "YouTube"] as const),
+    cfg?.mapa_url && ([cfg.mapa_url, "🧭", "Como chegar"] as const),
+  ] as (readonly [string, string, string] | null | undefined | "")[]).filter((r): r is readonly [string, string, string] => !!r);
+
   return (
-    <footer className="mt-16 bg-texto pb-24 text-fundo md:pb-10">
+    <footer className="mt-10 bg-texto pb-24 text-fundo sm:mt-16 md:pb-10">
       <div className="faixa-quadrantes h-1" />
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-4">
-        <div>
-          <Image src={igreja.marca.logoBranco} alt={igreja.nome} width={120} height={126} className="h-28 w-auto" />
-          <p className="mt-4 text-sm text-zinc-400">{cfg?.endereco ?? igreja.cidade}</p>
-          {cfg?.instagram && (
-            <a href={cfg.instagram} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
-              Instagram
-            </a>
-          )}
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-4">
+        <div className="col-span-2 flex items-center gap-4 md:col-span-1 md:block">
+          <Image src={igreja.marca.logoBranco} alt={igreja.nome} width={120} height={126} className="h-20 w-auto shrink-0 md:h-28" />
+          <div>
+            <p className="text-sm text-zinc-400 md:mt-4">{cfg?.endereco ?? igreja.cidade}</p>
+            {!!redes.length && (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {redes.map(([href, emoji, rotulo]) => (
+                  <li key={rotulo}>
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
+                      <span aria-hidden>{emoji}</span> {rotulo}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-        {colunas.map((c) => (
-          <div key={c.titulo}>
-            <p className="font-titulo text-2xl tracking-wide">{c.titulo}</p>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-300">
+        {colunas.map((c, i) => (
+          <div key={c.titulo} className={i === 2 ? "col-span-2 md:col-span-1" : ""}>
+            <p className="font-titulo text-2xl tracking-wide text-amarelo">{c.titulo}</p>
+            <ul className={`mt-2 text-sm text-zinc-300 ${i === 2 ? "grid grid-cols-2 gap-x-6 md:block" : ""}`}>
               {c.links.map(([href, rotulo]) => (
                 <li key={href}>
-                  <Link href={href} className="hover:text-fundo">
+                  <Link href={href} className="block py-1.5 hover:text-fundo">
                     {rotulo}
                   </Link>
                 </li>
@@ -39,10 +55,16 @@ export async function Rodape() {
           </div>
         ))}
       </div>
-      <div className="mx-auto max-w-6xl border-t border-zinc-800 px-5 pt-6 text-xs text-zinc-500">
-        © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica. ·{" "}
-        <Link href="/privacidade" className="underline underline-offset-2 hover:text-fundo">Privacidade</Link> ·{" "}
-        <Link href="/termos" className="underline underline-offset-2 hover:text-fundo">Termos de uso</Link>
+      <div className="mx-auto max-w-6xl border-t border-zinc-800 px-5 pt-6 text-xs leading-relaxed text-zinc-500">
+        © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica.
+        <span className="mt-2 flex gap-4 sm:mt-0 sm:inline-flex sm:pl-2">
+          <Link href="/privacidade" className="underline underline-offset-2 hover:text-fundo">
+            Privacidade
+          </Link>
+          <Link href="/termos" className="underline underline-offset-2 hover:text-fundo">
+            Termos de uso
+          </Link>
+        </span>
       </div>
     </footer>
   );

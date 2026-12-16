@@ -22,7 +22,7 @@ const GRUPOS: { titulo: string; itens: [string, string, string][] }[] = [
       ["/estudar/faculdade", "🎓", "Cursos"],
       ["/estudar/jogos", "🎮", "Jogos"],
       ["/assistir", "▶️", "Mensagens"],
-      ["/kids", "🧸", "Kids"],
+      ["/assistir/louvores", "🎵", "Louvores"],
     ],
   },
   {
@@ -31,12 +31,18 @@ const GRUPOS: { titulo: string; itens: [string, string, string][] }[] = [
       ["/sou-novo", "👋", "Sou novo"],
       ["/agenda", "📅", "Agenda"],
       ["/igreja/grupos", "🤝", "Grupos"],
+      ["/igreja/pastores", "🙏", "Pastores"],
+      ["/igreja/historia", "📜", "História"],
+      ["/igreja/doutrina", "📘", "O que cremos"],
+      ["/igreja/contribua", "💛", "Contribua"],
       ["/contato", "📍", "Contato"],
     ],
   },
 ];
 
-export function MenuCelular({ eEquipe }: { eEquipe?: boolean }) {
+const caminhoDe = (href: string) => href.split("?")[0];
+
+export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: string | null }) {
   const [aberto, setAberto] = useState(false);
   const caminho = usePathname();
   const [caminhoAberto, setCaminhoAberto] = useState(caminho);
@@ -47,11 +53,19 @@ export function MenuCelular({ eEquipe }: { eEquipe?: boolean }) {
   }
 
   useEffect(() => {
-    document.documentElement.style.overflow = aberto ? "hidden" : "";
+    if (!aberto) return;
+    document.documentElement.style.overflow = "hidden";
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAberto(false);
+    };
+    window.addEventListener("keydown", tecla);
     return () => {
       document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", tecla);
     };
   }, [aberto]);
+
+  const fechar = () => setAberto(false);
 
   return (
     <>
@@ -70,38 +84,87 @@ export function MenuCelular({ eEquipe }: { eEquipe?: boolean }) {
       </button>
       {aberto &&
         createPortal(
-        <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-fundo md:hidden">
-          <div className="faixa-quadrantes h-1" />
-          <div className="flex h-16 items-center justify-between px-5">
-            <span className="font-titulo text-3xl tracking-wide">Menu</span>
-            <button onClick={() => setAberto(false)} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-suave text-xl">
-              ✕
-            </button>
-          </div>
-          <div className="flex-1 space-y-6 overflow-y-auto px-5 pb-28">
-            {GRUPOS.map((g) => (
-              <div key={g.titulo}>
-                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</p>
-                <ul className="grid grid-cols-4 gap-2">
-                  {g.itens.map(([href, emoji, rotulo]) => (
-                    <li key={href}>
-                      <Link href={href} onClick={() => setAberto(false)} className="flex flex-col items-center gap-1 rounded-2xl bg-suave px-1 py-3 text-center text-xs font-semibold leading-tight">
-                        <span className="text-2xl" aria-hidden>{emoji}</span>
-                        {rotulo}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            {eEquipe && (
-              <Link href="/painel" onClick={() => setAberto(false)} className="flex min-h-12 items-center justify-center rounded-full border border-linha font-semibold">
-                ⚙️ Painel da equipe
+          <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-fundo md:hidden">
+            <div className="faixa-quadrantes h-1" />
+            <div className="flex h-16 shrink-0 items-center justify-between px-5">
+              <span className="font-titulo text-3xl tracking-wide">Menu</span>
+              <button onClick={fechar} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-suave text-xl">
+                ✕
+              </button>
+            </div>
+            <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pb-28">
+              {/* Conta */}
+              <Link href={nome ? "/perfil" : "/entrar"} onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-texto p-4 text-fundo">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-2xl text-texto" aria-hidden>
+                  {nome ? nome.charAt(0).toUpperCase() : "👤"}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{nome ? `Olá, ${nome}!` : "Entrar ou criar conta"}</span>
+                  <span className="block text-sm text-zinc-400">{nome ? "Meu perfil, cursos e documentos" : "Salve estudos, devocionais e orações"}</span>
+                </span>
+                <span className="text-2xl" aria-hidden>
+                  ›
+                </span>
               </Link>
-            )}
-            <SeletorIdioma onEscolher={() => setAberto(false)} />
-          </div>
-        </div>,
+
+              {GRUPOS.map((g) => (
+                <div key={g.titulo}>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</p>
+                  <ul className="grid grid-cols-4 gap-2">
+                    {g.itens.map(([href, emoji, rotulo]) => {
+                      const ativo = caminho === caminhoDe(href);
+                      return (
+                        <li key={href}>
+                          <Link
+                            href={href}
+                            onClick={fechar}
+                            aria-current={ativo ? "page" : undefined}
+                            className={`flex h-full flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center text-xs font-semibold leading-tight ${ativo ? "bg-amarelo" : "bg-suave"}`}
+                          >
+                            <span className="text-2xl" aria-hidden>
+                              {emoji}
+                            </span>
+                            {rotulo}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+
+              <Link href="/kids" onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-200 via-amber-100 to-sky-200 p-4 font-semibold">
+                <span className="text-3xl" aria-hidden>
+                  🧸
+                </span>
+                <span className="flex-1">
+                  Área Kids
+                  <span className="block text-sm font-normal text-apagado">Músicas e jogos para as crianças</span>
+                </span>
+                <span className="text-2xl" aria-hidden>
+                  ›
+                </span>
+              </Link>
+
+              {eEquipe && (
+                <Link href="/painel" onClick={fechar} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-texto font-semibold">
+                  ⚙️ Painel da equipe
+                </Link>
+              )}
+
+              <details className="group rounded-2xl border border-linha">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">
+                  🌐 Idioma do site
+                  <span className="text-apagado transition group-open:rotate-180" aria-hidden>
+                    ▾
+                  </span>
+                </summary>
+                <div className="px-4 pb-4">
+                  <SeletorIdioma semTitulo onEscolher={fechar} />
+                </div>
+              </details>
+            </div>
+          </div>,
           document.body,
         )}
     </>

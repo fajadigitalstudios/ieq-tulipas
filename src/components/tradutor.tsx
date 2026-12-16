@@ -88,7 +88,7 @@ export function Tradutor() {
   return null;
 }
 
-export function SeletorIdioma({ compacto = false, onEscolher }: { compacto?: boolean; onEscolher?: () => void }) {
+export function SeletorIdioma({ compacto = false, semTitulo = false, onEscolher }: { compacto?: boolean; semTitulo?: boolean; onEscolher?: () => void }) {
   const atual = useSyncExternalStore(nada, lerIdioma, () => "pt");
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -113,7 +113,7 @@ export function SeletorIdioma({ compacto = false, onEscolher }: { compacto?: boo
   if (!compacto) {
     return (
       <div className="notranslate" translate="no">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">🌐 Idioma do site</p>
+        {!semTitulo && <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">🌐 Idioma do site</p>}
         <ul className="grid grid-cols-2 gap-2">
           {IDIOMAS.map((i) => (
             <li key={i.cod}>

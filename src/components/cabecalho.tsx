@@ -38,7 +38,7 @@ export async function Cabecalho() {
               Entrar
             </Link>
           )}
-          <MenuCelular eEquipe={usuario?.eEquipe} />
+          <MenuCelular eEquipe={usuario?.eEquipe} nome={usuario ? usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "você" : null} />
         </div>
       </div>
     </header>
