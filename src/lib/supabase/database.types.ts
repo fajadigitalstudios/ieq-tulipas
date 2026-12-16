@@ -1382,6 +1382,36 @@ export type Database = {
           },
         ]
       }
+      musicas_curtidas: {
+        Row: {
+          artista: string | null
+          criado_em: string
+          id: string
+          midia_id: string
+          provedor: string
+          titulo: string
+          user_id: string
+        }
+        Insert: {
+          artista?: string | null
+          criado_em?: string
+          id?: string
+          midia_id: string
+          provedor: string
+          titulo: string
+          user_id?: string
+        }
+        Update: {
+          artista?: string | null
+          criado_em?: string
+          id?: string
+          midia_id?: string
+          provedor?: string
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       oracoes: {
         Row: {
           anonimo: boolean

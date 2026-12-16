@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname } from "next/navigation";
 import { carregarApi } from "@/components/player-youtube";
 import { Icone } from "@/components/icone";
+import { BotaoCurtir } from "@/components/curtidas";
 
 export type Midia = {
   titulo: string;
@@ -202,6 +203,7 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
               {temFila && `${atual.subtitulo ? " · " : ""}${indice + 1} de ${fila.length}`}
             </p>
           </div>
+          <BotaoCurtir midia={atual} className="size-10" />
           {mini ? (
             <>
               {!spotify && (

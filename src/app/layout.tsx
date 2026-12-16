@@ -6,6 +6,7 @@ import { Cabecalho } from "@/components/cabecalho";
 import { Rodape } from "@/components/rodape";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player";
+import { CurtidasProvider } from "@/components/curtidas";
 import { ForaDoKids } from "@/components/fora-do-kids";
 import { siteUrl } from "@/lib/dados";
 import { Tradutor } from "@/components/tradutor";
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-texto focus:px-4 focus:py-2 focus:text-fundo">
           Pular para o conteúdo
         </a>
+        <CurtidasProvider>
         <PlayerProvider>
           <ForaDoKids>
             <Cabecalho />
@@ -54,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavInferior />
           <Tradutor />
         </PlayerProvider>
+        </CurtidasProvider>
       </body>
     </html>
   );

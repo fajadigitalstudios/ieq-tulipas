@@ -2,6 +2,7 @@
 
 import { capaYoutube, usePlayer, type Midia } from "@/components/player";
 import { Icone } from "@/components/icone";
+import { BotaoCurtir } from "@/components/curtidas";
 
 const mmss = (s: number | null) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
 
@@ -64,11 +65,11 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
         {itens.map((m, i) => {
           const ativo = daqui && atual?.id === m.id && atual?.url === m.url;
           return (
-            <li key={`${i}-${m.id ?? m.url}`}>
+            <li key={`${i}-${m.id ?? m.url}`} className="group/linha flex items-center rounded-md hover:bg-white/10">
               <button
                 type="button"
                 onClick={() => (ativo ? alternar() : tocarLista(itens, i))}
-                className="group grid w-full grid-cols-[1fr_auto] items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-white/10 sm:grid-cols-[2rem_1fr_4rem] sm:gap-4 sm:px-4"
+                className="group grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-3 px-2 py-2 text-left sm:grid-cols-[2rem_1fr_4rem] sm:gap-4 sm:px-4"
               >
                 <span className="hidden w-8 justify-end text-right text-sm tabular-nums text-white/60 sm:flex">
                   {ativo ? <Equalizador ativo={tocando} /> : <span className="group-hover:hidden">{i + 1}</span>}
@@ -93,6 +94,7 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
                 </span>
                 <span className="text-right text-sm tabular-nums text-white/60">{mmss(duracoes[i])}</span>
               </button>
+              <BotaoCurtir midia={m} className="mr-1 size-10 sm:mr-2" tamanho="h-5 w-5" />
             </li>
           );
         })}

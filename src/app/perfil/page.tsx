@@ -43,6 +43,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     ["/perfil/cursos", "capelo", "Meus cursos", cursosAtivos ? `${cursosAtivos} em andamento` : "Progresso e certificados", "azul"],
     ["/estudar/meus-documentos", "documento", "Devocionais e esboços", "Só você vê", "amarelo"],
     ["/estudar/planos", "folha", "Planos de leitura", "Leia a Bíblia toda", "amarelo"],
+    ["/perfil/musicas", "musica", "Minhas músicas", "Sua playlist de curtidas", "roxo"],
     ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
