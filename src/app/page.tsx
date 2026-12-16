@@ -16,6 +16,7 @@ import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 import { capaPlaylist, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
 import { BotaoTocar } from "@/components/player";
+import { GruposAbas } from "@/components/grupos-abas";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
@@ -130,6 +131,40 @@ export default async function Inicio() {
         <div className="faixa-quadrantes h-1.5" />
       </section>
 
+      {/* Playlists em evidência: logo abaixo do topo */}
+      {playlistTopo && (
+        <section className="bg-[#121212] py-5 text-white sm:py-8">
+          <Container>
+            <div
+              className="relative flex items-center gap-4 overflow-hidden rounded-3xl p-4 sm:gap-8 sm:p-7"
+              style={{ background: `linear-gradient(100deg, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 52%, #121212) 0%, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 16%, #121212) 85%)` }}
+            >
+              <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="block w-32 shrink-0 overflow-hidden rounded-xl shadow-[0_10px_40px_rgba(0,0,0,.6)] transition hover:scale-[1.03] sm:w-56">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={capaPlaylist(playlistTopo) ?? ""} alt={`Capa da playlist ${playlistTopo.titulo}`} className="aspect-square w-full object-cover" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-amarelo sm:text-sm">
+                  <Icone nome="musica" className="h-4 w-4" /> Ouça agora · playlist
+                </p>
+                <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="mt-1 block font-titulo text-4xl leading-[0.9] tracking-wide hover:underline sm:text-7xl">
+                  {playlistTopo.titulo}
+                </Link>
+                <p className="mt-1.5 line-clamp-1 text-sm text-white/70 sm:text-base">{[playlistTopo.curador && `Curadoria de ${playlistTopo.curador}`, resumoPlaylist(playlistTopo)].filter(Boolean).join(" · ")}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
+                  <BotaoTocar lista={playlistTopo.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlistTopo.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-amarelo px-5 font-bold text-texto shadow-xl transition hover:scale-105 active:scale-95 sm:px-7 sm:text-lg">
+                    <Icone nome="play" className="h-5 w-5" /> Tocar
+                  </BotaoTocar>
+                  <Link href="/assistir/louvores" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:border-white">
+                    Todas as playlists
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </Container>
+        </section>
+      )}
+
       {/* Acesso rápido: tudo o que o site oferece, à mão */}
       <nav aria-label="Acesso rápido" className="border-b border-linha">
         <Container className="py-5 sm:py-6">
@@ -174,38 +209,6 @@ export default async function Inicio() {
         </section>
       )}
 
-      {/* Playlists: curadoria da comunidade, no estilo dos apps de música */}
-      {playlistTopo && (
-        <section className={`bg-zinc-950 pb-8 text-white sm:pb-12 ${pregacoes?.length ? "" : "pt-8 sm:pt-12"}`}>
-          <Container>
-            <div
-              className="flex items-center gap-4 overflow-hidden rounded-2xl p-3 pr-4 sm:gap-6 sm:p-5"
-              style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 48%, #121212) 0%, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 18%, #121212) 80%)` }}
-            >
-              <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="block w-28 shrink-0 overflow-hidden rounded-lg shadow-2xl sm:w-40">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={capaPlaylist(playlistTopo) ?? ""} alt={`Capa da playlist ${playlistTopo.titulo}`} className="aspect-square w-full object-cover" />
-              </Link>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80 sm:text-xs">Playlists · curadoria</p>
-                <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="mt-0.5 block font-titulo text-3xl leading-none tracking-wide hover:underline sm:text-5xl">
-                  {playlistTopo.titulo}
-                </Link>
-                <p className="mt-1 truncate text-sm text-white/70">{resumoPlaylist(playlistTopo)}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <BotaoTocar lista={playlistTopo.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlistTopo.titulo}`} className="flex size-11 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition hover:scale-105">
-                    <Icone nome="play" className="ml-0.5 h-5 w-5" />
-                  </BotaoTocar>
-                  <Link href="/assistir/louvores" className="rounded-full border border-white/30 px-3 py-1.5 text-sm font-semibold hover:border-white">
-                    Todas as playlists
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </Container>
-        </section>
-      )}
-
       {/* Agenda */}
       {!!eventos.length && (
         <section className="py-8 sm:py-12">
@@ -227,30 +230,18 @@ export default async function Inicio() {
         <section className="py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Faça parte" titulo="Grupos e ministérios" href="/igreja/grupos" rotulo="Todos" />
-            {[
-              ["Grupos missionários", missionarios],
-              ["Ministérios", ministerios],
-            ].map(([titulo, lista]) =>
-              (lista as typeof missionarios).length ? (
-                <div key={titulo as string} className="mb-6 last:mb-0">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{titulo as string}</p>
-                  <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-                    {(lista as typeof missionarios).map((g) => {
-                      const cor = corDoGrupo(g);
-                      return (
-                        <li key={g.slug} className="w-44 shrink-0 snap-start sm:w-auto">
-                          <Link href={`/igreja/grupos/${g.slug}`} className={`flex h-full flex-col rounded-2xl p-4 transition hover:-translate-y-1 ${cor.forte}`}>
-                            <Icone nome={iconeDoGrupo(g)} className="h-8 w-8" />
-                            <span className="mt-2 font-bold leading-tight">{g.nome}</span>
-                            {g.proposito && <span className="mt-1 line-clamp-2 text-xs opacity-80">{g.proposito}</span>}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ) : null,
-            )}
+            <GruposAbas
+              abas={[
+                { id: "missionarios", titulo: "Grupos missionários", texto: "grupos por idade e fase da vida", icone: "pessoas", cor: "bg-vermelho text-white", grupos: missionarios },
+                { id: "ministerios", titulo: "Ministérios", texto: "ministérios para servir", icone: "maos", cor: "bg-azul text-white", grupos: ministerios },
+              ]
+                .filter((a) => a.grupos.length)
+                .map((a) => ({
+                  ...a,
+                  icone: a.icone as NomeIcone,
+                  grupos: a.grupos.map((g) => ({ slug: g.slug, nome: g.nome, proposito: g.proposito, classe: corDoGrupo(g).forte, icone: iconeDoGrupo(g) })),
+                }))}
+            />
             <Link href="/igreja/empresarios" className="mt-6 flex items-center gap-4 rounded-3xl border border-linha p-4 transition hover:border-texto sm:p-5">
               <SeloComunidade tamanho={56} />
               <span className="min-w-0 flex-1">
