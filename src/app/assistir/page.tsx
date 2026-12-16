@@ -1,31 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container, Vazio } from "@/components/ui";
-import { dataSimples, duracao } from "@/lib/tempo";
+import { dataSimples } from "@/lib/tempo";
+import { Miniatura } from "@/components/miniatura-mensagem";
 
 export const metadata: Metadata = { title: "Assistir" };
-
-type Msg = { slug: string; titulo: string; pregador: string; data: string; passagem_principal: string | null; capa_url: string | null; midia_id: string | null; midia_provedor: string | null; duracao_seg: number | null };
-const capa = (p: Msg) => p.capa_url ?? (p.midia_provedor === "youtube" && p.midia_id ? `https://i.ytimg.com/vi/${p.midia_id}/hqdefault.jpg` : null);
-
-function Miniatura({ p, grande = false }: { p: Msg; grande?: boolean }) {
-  const src = capa(p);
-  return (
-    <span className="relative block aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950">
-      {src ? (
-        <Image src={src} alt="" fill sizes={grande ? "(max-width: 768px) 100vw, 700px" : "(max-width: 640px) 40vw, 300px"} className="object-cover" />
-      ) : (
-        <span className="absolute inset-0 flex items-center justify-center font-titulo text-2xl tracking-wide text-white/40">IEQ</span>
-      )}
-      <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
-        <span className={`flex items-center justify-center rounded-full bg-black/60 text-white backdrop-blur ${grande ? "h-16 w-16 text-2xl" : "h-9 w-9 text-sm"}`}>▶</span>
-      </span>
-      {!!p.duracao_seg && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 text-[11px] font-semibold text-white">{duracao(p.duracao_seg)}</span>}
-    </span>
-  );
-}
 
 export default async function Assistir({ searchParams }: PageProps<"/assistir">) {
   const { tema } = await searchParams;
