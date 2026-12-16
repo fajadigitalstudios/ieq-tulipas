@@ -71,7 +71,7 @@ export default async function Playlists() {
   const escuro = textoSobre(cor) === "escuro";
 
   return (
-    <div className="min-h-screen bg-[#121212] pb-12 text-white">
+    <div className="min-h-screen bg-[#0d1f40] pb-12 text-white">
       <AvisoDemo mostrar={todas.some((p) => p.demo)} texto="Algumas playlists são de demonstração." />
       <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-5">
         <Link href="/assistir" className="text-sm font-semibold text-white/60 hover:text-white">
@@ -81,7 +81,7 @@ export default async function Playlists() {
         <p className="text-white/60">Louvor escolhido a dedo pela nossa comunidade. Toque, minimize e continue navegando.</p>
 
         {destaque && (
-          <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-texto" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #121212) 100%)` }}>
+          <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-texto" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #0d1f40) 100%)` }}>
             <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
               <Link href={`/assistir/playlists/${destaque.slug}`} className="mx-auto block w-48 shrink-0 sm:mx-0 sm:w-56">
                 <Capa p={destaque} />
