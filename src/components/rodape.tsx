@@ -3,11 +3,13 @@ import Link from "next/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
   { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
   { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos"], ["/contato", "Contato"]] },
   { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/faculdade", "Cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
+  { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/faculdade#${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 
 export async function Rodape() {
@@ -23,7 +25,7 @@ export async function Rodape() {
   return (
     <footer className="mt-10 bg-texto pb-24 text-fundo sm:mt-16 md:pb-10">
       <div className="faixa-quadrantes h-1" />
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-5">
         <div className="col-span-2 flex items-center gap-4 md:col-span-1 md:block">
           <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-14 w-auto shrink-0 md:h-16" />
           <div>
@@ -42,14 +44,21 @@ export async function Rodape() {
           </div>
         </div>
         {colunas.map((c, i) => (
-          <div key={c.titulo} className={i === 2 ? "col-span-2 md:col-span-1" : ""}>
+          <div key={c.titulo} className={i >= 2 ? "col-span-2 md:col-span-1" : ""}>
             <p className="font-titulo text-2xl tracking-wide text-amarelo">{c.titulo}</p>
-            <ul className={`mt-2 text-sm text-zinc-300 ${i === 2 ? "grid grid-cols-2 gap-x-6 md:block" : ""}`}>
+            <ul className={`mt-2 text-sm text-zinc-300 ${i >= 2 ? "grid grid-cols-2 gap-x-6 md:block" : ""}`}>
               {c.links.map(([href, rotulo]) => (
                 <li key={href}>
-                  <Link href={href} className="block py-1.5 hover:text-fundo">
-                    {rotulo}
-                  </Link>
+                  {href.includes("#") ? (
+                    // Link comum: o navegador abre a página já na área certa
+                    <a href={href} className="block py-1.5 hover:text-fundo">
+                      {rotulo}
+                    </a>
+                  ) : (
+                    <Link href={href} className="block py-1.5 hover:text-fundo">
+                      {rotulo}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

@@ -5,6 +5,7 @@ import { CartaoCurso } from "@/components/cartao-curso";
 import Link from "next/link";
 import { Icone } from "@/components/icone";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
+import { AREAS_COMUNIDADE, areaDoCurso } from "@/lib/cursos-comunidade";
 
 export const metadata: Metadata = { title: "Faculdade IEQ Tulipas" };
 
@@ -28,7 +29,41 @@ export default async function Faculdade() {
       {trilhas?.map((t, i) => (
         <Secao key={t.id} titulo={t.titulo} className={i % 2 ? "bg-suave" : ""}>
           <p className="-mt-3 mb-5 max-w-2xl text-sm text-apagado sm:text-base">{t.descricao}</p>
-          {t.cursos.length ? (
+          {t.slug === "comunidade" ? (
+            <div id="comunidade" className="scroll-mt-24">
+              <nav className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" aria-label="Áreas">
+                {AREAS_COMUNIDADE.map((a) => (
+                  <a key={a.id} href={`#${a.id}`} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-linha bg-fundo px-4 py-2 text-sm font-semibold hover:border-texto">
+                    <Icone nome={a.icone} className="h-4 w-4" /> {a.titulo}
+                  </a>
+                ))}
+              </nav>
+              <div className="space-y-8">
+                {AREAS_COMUNIDADE.map((a) => {
+                  const cursos = t.cursos.filter((c) => areaDoCurso(c.categoria_comunidade).id === a.id).sort((x, y) => x.ordem - y.ordem);
+                  return (
+                    <section key={a.id} id={a.id} className="scroll-mt-24" aria-labelledby={`area-${a.id}`}>
+                      <h3 id={`area-${a.id}`} className="flex items-center gap-2 font-titulo text-2xl tracking-wide sm:text-3xl">
+                        <Icone nome={a.icone} className="h-6 w-6 text-azul" /> {a.titulo}
+                      </h3>
+                      <p className="mb-3 text-sm text-apagado">{a.texto}</p>
+                      {cursos.length ? (
+                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+                          {cursos.map((c) => (
+                            <li key={c.slug}>
+                              <CartaoCurso c={c} />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="rounded-2xl border border-dashed border-linha p-4 text-sm text-apagado">Cursos em breve.</p>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+          ) : t.cursos.length ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {t.cursos
                 .sort((a, b) => a.ordem - b.ordem)
