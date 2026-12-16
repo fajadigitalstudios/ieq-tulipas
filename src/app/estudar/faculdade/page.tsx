@@ -27,7 +27,7 @@ export default async function Faculdade() {
         </Secao>
       )}
       {trilhas?.map((t, i) => (
-        <Secao key={t.id} titulo={t.titulo} className={i % 2 ? "bg-suave" : ""}>
+        <Secao key={t.id} titulo={t.titulo} className={i % 2 ? "secao-escura" : ""}>
           <p className="-mt-3 mb-5 max-w-2xl text-sm text-apagado sm:text-base">{t.descricao}</p>
           {t.slug === "comunidade" ? (
             <div id="comunidade" className="scroll-mt-24">
@@ -78,7 +78,7 @@ export default async function Faculdade() {
           )}
         </Secao>
       ))}
-      <Secao titulo="Escolas dos grupos e ministérios" className="bg-suave">
+      <Secao titulo="Escolas dos grupos e ministérios" className={(trilhas?.length ?? 0) % 2 ? "secao-escura" : ""}>
         <p className="-mt-3 mb-5 max-w-2xl text-sm text-apagado sm:text-base">Cada grupo tem a sua escola, com cursos preparados pela própria liderança. Escolha uma e faça a sua matrícula nos cursos.</p>
         {!comCursos.length ? (
           <Vazio>Os cursos dos grupos aparecem aqui assim que os líderes publicarem.</Vazio>

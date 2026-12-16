@@ -93,7 +93,7 @@ export default async function Estudar() {
       </section>
 
       {!!livres?.length && (
-        <section className="bg-suave py-8 sm:py-12">
+        <section className="secao-escura py-8 sm:py-12">
           <Container>
             <div className="flex items-end justify-between gap-4">
               <div>

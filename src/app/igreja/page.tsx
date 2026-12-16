@@ -123,7 +123,7 @@ export default async function Igreja() {
       </section>
 
       {!!eventos.length && (
-        <section className="bg-suave py-8 sm:py-12">
+        <section className="secao-escura py-8 sm:py-12">
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4">
               <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Próximos eventos</h2>

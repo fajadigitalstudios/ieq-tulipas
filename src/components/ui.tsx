@@ -16,7 +16,7 @@ export function Subtitulo({ children, className = "" }: { children: ReactNode; c
 /** Cabeçalho padrão das páginas internas. */
 export function TopoPagina({ titulo, resumo, voltar, children }: { titulo: string; resumo?: string | null; voltar?: { href: string; rotulo: string }; children?: ReactNode }) {
   return (
-    <header className="border-b border-linha bg-suave">
+    <header className="secao-escura">
       <Container className="py-10 sm:py-14">
         {voltar && (
           <Link href={voltar.href} className="mb-3 inline-block text-sm font-medium text-apagado hover:text-texto">
