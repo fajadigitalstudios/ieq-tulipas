@@ -30,7 +30,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
   const escuro = textoSobre(cor) === "escuro";
 
   return (
-    <div className="bg-[#0d1f40] text-white">
+    <div className="bg-[#121212] text-white">
       <ContarVisitaPlaylist slug={p.slug} />
       <AvisoDemo mostrar={p.demo} texto="Playlist de demonstração." />
       {/* Topo com a cor da capa, como no Spotify */}
@@ -67,7 +67,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
           </div>
         </div>
       </header>
-      <section style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${cor} 28%, #0d1f40) 0px, #0d1f40 260px)` }}>
+      <section style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${cor} 28%, #121212) 0px, #121212 260px)` }}>
         <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-5">
           <FaixasPlaylist itens={p.playlist_itens.map(paraMidia)} duracoes={p.playlist_itens.map((i) => i.duracao_seg)} fonteUrl={p.fonte_url} />
           <p className="mt-8 px-2 text-xs text-white/40">As músicas tocam pelo YouTube no player do site: dá para minimizar e continuar navegando.</p>

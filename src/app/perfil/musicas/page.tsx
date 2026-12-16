@@ -16,8 +16,8 @@ export default async function MinhasMusicas() {
   const musicas: Midia[] = (data ?? []).map((m) => ({ provedor: "youtube", id: m.midia_id, titulo: m.titulo, subtitulo: m.artista ?? undefined }));
 
   return (
-    <div className="bg-[#0d1f40] text-white">
-      <header className="bg-gradient-to-b from-roxo to-[color-mix(in_srgb,var(--color-roxo)_55%,#0d1f40)]">
+    <div className="bg-[#121212] text-white">
+      <header className="bg-gradient-to-b from-roxo to-[color-mix(in_srgb,var(--color-roxo)_55%,#121212)]">
         <div className="mx-auto max-w-6xl px-5 pb-6 pt-4 sm:pb-8">
           <Link href="/perfil" className="inline-flex items-center gap-1 rounded-full bg-black/30 px-3 py-1.5 text-sm font-semibold hover:bg-black/50">
             ← Perfil
@@ -38,7 +38,7 @@ export default async function MinhasMusicas() {
           </div>
         </div>
       </header>
-      <section className="bg-gradient-to-b from-[color-mix(in_srgb,var(--color-roxo)_25%,#0d1f40)] to-[#0d1f40] to-[260px]">
+      <section className="bg-gradient-to-b from-[color-mix(in_srgb,var(--color-roxo)_25%,#121212)] to-[#121212] to-[260px]">
         <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-5">
           {musicas.length ? (
             <FaixasPlaylist itens={musicas} duracoes={musicas.map(() => null)} />

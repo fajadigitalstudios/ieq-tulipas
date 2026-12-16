@@ -8,7 +8,7 @@
  */
 :root {
   --fundo: #ffffff;
-  --texto: #0f2246; /* azul-marinho da identidade (antes preto) */
+  --texto: #121110;
   --suave: #f6f4ef;
   --linha: #e7e3da;
   --apagado: #5f5a52;
@@ -38,7 +38,7 @@
   --color-amarelo-escuro: var(--amarelo-escuro);
   --color-azul-claro: var(--azul-claro);
   --color-roxo-claro: var(--roxo-claro);
-  /* Cinzas claros em tom quente; os escuros (800-950) seguem o azul-marinho da identidade */
+  /* Cinzas do site em tom quente, para combinar com o dourado */
   --color-zinc-50: #fafaf9;
   --color-zinc-100: #f5f4f1;
   --color-zinc-200: #e7e4df;
@@ -47,9 +47,9 @@
   --color-zinc-500: #78716b;
   --color-zinc-600: #57524c;
   --color-zinc-700: #443f3a;
-  --color-zinc-800: #1b3463;
-  --color-zinc-900: #11264c;
-  --color-zinc-950: #0a1834;
+  --color-zinc-800: #292522;
+  --color-zinc-900: #1c1916;
+  --color-zinc-950: #0e0c0a;
   --font-sans: var(--font-inter);
   --font-titulo: var(--font-bebas);
 }
@@ -180,17 +180,16 @@ font[style] { background: transparent !important; box-shadow: none !important; }
  * alternar claro e escuro (preto / branco) entre as seções.
  */
 .secao-escura {
-  --fundo: #0f2246;
+  --fundo: #121110;
   --texto: #f6f4ef;
-  --suave: #19305c;
-  --linha: #2b4677;
-  --apagado: #b3c0d8;
-  --vermelho-claro: #3d1e33;
-  --amarelo-claro: #3b3a2a;
+  --suave: #1f1d1a;
+  --linha: #36322d;
+  --apagado: #b4aea5;
+  --vermelho-claro: #3b1719;
+  --amarelo-claro: #3a2f0c;
   --amarelo-escuro: #f2b705;
-  --azul-claro: #1c3a75;
-  --roxo-claro: #2c2560;
+  --azul-claro: #172341;
+  --roxo-claro: #2a1b45;
   background-color: var(--fundo);
-  background-image: radial-gradient(ellipse at 50% 35%, #1b3a70 0%, transparent 70%);
   color: var(--texto);
 }
