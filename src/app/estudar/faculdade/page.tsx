@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { AvisoDemo, Cartao, Grade, Secao, TopoPagina, Vazio } from "@/components/ui";
-import { duracao } from "@/lib/tempo";
+import { AvisoDemo, Secao, TopoPagina, Vazio } from "@/components/ui";
+import { CartaoCurso } from "@/components/cartao-curso";
 
 export const metadata: Metadata = { title: "Faculdade IEQ Tulipas" };
 
-const formatos: Record<string, string> = { sob_demanda: "No seu ritmo", presencial: "Presencial", hibrido: "Híbrido" };
-
 export default async function Faculdade() {
   const supabase = await criarClienteServidor();
-  const { data: trilhas } = await supabase.from("trilhas").select("id, slug, titulo, descricao, demo, cursos(slug, titulo, subtitulo, formato, carga_horaria_min, ordem)").order("ordem");
+  const { data: trilhas } = await supabase.from("trilhas").select("id, slug, titulo, descricao, demo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem)").order("ordem");
 
   return (
     <>
@@ -22,15 +20,17 @@ export default async function Faculdade() {
       )}
       {trilhas?.map((t, i) => (
         <Secao key={t.id} titulo={t.titulo} className={i % 2 ? "bg-suave" : ""}>
-          <p className="-mt-3 mb-5 max-w-2xl text-apagado">{t.descricao}</p>
+          <p className="-mt-3 mb-5 max-w-2xl text-sm text-apagado sm:text-base">{t.descricao}</p>
           {t.cursos.length ? (
-            <Grade>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
               {t.cursos
                 .sort((a, b) => a.ordem - b.ordem)
                 .map((c) => (
-                  <Cartao key={c.slug} href={`/estudar/faculdade/${c.slug}`} rotulo={[formatos[c.formato], duracao((c.carga_horaria_min ?? 0) * 60)].filter(Boolean).join(" · ")} titulo={c.titulo} texto={c.subtitulo} />
+                  <li key={c.slug}>
+                    <CartaoCurso c={c} />
+                  </li>
                 ))}
-            </Grade>
+            </ul>
           ) : (
             <Vazio>Cursos em preparação.</Vazio>
           )}

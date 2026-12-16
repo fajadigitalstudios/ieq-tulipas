@@ -11,9 +11,9 @@ export async function Cabecalho() {
     <header className="sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
-        <Link href="/" className="flex items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
           <Image src={igreja.marca.simbolo} alt="" width={57} height={40} className="h-9 w-auto" priority />
-          <span className="notranslate font-titulo text-2xl leading-none tracking-wide" translate="no">{igreja.sigla}</span>
+          <span className="notranslate whitespace-nowrap font-titulo text-2xl leading-none tracking-wide" translate="no">{igreja.sigla}</span>
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-5 md:flex lg:gap-6">
           {navTopo.map((i) => (

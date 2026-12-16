@@ -3,7 +3,8 @@ import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { concluirAula } from "@/lib/acoes/estudo";
-import { Botao, Container, TopoPagina, botaoForm } from "@/components/ui";
+import { Botao, Container, botaoForm } from "@/components/ui";
+import { tituloAula } from "@/lib/cursos";
 import { Markdown } from "@/components/markdown";
 import { PlayerYoutube } from "@/components/player-youtube";
 import { CreditoCanal } from "@/components/credito-canal";
@@ -33,13 +34,70 @@ export default async function Aula({ params }: PageProps<"/estudar/faculdade/[cu
         supabase.from("progresso_aulas").select("posicao_seg, concluida").eq("aula_id", atual.id).eq("user_id", usuario.id).maybeSingle().then((r) => r.data),
       ])
     : [null, null];
+  const { count: concluidas } = usuario
+    ? await supabase.from("progresso_aulas").select("aula_id", { count: "exact", head: true }).eq("curso_id", curso.id).eq("user_id", usuario.id).eq("concluida", true)
+    : { count: 0 };
+  const pct = Math.round(((concluidas ?? 0) / ordenadas.length) * 100);
   const base = `/estudar/faculdade/${curso.slug}`;
   const depois = proxima ? `${base}/${proxima.slug}` : temProva ? `${base}/prova` : base;
 
+  const acoes = (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {usuario && matricula ? (
+        <form action={concluirAula} className="w-full sm:w-auto">
+          <input type="hidden" name="aula_id" value={atual.id} />
+          <input type="hidden" name="curso_id" value={curso.id} />
+          <input type="hidden" name="voltar" value={`${base}/${atual.slug}`} />
+          <input type="hidden" name="proxima" value={depois} />
+          <button className={`${botaoForm} w-full sm:w-auto`}>
+            {progresso?.concluida ? "✓ Concluída · " : "✓ Concluir e "}
+            {proxima ? "ir para a próxima" : temProva ? "ir para a prova" : "terminar o curso"}
+          </button>
+        </form>
+      ) : usuario ? (
+        <Botao href={base} className="w-full sm:w-auto">Matricular-se para salvar o progresso</Botao>
+      ) : (
+        <Botao href={`/entrar?voltar=${base}/${atual.slug}`} className="w-full sm:w-auto">Entrar para salvar o progresso</Botao>
+      )}
+      <div className="flex justify-between gap-4 text-sm font-semibold sm:justify-end">
+        {i > 0 ? (
+          <Link href={`${base}/${ordenadas[i - 1].slug}`} className="rounded-full border border-linha px-4 py-2">
+            ← Anterior
+          </Link>
+        ) : <span />}
+        {proxima && (
+          <Link href={`${base}/${proxima.slug}`} className="rounded-full border border-linha px-4 py-2">
+            Próxima →
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <TopoPagina titulo={atual.titulo} resumo={`${curso.titulo} · Aula ${i + 1} de ${ordenadas.length}`} voltar={{ href: base, rotulo: curso.titulo }} />
-      <Container className="max-w-4xl py-10">
+      <div className="border-b border-linha bg-suave">
+        <Container className="max-w-4xl py-3 sm:py-5">
+          <Link href={base} className="line-clamp-1 text-sm font-semibold text-apagado hover:text-texto">
+            ← {curso.titulo}
+          </Link>
+          <div className="mt-2 flex items-center gap-3">
+            <span className="shrink-0 rounded-full bg-texto px-2.5 py-0.5 text-xs font-bold text-fundo">
+              Aula {i + 1}/{ordenadas.length}
+            </span>
+            {usuario && matricula && (
+              <span className="flex flex-1 items-center gap-2 text-xs font-semibold text-apagado">
+                <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-linha">
+                  <span className="block h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                </span>
+                {pct}%
+              </span>
+            )}
+          </div>
+          <h1 className="mt-2 text-xl font-bold leading-snug sm:text-3xl">{tituloAula(atual.titulo)}</h1>
+        </Container>
+      </div>
+      <Container className="max-w-4xl py-4 sm:py-8">
         {!conteudo ? (
           <div className="rounded-3xl bg-suave p-8 text-center">
             <p className="font-titulo text-3xl tracking-wide">Aula para alunos matriculados</p>
@@ -51,11 +109,14 @@ export default async function Aula({ params }: PageProps<"/estudar/faculdade/[cu
         ) : (
           <>
             {conteudo.midia_provedor === "youtube" && conteudo.midia_id && (
-              <div className="mb-4">
+              <div className="-mx-5 mb-4 sm:mx-0">
                 <PlayerYoutube videoId={conteudo.midia_id} titulo={conteudo.titulo} aulaId={atual.id} inicio={progresso?.concluida ? 0 : (progresso?.posicao_seg ?? 0)} salvar={!!matricula} />
-                <CreditoCanal canal={curso.fonte_nome} canalUrl={curso.fonte_url} videoId={conteudo.midia_id} />
+                <div className="px-5 sm:px-0">
+                  <CreditoCanal canal={curso.fonte_nome} canalUrl={curso.fonte_url} videoId={conteudo.midia_id} />
+                </div>
               </div>
             )}
+            {conteudo.midia_provedor === "youtube" && conteudo.midia_id && <div className="mb-6 rounded-2xl border border-linha p-4">{acoes}</div>}
             <Markdown texto={conteudo.texto} />
             {!!conteudo.referencias?.length && <p className="mt-6 text-sm text-apagado">Leituras: {conteudo.referencias.join(" · ")}</p>}
             {conteudo.atividade && (
@@ -64,36 +125,7 @@ export default async function Aula({ params }: PageProps<"/estudar/faculdade/[cu
                 <Markdown texto={conteudo.atividade} />
               </div>
             )}
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-linha pt-6">
-              {usuario && matricula ? (
-                <form action={concluirAula}>
-                  <input type="hidden" name="aula_id" value={atual.id} />
-                  <input type="hidden" name="curso_id" value={curso.id} />
-                  <input type="hidden" name="voltar" value={`${base}/${atual.slug}`} />
-                  <input type="hidden" name="proxima" value={depois} />
-                  <button className={botaoForm}>
-                    {progresso?.concluida ? "✓ Concluída · " : "✓ Marcar como concluída e "}
-                    {proxima ? "ir para a próxima aula" : temProva ? "ir para a prova" : "terminar o curso"}
-                  </button>
-                </form>
-              ) : usuario ? (
-                <Botao href={base}>Matricular-se para salvar o progresso</Botao>
-              ) : (
-                <Botao href={`/entrar?voltar=${base}/${atual.slug}`}>Entrar para salvar o progresso</Botao>
-              )}
-              <div className="flex gap-4 text-sm font-semibold">
-                {i > 0 && (
-                  <Link href={`${base}/${ordenadas[i - 1].slug}`} className="underline underline-offset-4">
-                    ← Anterior
-                  </Link>
-                )}
-                {proxima && (
-                  <Link href={`${base}/${proxima.slug}`} className="underline underline-offset-4">
-                    Próxima →
-                  </Link>
-                )}
-              </div>
-            </div>
+            {!(conteudo.midia_provedor === "youtube" && conteudo.midia_id) && <div className="mt-8 rounded-2xl border border-linha p-4">{acoes}</div>}
           </>
         )}
       </Container>

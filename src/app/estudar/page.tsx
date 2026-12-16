@@ -1,22 +1,120 @@
 import type { Metadata } from "next";
-import { Cartao, Grade, Secao, TopoPagina } from "@/components/ui";
+import Link from "next/link";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { usuarioAtual } from "@/lib/auth";
+import { Container } from "@/components/ui";
+import { CartaoCurso } from "@/components/cartao-curso";
 
 export const metadata: Metadata = { title: "Estudar" };
 
-export default function Estudar() {
+const AREAS: [string, string, string, string, string][] = [
+  ["/estudar/faculdade", "🎓", "Cursos", "Com prova e certificado", "bg-emerald-100"],
+  ["/estudar/biblia", "✝️", "Bíblia", "Leia e marque versículos", "bg-amber-100"],
+  ["/estudar/planos", "📅", "Planos de leitura", "Um pouco por dia", "bg-sky-100"],
+  ["/estudar/meus-documentos", "📖", "Devocionais", "Seus textos e esboços", "bg-yellow-100"],
+  ["/estudar/jogos", "🎮", "Jogos bíblicos", "Mahjong, quizzes e mais", "bg-blue-100"],
+  ["/kids", "🧸", "Área Kids", "Histórias, músicas e jogos", "bg-pink-100"],
+];
+
+export default async function Estudar() {
+  const supabase = await criarClienteServidor();
+  const usuario = await usuarioAtual();
+  const [{ data: livres }, meus] = await Promise.all([
+    supabase.from("cursos").select("slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome").not("fonte_nome", "is", null).order("ordem"),
+    usuario
+      ? supabase
+          .from("matriculas")
+          .select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome)")
+          .eq("user_id", usuario.id)
+          .is("concluido_em", null)
+          .then((r) => r.data ?? [])
+      : Promise.resolve([]),
+  ]);
+
+  // Progresso de cada curso em andamento
+  let andamento: { c: NonNullable<(typeof meus)[number]["cursos"]>; pct: number }[] = [];
+  if (usuario && meus.length) {
+    const ids = meus.map((m) => m.curso_id);
+    const [{ data: aulas }, { data: feitas }] = await Promise.all([
+      supabase.from("aulas").select("curso_id").in("curso_id", ids),
+      supabase.from("progresso_aulas").select("curso_id").eq("user_id", usuario.id).eq("concluida", true).in("curso_id", ids),
+    ]);
+    const conta = (lista: { curso_id: string }[] | null, id: string) => (lista ?? []).filter((x) => x.curso_id === id).length;
+    andamento = meus
+      .filter((m) => m.cursos)
+      .map((m) => {
+        const total = conta(aulas, m.curso_id);
+        return { c: m.cursos!, pct: total ? Math.round((conta(feitas, m.curso_id) / total) * 100) : 0 };
+      });
+  }
+
   return (
     <>
-      <TopoPagina titulo="Estudar" resumo="Cresça na Palavra no seu ritmo: cursos, Bíblia, planos de leitura e muito mais." />
-      <Secao>
-        <Grade>
-          <Cartao href="/estudar/faculdade" rotulo="Cursos" titulo="Faculdade IEQ Tulipas" texto="Trilhas para novos membros, grupos, temas bíblicos e comunidade." />
-          <Cartao href="/estudar/biblia" rotulo="Leitura" titulo="Bíblia" texto="Versões em português, favoritos e anotações." />
-          <Cartao href="/estudar/planos" rotulo="Hábito" titulo="Planos de leitura" texto="Um pouco por dia, com progresso salvo." />
-          <Cartao href="/estudar/meus-documentos" rotulo="Particular" titulo="Devocionais e esboços" texto="Seus textos, só você vê." />
-          <Cartao href="/estudar/jogos" rotulo="Diversão" titulo="Jogos bíblicos" texto="Quiz, memória e game show para grupos." />
-          <Cartao href="/kids" rotulo="Crianças" titulo="Área Kids" texto="Histórias, músicas e jogos." />
-        </Grade>
-      </Secao>
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-emerald-950 text-white">
+        <Container className="py-8 sm:py-14">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-300">Estudar</p>
+          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Cresça no seu ritmo</h1>
+          <p className="mt-3 max-w-lg text-white/75 sm:text-lg">Cursos com certificado, Bíblia, planos de leitura, devocionais e jogos.</p>
+        </Container>
+      </header>
+
+      {!!andamento.length && (
+        <section className="border-b border-linha py-6 sm:py-8">
+          <Container>
+            <h2 className="font-titulo text-3xl tracking-wide">Continue estudando</h2>
+            <ul className="-mx-5 mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-4 [&>li]:w-56 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-auto">
+              {andamento.map(({ c, pct }) => (
+                <li key={c.slug}>
+                  <CartaoCurso c={c} progresso={pct} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      <section className="py-6 sm:py-10">
+        <Container>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {AREAS.map(([href, emoji, titulo, texto, cor]) => (
+              <li key={href}>
+                <Link href={href} className={`flex h-full items-center gap-3 rounded-2xl p-4 transition hover:-translate-y-0.5 sm:gap-4 sm:p-5 ${cor}`}>
+                  <span className="text-3xl sm:text-4xl" aria-hidden>
+                    {emoji}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-bold leading-tight text-zinc-900">{titulo}</span>
+                    <span className="mt-0.5 block text-xs text-zinc-600 sm:text-sm">{texto}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      {!!livres?.length && (
+        <section className="bg-suave py-8 sm:py-12">
+          <Container>
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Cursos livres</h2>
+                <p className="text-sm text-apagado">Grátis, com prova no final e certificado.</p>
+              </div>
+              <Link href="/estudar/faculdade" className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">
+                Ver todos →
+              </Link>
+            </div>
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              {livres.map((c) => (
+                <li key={c.slug}>
+                  <CartaoCurso c={c} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
     </>
   );
 }

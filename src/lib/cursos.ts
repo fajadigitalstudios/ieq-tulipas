@@ -1,0 +1,40 @@
+/** Ajudas de exibição dos cursos (títulos de aula, ícones e capas). */
+
+export const ICONE_CURSO: Record<string, string> = {
+  saude: "🚑",
+  ingles: "🇺🇸",
+  frances: "🇫🇷",
+  idiomas: "🌎",
+  criatividade: "🎨",
+  financas: "💰",
+};
+
+const CORES = ["from-violet-600 to-indigo-700", "from-emerald-500 to-teal-700", "from-amber-400 to-orange-600", "from-rose-500 to-pink-700", "from-sky-500 to-blue-700"];
+
+export function corCurso(slug: string) {
+  let n = 0;
+  for (const ch of slug) n = (n + ch.charCodeAt(0)) % CORES.length;
+  return CORES[n];
+}
+
+/**
+ * Títulos que vêm do YouTube costumam estar em CAIXA ALTA e repetir o nome do curso.
+ * Aqui eles ficam mais fáceis de ler, sem mudar o que está salvo.
+ */
+export function tituloAula(titulo: string) {
+  let t = titulo
+    .replace(/\s*[|•·-]\s*(inglês para iniciantes|curso completo|aula de francês|curso de finanças[^|•]*|curso de design gráfico[^|•]*|francês básico|aula gratuita iniciante)\b.*$/i, "")
+    .replace(/[🟣🥰]+/gu, "")
+    .trim();
+  const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  const maiusculas = t.replace(/[^A-ZÀ-Þ]/g, "");
+  if (letras.length > 6 && maiusculas.length / letras.length > 0.6) {
+    t = t.toLocaleLowerCase("pt-BR");
+    t = t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1);
+    // Siglas e palavras que devem continuar maiúsculas
+    t = t.replace(/\b(canva|samu|ieq|fiis?|cdb|lca|lci|coe|selic|avc|dea|rcp)\b/gi, (m) => (m.toLowerCase() === "canva" ? "Canva" : m.toUpperCase()));
+    t = t.replace(/\babcfluent\b/gi, "ABC Fluent").replace(/\b(quiz|samu) (\d+)/gi, (m) => m.charAt(0).toUpperCase() + m.slice(1));
+    t = t.replace(/\b(nível|aula|parte)\s+(\d+)/gi, (_, a: string, n: string) => `${a.charAt(0).toUpperCase()}${a.slice(1)} ${n}`);
+  }
+  return t || titulo;
+}
