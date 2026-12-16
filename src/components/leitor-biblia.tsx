@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { alternarFavorito, salvarNota } from "@/lib/acoes/biblia";
+import { alternarFavorito, marcarCor, salvarNota } from "@/lib/acoes/biblia";
+import { CORES_BIBLIA } from "@/lib/biblia-cores";
 
-type Marcado = Record<number, { nota: string | null }>;
+type Marcado = Record<number, { nota: string | null; cor?: string | null }>;
 
 type Props = {
   children: ReactNode;
@@ -72,16 +74,25 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
   const [rascunho, setRascunho] = useState("");
   const [aviso, setAviso] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
+  const router = useRouter();
 
   // Destaques: favoritos em amarelo, selecionado em azul.
   useEffect(() => {
     const r = raiz.current;
     if (!r) return;
-    pintar("versiculo-favorito", Object.keys(marcados).map((n) => faixaDoVersiculo(r, Number(n))));
+    // salvos sem cor ficam com o amarelinho claro; cada cor tem seu marca-texto
+    pintar("versiculo-favorito", Object.entries(marcados).filter(([, m]) => !m.cor).map(([n]) => faixaDoVersiculo(r, Number(n))));
+    for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, Object.entries(marcados).filter(([, m]) => m.cor === c.id).map(([n]) => faixaDoVersiculo(r, Number(n))));
     pintar("versiculo-selecionado", sel ? [faixaDoVersiculo(r, sel)] : []);
   }, [marcados, sel]);
 
-  useEffect(() => () => pintar("versiculo-favorito", []), []);
+  useEffect(
+    () => () => {
+      pintar("versiculo-favorito", []);
+      for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, []);
+    },
+    [],
+  );
 
   // Link com #v16 abre o versículo já selecionado.
   useEffect(() => {
@@ -118,7 +129,7 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
       if (!r.ok) return setAviso(r.erro);
       setMarcados((m) => {
         const novo = { ...m };
-        if (r.favorito) novo[n] = { nota: r.nota };
+        if (r.favorito) novo[n] = { nota: r.nota, cor: null };
         else delete novo[n];
         return novo;
       });
@@ -132,10 +143,30 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
     iniciar(async () => {
       const r = await salvarNota(`${usfm}.${capitulo}.${n}`, versao, rascunho);
       if (!r.ok) return setAviso(r.erro);
-      setMarcados((m) => ({ ...m, [n]: { nota: r.nota } }));
+      setMarcados((m) => ({ ...m, [n]: { ...m[n], nota: r.nota } }));
       setEditando(false);
       setAviso(r.nota ? "Anotação salva." : "Anotação apagada.");
     });
+  }
+
+  function pintarCor(cor: string | null) {
+    if (!sel) return;
+    const n = sel;
+    iniciar(async () => {
+      const r = await marcarCor(`${usfm}.${capitulo}.${n}`, versao, cor);
+      if (!r.ok) return setAviso(r.erro);
+      setMarcados((m) => ({ ...m, [n]: { nota: r.nota, cor: r.cor ?? null } }));
+      setAviso(cor ? "Marcado e salvo nos seus versículos." : "Cor removida. O versículo continua salvo.");
+    });
+  }
+
+  /** Abre "Montar meu devocional" já com este versículo (texto da versão que está na tela). */
+  function linkDevocional() {
+    if (!sel) return "#";
+    const r = raiz.current;
+    const texto = (r && faixaDoVersiculo(r, sel)?.toString().replace(/^\s*\d+\s*/, "").replace(/\s+/g, " ").trim()) || "";
+    const q = new URLSearchParams({ tipo: "devocional", ref: `${livroNome} ${capitulo}:${sel}`, texto: texto.slice(0, 1500) });
+    return `/estudar/meus-documentos/novo?${q}`;
   }
 
   async function copiarLink() {
@@ -156,10 +187,10 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
       <div ref={raiz} onClick={aoClicar} className="cursor-pointer">
         {children}
       </div>
-      <p className="mt-6 text-sm text-apagado">Toque num versículo para favoritar, anotar ou compartilhar.</p>
+      <p className="mt-6 text-sm text-apagado">Toque num versículo para marcar com cor, salvar, anotar ou começar um devocional.</p>
 
       {sel && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 shadow-2xl backdrop-blur" role="dialog" aria-label={`${livroNome} ${capitulo}:${sel}`}>
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-50 max-h-[70vh] overflow-y-auto rounded-t-3xl border-t border-linha bg-fundo/95 shadow-2xl backdrop-blur md:bottom-0" role="dialog" aria-label={`${livroNome} ${capitulo}:${sel}`}>
           <div className="mx-auto max-w-3xl px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <strong>
@@ -192,16 +223,55 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
               <div className="mt-2 flex flex-wrap gap-2">
                 {logado ? (
                   <>
+                    <div className="flex w-full flex-wrap items-center gap-2" role="group" aria-label="Marcar com uma cor">
+                      {CORES_BIBLIA.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => pintarCor(marcado?.cor === c.id ? null : c.id)}
+                          disabled={pendente}
+                          title={c.nome}
+                          aria-label={`Marcar de ${c.nome.toLowerCase()}`}
+                          aria-pressed={marcado?.cor === c.id}
+                          style={{ backgroundColor: c.fundo }}
+                          className={`size-10 rounded-full border-2 transition disabled:opacity-50 ${marcado?.cor === c.id ? "scale-110 border-texto ring-2 ring-texto/20" : "border-black/10"}`}
+                        >
+                          {marcado?.cor === c.id && <span aria-hidden>✓</span>}
+                        </button>
+                      ))}
+                      {marcado?.cor && (
+                        <button type="button" onClick={() => pintarCor(null)} disabled={pendente} className="text-sm font-semibold text-apagado underline underline-offset-2">
+                          Tirar cor
+                        </button>
+                      )}
+                    </div>
                     <button type="button" onClick={favoritar} disabled={pendente} className={botao} aria-pressed={Boolean(marcado)}>
-                      {marcado ? "★ Favorito" : "☆ Favoritar"}
+                      {marcado ? "★ Salvo" : "☆ Salvar"}
                     </button>
                     <button type="button" onClick={() => { setRascunho(marcado?.nota ?? ""); setEditando(true); setAviso(null); }} className={botao}>
                       ✎ {marcado?.nota ? "Editar anotação" : "Anotar"}
                     </button>
+                    <button
+                      type="button"
+                      disabled={pendente}
+                      onClick={() => {
+                        const n = sel;
+                        const destino = linkDevocional();
+                        iniciar(async () => {
+                          // deixa o versículo salvo antes de abrir o devocional
+                          if (!marcados[n]) await alternarFavorito(`${usfm}.${capitulo}.${n}`, versao);
+                          router.push(destino);
+                        });
+                      }}
+                      className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-4 text-sm font-semibold text-texto disabled:opacity-50"
+                    >
+                      ✚ Começar devocional
+                    </button>
+                    <Link href="/estudar/biblia/favoritos" className={`${botao} inline-flex items-center`}>Meus versículos</Link>
                   </>
                 ) : (
                   <Link href={`/entrar?voltar=${encodeURIComponent(`${caminho}#v${sel}`)}`} className={`${botao} inline-flex items-center`}>
-                    Entre para favoritar e anotar
+                    Entre para marcar, salvar e fazer devocional
                   </Link>
                 )}
                 <button type="button" onClick={copiarLink} className={botao}>Copiar link</button>

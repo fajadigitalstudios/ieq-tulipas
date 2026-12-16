@@ -117,6 +117,7 @@ export type Database = {
       }
       biblia_favoritos: {
         Row: {
+          cor: string | null
           criado_em: string
           id: string
           nota: string | null
@@ -126,6 +127,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cor?: string | null
           criado_em?: string
           id?: string
           nota?: string | null
@@ -134,6 +136,7 @@ export type Database = {
           versao?: string | null
         }
         Update: {
+          cor?: string | null
           criado_em?: string
           id?: string
           nota?: string | null

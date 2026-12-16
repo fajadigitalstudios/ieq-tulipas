@@ -2,11 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { ehCorBiblia } from "@/lib/biblia-cores";
 
 /** Referência no padrão USFM: "JHN.3.16". */
 const REF = /^[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}$/;
 
-export type EstadoVersiculo = { ok: true; favorito: boolean; nota: string | null } | { ok: false; erro: string };
+export type EstadoVersiculo = { ok: true; favorito: boolean; nota: string | null; cor?: string | null } | { ok: false; erro: string };
 
 async function usuario() {
   const supabase = await criarClienteServidor();
@@ -48,6 +49,23 @@ export async function salvarNota(referencia: string, versao: string, nota: strin
   if (error) return { ok: false, erro: "Não foi possível salvar a anotação agora." };
   revalidatePath("/estudar/biblia/favoritos");
   return { ok: true, favorito: true, nota: texto };
+}
+
+/** Pinta o versículo com uma cor (e deixa salvo). Sem cor: tira a marcação, mas mantém anotação. */
+export async function marcarCor(referencia: string, versao: string, cor: string | null): Promise<EstadoVersiculo> {
+  if (!REF.test(referencia)) return { ok: false, erro: "Versículo inválido." };
+  if (cor !== null && !ehCorBiblia(cor)) return { ok: false, erro: "Cor inválida." };
+  const { supabase, id } = await usuario();
+  if (!id) return { ok: false, erro: "Entre na sua conta para marcar versículos." };
+
+  const { data: existentes } = await supabase.from("biblia_favoritos").select("id, nota").eq("referencia", referencia).order("criado_em");
+  const atual = existentes?.[0];
+  const { error } = atual
+    ? await supabase.from("biblia_favoritos").update({ cor }).eq("referencia", referencia)
+    : await supabase.from("biblia_favoritos").insert({ referencia, versao: versao.slice(0, 12), cor });
+  if (error) return { ok: false, erro: "Não foi possível marcar agora." };
+  revalidatePath("/estudar/biblia/favoritos");
+  return { ok: true, favorito: true, nota: atual?.nota ?? null, cor };
 }
 
 /** Remove um favorito pela página "Meus favoritos". */

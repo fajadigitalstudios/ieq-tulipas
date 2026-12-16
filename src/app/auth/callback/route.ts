@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { destinoDepoisDeEntrar } from "@/lib/destino-login";
 
 /** Volta do login com Google. */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const voltar = searchParams.get("voltar") ?? "/perfil";
-  const destino = voltar.startsWith("/") && !voltar.startsWith("//") ? voltar : "/perfil";
+  const destino = destinoDepoisDeEntrar(searchParams.get("voltar"));
 
   if (code) {
     const supabase = await criarClienteServidor();

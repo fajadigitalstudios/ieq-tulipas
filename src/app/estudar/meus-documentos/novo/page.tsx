@@ -9,6 +9,10 @@ export default async function NovoDocumento({ searchParams }: PageProps<"/estuda
   const tipo = sp.tipo === "esboco" ? "esboco" : "devocional";
   const modelo = typeof sp.modelo === "string" ? sp.modelo : "livre";
   const pregacao = typeof sp.pregacao === "string" ? sp.pregacao : undefined;
+  // Vindo da Bíblia: o devocional já começa com o versículo escolhido
+  const ref = typeof sp.ref === "string" ? sp.ref.slice(0, 80) : "";
+  const texto = typeof sp.texto === "string" ? sp.texto.slice(0, 1500) : "";
+  const inicial = ref ? { base: ref, versiculos: [{ ref, texto, nota: "" }] } : undefined;
   return (
     <>
       <header className={tipo === "esboco" ? "bg-azul-claro" : "bg-amarelo"}>
@@ -21,7 +25,7 @@ export default async function NovoDocumento({ searchParams }: PageProps<"/estuda
         </Container>
       </header>
       <Container className="max-w-3xl py-6 sm:py-10">
-        {tipo === "devocional" ? <EditorDevocional livros={livrosOpcoes()} /> : <EditorDocumento tipo={tipo} modelo={modelo} pregacaoId={pregacao} />}
+        {tipo === "devocional" ? <EditorDevocional livros={livrosOpcoes()} inicial={inicial} /> : <EditorDocumento tipo={tipo} modelo={modelo} pregacaoId={pregacao} />}
       </Container>
     </>
   );

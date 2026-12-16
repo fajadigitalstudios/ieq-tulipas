@@ -5,6 +5,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container, TopoPagina, Vazio } from "@/components/ui";
 import { lerCapitulo, LIVROS } from "@/lib/biblia";
 import { removerFavorito } from "@/lib/acoes/biblia";
+import { CORES_BIBLIA } from "@/lib/biblia-cores";
 
 export const metadata: Metadata = { title: "Meus favoritos · Bíblia" };
 
@@ -13,13 +14,13 @@ export default async function FavoritosBiblia() {
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) redirect("/entrar?voltar=/estudar/biblia/favoritos");
 
-  const { data } = await supabase.from("biblia_favoritos").select("referencia, versao, nota, criado_em").order("criado_em", { ascending: false });
+  const { data } = await supabase.from("biblia_favoritos").select("referencia, versao, nota, cor, criado_em").order("criado_em", { ascending: false });
 
   // Junta repetidos da mesma referência e ordena na ordem da Bíblia.
-  const porRef = new Map<string, { versao: string | null; nota: string | null }>();
+  const porRef = new Map<string, { versao: string | null; nota: string | null; cor: string | null }>();
   for (const f of data ?? []) {
     const atual = porRef.get(f.referencia);
-    porRef.set(f.referencia, { versao: atual?.versao ?? f.versao, nota: atual?.nota ?? f.nota });
+    porRef.set(f.referencia, { versao: atual?.versao ?? f.versao, nota: atual?.nota ?? f.nota, cor: atual?.cor ?? f.cor });
   }
   const itens = await Promise.all(
     [...porRef.entries()].map(async ([referencia, info]) => {
@@ -47,7 +48,7 @@ export default async function FavoritosBiblia() {
             {lista.map((i) => {
               const q = i.versao && i.versao !== "NVI" ? `?v=${i.versao}` : "";
               return (
-                <li key={i.referencia} className="rounded-2xl border border-linha p-5">
+                <li key={i.referencia} className="rounded-2xl border border-linha border-l-8 p-5" style={{ borderLeftColor: CORES_BIBLIA.find((c) => c.id === i.cor)?.fundo ?? "#fef3c7" }}>
                   <div className="flex items-start justify-between gap-3">
                     <Link href={`/estudar/biblia/${i.livro.slug}/${i.capitulo}${q}#v${i.versiculo}`} className="font-titulo text-2xl tracking-wide hover:underline">
                       {i.livro.nome} {i.capitulo}:{i.versiculo}
@@ -59,6 +60,7 @@ export default async function FavoritosBiblia() {
                   </div>
                   {i.texto && (
                     <p className="mt-2 text-apagado">
+                      <Link href={`/estudar/meus-documentos/novo?${new URLSearchParams({ tipo: "devocional", ref: `${i.livro.nome} ${i.capitulo}:${i.versiculo}`, texto: i.texto })}`} className="float-right ml-3 rounded-full bg-amarelo px-3 py-1 text-xs font-semibold text-texto">✚ Devocional</Link>
                       “{i.texto}” <span className="text-xs">(Bíblia Livre)</span>
                     </p>
                   )}

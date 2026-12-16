@@ -113,6 +113,12 @@ body {
 ::highlight(versiculo-favorito) {
   background-color: #fef3c7;
 }
+::highlight(versiculo-cor-amarelo) { background-color: #fde68a; }
+::highlight(versiculo-cor-verde) { background-color: #bbf7d0; }
+::highlight(versiculo-cor-azul) { background-color: #bae6fd; }
+::highlight(versiculo-cor-rosa) { background-color: #fbcfe8; }
+::highlight(versiculo-cor-laranja) { background-color: #fed7aa; }
+::highlight(versiculo-cor-roxo) { background-color: #ddd6fe; }
 ::highlight(versiculo-selecionado) {
   background-color: #bfdbfe;
 }
@@ -161,3 +167,6 @@ font[style] { background: transparent !important; box-shadow: none !important; }
 .texto-biblia .yv-wj { color: var(--vermelho); }
 .texto-biblia .yv-it, .texto-biblia .yv-add, .texto-biblia .yv-em { font-style: italic; }
 .texto-biblia .yv-bd { font-weight: 700; }
+
+@keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[surgir"] { animation: none; } }

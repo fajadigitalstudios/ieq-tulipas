@@ -46,12 +46,12 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
   const supabase = await criarClienteServidor();
   const { data: claims } = await supabase.auth.getClaims();
   const logado = Boolean(claims?.claims?.sub);
-  const marcados: Record<number, { nota: string | null }> = {};
+  const marcados: Record<number, { nota: string | null; cor: string | null }> = {};
   if (logado) {
-    const { data: favs } = await supabase.from("biblia_favoritos").select("referencia, nota").like("referencia", `${livro.usfm}.${capitulo}.%`);
+    const { data: favs } = await supabase.from("biblia_favoritos").select("referencia, nota, cor").like("referencia", `${livro.usfm}.${capitulo}.%`);
     for (const f of favs ?? []) {
       const n = Number(f.referencia.split(".")[2]);
-      if (n) marcados[n] = { nota: marcados[n]?.nota ?? f.nota };
+      if (n) marcados[n] = { nota: marcados[n]?.nota ?? f.nota, cor: marcados[n]?.cor ?? f.cor };
     }
   }
 

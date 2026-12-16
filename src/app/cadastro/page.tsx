@@ -26,7 +26,7 @@ const vantagens: [NomeIcone, string][] = [
 
 export default async function Cadastro({ searchParams }: PageProps<"/cadastro">) {
   const sp = await searchParams;
-  const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : "/perfil";
+  const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : "/";
   if (sp.ok) {
     return (
       <CaixaAuth titulo="Confira seu e-mail" icone="envelope" subtitulo="Enviamos um link para confirmar sua conta. Depois de tocar nele, é só entrar.">
@@ -49,7 +49,7 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
       rodape={
         <div className="flex items-center justify-between gap-4">
           <p className="font-semibold">Já tem conta?</p>
-          <Link href={voltar === "/perfil" ? "/entrar" : `/entrar?voltar=${encodeURIComponent(voltar)}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-texto px-5 font-semibold hover:bg-texto hover:text-fundo">
+          <Link href={voltar === "/" ? "/entrar" : `/entrar?voltar=${encodeURIComponent(voltar)}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-texto px-5 font-semibold hover:bg-texto hover:text-fundo">
             Entrar
           </Link>
         </div>

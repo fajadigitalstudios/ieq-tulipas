@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/dados";
+import { destinoDepoisDeEntrar } from "@/lib/destino-login";
 
 const texto = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 
 /** Só aceita voltar para caminhos internos. */
 function destinoSeguro(v: string) {
-  return v.startsWith("/") && !v.startsWith("//") ? v : "/perfil";
+  return v.startsWith("/") && !v.startsWith("//") ? v : "/";
 }
 
 export async function entrarComSenha(formData: FormData) {
@@ -18,7 +19,7 @@ export async function entrarComSenha(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email: texto(formData, "email"), password: String(formData.get("senha") ?? "") });
   if (error) redirect(`/entrar?erro=credenciais&voltar=${encodeURIComponent(voltar)}`);
   revalidatePath("/", "layout");
-  redirect(voltar);
+  redirect(destinoDepoisDeEntrar(voltar));
 }
 
 export async function entrarComGoogle(formData: FormData) {
@@ -39,7 +40,7 @@ export async function cadastrar(formData: FormData) {
   const { error } = await supabase.auth.signUp({
     email: texto(formData, "email"),
     password: senha,
-    options: { data: { nome: texto(formData, "nome", 120) }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/perfil` },
+    options: { data: { nome: texto(formData, "nome", 120) }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/` },
   });
   if (error) redirect(`/cadastro?erro=${error.code === "user_already_exists" ? "existe" : error.code === "over_email_send_rate_limit" ? "espera" : "geral"}`);
   redirect("/cadastro?ok=1");
