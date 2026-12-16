@@ -4,6 +4,7 @@ import { igreja, navTopo } from "@/config/igreja";
 import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
 import { MenuCelular } from "@/components/menu-celular";
+import { MenuConta } from "@/components/menu-conta";
 
 export async function Cabecalho() {
   const usuario = await usuarioAtual();
@@ -30,9 +31,7 @@ export async function Cabecalho() {
             </Link>
           )}
           {usuario ? (
-            <Link href="/perfil" className="hidden rounded-full bg-texto px-4 py-2 sm:inline-block text-sm font-semibold text-fundo">
-              {usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "Perfil"}
-            </Link>
+            <MenuConta nome={usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "Você"} eEquipe={usuario.eEquipe} />
           ) : (
             <Link href="/entrar" className="flex h-10 items-center rounded-full bg-texto px-4 text-sm font-semibold text-fundo">
               Entrar

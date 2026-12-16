@@ -66,7 +66,7 @@ export async function sair() {
   const supabase = await criarClienteServidor();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/?saiu=1");
 }
 
 export async function salvarPerfil(formData: FormData) {

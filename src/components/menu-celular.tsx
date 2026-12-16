@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { SeletorIdioma } from "@/components/tradutor";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { sair } from "@/lib/acoes/conta";
 
 // Cada grupo usa a cor de um quadrante do símbolo
 const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][] }[] = [
@@ -111,6 +112,13 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                   ›
                 </span>
               </Link>
+              {nome && (
+                <form action={sair} className="-mt-3">
+                  <button className="flex min-h-11 w-full items-center justify-center rounded-2xl border border-linha text-sm font-semibold text-vermelho">
+                    Sair da conta
+                  </button>
+                </form>
+              )}
 
               {GRUPOS.map((g) => (
                 <div key={g.titulo}>
