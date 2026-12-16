@@ -1,15 +1,18 @@
 /** Ajudas de exibição dos cursos (títulos de aula, ícones e capas). */
 
-export const ICONE_CURSO: Record<string, string> = {
-  saude: "🚑",
-  ingles: "🇺🇸",
-  frances: "🇫🇷",
-  idiomas: "🌎",
-  criatividade: "🎨",
-  financas: "💰",
+import type { NomeIcone } from "@/components/icones-desenho";
+
+export const ICONE_CURSO: Record<string, NomeIcone> = {
+  saude: "calice",
+  ingles: "globo",
+  frances: "globo",
+  idiomas: "globo",
+  criatividade: "lapis",
+  financas: "estrela",
 };
 
-const CORES = ["from-violet-600 to-indigo-700", "from-emerald-500 to-teal-700", "from-amber-400 to-orange-600", "from-rose-500 to-pink-700", "from-sky-500 to-blue-700"];
+// Capas sem foto: as quatro cores do quadrante, sempre escurecendo para o preto da marca
+const CORES = ["from-azul to-zinc-950", "from-roxo to-zinc-950", "from-vermelho to-zinc-950", "from-amarelo-escuro to-zinc-950", "from-zinc-800 to-zinc-950"];
 
 export function corCurso(slug: string) {
   let n = 0;

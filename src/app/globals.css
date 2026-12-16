@@ -1,15 +1,25 @@
 @import "tailwindcss";
 
+/*
+ * Paleta da marca. Tudo nasce do logotipo: preto e branco como base,
+ * neutros levemente quentes (papel) e as quatro cores do quadrante
+ * como acento, cada uma com um tom claro para fundos de cartão.
+ */
 :root {
   --fundo: #ffffff;
-  --texto: #0a0a0a;
-  --suave: #f4f4f5;
-  --linha: #e4e4e7;
-  --apagado: #52525b;
+  --texto: #121110;
+  --suave: #f6f4ef;
+  --linha: #e7e3da;
+  --apagado: #5f5a52;
   --vermelho: #d62828;
+  --vermelho-claro: #fbe8ea;
   --amarelo: #f2b705;
+  --amarelo-claro: #fdf3d3;
+  --amarelo-escuro: #8a6300;
   --azul: #1d4ed8;
+  --azul-claro: #e6ecfc;
   --roxo: #6d28d9;
+  --roxo-claro: #efe8fc;
 }
 
 @theme inline {
@@ -22,6 +32,23 @@
   --color-amarelo: var(--amarelo);
   --color-azul: var(--azul);
   --color-roxo: var(--roxo);
+  --color-vermelho-claro: var(--vermelho-claro);
+  --color-amarelo-claro: var(--amarelo-claro);
+  --color-amarelo-escuro: var(--amarelo-escuro);
+  --color-azul-claro: var(--azul-claro);
+  --color-roxo-claro: var(--roxo-claro);
+  /* Cinzas do site em tom quente, para combinar com o dourado */
+  --color-zinc-50: #fafaf9;
+  --color-zinc-100: #f5f4f1;
+  --color-zinc-200: #e7e4df;
+  --color-zinc-300: #d6d2cc;
+  --color-zinc-400: #a8a29b;
+  --color-zinc-500: #78716b;
+  --color-zinc-600: #57524c;
+  --color-zinc-700: #443f3a;
+  --color-zinc-800: #292522;
+  --color-zinc-900: #1c1916;
+  --color-zinc-950: #0e0c0a;
   --font-sans: var(--font-inter);
   --font-titulo: var(--font-bebas);
 }

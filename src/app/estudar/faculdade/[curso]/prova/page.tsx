@@ -49,11 +49,11 @@ export default async function Prova({ params, searchParams }: PageProps<"/estuda
             minimo={c.nota_minima}
             perguntas={(perguntas ?? []).map((p) => ({ id: p.id, enunciado: p.enunciado, opcoes: p.opcoes as string[] }))}
             depois={
-              <form action={emitirCertificado} className="rounded-2xl border-2 border-green-600 bg-green-50 p-6 text-center">
-                <p className="font-titulo text-3xl tracking-wide">Parabéns, você foi aprovado(a)! 🎉</p>
+              <form action={emitirCertificado} className="rounded-2xl border-2 border-amarelo bg-amarelo-claro p-6 text-center">
+                <p className="font-titulo text-3xl tracking-wide">Parabéns, você foi aprovado(a)!</p>
                 <input type="hidden" name="curso_id" value={c.id} />
                 <input type="hidden" name="slug" value={c.slug} />
-                <button className={`${botaoForm} mt-4`}>🎓 Emitir meu certificado</button>
+                <button className={`${botaoForm} mt-4`}>Emitir meu certificado</button>
                 <p className="mt-2 text-xs text-apagado">O certificado sai com o nome do seu perfil. Confira em Perfil antes de emitir.</p>
               </form>
             }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PaginaCms } from "@/components/pagina-cms";
 import { Container } from "@/components/ui";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { configuracao, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios } from "@/lib/horarios";
 import { igreja } from "@/config/igreja";
@@ -16,12 +17,12 @@ export default async function Contato() {
 
   // Só aparecem os canais que a igreja já preencheu no painel
   const canais = [
-    whats && { href: whats, emoji: "💬", rotulo: "WhatsApp", texto: "Resposta mais rápida", cor: "bg-emerald-600 text-white" },
-    cfg?.mapa_url && { href: cfg.mapa_url, emoji: "📍", rotulo: "Como chegar", texto: "Abrir no mapa", cor: "bg-texto text-fundo" },
-    cfg?.instagram && { href: cfg.instagram, emoji: "📸", rotulo: "Instagram", texto: "Fotos e avisos", cor: "bg-gradient-to-br from-fuchsia-600 to-orange-500 text-white" },
-    cfg?.youtube && { href: cfg.youtube, emoji: "▶️", rotulo: "YouTube", texto: "Cultos e mensagens", cor: "bg-red-600 text-white" },
-    cfg?.email && { href: `mailto:${cfg.email}`, emoji: "✉️", rotulo: "E-mail", texto: cfg.email, cor: "bg-sky-100 text-zinc-900" },
-  ].filter(Boolean) as { href: string; emoji: string; rotulo: string; texto: string; cor: string }[];
+    whats && { href: whats, icone: "whatsapp", rotulo: "WhatsApp", texto: "Resposta mais rápida", cor: "bg-amarelo text-texto" },
+    cfg?.mapa_url && { href: cfg.mapa_url, icone: "pino", rotulo: "Como chegar", texto: "Abrir no mapa", cor: "bg-texto text-fundo" },
+    cfg?.instagram && { href: cfg.instagram, icone: "instagram", rotulo: "Instagram", texto: "Fotos e avisos", cor: "bg-roxo text-white" },
+    cfg?.youtube && { href: cfg.youtube, icone: "youtube", rotulo: "YouTube", texto: "Cultos e mensagens", cor: "bg-vermelho text-white" },
+    cfg?.email && { href: `mailto:${cfg.email}`, icone: "envelope", rotulo: "E-mail", texto: cfg.email, cor: "bg-azul-claro text-azul" },
+  ].filter(Boolean) as { href: string; icone: NomeIcone; rotulo: string; texto: string; cor: string }[];
 
   const blocos = (
     <Container className="max-w-3xl pt-6 sm:pt-10">
@@ -30,7 +31,7 @@ export default async function Contato() {
           {canais.map((c, i) => (
             <li key={c.rotulo} className={i === 0 && canais.length % 2 === 1 ? "col-span-2" : ""}>
               <a href={c.href} target="_blank" rel="noopener noreferrer" className={`flex h-full flex-col gap-1 rounded-3xl p-4 transition active:scale-[0.98] sm:p-5 ${c.cor}`}>
-                <span className="text-3xl" aria-hidden>{c.emoji}</span>
+                <Icone nome={c.icone} className="h-8 w-8" />
                 <span className="font-bold">{c.rotulo}</span>
                 <span className="truncate text-xs opacity-80">{c.texto}</span>
               </a>
@@ -40,13 +41,13 @@ export default async function Contato() {
       )}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-3xl border border-linha p-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-apagado">📍 Endereço</p>
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> Endereço</p>
           <p className="mt-1">{cfg?.endereco ?? "A confirmar com a igreja"}</p>
           <p className="text-sm text-apagado">{cfg?.cidade ?? igreja.cidade}</p>
         </div>
         {!!grade.length && (
           <div className="rounded-3xl border border-linha p-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-apagado">🕒 Cultos</p>
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-apagado"><Icone nome="relogio" className="h-4 w-4 text-roxo" /> Cultos</p>
             <ul className="mt-1 space-y-1 text-sm">
               {grade.map((g) => (
                 <li key={g.dia} className="flex justify-between gap-3">
@@ -66,9 +67,9 @@ export default async function Contato() {
       slug="contato"
       antes={blocos}
       topo={(p) => (
-        <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-emerald-950 text-white">
+        <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/40 text-white">
           <Container className="max-w-3xl py-8 sm:py-14">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-300">Contato</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Contato</p>
             <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{p.titulo}</h1>
             {p.resumo && <p className="mt-3 max-w-xl text-white/75 sm:text-lg">{p.resumo}</p>}
           </Container>

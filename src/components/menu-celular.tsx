@@ -5,37 +5,42 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { SeletorIdioma } from "@/components/tradutor";
+import { Icone, type NomeIcone } from "@/components/icone";
 
-const GRUPOS: { titulo: string; itens: [string, string, string][] }[] = [
+// Cada grupo usa a cor de um quadrante do símbolo
+const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][] }[] = [
   {
     titulo: "Vida com Deus",
+    cor: "text-vermelho",
     itens: [
-      ["/oracoes", "🕯️", "Quarto de Guerra"],
-      ["/estudar/meus-documentos/novo?tipo=devocional", "📖", "Devocional"],
-      ["/testemunhos", "🙌", "Testemunhos"],
-      ["/estudar/biblia", "✝️", "Bíblia"],
+      ["/oracoes", "pomba", "Quarto de Guerra"],
+      ["/estudar/meus-documentos/novo?tipo=devocional", "livro", "Devocional"],
+      ["/testemunhos", "aspas", "Testemunhos"],
+      ["/estudar/biblia", "biblia", "Bíblia"],
     ],
   },
   {
     titulo: "Aprender e se divertir",
+    cor: "text-azul",
     itens: [
-      ["/estudar/faculdade", "🎓", "Cursos"],
-      ["/estudar/jogos", "🎮", "Jogos"],
-      ["/assistir", "▶️", "Mensagens"],
-      ["/assistir/louvores", "🎵", "Louvores"],
+      ["/estudar/faculdade", "capelo", "Cursos"],
+      ["/estudar/jogos", "controle", "Jogos"],
+      ["/assistir", "tela", "Mensagens"],
+      ["/assistir/louvores", "musica", "Louvores"],
     ],
   },
   {
     titulo: "A igreja",
+    cor: "text-roxo",
     itens: [
-      ["/sou-novo", "👋", "Sou novo"],
-      ["/agenda", "📅", "Agenda"],
-      ["/igreja/grupos", "🤝", "Grupos"],
-      ["/igreja/pastores", "🙏", "Pastores"],
-      ["/fotos", "📷", "Fotos"],
-      ["/igreja/doutrina", "📘", "O que cremos"],
-      ["/igreja/contribua", "💛", "Contribua"],
-      ["/contato", "📍", "Contato"],
+      ["/sou-novo", "ola", "Sou novo"],
+      ["/agenda", "calendario", "Agenda"],
+      ["/igreja/grupos", "pessoas", "Grupos"],
+      ["/igreja/pastores", "usuario", "Pastores"],
+      ["/fotos", "camera", "Fotos"],
+      ["/igreja/doutrina", "cruz", "O que cremos"],
+      ["/igreja/contribua", "coracao", "Contribua"],
+      ["/contato", "pino", "Contato"],
     ],
   },
 ];
@@ -96,7 +101,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
               {/* Conta */}
               <Link href={nome ? "/perfil" : "/entrar"} onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-texto p-4 text-fundo">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-2xl text-texto" aria-hidden>
-                  {nome ? nome.charAt(0).toUpperCase() : "👤"}
+                  {nome ? nome.charAt(0).toUpperCase() : <Icone nome="usuario" className="h-6 w-6" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{nome ? `Olá, ${nome}!` : "Entrar ou criar conta"}</span>
@@ -111,7 +116,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                 <div key={g.titulo}>
                   <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</p>
                   <ul className="grid grid-cols-4 gap-2">
-                    {g.itens.map(([href, emoji, rotulo]) => {
+                    {g.itens.map(([href, icone, rotulo]) => {
                       const ativo = caminho === caminhoDe(href);
                       return (
                         <li key={href}>
@@ -119,11 +124,9 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                             href={href}
                             onClick={fechar}
                             aria-current={ativo ? "page" : undefined}
-                            className={`flex h-full flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center text-xs font-semibold leading-tight ${ativo ? "bg-amarelo" : "bg-suave"}`}
+                            className={`flex h-full flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center text-xs font-semibold leading-tight ${ativo ? "bg-amarelo [--icone-corte:var(--amarelo)]" : "bg-suave [--icone-corte:var(--suave)]"}`}
                           >
-                            <span className="text-2xl" aria-hidden>
-                              {emoji}
-                            </span>
+                            <Icone nome={icone} className={`h-6 w-6 ${ativo ? "text-texto" : g.cor}`} />
                             {rotulo}
                           </Link>
                         </li>
@@ -133,9 +136,9 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                 </div>
               ))}
 
-              <Link href="/kids" onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-pink-200 via-amber-100 to-sky-200 p-4 font-semibold">
-                <span className="text-3xl" aria-hidden>
-                  🧸
+              <Link href="/kids" onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-roxo-claro p-4 font-semibold">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-roxo text-fundo" aria-hidden>
+                  <Icone nome="tulipa" className="h-6 w-6" />
                 </span>
                 <span className="flex-1">
                   Área Kids
@@ -148,13 +151,13 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
 
               {eEquipe && (
                 <Link href="/painel" onClick={fechar} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-texto font-semibold">
-                  ⚙️ Painel da equipe
+                  <Icone nome="engrenagem" className="h-5 w-5" /> Painel da equipe
                 </Link>
               )}
 
               <details className="group rounded-2xl border border-linha">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">
-                  🌐 Idioma do site
+                  <span className="flex items-center gap-2"><Icone nome="globo" className="h-5 w-5" /> Idioma do site</span>
                   <span className="text-apagado transition group-open:rotate-180" aria-hidden>
                     ▾
                   </span>

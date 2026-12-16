@@ -31,7 +31,7 @@ export default async function Pastores() {
             <p className="mt-3 max-w-md text-zinc-300">Cuidando da família {igreja.sigla} em {igreja.cidade}.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link href="/assistir" className="rounded-full bg-amarelo px-4 py-2.5 text-sm font-bold text-texto">
-                ▶ Assistir mensagens
+                Assistir mensagens
               </Link>
               <Link href="/oracoes" className="rounded-full border-2 border-fundo px-4 py-2 text-sm font-bold">
                 Pedir oração

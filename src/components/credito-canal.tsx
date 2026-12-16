@@ -18,12 +18,12 @@ export function CreditoCanal({ canal, canalUrl, videoId }: { canal: string | nul
       <div className="flex flex-wrap gap-2">
         {videoId && (
           <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer" className={`${link} border border-linha`}>
-            👍 Curtir no YouTube
+            Curtir no YouTube
           </a>
         )}
         {canalUrl && (
-          <a href={`${canalUrl}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" className={`${link} bg-red-600 text-white`}>
-            ▶ Inscrever-se no canal
+          <a href={`${canalUrl}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" className={`${link} bg-vermelho text-white`}>
+            Inscrever-se no canal
           </a>
         )}
       </div>

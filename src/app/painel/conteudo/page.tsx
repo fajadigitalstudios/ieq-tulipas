@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { escopoDe } from "@/lib/painel";
 import { Container, Subtitulo } from "@/components/ui";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Conteúdo" };
 
@@ -15,7 +16,7 @@ export default async function Conteudo() {
   const visiveis = entidades.filter((e) => !e.oculta && escopoDe(u, e));
   if (!visiveis.length) redirect("/painel?sem_permissao=1");
   const grupos = [...new Set(visiveis.map((e) => e.grupo))];
-  const emojiGrupo: Record<string, string> = { Igreja: "⛪", Agenda: "📅", Assistir: "📺", Estudar: "📚", Kids: "🧸", Site: "🌐" };
+  const iconeGrupo: Record<string, NomeIcone> = { Igreja: "igreja", Agenda: "calendario", Assistir: "tela", Estudar: "biblia", Kids: "tulipa", Site: "globo" };
 
   return (
     <Container className="py-6 sm:py-10">
@@ -30,8 +31,8 @@ export default async function Conteudo() {
       </div>}
       {grupos.map((g) => (
         <section key={g} className="mt-8">
-          <h2 className="mb-3 font-titulo text-3xl tracking-wide">
-            {emojiGrupo[g] ? `${emojiGrupo[g]} ` : ""}
+          <h2 className="mb-3 flex items-center gap-2 font-titulo text-3xl tracking-wide">
+            {iconeGrupo[g] && <Icone nome={iconeGrupo[g]} className="h-6 w-6" />}
             {g}
           </h2>
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">

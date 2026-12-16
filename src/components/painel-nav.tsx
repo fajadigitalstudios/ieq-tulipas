@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Menu do painel: desliza para o lado no celular e marca a tela atual. */
-export function PainelNav({ itens }: { itens: [string, string, string][] }) {
+import { Icone, type NomeIcone } from "@/components/icone";
+
+export function PainelNav({ itens }: { itens: [string, string, string][] /* [link, ícone, rótulo] */ }) {
   const caminho = usePathname();
   const ativo = (href: string) => (href === "/painel" ? caminho === "/painel" : caminho.startsWith(href));
   return (
@@ -18,7 +20,7 @@ export function PainelNav({ itens }: { itens: [string, string, string][] }) {
               ref={ativo(href) ? (el) => el?.scrollIntoView({ inline: "nearest", block: "nearest" }) : undefined}
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${ativo(href) ? "bg-amarelo text-texto" : "hover:bg-zinc-800"}`}
             >
-              <span aria-hidden>{emoji}</span>
+              <Icone nome={emoji as NomeIcone} className="h-4 w-4" />
               {r}
             </Link>
           </li>

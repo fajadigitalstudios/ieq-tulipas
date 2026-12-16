@@ -3,17 +3,18 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container, Vazio } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { TIPOS_EVENTO } from "@/lib/eventos";
+import { Icone } from "@/components/icone";
 import { chaveDia, horasAtras, rotuloDia } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Agenda" };
 
 const FILTROS: [string, string][] = [
   ["", "Tudo"],
-  ["culto", `${TIPOS_EVENTO.culto.emoji} Cultos`],
-  ["encontro", `${TIPOS_EVENTO.encontro.emoji} Encontros`],
-  ["oficina", `${TIPOS_EVENTO.oficina.emoji} Oficinas`],
-  ["acao_social", `${TIPOS_EVENTO.acao_social.emoji} Ação social`],
-  ["lancamento_curso", `${TIPOS_EVENTO.lancamento_curso.emoji} Cursos`],
+  ["culto", "Cultos"],
+  ["encontro", "Encontros"],
+  ["oficina", "Oficinas"],
+  ["acao_social", "Ação social"],
+  ["lancamento_curso", "Cursos"],
 ];
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
@@ -49,7 +50,8 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
               const ativo = (tipo ?? "") === v;
               return (
                 <li key={v} className="shrink-0">
-                  <a href={v ? `?tipo=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold ${ativo ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
+                  <a href={v ? `?tipo=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold ${ativo ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
+                    {TIPOS_EVENTO[v] && <Icone nome={TIPOS_EVENTO[v].icone} className={`h-4 w-4 ${ativo ? "text-amarelo" : ""}`} />}
                     {r}
                   </a>
                 </li>

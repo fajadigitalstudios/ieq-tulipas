@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 const colunas = [
   { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
@@ -13,10 +14,10 @@ export async function Rodape() {
   const { valor: cfg } = await configuracao<ConfigIgreja>("igreja");
   const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
   const redes = ([
-    whatsapp && ([whatsapp, "💬", "WhatsApp"] as const),
-    cfg?.instagram && ([cfg.instagram, "📸", "Instagram"] as const),
-    cfg?.youtube && ([cfg.youtube, "▶️", "YouTube"] as const),
-    cfg?.mapa_url && ([cfg.mapa_url, "🧭", "Como chegar"] as const),
+    whatsapp && ([whatsapp, "whatsapp", "WhatsApp"] as const),
+    cfg?.instagram && ([cfg.instagram, "instagram", "Instagram"] as const),
+    cfg?.youtube && ([cfg.youtube, "youtube", "YouTube"] as const),
+    cfg?.mapa_url && ([cfg.mapa_url, "bussola", "Como chegar"] as const),
   ] as (readonly [string, string, string] | null | undefined | "")[]).filter((r): r is readonly [string, string, string] => !!r);
 
   return (
@@ -29,10 +30,10 @@ export async function Rodape() {
             <p className="text-sm text-zinc-400 md:mt-4">{cfg?.endereco ?? igreja.cidade}</p>
             {!!redes.length && (
               <ul className="mt-3 flex flex-wrap gap-2">
-                {redes.map(([href, emoji, rotulo]) => (
+                {redes.map(([href, icone, rotulo]) => (
                   <li key={rotulo}>
                     <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
-                      <span aria-hidden>{emoji}</span> {rotulo}
+                      <Icone nome={icone as NomeIcone} className="h-4 w-4 text-amarelo" /> {rotulo}
                     </a>
                   </li>
                 ))}

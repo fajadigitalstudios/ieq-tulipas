@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container } from "@/components/ui";
+import { Icone } from "@/components/icone";
 import { VisorFotos } from "@/components/visor-fotos";
 import { dataSimples } from "@/lib/tempo";
 
@@ -43,8 +44,8 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
           </p>
           {a.descricao && <p className="mt-3 max-w-2xl text-white/85">{a.descricao}</p>}
           {a.eventos && (
-            <Link href={`/agenda/${a.eventos.slug}`} className="mt-4 inline-flex rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
-              📅 {a.eventos.titulo}
+            <Link href={`/agenda/${a.eventos.slug}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+              <Icone nome="calendario" className="h-4 w-4 text-amarelo" /> {a.eventos.titulo}
             </Link>
           )}
         </Container>
@@ -59,7 +60,7 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
       {a.album_url && (
         <Container className="py-6">
           <a href={a.album_url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amarelo px-6 font-semibold text-texto hover:brightness-95">
-            🖼️ Ver todas as fotos do álbum completo ↗
+            <Icone nome="imagem" className="h-5 w-5" /> Ver todas as fotos do álbum completo <Icone nome="externo" className="h-4 w-4" />
           </a>
         </Container>
       )}

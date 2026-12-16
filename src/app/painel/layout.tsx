@@ -10,14 +10,14 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
 
   const u = usuario;
   const itens: [string, string, string][] = [
-    ["/painel", "🏠", "Início"],
-    ...(u.eAdmin || u.papeis.includes("moderador") ? [["/painel/moderacao", "✅", "Moderação"] as [string, string, string]] : []),
-    ...(u.eEditor ? [["/painel/conteudo", "✏️", "Conteúdo"], ["/painel/configuracoes", "⛪", "Dados da igreja"]] as [string, string, string][] : []),
-    ...(!u.eEditor && (u.eSecretaria || u.eLider) ? [["/painel/conteudo/eventos", "📅", "Agenda"] as [string, string, string]] : []),
-    ...(!u.eEditor && u.eLider ? [["/painel/conteudo/grupos", "🤝", u.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo"] as [string, string, string]] : []),
-    ...(u.eEditor || u.eLider ? [["/painel/interessados", "🙋", "Interessados"] as [string, string, string]] : []),
-    ...(u.eEditor ? [["/painel/qr", "📱", "QR Code"] as [string, string, string]] : []),
-    ...(u.eAdmin ? [["/painel/pessoas", "👥", "Pessoas e acessos"], ["/painel/historico", "🕓", "Histórico"]] as [string, string, string][] : []),
+    ["/painel", "casa", "Início"],
+    ...(u.eAdmin || u.papeis.includes("moderador") ? [["/painel/moderacao", "check", "Moderação"] as [string, string, string]] : []),
+    ...(u.eEditor ? [["/painel/conteudo", "editar", "Conteúdo"], ["/painel/configuracoes", "igreja", "Dados da igreja"]] as [string, string, string][] : []),
+    ...(!u.eEditor && (u.eSecretaria || u.eLider) ? [["/painel/conteudo/eventos", "calendario", "Agenda"] as [string, string, string]] : []),
+    ...(!u.eEditor && u.eLider ? [["/painel/conteudo/grupos", "pessoas", u.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo"] as [string, string, string]] : []),
+    ...(u.eEditor || u.eLider ? [["/painel/interessados", "ola", "Interessados"] as [string, string, string]] : []),
+    ...(u.eEditor ? [["/painel/qr", "celular", "QR Code"] as [string, string, string]] : []),
+    ...(u.eAdmin ? [["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]] as [string, string, string][] : []),
   ];
   return (
     <>

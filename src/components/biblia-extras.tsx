@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
+import { Icone } from "@/components/icone";
 
 const CHAVE_LEITURA = "biblia-ultima-leitura";
 const CHAVE_LETRA = "biblia-tamanho-letra";
@@ -36,11 +37,9 @@ export function ContinuarLendo() {
   }
   return (
     <Link href={l.href} className="mt-5 flex items-center gap-3 rounded-2xl bg-white/10 p-4 backdrop-blur hover:bg-white/15">
-      <span className="text-3xl" aria-hidden>
-        🔖
-      </span>
+      <Icone nome="marcador" className="h-8 w-8 text-amarelo" />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold uppercase tracking-widest text-amber-300">Continuar lendo</span>
+        <span className="block text-xs font-bold uppercase tracking-widest text-amarelo">Continuar lendo</span>
         <span className="block text-lg font-bold">{l.rotulo}</span>
       </span>
       <span aria-hidden>→</span>

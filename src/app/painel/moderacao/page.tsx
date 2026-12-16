@@ -26,7 +26,7 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
         {(sp.erro || error) && <Aviso tipo="erro">Sem permissão ou item inválido. A moderação é de quem tem papel de moderador.</Aviso>}
       </div>
       <div className="mt-6 space-y-4">
-        {!pendentes.length && <Vazio>Nada aguardando. 🙌</Vazio>}
+        {!pendentes.length && <Vazio>Nada aguardando. </Vazio>}
         {pendentes.map((f) => (
           <article key={`${f.entidade}-${f.id}`} className={`rounded-2xl border p-4 sm:p-5 ${f.pedido_retirada ? "border-red-300" : "border-linha"}`}>
             <div className="flex flex-wrap items-center gap-2 text-sm text-apagado">
@@ -48,7 +48,7 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
               ) : (
                 <div className="grid grid-cols-3 gap-2 sm:flex">
                   <button name="acao" value="aprovado" className="min-h-12 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white">✓ Aprovar</button>
-                  <button name="acao" value="devolvido" className="min-h-12 rounded-full border border-texto px-4 text-sm font-semibold">↩ Devolver</button>
+                  <button name="acao" value="devolvido" className="min-h-12 rounded-full border border-texto px-4 text-sm font-semibold">Devolver</button>
                   <button name="acao" value="rejeitado" className="min-h-12 rounded-full border border-red-700 px-4 text-sm font-semibold text-red-700">✕ Rejeitar</button>
                 </div>
               )}

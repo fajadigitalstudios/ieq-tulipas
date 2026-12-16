@@ -1,12 +1,14 @@
-/** Aparência de cada tipo de evento na agenda. */
-export const TIPOS_EVENTO: Record<string, { rotulo: string; emoji: string; cor: string }> = {
-  culto: { rotulo: "Culto", emoji: "🙏", cor: "bg-amber-100 text-amber-900" },
-  encontro: { rotulo: "Encontro", emoji: "🤝", cor: "bg-violet-100 text-violet-900" },
-  acao_social: { rotulo: "Ação social", emoji: "❤️", cor: "bg-rose-100 text-rose-900" },
-  oficina: { rotulo: "Oficina", emoji: "🛠️", cor: "bg-sky-100 text-sky-900" },
-  lancamento_curso: { rotulo: "Curso", emoji: "🎓", cor: "bg-emerald-100 text-emerald-900" },
-  estreia: { rotulo: "Estreia", emoji: "🎬", cor: "bg-zinc-200 text-zinc-900" },
-  outro: { rotulo: "Evento", emoji: "📌", cor: "bg-zinc-100 text-zinc-800" },
+import type { NomeIcone } from "@/components/icones-desenho";
+
+/** Aparência de cada tipo de evento na agenda (ícone da marca + tom de um quadrante). */
+export const TIPOS_EVENTO: Record<string, { rotulo: string; icone: NomeIcone; cor: string }> = {
+  culto: { rotulo: "Culto", icone: "igreja", cor: "bg-amarelo-claro text-amarelo-escuro" },
+  encontro: { rotulo: "Encontro", icone: "pessoas", cor: "bg-roxo-claro text-roxo" },
+  acao_social: { rotulo: "Ação social", icone: "coracao", cor: "bg-vermelho-claro text-vermelho [--icone-corte:var(--vermelho-claro)]" },
+  oficina: { rotulo: "Oficina", icone: "lapis", cor: "bg-azul-claro text-azul" },
+  lancamento_curso: { rotulo: "Curso", icone: "capelo", cor: "bg-azul-claro text-azul" },
+  estreia: { rotulo: "Estreia", icone: "play", cor: "bg-suave text-texto" },
+  outro: { rotulo: "Evento", icone: "calendario", cor: "bg-suave text-texto" },
 };
 
 export const tipoEvento = (t: string) => TIPOS_EVENTO[t] ?? TIPOS_EVENTO.outro;

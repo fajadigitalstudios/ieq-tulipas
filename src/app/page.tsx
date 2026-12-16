@@ -9,19 +9,21 @@ import { ItemEvento } from "@/components/item-evento";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
 import { dataSimples } from "@/lib/tempo";
+import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
 
-const atalhos: [string, string, string, string][] = [
-  ["/oracoes", "🕯️", "Orar", "bg-zinc-900"],
-  ["/estudar/meus-documentos/novo?tipo=devocional", "📖", "Devocional", "bg-amarelo"],
-  ["/estudar/biblia", "✝️", "Bíblia", "bg-suave"],
-  ["/assistir", "▶️", "Assistir", "bg-red-100"],
-  ["/estudar/faculdade", "🎓", "Cursos", "bg-emerald-100"],
-  ["/estudar/jogos", "🎮", "Jogos", "bg-blue-100"],
-  ["/agenda", "📅", "Agenda", "bg-violet-100"],
-  ["/kids", "🧸", "Kids", "bg-pink-100"],
+// Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
+const atalhos: [string, NomeIcone, string, Tom][] = [
+  ["/oracoes", "pomba", "Orar", "escuro"],
+  ["/estudar/meus-documentos/novo?tipo=devocional", "livro", "Devocional", "ouro"],
+  ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
+  ["/assistir", "tela", "Assistir", "amarelo"],
+  ["/estudar/faculdade", "capelo", "Cursos", "azul"],
+  ["/estudar/jogos", "controle", "Jogos", "azul"],
+  ["/agenda", "calendario", "Agenda", "roxo"],
+  ["/kids", "tulipa", "Kids", "roxo"],
 ];
 
-const iconeCurso: Record<string, string> = { saude: "🚑", ingles: "🇺🇸", frances: "🇫🇷", criatividade: "🎨", financas: "💰" };
+const iconeCurso: Record<string, NomeIcone> = { saude: "calice", ingles: "globo", frances: "globo", criatividade: "lapis", financas: "estrela" };
 const comFeira = (dia: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(dia) ? `${dia}-feira` : dia);
 
 /** Título de seção com etiqueta pequena e link "ver tudo". */
@@ -88,8 +90,8 @@ export default async function Inicio() {
           <div className="pb-8 md:col-start-1 md:row-start-2 md:pb-16">
             {proximo && (
               <a href="#visita" className="mt-4 flex items-center gap-4 rounded-2xl bg-amarelo p-4 text-texto transition hover:-translate-y-0.5 sm:max-w-md md:mt-6">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-texto text-2xl" aria-hidden>
-                  ⛪
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-texto text-amarelo" aria-hidden>
+                  <Icone nome="igreja" className="h-6 w-6" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-bold uppercase tracking-widest">{proximo.aoVivo ? "● Acontecendo agora" : "Próximo culto"}</span>
@@ -121,12 +123,10 @@ export default async function Inicio() {
       <nav aria-label="Acesso rápido" className="border-b border-linha">
         <Container className="py-5 sm:py-6">
           <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8 sm:gap-3">
-            {atalhos.map(([href, emoji, rotulo, cor]) => (
+            {atalhos.map(([href, icone, rotulo, tom]) => (
               <li key={href}>
                 <Link href={href} className="group flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight sm:text-sm">
-                  <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl shadow-sm transition group-hover:-translate-y-0.5 sm:h-16 sm:w-16 sm:text-3xl ${cor}`} aria-hidden>
-                    {emoji}
-                  </span>
+                  <Selo nome={icone} tom={tom} className="transition group-hover:-translate-y-0.5 sm:h-16 sm:w-16" />
                   {rotulo}
                 </Link>
               </li>
@@ -143,10 +143,10 @@ export default async function Inicio() {
             <Link href="/oracoes" className="group relative col-span-2 flex flex-col overflow-hidden rounded-3xl bg-zinc-950 p-5 text-white sm:p-7 lg:col-span-1 lg:row-span-2 lg:min-h-80">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.3),transparent_65%)]" aria-hidden />
               <span className="relative flex items-center justify-between">
-                <span className="text-4xl sm:text-5xl" aria-hidden>
-                  🕯️
+                <Icone nome="pomba" className="h-10 w-10 text-amarelo sm:h-12 sm:w-12" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amarelo px-3 py-1 text-sm font-semibold text-texto">
+                  <Icone nome="chama" className="h-4 w-4" /> {orandoAgora} orando agora
                 </span>
-                <span className="rounded-full bg-amber-400 px-3 py-1 text-sm font-semibold text-zinc-900">🔥 {orandoAgora} orando agora</span>
               </span>
               <p className="relative mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Quarto de Guerra</p>
               <p className="relative mt-2 text-white/80">Peça oração e ore pelos pedidos da igreja.</p>
@@ -164,17 +164,13 @@ export default async function Inicio() {
               </span>
             </Link>
             <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="col-span-2 flex flex-col rounded-3xl bg-amarelo p-5 text-texto transition hover:-translate-y-1 sm:p-7">
-              <span className="text-4xl sm:text-5xl" aria-hidden>
-                📖
-              </span>
+              <Icone nome="livro" className="h-10 w-10 sm:h-12 sm:w-12" />
               <p className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Monte seu devocional</p>
               <p className="mt-2 max-w-xl text-sm sm:text-base">Escolha um tema, separe os versículos, escreva suas anotações e salve em PDF.</p>
               <span className="mt-4 font-semibold underline underline-offset-4">Começar agora →</span>
             </Link>
             <Link href="/testemunhos" className="flex flex-col rounded-3xl bg-suave p-4 transition hover:-translate-y-1 sm:p-7">
-              <span className="text-3xl sm:text-5xl" aria-hidden>
-                🙌
-              </span>
+              <Icone nome="aspas" className="h-9 w-9 text-vermelho sm:h-12 sm:w-12" />
               <p className="mt-2 font-titulo text-3xl leading-none tracking-wide sm:mt-3 sm:text-4xl">Testemunhos</p>
               {testemunho ? (
                 <p className="mt-2 line-clamp-3 text-sm italic text-apagado sm:text-base">
@@ -186,9 +182,7 @@ export default async function Inicio() {
               <span className="mt-auto pt-3 text-sm font-semibold underline underline-offset-4 sm:pt-4 sm:text-base">Ler e contar →</span>
             </Link>
             <Link href="/estudar/jogos" className="flex flex-col rounded-3xl bg-azul p-4 text-white transition hover:-translate-y-1 sm:p-7">
-              <span className="text-3xl sm:text-5xl" aria-hidden>
-                🎮
-              </span>
+              <Icone nome="controle" className="h-9 w-9 sm:h-12 sm:w-12" />
               <p className="mt-2 font-titulo text-3xl leading-none tracking-wide sm:mt-3 sm:text-4xl">Jogos bíblicos</p>
               <p className="mt-2 text-sm text-white/85 sm:text-base">Quizzes, blocos e a aldeia de Belém.</p>
               <span className="mt-auto pt-3 text-sm font-semibold underline underline-offset-4 sm:pt-4 sm:text-base">Jogar →</span>
@@ -203,7 +197,7 @@ export default async function Inicio() {
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-red-300">Assistir</p>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Assistir</p>
                 <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Últimas mensagens</h2>
               </div>
               <Link href="/assistir" className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold hover:border-white">
@@ -250,9 +244,7 @@ export default async function Inicio() {
               {cursosLivres.map((c) => (
                 <li key={c.slug} className="w-40 shrink-0 snap-start sm:w-auto">
                   <Link href={`/estudar/faculdade/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-4 transition hover:-translate-y-1 sm:p-5">
-                    <span className="text-4xl" aria-hidden>
-                      {iconeCurso[c.categoria_comunidade ?? ""] ?? "🎓"}
-                    </span>
+                    <Selo nome={iconeCurso[c.categoria_comunidade ?? ""] ?? "capelo"} tom="azul" tamanho="sm" />
                     <span className="mt-2 font-bold leading-tight">{c.titulo}</span>
                     <span className="mt-auto pt-2 text-sm text-apagado">{Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60))}h · grátis</span>
                   </Link>
@@ -269,7 +261,7 @@ export default async function Inicio() {
           <Cabeca etiqueta="Venha nos visitar" titulo="Cultos e endereço" />
           <div className="grid gap-3 md:grid-cols-2 md:gap-5">
             <div className="rounded-3xl border border-linha p-5 sm:p-6">
-              <p className="text-sm font-semibold text-apagado">🕖 Horários dos cultos</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-apagado"><Icone nome="relogio" className="h-4 w-4 text-roxo" /> Horários dos cultos</p>
               {grade.length ? (
                 <ul className="mt-3 divide-y divide-linha">
                   {grade.map((g) => (
@@ -285,27 +277,27 @@ export default async function Inicio() {
             </div>
             <div className="flex flex-col justify-between gap-5 rounded-3xl border border-linha p-5 sm:p-6">
               <div>
-                <p className="text-sm font-semibold text-apagado">📍 Onde estamos</p>
+                <p className="flex items-center gap-2 text-sm font-semibold text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> Onde estamos</p>
                 <p className="mt-2 text-lg font-semibold leading-snug">{cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
                 <p className="text-apagado">{cfg?.cidade ?? igreja.cidade}</p>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {cfg?.mapa_url ? (
                   <Botao href={cfg.mapa_url} externo className="whitespace-nowrap px-3 text-sm">
-                    🧭 Como chegar
+                    <Icone nome="bussola" className="h-4 w-4" /> Como chegar
                   </Botao>
                 ) : (
                   <Botao href="/contato" className="whitespace-nowrap px-3 text-sm">
-                    🧭 Como chegar
+                    <Icone nome="bussola" className="h-4 w-4" /> Como chegar
                   </Botao>
                 )}
                 {whatsapp ? (
                   <Botao href={whatsapp} externo variante="contorno" className="whitespace-nowrap px-3 text-sm">
-                    💬 WhatsApp
+                    <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp
                   </Botao>
                 ) : (
                   <Botao href="/sou-novo" variante="contorno" className="whitespace-nowrap px-3 text-sm">
-                    👋 Sou novo
+                    <Icone nome="ola" className="h-4 w-4" /> Sou novo
                   </Botao>
                 )}
               </div>

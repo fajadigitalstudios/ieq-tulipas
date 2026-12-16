@@ -43,8 +43,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         <Subtitulo>{novo ? `Novo ${e.singular}` : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
         {linkSite && (
           <a href={linkSite} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
-            Ver no site ↗
-          </a>
+            Ver no site           </a>
         )}
       </div>
 
@@ -68,7 +67,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         </div>
       )}
 
-      {e.slug === "galerias" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">📷 Crie o álbum primeiro. Depois de salvar, aparece aqui o botão para enviar as fotos.</p> : <FotosAlbum galeriaId={id} />)}
+      {e.slug === "galerias" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie o álbum primeiro. Depois de salvar, aparece aqui o botão para enviar as fotos.</p> : <FotosAlbum galeriaId={id} />)}
 
       <form action={salvarRegistro} className="mt-8 space-y-5">
         <input type="hidden" name="__entidade" value={e.slug} />

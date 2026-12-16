@@ -77,7 +77,7 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
   return (
     <div>
       <div ref={caixa} title={titulo} className="aspect-video overflow-hidden rounded-2xl bg-texto [&_iframe]:h-full [&_iframe]:w-full" />
-      {retomou && <p className="mt-2 text-sm text-apagado">▶ Continuando de onde você parou ({mmss(inicio)}).</p>}
+      {retomou && <p className="mt-2 text-sm text-apagado">Continuando de onde você parou ({mmss(inicio)}).</p>}
     </div>
   );
 }

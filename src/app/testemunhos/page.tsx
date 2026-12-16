@@ -3,6 +3,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { enviarTestemunho } from "@/lib/acoes/participacao";
 import { Botao, Container, Vazio, botaoForm, campo } from "@/components/ui";
+import { Icone } from "@/components/icone";
 import { Aviso } from "@/components/aviso";
 import { dataCurta } from "@/lib/tempo";
 
@@ -16,13 +17,13 @@ export default async function Testemunhos({ searchParams }: PageProps<"/testemun
 
   return (
     <>
-      <header className="relative overflow-hidden bg-gradient-to-br from-amber-300 via-yellow-200 to-orange-200 text-zinc-900">
+      <header className="relative overflow-hidden bg-amarelo text-texto">
         <Container className="py-8 text-center sm:py-14">
-          <p className="text-4xl sm:text-5xl" aria-hidden>🙌</p>
+          <Icone nome="aspas" className="mx-auto h-12 w-12 sm:h-14 sm:w-14" />
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Testemunhos</h1>
-          <p className="mx-auto mt-3 max-w-xl text-zinc-700 sm:text-lg">O que Deus tem feito na vida da nossa família.</p>
-          <a href="#enviar" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-zinc-900 px-6 font-bold text-white hover:bg-zinc-800 lg:hidden">
-            ✍️ Contar meu testemunho
+          <p className="mx-auto mt-3 max-w-xl text-texto/80 sm:text-lg">O que Deus tem feito na vida da nossa família.</p>
+          <a href="#enviar" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-white hover:bg-zinc-800 lg:hidden">
+            <Icone nome="lapis" className="h-5 w-5" /> Contar meu testemunho
           </a>
         </Container>
       </header>
@@ -36,11 +37,11 @@ export default async function Testemunhos({ searchParams }: PageProps<"/testemun
           {!lista?.length && <Vazio>Os primeiros testemunhos aparecem aqui depois de revisados.</Vazio>}
           {lista?.map((t) => (
             <article key={t.id} className="relative overflow-hidden rounded-3xl border border-linha p-5 sm:p-6">
-              <span className="pointer-events-none absolute -top-4 right-3 font-titulo text-8xl text-amber-200" aria-hidden>“</span>
+              <span className="pointer-events-none absolute -top-4 right-3 font-titulo text-8xl text-amarelo-claro" aria-hidden>“</span>
               {t.titulo && <h2 className="relative font-titulo text-2xl tracking-wide sm:text-3xl">{t.titulo}</h2>}
               <p className="relative mt-2 whitespace-pre-line leading-relaxed">{t.texto}</p>
               <p className="mt-4 flex items-center gap-2 text-sm text-apagado">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-200 font-bold text-zinc-900" aria-hidden>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amarelo font-bold text-texto" aria-hidden>
                   {(t.nome_exibicao ?? "?").trim().charAt(0).toUpperCase()}
                 </span>
                 <span>

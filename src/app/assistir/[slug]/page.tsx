@@ -48,7 +48,7 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
           <h1 className="mt-4 font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{p.titulo}</h1>
           <p className="mt-2 text-sm text-apagado">
             {[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}
-            {p.passagem_principal && <> · 📖 {p.passagem_principal}</>}
+            {p.passagem_principal && <> · {p.passagem_principal}</>}
           </p>
           <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {temVideo && (

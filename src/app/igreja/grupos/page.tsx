@@ -3,6 +3,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import Link from "next/link";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
 import { diasSemana } from "@/config/igreja";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Grupos e ministérios" };
 
@@ -13,16 +14,16 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
   if (typeof publico === "string") q = q.contains("publico", [publico]);
   const { data: grupos } = await q;
 
-  const emoji = (g: { tipo: string; publico: string[] | null; nome: string }) => {
+  const icone = (g: { tipo: string; publico: string[] | null; nome: string }): NomeIcone => {
     const p = g.publico ?? [];
-    if (g.tipo === "grupo_missionario") return "🏠";
-    if (p.includes("mulheres")) return "🌷";
-    if (p.includes("casais")) return "💑";
-    if (p.includes("jovens")) return "🔥";
-    if (p.includes("criancas")) return "🧸";
-    if (/dan[çc]a|louvor|m[úu]sica/i.test(g.nome)) return "🎶";
-    if (/miss/i.test(g.nome)) return "🌍";
-    return "🤝";
+    if (g.tipo === "grupo_missionario") return "casa";
+    if (p.includes("mulheres")) return "tulipa";
+    if (p.includes("casais")) return "aliancas";
+    if (p.includes("jovens")) return "chama";
+    if (p.includes("criancas")) return "estrela";
+    if (/dan[çc]a|louvor|m[úu]sica/i.test(g.nome)) return "musica";
+    if (/miss/i.test(g.nome)) return "globo";
+    return "pessoas";
   };
 
   const filtros = [
@@ -55,16 +56,16 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
             {grupos.map((g) => (
               <li key={g.slug}>
                 <Link href={`/igreja/grupos/${g.slug}`} className="flex h-full items-start gap-3 rounded-2xl border border-linha p-4 transition hover:border-texto">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-suave text-2xl" aria-hidden>
-                    {emoji(g)}
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-roxo-claro text-roxo" aria-hidden>
+                    <Icone nome={icone(g)} className="h-6 w-6" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] font-bold uppercase tracking-widest text-apagado">{g.tipo === "grupo_missionario" ? "Grupo missionário" : "Ministério"}</span>
                     <span className="block font-bold leading-snug">{g.nome}</span>
                     {g.proposito && <span className="mt-0.5 line-clamp-2 block text-sm text-apagado">{g.proposito}</span>}
                     {g.dia_semana != null && (
-                      <span className="mt-1.5 inline-block rounded-full bg-suave px-2.5 py-0.5 text-xs font-semibold">
-                        📅 {diasSemana[g.dia_semana]}
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-suave px-2.5 py-0.5 text-xs font-semibold">
+                        <Icone nome="calendario" className="h-3.5 w-3.5" /> {diasSemana[g.dia_semana]}
                         {g.horario ? ` · ${g.horario}` : ""}
                       </span>
                     )}

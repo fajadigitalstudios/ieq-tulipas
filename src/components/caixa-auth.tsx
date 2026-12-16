@@ -1,16 +1,17 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { igreja } from "@/config/igreja";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 /** Moldura das telas de conta (entrar, cadastro, senha). No celular ocupa a tela toda, sem caixa. */
-export function CaixaAuth({ titulo, subtitulo, emoji, children, rodape }: { titulo: string; subtitulo?: ReactNode; emoji?: string; children: ReactNode; rodape?: ReactNode }) {
+export function CaixaAuth({ titulo, subtitulo, icone, children, rodape }: { titulo: string; subtitulo?: ReactNode; icone?: NomeIcone; children: ReactNode; rodape?: ReactNode }) {
   return (
     <div className="bg-fundo sm:flex sm:min-h-[70vh] sm:items-center sm:justify-center sm:bg-suave sm:px-5 sm:py-12">
       <div className="w-full sm:max-w-md">
         <div className="px-5 pb-6 pt-8 sm:rounded-3xl sm:bg-fundo sm:p-8 sm:shadow-sm">
-          {emoji ? (
+          {icone ? (
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amarelo text-4xl" aria-hidden>
-              {emoji}
+              <Icone nome={icone} className="h-8 w-8" />
             </span>
           ) : (
             <Image src={igreja.marca.oficial} alt="" width={1000} height={383} className="mx-auto h-12 w-auto sm:h-14" />

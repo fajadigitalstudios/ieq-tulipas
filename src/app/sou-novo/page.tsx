@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PaginaCms } from "@/components/pagina-cms";
 import { Container } from "@/components/ui";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { configuracao, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
 
@@ -41,7 +42,7 @@ export default async function SouNovo() {
                 ))}
               </ul>
             )}
-            <p className="text-sm text-apagado">📍 {cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
+            <p className="flex items-center gap-1.5 text-sm text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> {cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
             <div className="flex flex-wrap gap-2">
               <a href={cfg?.mapa_url ?? "/contato"} {...(cfg?.mapa_url ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">
                 Como chegar
@@ -54,8 +55,8 @@ export default async function SouNovo() {
         </li>
 
         <li className="overflow-hidden rounded-3xl border border-linha">
-          <div className="flex items-center gap-3 bg-emerald-100 p-4 text-zinc-900 sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-titulo text-2xl text-white">2</span>
+          <div className="flex items-center gap-3 bg-azul-claro p-4 text-texto sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-azul font-titulo text-2xl text-white">2</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Fale com a gente</span>
               <span className="text-sm">Tire dúvidas antes de vir, sem compromisso.</span>
@@ -63,17 +64,17 @@ export default async function SouNovo() {
           </div>
           <div className="flex flex-wrap gap-2 p-4 sm:p-5">
             {whats && (
-              <a href={whats} target="_blank" rel="noopener noreferrer" className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white">
-                💬 WhatsApp
+              <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">
+                <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp
               </a>
             )}
             {cfg?.grupo_boas_vindas_url && (
-              <a href={cfg.grupo_boas_vindas_url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-linha px-4 py-2 text-sm font-semibold">
-                👋 Grupo de boas-vindas
+              <a href={cfg.grupo_boas_vindas_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+                <Icone nome="pessoas" className="h-4 w-4" /> Grupo de boas-vindas
               </a>
             )}
-            <Link href="/oracoes#enviar" className="rounded-full border border-linha px-4 py-2 text-sm font-semibold">
-              🙏 Pedir oração
+            <Link href="/oracoes#enviar" className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+              <Icone nome="pomba" className="h-4 w-4" /> Pedir oração
             </Link>
             <Link href="/contato" className="rounded-full border border-linha px-4 py-2 text-sm font-semibold">
               Outros contatos
@@ -82,23 +83,25 @@ export default async function SouNovo() {
         </li>
 
         <li className="overflow-hidden rounded-3xl border border-linha">
-          <div className="flex items-center gap-3 bg-sky-100 p-4 text-zinc-900 sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-600 font-titulo text-2xl text-white">3</span>
+          <div className="flex items-center gap-3 bg-roxo-claro p-4 text-texto sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo font-titulo text-2xl text-white">3</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Dê os primeiros passos</span>
               <span className="text-sm">Para conhecer a fé e a família.</span>
             </span>
           </div>
           <ul className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4 sm:p-5">
-            {[
-              ["/estudar/faculdade/primeiros-passos", "🎓", "Curso Primeiros passos"],
-              ["/igreja/doutrina", "✝️", "O que cremos"],
-              ["/igreja/grupos", "🤝", "Grupos"],
-              ["/assistir", "📺", "Mensagens"],
-            ].map(([href, emoji, rotulo]) => (
+            {(
+              [
+                ["/estudar/faculdade/primeiros-passos", "capelo", "Curso Primeiros passos"],
+                ["/igreja/doutrina", "cruz", "O que cremos"],
+                ["/igreja/grupos", "pessoas", "Grupos"],
+                ["/assistir", "tela", "Mensagens"],
+              ] as [string, NomeIcone, string][]
+            ).map(([href, icone, rotulo]) => (
               <li key={href}>
                 <Link href={href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-suave p-3 text-center text-sm font-semibold hover:bg-linha">
-                  <span className="text-2xl" aria-hidden>{emoji}</span>
+                  <Icone nome={icone} className="h-7 w-7 text-roxo" />
                   {rotulo}
                 </Link>
               </li>
@@ -114,11 +117,11 @@ export default async function SouNovo() {
       slug="sou-novo"
       antes={passos}
       topo={(p) => (
-        <header className="bg-gradient-to-br from-amber-300 via-yellow-200 to-emerald-200 text-zinc-900">
+        <header className="relative overflow-hidden bg-amarelo text-texto">
           <Container className="max-w-3xl py-8 sm:py-14">
-            <p className="text-4xl sm:text-5xl" aria-hidden>👋</p>
+            <Icone nome="ola" className="h-12 w-12 sm:h-14 sm:w-14" />
             <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{p.titulo}</h1>
-            {p.resumo && <p className="mt-3 max-w-xl text-zinc-700 sm:text-lg">{p.resumo}</p>}
+            {p.resumo && <p className="mt-3 max-w-xl text-texto/80 sm:text-lg">{p.resumo}</p>}
           </Container>
         </header>
       )}

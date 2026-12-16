@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ICONE_CURSO, corCurso } from "@/lib/cursos";
+import { Icone } from "@/components/icone";
 import { duracao } from "@/lib/tempo";
 
 export type CursoResumo = {
@@ -15,25 +16,25 @@ export type CursoResumo = {
 
 /** Cartão de curso com capa (vídeo do YouTube ou cor + ícone). */
 export function CartaoCurso({ c, progresso }: { c: CursoResumo; progresso?: number }) {
-  const icone = ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "🎓";
+  const icone = ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "capelo";
   return (
     <Link href={`/estudar/faculdade/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-linha bg-fundo transition hover:-translate-y-1 hover:shadow-lg">
       <div className={`relative aspect-video bg-gradient-to-br ${corCurso(c.slug)}`}>
         {c.capa_url ? (
           <Image src={c.capa_url} alt="" fill sizes="(max-width: 640px) 50vw, 300px" className="object-cover" />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-5xl" aria-hidden>
-            {icone}
+          <span className="absolute inset-0 flex items-center justify-center text-amarelo" aria-hidden>
+            <Icone nome={icone} className="h-12 w-12" />
           </span>
         )}
         {c.capa_url && (
-          <span className="absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-lg shadow" aria-hidden>
-            {icone}
+          <span className="absolute left-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-texto text-amarelo shadow" aria-hidden>
+            <Icone nome={icone} className="h-4 w-4" />
           </span>
         )}
         {typeof progresso === "number" && (
           <span className="absolute inset-x-0 bottom-0 h-1.5 bg-black/30">
-            <span className="block h-full bg-amber-400" style={{ width: `${progresso}%` }} />
+            <span className="block h-full bg-amarelo" style={{ width: `${progresso}%` }} />
           </span>
         )}
       </div>

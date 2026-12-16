@@ -3,11 +3,13 @@ import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { AvisoDemo, Container } from "@/components/ui";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Planos de leitura" };
 
-const cores = ["bg-sky-100", "bg-amber-100", "bg-emerald-100", "bg-violet-100", "bg-rose-100", "bg-lime-100"];
-const emojis = ["📘", "🎶", "👑", "🔥", "🌿", "✨"];
+// Alterna os quatro quadrantes, com o ícone do símbolo de cada um
+const cores = ["bg-vermelho-claro text-vermelho", "bg-amarelo-claro text-amarelo-escuro", "bg-azul-claro text-azul", "bg-roxo-claro text-roxo"];
+const icones: NomeIcone[] = ["cruz", "pomba", "calice", "coroa"];
 
 export default async function Planos() {
   const supabase = await criarClienteServidor();
@@ -22,7 +24,7 @@ export default async function Planos() {
   return (
     <>
       <AvisoDemo mostrar={(planos ?? []).some((p) => p.demo)} />
-      <header className="bg-gradient-to-br from-sky-900 via-sky-800 to-cyan-700 text-white">
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
         <Container className="py-8 sm:py-12">
           <Link href="/estudar" className="text-sm font-medium text-white/70 hover:text-white">
             ← Estudar
@@ -40,9 +42,7 @@ export default async function Planos() {
               <li key={p.slug}>
                 <Link href={`/estudar/planos/${p.slug}`} className="flex h-full gap-4 rounded-2xl border border-linha p-4 transition hover:border-texto">
                   <span className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${cores[i % cores.length]}`}>
-                    <span className="text-2xl leading-none" aria-hidden>
-                      {emojis[i % emojis.length]}
-                    </span>
+                    <Icone nome={icones[i % icones.length]} className="h-6 w-6" />
                     <span className="mt-0.5 text-[10px] font-bold uppercase">{p.dias} dias</span>
                   </span>
                   <span className="min-w-0 flex-1">
@@ -52,9 +52,9 @@ export default async function Planos() {
                     {feito > 0 && (
                       <span className="mt-2 block">
                         <span className="block h-2 overflow-hidden rounded-full bg-suave">
-                          <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                          <span className="block h-full rounded-full bg-amarelo" style={{ width: `${pct}%` }} />
                         </span>
-                        <span className="mt-1 block text-xs font-semibold text-emerald-700">
+                        <span className="mt-1 block text-xs font-semibold text-amarelo-escuro">
                           {feito === p.dias ? "✓ Concluído" : `${feito} de ${p.dias} dias lidos`}
                         </span>
                       </span>

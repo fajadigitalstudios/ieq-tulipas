@@ -6,35 +6,35 @@ import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Ho
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
 import { Container } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
+import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Igreja" };
 
-const CONHECA: [string, string, string, string, string][] = [
-  ["/igreja/pastores", "🧑‍🤝‍🧑", "Nossos pastores", "Quem cuida da família", "bg-amber-100"],
-  ["/igreja/historia", "📜", "Nossa história", "Do bairro ao mundo", "bg-orange-100"],
-  ["/igreja/doutrina", "✝️", "O que cremos", "Evangelho Quadrangular", "bg-sky-100"],
-  ["/igreja/grupos", "🤝", "Grupos e ministérios", "Encontre o seu lugar", "bg-violet-100"],
+type Bloco = [string, NomeIcone, string, string, Tom];
+const CONHECA: Bloco[] = [
+  ["/igreja/pastores", "usuario", "Nossos pastores", "Quem cuida da família", "amarelo"],
+  ["/igreja/historia", "marcador", "Nossa história", "Do bairro ao mundo", "roxo"],
+  ["/igreja/doutrina", "cruz", "O que cremos", "Evangelho Quadrangular", "vermelho"],
+  ["/igreja/grupos", "pessoas", "Grupos e ministérios", "Encontre o seu lugar", "azul"],
 ];
-const PARTICIPE: [string, string, string, string, string][] = [
-  ["/sou-novo", "👋", "Sou novo aqui", "Comece por aqui", "bg-emerald-100"],
-  ["/agenda", "📅", "Agenda", "Cultos e eventos", "bg-blue-100"],
-  ["/testemunhos", "🙌", "Testemunhos", "O que Deus tem feito", "bg-yellow-100"],
-  ["/fotos", "📷", "Fotos", "Momentos da igreja", "bg-rose-100"],
-  ["/igreja/contribua", "💛", "Contribua", "Dízimos e ofertas", "bg-pink-100"],
+const PARTICIPE: Bloco[] = [
+  ["/sou-novo", "ola", "Sou novo aqui", "Comece por aqui", "amarelo"],
+  ["/agenda", "calendario", "Agenda", "Cultos e eventos", "roxo"],
+  ["/testemunhos", "aspas", "Testemunhos", "O que Deus tem feito", "vermelho"],
+  ["/fotos", "camera", "Fotos", "Momentos da igreja", "azul"],
+  ["/igreja/contribua", "coracao", "Contribua", "Dízimos e ofertas", "escuro"],
 ];
 
-function Blocos({ itens }: { itens: [string, string, string, string, string][] }) {
+function Blocos({ itens }: { itens: Bloco[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      {itens.map(([href, emoji, titulo, texto, cor]) => (
+      {itens.map(([href, icone, titulo, texto, tom]) => (
         <li key={href} className="odd:last:col-span-2 lg:odd:last:col-span-1">
-          <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 sm:p-5 ${cor}`}>
-            <span className="text-3xl sm:text-4xl" aria-hidden>
-              {emoji}
-            </span>
+          <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 sm:p-5 ${tons[tom].cartao} ${tom === "escuro" ? "[--icone-corte:var(--texto)]" : ""}`}>
+            <Icone nome={icone} className={`h-8 w-8 sm:h-9 sm:w-9 ${tons[tom].destaque}`} />
             <span>
-              <span className="block font-bold leading-tight text-zinc-900">{titulo}</span>
-              <span className="mt-0.5 block text-xs text-zinc-600 sm:text-sm">{texto}</span>
+              <span className="block font-bold leading-tight">{titulo}</span>
+              <span className="mt-0.5 block text-xs opacity-70 sm:text-sm">{texto}</span>
             </span>
           </Link>
         </li>
@@ -93,7 +93,7 @@ export default async function Igreja() {
               </div>
               <div className="flex flex-col gap-3 p-5 sm:p-6">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-apagado">📍 Onde estamos</p>
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> Onde estamos</p>
                   <p className="mt-1 text-sm">{cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">

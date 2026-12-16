@@ -49,8 +49,7 @@ export function EnviarFotos({ galeriaId, jaTem, limite }: { galeriaId: string; j
     <div>
       <label className={`flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-5 text-center ${estado || !restam ? "pointer-events-none opacity-60" : "border-texto hover:bg-suave"}`}>
         <span className="text-3xl" aria-hidden>
-          📷
-        </span>
+                  </span>
         <span className="font-semibold">{estado ? `Enviando ${estado.feitas} de ${estado.total}…` : restam ? "Escolher fotos" : "Álbum cheio"}</span>
         <span className="text-xs text-apagado">{restam ? `Pode escolher várias de uma vez (cabem mais ${restam}). Elas ficam leves sozinhas.` : "Tire alguma foto para colocar outra."}</span>
         <input ref={entrada} type="file" multiple accept="image/*" className="sr-only" disabled={!!estado || !restam} onChange={(e) => enviar(e.currentTarget.files)} />

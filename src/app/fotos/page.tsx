@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container } from "@/components/ui";
+import { Icone } from "@/components/icone";
 import { dataSimples } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Fotos" };
@@ -21,9 +22,9 @@ export default async function Fotos() {
   return (
     <>
       <AvisoDemo mostrar={(albuns ?? []).some((a) => a.demo)} />
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-900 text-white">
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
         <Container className="py-8 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Fotos</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Fotos</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Momentos da igreja</h1>
           <p className="mt-2 max-w-xl text-white/75">Cultos, eventos e encontros. Toque num álbum para ver.</p>
         </Container>
@@ -31,9 +32,7 @@ export default async function Fotos() {
       <Container className="py-6 sm:py-10">
         {!albuns?.length ? (
           <div className="rounded-3xl border-2 border-dashed border-linha p-10 text-center">
-            <p className="text-5xl" aria-hidden>
-              📷
-            </p>
+            <Icone nome="camera" className="mx-auto h-12 w-12 text-apagado" />
             <p className="mt-3 font-semibold">Os primeiros álbuns chegam em breve.</p>
           </div>
         ) : (
@@ -48,11 +47,11 @@ export default async function Fotos() {
                       {capa ? (
                         <Image src={capa} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 380px" className="object-cover transition duration-300 group-hover:scale-105" priority={i < 2} />
                       ) : (
-                        <span className="absolute inset-0 flex items-center justify-center text-4xl" aria-hidden>
-                          📷
+                        <span className="absolute inset-0 flex items-center justify-center text-apagado" aria-hidden>
+                          <Icone nome="camera" className="h-10 w-10" />
                         </span>
                       )}
-                      {!!n && <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">📷 {n}</span>}
+                      {!!n && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white"><Icone nome="camera" className="h-3 w-3" /> {n}</span>}
                     </span>
                     <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{a.titulo}</span>
                     {a.data && <span className="block text-sm text-apagado">{dataSimples(a.data)}</span>}

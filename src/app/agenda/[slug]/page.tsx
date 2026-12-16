@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
 import { linkGoogleAgenda, tipoEvento } from "@/lib/eventos";
+import { Icone } from "@/components/icone";
 import { siteUrl } from "@/lib/dados";
 import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
@@ -48,7 +49,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   return (
     <>
       <AvisoDemo mostrar={e.demo} />
-      <header className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
+      <header className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
         {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
         <Container className="relative py-6 sm:py-12">
           <Link href="/agenda" className="text-sm font-semibold text-white/80 hover:text-white">
@@ -56,13 +57,13 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
           </Link>
           <div className="mt-4 flex items-start gap-4">
             <span className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl bg-white text-center text-zinc-900 sm:w-20">
-              <span className="w-full bg-red-600 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{d.mes}</span>
+              <span className="w-full bg-vermelho py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{d.mes}</span>
               <span className="font-titulo text-4xl leading-tight sm:text-5xl">{d.dia}</span>
               <span className="-mt-1 pb-1 text-[11px] font-semibold uppercase text-zinc-500">{d.semana}</span>
             </span>
             <div className="min-w-0">
-              <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${t.cor}`}>
-                {t.emoji} {t.rotulo}
+              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${t.cor}`}>
+                <Icone nome={t.icone} className="h-3.5 w-3.5" /> {t.rotulo}
               </span>
               <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{e.titulo}</h1>
               {est !== "em_breve" && (
@@ -78,7 +79,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
         <div className="min-w-0">
           <ul className="mb-6 divide-y divide-linha rounded-2xl border border-linha">
             <li className="flex items-center gap-3 p-4">
-              <span className="text-2xl" aria-hidden>📅</span>
+              <Icone nome="calendario" className="h-6 w-6 text-roxo" />
               <span>
                 <span className="block font-semibold first-letter:uppercase">{rotuloDia(e.inicio)}</span>
                 <span className="text-sm text-apagado">
@@ -90,7 +91,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             {e.local && (
               <li>
                 <a href={mapa!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
-                  <span className="text-2xl" aria-hidden>📍</span>
+                  <Icone nome="pino" className="h-6 w-6 text-vermelho" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{e.local}</span>
                     <span className="text-sm text-apagado">Abrir no mapa</span>
@@ -102,7 +103,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             {est === "em_breve" && (
               <li>
                 <a href={linkGoogleAgenda(e, `${siteUrl()}${voltar}`)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
-                  <span className="text-2xl" aria-hidden>🔔</span>
+                  <Icone nome="sino" className="h-6 w-6 text-amarelo-escuro" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">Salvar na minha agenda</span>
                     <span className="text-sm text-apagado">Google Agenda, com lembrete</span>
@@ -127,7 +128,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
                   {capa && <Image src={capa} alt="" fill sizes="96px" className="object-cover" />}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-xs font-bold uppercase tracking-widest text-amber-300">📷 Fotos</span>
+                  <span className="block text-xs font-bold uppercase tracking-widest text-amarelo"><Icone nome="camera" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Fotos</span>
                   <span className="block font-semibold">{a.titulo}</span>
                 </span>
                 <span className="text-2xl" aria-hidden>›</span>

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { ICONE_CURSO, corCurso, tituloAula } from "@/lib/cursos";
+import { Icone } from "@/components/icone";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { matricular } from "@/lib/acoes/estudo";
@@ -53,8 +54,8 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
             ← Cursos
           </Link>
           <div className="mt-4 flex items-start gap-4">
-            <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-4xl backdrop-blur sm:flex" aria-hidden>
-              {ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "🎓"}
+            <span className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-amarelo backdrop-blur sm:flex" aria-hidden>
+              <Icone nome={ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "capelo"} className="h-8 w-8" />
             </span>
             <div>
               <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{c.titulo}</h1>
@@ -62,10 +63,10 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
             </div>
           </div>
           <ul className="mt-4 flex flex-wrap gap-2 text-xs font-semibold sm:text-sm">
-            <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">▶ {total} aulas</li>
-            <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">⏱ {duracao((c.carga_horaria_min ?? 0) * 60)}</li>
-            {prova && <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">🎓 Certificado</li>}
-            {(c.fonte_nome || c.instrutor_nome) && <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur">👤 {c.fonte_nome ?? c.instrutor_nome}</li>}
+            <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><span className="inline-flex items-center gap-1.5"><Icone nome="play" className="h-3.5 w-3.5" /> {total} aulas</span></li>
+            <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><span className="inline-flex items-center gap-1.5"><Icone nome="relogio" className="h-3.5 w-3.5" /> {duracao((c.carga_horaria_min ?? 0) * 60)}</span></li>
+            {prova && <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><span className="inline-flex items-center gap-1.5"><Icone nome="medalha" className="h-3.5 w-3.5" /> Certificado</span></li>}
+            {(c.fonte_nome || c.instrutor_nome) && <li className="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><span className="inline-flex items-center gap-1.5"><Icone nome="usuario" className="h-3.5 w-3.5" /> {c.fonte_nome ?? c.instrutor_nome}</span></li>}
           </ul>
         </Container>
       </header>
@@ -89,8 +90,8 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                       const feita = feitas.has(a.id);
                       const corpo = (
                         <>
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${feita ? "bg-emerald-500 text-white" : pode ? "bg-suave" : "bg-suave text-apagado"}`}>
-                            {feita ? "✓" : pode ? n : "🔒"}
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${feita ? "bg-texto text-amarelo" : pode ? "bg-suave" : "bg-suave text-apagado"}`}>
+                            {feita ? "✓" : pode ? n : <Icone nome="cadeado" className="h-3.5 w-3.5" />}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">{tituloAula(a.titulo)}</span>
@@ -133,17 +134,17 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                 </div>
                 {continuar && (
                   <Botao href={`${voltar}/${continuar.slug}`} className="mt-4 w-full">
-                    {feitas.size || progresso.length ? "▶ Continuar de onde parei" : "▶ Começar a primeira aula"}
+                    <Icone nome="play" className="h-4 w-4" /> {feitas.size || progresso.length ? "Continuar de onde parei" : "Começar a primeira aula"}
                   </Botao>
                 )}
                 {prova && (
                   <div className="mt-4 border-t border-linha pt-4">
                     {certificado ? (
-                      <Botao href={`/certificado/${certificado.codigo}`} className="w-full">🎓 Ver meu certificado</Botao>
+                      <Botao href={`/certificado/${certificado.codigo}`} className="w-full"><Icone nome="medalha" className="h-5 w-5" /> Ver meu certificado</Botao>
                     ) : feitas.size >= total ? (
-                      <Botao href={`${voltar}/prova`} className="w-full">📝 Fazer a prova final</Botao>
+                      <Botao href={`${voltar}/prova`} className="w-full"><Icone nome="documento" className="h-5 w-5" /> Fazer a prova final</Botao>
                     ) : (
-                      <p className="text-sm text-apagado">📝 A prova final e o certificado são liberados quando você concluir todas as aulas.</p>
+                      <p className="flex gap-2 text-sm text-apagado"><Icone nome="cadeado" className="mt-0.5 h-4 w-4" /> A prova final e o certificado são liberados quando você concluir todas as aulas.</p>
                     )}
                   </div>
                 )}

@@ -40,7 +40,7 @@ export default async function MeusCursos() {
                   <CartaoCurso c={m.cursos} progresso={m.concluido_em ? 100 : total ? Math.round((f / total) * 100) : 0} />
                   <p className="px-1 text-xs font-semibold text-apagado">
                     {m.concluido_em ? "✓ Concluído" : `${f} de ${total} aulas`}
-                    {certs.get(m.curso_id) && " · 🎓 Certificado"}
+                    {certs.get(m.curso_id) && " · Certificado"}
                   </p>
                 </li>
               );

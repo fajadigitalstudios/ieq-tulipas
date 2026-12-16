@@ -204,7 +204,7 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
                     Entre para favoritar e anotar
                   </Link>
                 )}
-                <button type="button" onClick={copiarLink} className={botao}>🔗 Copiar link</button>
+                <button type="button" onClick={copiarLink} className={botao}>Copiar link</button>
               </div>
             )}
             {aviso && <p className="mt-2 break-all text-sm text-apagado" role="status">{aviso}</p>}

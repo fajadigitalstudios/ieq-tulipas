@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { duracao } from "@/lib/tempo";
+import { Icone } from "@/components/icone";
 
 type Capa = { capa_url: string | null; midia_id: string | null; midia_provedor: string | null; duracao_seg?: number | null };
 const capa = (p: Capa) => p.capa_url ?? (p.midia_provedor === "youtube" && p.midia_id ? `https://i.ytimg.com/vi/${p.midia_id}/hqdefault.jpg` : null);
@@ -15,7 +16,7 @@ export function Miniatura({ p, grande = false }: { p: Capa; grande?: boolean }) 
         <span className="absolute inset-0 flex items-center justify-center font-titulo text-2xl tracking-wide text-white/40">IEQ</span>
       )}
       <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
-        <span className={`flex items-center justify-center rounded-full bg-black/60 text-white backdrop-blur ${grande ? "h-16 w-16 text-2xl" : "h-9 w-9 text-sm"}`}>▶</span>
+        <span className={`flex items-center justify-center rounded-full bg-black/60 text-white backdrop-blur ${grande ? "h-16 w-16" : "h-9 w-9"}`}><Icone nome="play" className={grande ? "ml-1 h-7 w-7" : "ml-0.5 h-4 w-4"} /></span>
       </span>
       {!!p.duracao_seg && <span className="absolute bottom-1.5 right-1.5 rounded bg-black/75 px-1.5 text-[11px] font-semibold text-white">{duracao(p.duracao_seg)}</span>}
     </span>

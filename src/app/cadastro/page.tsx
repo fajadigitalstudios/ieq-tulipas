@@ -5,6 +5,7 @@ import { CaixaAuth, Separador } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { BotaoGoogle } from "@/components/botao-google";
 
 export const metadata: Metadata = { title: "Criar conta" };
@@ -16,11 +17,11 @@ const erros: Record<string, string> = {
   geral: "Não foi possível criar a conta agora.",
 };
 
-const vantagens: [string, string][] = [
-  ["🎓", "Cursos com certificado"],
-  ["📖", "Devocionais salvos"],
-  ["🕯️", "Seus pedidos de oração"],
-  ["📅", "Inscrição em eventos"],
+const vantagens: [NomeIcone, string][] = [
+  ["capelo", "Cursos com certificado"],
+  ["livro", "Devocionais salvos"],
+  ["pomba", "Seus pedidos de oração"],
+  ["calendario", "Inscrição em eventos"],
 ];
 
 export default async function Cadastro({ searchParams }: PageProps<"/cadastro">) {
@@ -28,11 +29,11 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
   const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : "/perfil";
   if (sp.ok) {
     return (
-      <CaixaAuth titulo="Confira seu e-mail" emoji="📬" subtitulo="Enviamos um link para confirmar sua conta. Depois de tocar nele, é só entrar.">
+      <CaixaAuth titulo="Confira seu e-mail" icone="envelope" subtitulo="Enviamos um link para confirmar sua conta. Depois de tocar nele, é só entrar.">
         <ul className="space-y-2 rounded-2xl bg-suave p-4 text-sm">
-          <li>📥 Procure um e-mail da IEQ Tulipas na caixa de entrada.</li>
-          <li>🔎 Não chegou? Olhe também no spam ou em “Promoções”.</li>
-          <li>⏳ Pode levar alguns minutos.</li>
+          <li className="flex gap-2"><Icone nome="caixa" className="mt-0.5 h-4 w-4" /> Procure um e-mail da IEQ Tulipas na caixa de entrada.</li>
+          <li className="flex gap-2"><Icone nome="lupa" className="mt-0.5 h-4 w-4" /> Não chegou? Olhe também no spam ou em “Promoções”.</li>
+          <li className="flex gap-2"><Icone nome="ampulheta" className="mt-0.5 h-4 w-4" /> Pode levar alguns minutos.</li>
         </ul>
         <Link href="/entrar" className={`${botaoForm} mt-5 w-full`}>
           Já confirmei, quero entrar
@@ -55,11 +56,9 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
       }
     >
       <ul className="mb-6 grid grid-cols-2 gap-2">
-        {vantagens.map(([emoji, texto]) => (
+        {vantagens.map(([icone, texto]) => (
           <li key={texto} className="flex items-center gap-2 rounded-xl bg-suave px-3 py-2 text-xs font-semibold leading-tight">
-            <span className="text-lg" aria-hidden>
-              {emoji}
-            </span>
+            <Icone nome={icone} className="h-5 w-5 text-amarelo-escuro" />
             {texto}
           </li>
         ))}

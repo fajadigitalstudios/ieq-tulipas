@@ -6,6 +6,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { sair, salvarPerfil } from "@/lib/acoes/conta";
 import { Container, Selo, botaoForm, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 import { dataCurta, hora, partesData } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Meu perfil" };
@@ -38,13 +39,13 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   const cursosAtivos = (matriculas ?? []).filter((m) => !m.concluido_em).length;
   const cursosFeitos = (matriculas ?? []).length - cursosAtivos;
 
-  const atalhos: [string, string, string, string, string][] = [
-    ["/perfil/cursos", "🎓", "Meus cursos", cursosAtivos ? `${cursosAtivos} em andamento` : "Progresso e certificados", "bg-emerald-100"],
-    ["/estudar/meus-documentos", "📝", "Devocionais e esboços", "Só você vê", "bg-amber-100"],
-    ["/estudar/planos", "📖", "Planos de leitura", "Leia a Bíblia toda", "bg-sky-100"],
-    ["/estudar/biblia/favoritos", "⭐", "Favoritos da Bíblia", "Versículos e anotações", "bg-yellow-100"],
-    ["/oracoes", "🕯️", "Quarto de Guerra", "Orar pelos pedidos", "bg-violet-100"],
-    ["/estudar/jogos", "🎮", "Jogos", "Aprender brincando", "bg-rose-100"],
+  const atalhos: [string, NomeIcone, string, string, Tom][] = [
+    ["/perfil/cursos", "capelo", "Meus cursos", cursosAtivos ? `${cursosAtivos} em andamento` : "Progresso e certificados", "azul"],
+    ["/estudar/meus-documentos", "documento", "Devocionais e esboços", "Só você vê", "amarelo"],
+    ["/estudar/planos", "folha", "Planos de leitura", "Leia a Bíblia toda", "amarelo"],
+    ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
+    ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
+    ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
   ];
 
   return (
@@ -82,14 +83,14 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
               </div>
               <div className="rounded-2xl border border-linha p-4">
                 <dt className="text-xs font-bold uppercase tracking-widest text-apagado">Concluídos</dt>
-                <dd className="font-titulo text-4xl leading-none">🎓 {cursosFeitos}</dd>
+                <dd className="flex items-center gap-2 font-titulo text-4xl leading-none"><Icone nome="medalha" className="h-7 w-7 text-amarelo-escuro" /> {cursosFeitos}</dd>
               </div>
             </dl>
           )}
 
           {usuario.eEquipe && (
-            <Link href="/painel" className="flex items-center gap-4 rounded-2xl bg-azul p-4 text-white">
-              <span className="text-3xl" aria-hidden>🛠️</span>
+            <Link href="/painel" className="flex items-center gap-4 rounded-2xl bg-texto p-4 text-white">
+              <Icone nome="engrenagem" className="h-8 w-8 text-amarelo" />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">Painel da equipe</span>
                 <span className="text-sm text-white/80">Moderação, conteúdo e QR Code</span>
@@ -101,13 +102,13 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           <section>
             <h2 className="mb-3 font-titulo text-3xl tracking-wide">Meu espaço</h2>
             <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-              {atalhos.map(([href, emoji, titulo, texto, cor]) => (
+              {atalhos.map(([href, icone, titulo, texto, tom]) => (
                 <li key={href}>
-                  <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 ${cor}`}>
-                    <span className="text-3xl" aria-hidden>{emoji}</span>
+                  <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 ${tons[tom].cartao}`}>
+                    <Icone nome={icone} className={`h-8 w-8 ${tons[tom].destaque}`} />
                     <span>
-                      <span className="block font-bold leading-tight text-zinc-900">{titulo}</span>
-                      <span className="mt-0.5 block text-xs text-zinc-600">{texto}</span>
+                      <span className="block font-bold leading-tight">{titulo}</span>
+                      <span className="mt-0.5 block text-xs text-apagado">{texto}</span>
                     </span>
                   </Link>
                 </li>
@@ -138,7 +139,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                               <span className="font-titulo text-3xl leading-tight">{d.dia}</span>
                             </>
                           ) : (
-                            <span className="py-3 text-2xl">🎓</span>
+                            <span className="py-3"><Icone nome="capelo" className="h-7 w-7 text-azul" /></span>
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -175,7 +176,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-apagado">
                         <Selo cor={p.visibilidade === "publicacao" ? cor : "zinc"}>{p.visibilidade === "publicacao" ? rotulo : "Só a equipe"}</Selo>
                         {dataCurta(p.criado_em)}
-                        {p.oramos > 0 && <span>· 🙏 {p.oramos} {p.oramos === 1 ? "pessoa orou" : "pessoas oraram"}</span>}
+                        {p.oramos > 0 && <span>· {p.oramos} {p.oramos === 1 ? "pessoa orou" : "pessoas oraram"}</span>}
                       </p>
                     </li>
                   );
@@ -199,11 +200,11 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
             <button className={`${botaoForm} w-full`}>Salvar</button>
           </form>
           <div className="grid grid-cols-2 gap-2 border-t border-linha pt-4 text-sm">
-            <Link href="/redefinir-senha" className="flex min-h-11 items-center justify-center rounded-full border border-linha bg-fundo font-semibold">
-              🔑 Trocar senha
+            <Link href="/redefinir-senha" className="flex min-h-11 items-center justify-center rounded-full border border-linha bg-fundo gap-2 font-semibold">
+              <Icone nome="chave" className="h-4 w-4" /> Trocar senha
             </Link>
             <form action={sair}>
-              <button className="flex min-h-11 w-full items-center justify-center rounded-full border border-linha bg-fundo font-semibold text-red-700">Sair da conta</button>
+              <button className="flex min-h-11 w-full items-center justify-center rounded-full border border-linha bg-fundo font-semibold text-vermelho">Sair da conta</button>
             </form>
           </div>
         </aside>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
+import { Icone } from "@/components/icone";
 
 /**
  * Tradutor do site inteiro (Google Tradutor no navegador da pessoa).
@@ -113,7 +114,7 @@ export function SeletorIdioma({ compacto = false, semTitulo = false, onEscolher 
   if (!compacto) {
     return (
       <div className="notranslate" translate="no">
-        {!semTitulo && <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">🌐 Idioma do site</p>}
+        {!semTitulo && <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">Idioma do site</p>}
         <ul className="grid grid-cols-2 gap-2">
           {IDIOMAS.map((i) => (
             <li key={i.cod}>
@@ -138,7 +139,7 @@ export function SeletorIdioma({ compacto = false, semTitulo = false, onEscolher 
         aria-label={`Idioma: ${idioma.nome}. Trocar idioma`}
         className="flex h-10 items-center gap-1.5 rounded-full border border-linha px-3 text-sm font-semibold"
       >
-        <span aria-hidden>🌐</span>
+        <Icone nome="globo" className="h-4 w-4" />
         <span className="uppercase">{idioma.cod.slice(0, 2)}</span>
       </button>
       {aberto && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Selo } from "@/components/ui";
 import { tipoEvento } from "@/lib/eventos";
+import { Icone } from "@/components/icone";
 import { estadoEvento, hora, partesData, rotuloEstado } from "@/lib/tempo";
 
 type EventoLista = { slug: string; titulo: string; tipo: string; inicio: string; fim: string | null; local: string | null; vagas: number | null; gravacao_url?: string | null };
@@ -23,8 +24,8 @@ export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: bo
       )}
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${t.cor}`}>
-            {t.emoji} {t.rotulo}
+          <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${t.cor}`}>
+            <Icone nome={t.icone} className="h-3 w-3" /> {t.rotulo}
           </span>
           {est === "ao_vivo" && <Selo cor="vermelho">● {rotuloEstado[est]}</Selo>}
         </span>
