@@ -40,8 +40,9 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   const atalhos: Bloco[] = [
     ...(editor ? [{ href: "/painel/conteudo", emoji: "editar", titulo: "Editar o site", texto: "Pastores, agenda, mensagens, cursos, kids e páginas", cor: "bg-amarelo-claro" }] : []),
+    ...(editor ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: "Grupos", texto: "Página de cada grupo, mostrar ou esconder", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", emoji: "igreja", titulo: "Dados da igreja", texto: "Endereço, WhatsApp, redes, horários e Pix", cor: "bg-suave" }] : []),
-    ...(!editor && usuario?.eLider ? [{ href: "/painel/conteudo/grupos", emoji: "pessoas", titulo: usuario.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo", texto: "Texto, fotos, dia, horário e local", cor: "bg-roxo-claro" }] : []),
+    ...(!editor && usuario?.eLider ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: usuario.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo", texto: "Fotos, vídeos, materiais, agenda e cursos", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", emoji: "tela", titulo: "Nova mensagem", texto: "Publicar a pregação do culto", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/qr", emoji: "celular", titulo: "QR Code do culto", texto: "Página Hoje, conteúdo trocado aqui", cor: "bg-azul-claro" }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", emoji: "usuario", titulo: "Pessoas e acessos", texto: "Admins, secretaria e líderes", cor: "bg-suave" }] : []),

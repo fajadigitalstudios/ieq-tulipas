@@ -26,9 +26,22 @@ export async function exigirEditor() {
 export type Escopo = "tudo" | "meusGrupos";
 
 /** Coluna que liga o item ao grupo, usada para limitar o líder. */
-const COLUNA_GRUPO: Record<string, string> = { eventos: "grupo_id", grupos: "id" };
+const COLUNA_GRUPO: Record<string, string> = { eventos: "grupo_id", grupos: "id", cursos: "trilha_id", modulos: "curso_id", aulas: "curso_id" };
 /** O que o líder não mexe no próprio grupo/evento. */
-const ESCONDIDO_DO_LIDER: Record<string, string[]> = { grupos: ["slug", "tipo", "ordem", "status", "demo"], eventos: ["demo"] };
+const ESCONDIDO_DO_LIDER: Record<string, string[]> = { grupos: ["slug", "tipo", "ordem", "status", "demo"], eventos: ["demo"], cursos: ["destaque_home", "demo"] };
+
+/** Para o líder: ids que ele pode mexer em cada seção (grupos, ou a escola e os cursos dos grupos dele). */
+async function idsDoLider(u: Usuario, slug: string): Promise<string[]> {
+  if (slug === "grupos" || slug === "eventos") return u.gruposLiderados;
+  if (!u.gruposLiderados.length) return [];
+  const db = await bancoLivre();
+  const { data: escolas } = await db.from("trilhas").select("id").eq("categoria", "grupos").in("grupo_id", u.gruposLiderados);
+  const trilhas = ((escolas ?? []) as { id: string }[]).map((t) => t.id);
+  if (slug === "cursos") return trilhas;
+  if (!trilhas.length) return [];
+  const { data: cursos } = await db.from("cursos").select("id").in("trilha_id", trilhas);
+  return ((cursos ?? []) as { id: string }[]).map((c) => c.id);
+}
 
 export function escopoDe(u: Usuario, e: Entidade): Escopo | null {
   if (e.somenteAdmin) return u.eAdmin ? "tudo" : null;
@@ -54,7 +67,7 @@ export async function exigirAcesso(e: Entidade) {
     podeCriar: e.podeCriar !== false && !(lider && e.slug === "grupos"),
     podeApagar: e.podeApagar !== false && !(lider && e.slug === "grupos"),
     /** Para o líder: só itens destes grupos. */
-    restrito: lider ? { coluna: COLUNA_GRUPO[e.slug], valores: u.gruposLiderados } : null,
+    restrito: lider ? { coluna: COLUNA_GRUPO[e.slug], valores: await idsDoLider(u, e.slug) } : null,
   };
 }
 export type Acesso = Awaited<ReturnType<typeof exigirAcesso>>;

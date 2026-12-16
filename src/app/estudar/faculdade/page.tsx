@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Secao, TopoPagina, Vazio } from "@/components/ui";
 import { CartaoCurso } from "@/components/cartao-curso";
+import Link from "next/link";
+import { Icone } from "@/components/icone";
+import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 export const metadata: Metadata = { title: "Faculdade IEQ Tulipas" };
 
 export default async function Faculdade() {
   const supabase = await criarClienteServidor();
-  const { data: trilhas } = await supabase.from("trilhas").select("id, slug, titulo, descricao, demo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem)").order("ordem");
+  const { data: todas } = await supabase.from("trilhas").select("id, slug, titulo, descricao, demo, categoria, grupo_id, grupos(cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem)").order("ordem");
+
+  const escolas = (todas ?? []).filter((t) => t.categoria === "grupos" && t.grupo_id);
+  const trilhas = (todas ?? []).filter((t) => !(t.categoria === "grupos" && t.grupo_id));
+  const comCursos = escolas.filter((e) => e.cursos.length);
 
   return (
     <>
@@ -36,6 +43,31 @@ export default async function Faculdade() {
           )}
         </Secao>
       ))}
+      <Secao titulo="Escolas dos grupos e ministérios" className="bg-suave">
+        <p className="-mt-3 mb-5 max-w-2xl text-sm text-apagado sm:text-base">Cada grupo tem a sua escola, com cursos preparados pela própria liderança. Escolha uma e faça a sua matrícula nos cursos.</p>
+        {!comCursos.length ? (
+          <Vazio>Os cursos dos grupos aparecem aqui assim que os líderes publicarem.</Vazio>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {comCursos.map((e) => {
+              const cor = corDoGrupo(e.grupos ?? {});
+              return (
+                <li key={e.id}>
+                  <Link href={`/estudar/faculdade/escola/${e.slug}`} className="flex h-full items-center gap-3 rounded-2xl border border-linha bg-fundo p-4 transition hover:border-texto">
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${cor.claro} ${cor.texto}`}>
+                      <Icone nome={iconeDoGrupo(e.grupos ?? {})} className="h-6 w-6" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-bold leading-snug">{e.titulo}</span>
+                      <span className="text-sm text-apagado">{e.cursos.length} curso{e.cursos.length > 1 ? "s" : ""}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Secao>
     </>
   );
 }

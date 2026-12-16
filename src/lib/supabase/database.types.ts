@@ -803,6 +803,42 @@ export type Database = {
           },
         ]
       }
+      grupo_midias: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          grupo_id: string
+          id: string
+          ordem: number
+          texto: string | null
+          tipo: string
+          titulo: string | null
+          url: string | null
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          grupo_id: string
+          id?: string
+          ordem?: number
+          texto?: string | null
+          tipo: string
+          titulo?: string | null
+          url?: string | null
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          grupo_id?: string
+          id?: string
+          ordem?: number
+          texto?: string | null
+          tipo?: string
+          titulo?: string | null
+          url?: string | null
+        }
+        Relationships: []
+      }
       grupos: {
         Row: {
           atividades: string[]
@@ -810,6 +846,9 @@ export type Database = {
           demo: boolean
           dia_semana: number | null
           foto_url: string | null
+          cor: string | null
+          icone: string | null
+          instagram: string | null
           galeria: NonNullable<Json>
           historia: string | null
           horario: string | null
@@ -831,6 +870,9 @@ export type Database = {
           demo?: boolean
           dia_semana?: number | null
           foto_url?: string | null
+          cor?: string | null
+          icone?: string | null
+          instagram?: string | null
           galeria?: NonNullable<Json>
           historia?: string | null
           horario?: string | null
@@ -851,6 +893,9 @@ export type Database = {
           demo?: boolean
           dia_semana?: number | null
           foto_url?: string | null
+          cor?: string | null
+          icone?: string | null
+          instagram?: string | null
           galeria?: NonNullable<Json>
           historia?: string | null
           horario?: string | null
@@ -1697,6 +1742,7 @@ export type Database = {
           midia_id: string | null
           midia_provedor: string | null
           midia_url: string | null
+          grupo_id: string | null
           orientacao: string
           passagem_principal: string | null
           pontos: string[]
@@ -1721,6 +1767,7 @@ export type Database = {
           midia_id?: string | null
           midia_provedor?: string | null
           midia_url?: string | null
+          grupo_id?: string | null
           orientacao?: string
           passagem_principal?: string | null
           pontos?: string[]
@@ -1744,6 +1791,7 @@ export type Database = {
           midia_id?: string | null
           midia_provedor?: string | null
           midia_url?: string | null
+          grupo_id?: string | null
           orientacao?: string
           passagem_principal?: string | null
           pontos?: string[]
@@ -2272,6 +2320,8 @@ export type Database = {
       e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
       e_lider: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      e_lider_da_trilha: { Args: { p_trilha: string }; Returns: boolean }
+      e_lider_do_curso: { Args: { p_curso: string }; Returns: boolean }
       e_membro_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
       emitir_certificado: { Args: { p_curso: string }; Returns: string }
       entrar_na_sala: {
