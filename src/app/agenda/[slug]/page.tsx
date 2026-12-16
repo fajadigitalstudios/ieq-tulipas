@@ -2,11 +2,15 @@ import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { inscrever, cancelarInscricao } from "@/lib/acoes/participacao";
-import { AvisoDemo, Botao, Container, Selo, TopoPagina, botaoForm } from "@/components/ui";
+import Link from "next/link";
+import Image from "next/image";
+import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
+import { linkGoogleAgenda, tipoEvento } from "@/lib/eventos";
+import { siteUrl } from "@/lib/dados";
 import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
 import { BotaoCompartilhar } from "@/components/compartilhar";
-import { dataLonga, estadoEvento, hora, rotuloEstado } from "@/lib/tempo";
+import { estadoEvento, hora, partesData, rotuloDia, rotuloEstado } from "@/lib/tempo";
 
 export async function generateMetadata({ params }: PageProps<"/agenda/[slug]">) {
   const { slug } = await params;
@@ -36,22 +40,77 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   const est = estadoEvento(e);
   const voltar = `/agenda/${e.slug}`;
   const msg = typeof sp.inscricao === "string" ? msgInscricao[sp.inscricao] : null;
+  const t = tipoEvento(e.tipo);
+  const d = partesData(e.inicio);
+  const mapa = e.local ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.local)}` : null;
 
   return (
     <>
       <AvisoDemo mostrar={e.demo} />
-      <TopoPagina titulo={e.titulo} voltar={{ href: "/agenda", rotulo: "Agenda" }}>
-        <p className="mt-3 text-lg font-semibold first-letter:uppercase">
-          {dataLonga(e.inicio)} · {hora(e.inicio)}
-          {e.fim && ` às ${hora(e.fim)}`}
-        </p>
-        {e.local && <p className="text-apagado">{e.local}</p>}
-        <div className="mt-3">
-          <Selo cor={est === "ao_vivo" ? "vermelho" : est === "disponivel" ? "verde" : "zinc"}>{rotuloEstado[est]}</Selo>
-        </div>
-      </TopoPagina>
-      <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
-        <div>
+      <header className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
+        {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
+        <Container className="relative py-6 sm:py-12">
+          <Link href="/agenda" className="text-sm font-semibold text-white/80 hover:text-white">
+            ← Agenda
+          </Link>
+          <div className="mt-4 flex items-start gap-4">
+            <span className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl bg-white text-center text-zinc-900 sm:w-20">
+              <span className="w-full bg-red-600 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{d.mes}</span>
+              <span className="font-titulo text-4xl leading-tight sm:text-5xl">{d.dia}</span>
+              <span className="-mt-1 pb-1 text-[11px] font-semibold uppercase text-zinc-500">{d.semana}</span>
+            </span>
+            <div className="min-w-0">
+              <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${t.cor}`}>
+                {t.emoji} {t.rotulo}
+              </span>
+              <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{e.titulo}</h1>
+              {est !== "em_breve" && (
+                <div className="mt-2">
+                  <Selo cor={est === "ao_vivo" ? "vermelho" : est === "disponivel" ? "verde" : "zinc"}>{rotuloEstado[est]}</Selo>
+                </div>
+              )}
+            </div>
+          </div>
+        </Container>
+      </header>
+      <Container className="grid gap-6 py-6 sm:gap-10 sm:py-10 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          <ul className="mb-6 divide-y divide-linha rounded-2xl border border-linha">
+            <li className="flex items-center gap-3 p-4">
+              <span className="text-2xl" aria-hidden>📅</span>
+              <span>
+                <span className="block font-semibold first-letter:uppercase">{rotuloDia(e.inicio)}</span>
+                <span className="text-sm text-apagado">
+                  {hora(e.inicio)}
+                  {e.fim && ` às ${hora(e.fim)}`} · horário de Brasília
+                </span>
+              </span>
+            </li>
+            {e.local && (
+              <li>
+                <a href={mapa!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
+                  <span className="text-2xl" aria-hidden>📍</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{e.local}</span>
+                    <span className="text-sm text-apagado">Abrir no mapa</span>
+                  </span>
+                  <span aria-hidden>›</span>
+                </a>
+              </li>
+            )}
+            {est === "em_breve" && (
+              <li>
+                <a href={linkGoogleAgenda(e, `${siteUrl()}${voltar}`)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
+                  <span className="text-2xl" aria-hidden>🔔</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">Salvar na minha agenda</span>
+                    <span className="text-sm text-apagado">Google Agenda, com lembrete</span>
+                  </span>
+                  <span aria-hidden>›</span>
+                </a>
+              </li>
+            )}
+          </ul>
           <Markdown texto={e.descricao} />
           <div className="mt-6 flex flex-wrap gap-3">
             {est === "ao_vivo" && e.ao_vivo_url && <Botao href={e.ao_vivo_url} externo>Assistir ao vivo</Botao>}
@@ -62,7 +121,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
         </div>
 
         {e.vagas != null && (
-          <aside className="h-fit rounded-3xl bg-suave p-6">
+          <aside className="order-first h-fit rounded-3xl bg-suave p-5 sm:p-6 lg:sticky lg:top-24 lg:order-none">
             <h2 className="font-titulo text-3xl tracking-wide">Inscrição</h2>
             <p className="text-apagado">{e.vagas} vagas</p>
             {msg && <div className="mt-3"><Aviso tipo={msg[1]}>{msg[0]}</Aviso></div>}

@@ -38,3 +38,24 @@ export function duracao(seg: number | null | undefined) {
   const m = Math.round(seg / 60);
   return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
 }
+
+/** Partes da data para o "calendarinho" dos eventos: dia, mês e dia da semana (abreviados). */
+export function partesData(iso: string) {
+  const d = new Date(iso);
+  return {
+    dia: fmt({ day: "numeric" }).format(d),
+    mes: fmt({ month: "short" }).format(d).replace(".", ""),
+    semana: fmt({ weekday: "short" }).format(d).replace(".", ""),
+  };
+}
+
+/** Data no fuso da igreja (AAAA-MM-DD), para agrupar e comparar dias. */
+export const chaveDia = (iso: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: igreja.fuso }).format(new Date(iso));
+
+/** "Hoje", "Amanhã" ou "sábado, 20 de dezembro". */
+export function rotuloDia(iso: string, agora = new Date()) {
+  const k = chaveDia(iso);
+  if (k === chaveDia(agora)) return "Hoje";
+  if (k === chaveDia(new Date(agora.getTime() + 86_400_000))) return "Amanhã";
+  return dataLonga(iso);
+}

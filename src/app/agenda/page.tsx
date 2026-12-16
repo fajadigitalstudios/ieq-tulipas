@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { AvisoDemo, Container, Selo, TopoPagina, Vazio } from "@/components/ui";
-import { dataLonga, estadoEvento, hora, horasAtras, rotuloEstado } from "@/lib/tempo";
+import { AvisoDemo, Container, Vazio } from "@/components/ui";
+import { ItemEvento } from "@/components/item-evento";
+import { TIPOS_EVENTO } from "@/lib/eventos";
+import { chaveDia, horasAtras, rotuloDia } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-const tipos: Record<string, string> = { culto: "Culto", encontro: "Encontro", acao_social: "Ação social", oficina: "Oficina", lancamento_curso: "Curso", estreia: "Estreia", outro: "Evento" };
+const FILTROS: [string, string][] = [
+  ["", "Tudo"],
+  ["culto", `${TIPOS_EVENTO.culto.emoji} Cultos`],
+  ["encontro", `${TIPOS_EVENTO.encontro.emoji} Encontros`],
+  ["oficina", `${TIPOS_EVENTO.oficina.emoji} Oficinas`],
+  ["acao_social", `${TIPOS_EVENTO.acao_social.emoji} Ação social`],
+  ["lancamento_curso", `${TIPOS_EVENTO.lancamento_curso.emoji} Cursos`],
+];
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const { tipo } = await searchParams;
@@ -15,50 +23,54 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   if (typeof tipo === "string" && tipo) q = q.eq("tipo", tipo);
   const { data: eventos } = await q;
 
-  // Agrupa por dia
+  // Agrupa por dia (no fuso da igreja)
   const dias = new Map<string, NonNullable<typeof eventos>>();
   for (const e of eventos ?? []) {
-    const d = dataLonga(e.inicio);
-    dias.set(d, [...(dias.get(d) ?? []), e]);
+    const k = chaveDia(e.inicio);
+    dias.set(k, [...(dias.get(k) ?? []), e]);
   }
 
   return (
     <>
       <AvisoDemo mostrar={(eventos ?? []).some((e) => e.demo)} />
-      <TopoPagina titulo="Agenda" resumo="Horários de Brasília." />
-      <Container className="py-8">
-        <div className="mb-6 flex flex-wrap gap-2">
-          {[["", "Tudo"], ["culto", "Cultos"], ["oficina", "Oficinas"], ["encontro", "Encontros"], ["acao_social", "Ação social"]].map(([v, r]) => (
-            <a key={v} href={v ? `?tipo=${v}` : "?"} className={`rounded-full border px-4 py-2 text-sm font-semibold ${(tipo ?? "") === v ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
-              {r}
-            </a>
-          ))}
-        </div>
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
+        <Container className="py-8 sm:py-14">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-300">Agenda</p>
+          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">O que vem por aí</h1>
+          <p className="mt-3 text-white/75">Cultos, encontros e eventos · horário de Brasília.</p>
+        </Container>
+      </header>
+
+      {/* Filtros: deslizam para o lado no celular */}
+      <nav aria-label="Filtrar eventos" className="sticky top-16 z-30 border-b border-linha bg-fundo/95 backdrop-blur">
+        <Container className="py-3">
+          <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]">
+            {FILTROS.map(([v, r]) => {
+              const ativo = (tipo ?? "") === v;
+              return (
+                <li key={v} className="shrink-0">
+                  <a href={v ? `?tipo=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold ${ativo ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
+                    {r}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </Container>
+      </nav>
+
+      <Container className="py-6 sm:py-10">
         {!dias.size && <Vazio>Nenhum evento por enquanto.</Vazio>}
-        <div className="space-y-8">
-          {[...dias.entries()].map(([dia, lista]) => (
-            <section key={dia}>
-              <h2 className="mb-3 font-titulo text-3xl first-letter:uppercase tracking-wide">{dia}</h2>
-              <ul className="divide-y divide-linha rounded-2xl border border-linha">
-                {lista.map((e) => {
-                  const est = estadoEvento(e);
-                  return (
-                    <li key={e.id}>
-                      <Link href={`/agenda/${e.slug}`} className="flex items-center gap-4 p-4 hover:bg-suave">
-                        <span className="w-16 shrink-0 font-titulo text-3xl">{hora(e.inicio)}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">{e.titulo}</span>
-                          <span className="block text-sm text-apagado">
-                            {tipos[e.tipo] ?? e.tipo}
-                            {e.local && ` · ${e.local}`}
-                            {e.vagas != null && ` · ${e.vagas} vagas`}
-                          </span>
-                        </span>
-                        {est !== "em_breve" && <Selo cor={est === "ao_vivo" ? "vermelho" : "zinc"}>{rotuloEstado[est]}</Selo>}
-                      </Link>
-                    </li>
-                  );
-                })}
+        <div className="space-y-6 sm:space-y-8">
+          {[...dias.values()].map((lista) => (
+            <section key={lista[0].id}>
+              <h2 className="mb-3 font-titulo text-2xl tracking-wide first-letter:uppercase sm:text-3xl">{rotuloDia(lista[0].inicio)}</h2>
+              <ul className="grid gap-3 lg:grid-cols-2">
+                {lista.map((e) => (
+                  <li key={e.id}>
+                    <ItemEvento e={e} />
+                  </li>
+                ))}
               </ul>
             </section>
           ))}
