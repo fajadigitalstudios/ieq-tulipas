@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { LeitorBiblia } from "@/components/leitor-biblia";
+import { versiculosYouVersion } from "@/lib/biblia-formato";
 import { LembrarLeitura, TamanhoLetra } from "@/components/biblia-extras";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import {
@@ -37,6 +38,8 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
 
   const externo = yv ? await lerCapituloYouVersion(yv, livro, capitulo) : null;
   const falhou = Boolean(yv && !externo);
+  // NVI no mesmo formato da Bíblia Livre: um parágrafo por versículo
+  const trechos = externo ? versiculosYouVersion(externo.html) : null;
   const versiculos = !yv || falhou ? await lerCapitulo(livro, capitulo) : null;
   const siglaMostrada = falhou ? VERSAO_LIVRE.sigla : sigla;
 
@@ -131,7 +134,22 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         caminho={`/estudar/biblia/${livro.slug}/${capitulo}${q}`}
       >
       {externo ? (
-        <article data-yv-sdk="" data-slot="yv-bible-renderer" className="texto-biblia mt-6" dangerouslySetInnerHTML={{ __html: externo.html }} />
+        trechos?.length ? (
+          <div data-yv-sdk="" className="texto-biblia mt-6 space-y-1">
+            {trechos.map((t, i) =>
+              t.tipo === "titulo" ? (
+                <h2 key={`t${i}`} className="px-2 pb-1 pt-5 font-sans text-base font-bold" dangerouslySetInnerHTML={{ __html: t.html }} />
+              ) : (
+                <p key={t.n} id={`v${t.n}`} data-v={t.n} className="scroll-mt-24 rounded-lg px-2 py-1">
+                  <a href={`#v${t.n}`} className="mr-2 align-super text-xs font-bold text-apagado no-underline hover:text-texto">{t.n}</a>
+                  <span dangerouslySetInnerHTML={{ __html: t.html }} />
+                </p>
+              ),
+            )}
+          </div>
+        ) : (
+          <article data-yv-sdk="" data-slot="yv-bible-renderer" className="texto-biblia mt-6" dangerouslySetInnerHTML={{ __html: externo.html }} />
+        )
       ) : (
         <div className="texto-biblia mt-6 space-y-1">
           {versiculos?.map(([n, texto]) => (

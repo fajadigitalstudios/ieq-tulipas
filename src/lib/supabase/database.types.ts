@@ -1538,6 +1538,7 @@ export type Database = {
           apelido: string | null
           atualizado_em: string
           avatar_url: string | null
+          boas_vindas_em: string | null
           criado_em: string
           id: string
           idioma: string
@@ -1548,6 +1549,7 @@ export type Database = {
           apelido?: string | null
           atualizado_em?: string
           avatar_url?: string | null
+          boas_vindas_em?: string | null
           criado_em?: string
           id: string
           idioma?: string
@@ -1557,6 +1559,7 @@ export type Database = {
           apelido?: string | null
           atualizado_em?: string
           avatar_url?: string | null
+          boas_vindas_em?: string | null
           criado_em?: string
           id?: string
           idioma?: string
