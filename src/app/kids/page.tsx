@@ -6,11 +6,12 @@ import { igreja } from "@/config/igreja";
 import { SaidaKids } from "@/components/saida-kids";
 import { JOGOS_KIDS } from "@/components/kids/catalogo";
 import { CATEGORIAS, MUSICAS } from "@/components/kids/musicas";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Área Kids" };
 
 const cores = ["bg-vermelho", "bg-amarelo text-texto", "bg-azul", "bg-roxo"];
-const icones: Record<string, string> = { historia: "📖", video: "🎬", musica: "🎵", jogo: "🧩" };
+const icones: Record<string, NomeIcone> = { historia: "biblia", video: "tela", musica: "musica", jogo: "quebraCabeca" };
 
 /** Área Kids: sem cadastro de criança, sem anúncios, sem links para fora. */
 export default async function Kids() {
@@ -28,29 +29,29 @@ export default async function Kids() {
       </div>
 
       <div className="mx-auto max-w-4xl px-5">
-        <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Oi! O que vamos fazer hoje? 😄</h1>
+        <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Oi! O que vamos fazer hoje?</h1>
 
         {/* As duas portas grandes: dá para a criança tocar sem ler */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4">
-          <Link href="/kids/musicas" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-red-500 p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
-            <span className="text-6xl sm:text-7xl" aria-hidden="true">📺</span>
+          <Link href="/kids/musicas" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-vermelho p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
+            <Icone nome="tela" className="h-16 w-16 sm:h-20 sm:w-20" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Músicas</span>
             <span className="mt-1 text-sm font-semibold opacity-90">{MUSICAS.length} para cantar</span>
           </Link>
           <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-texto shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
-            <span className="text-6xl sm:text-7xl" aria-hidden="true">🎮</span>
+            <Icone nome="controle" className="h-16 w-16 sm:h-20 sm:w-20" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Jogos</span>
             <span className="mt-1 text-sm font-semibold opacity-80">{JOGOS_KIDS.length} para brincar</span>
           </Link>
         </div>
 
         <section className="mt-8">
-          <h2 className="font-titulo text-3xl tracking-wide">🎵 Que música você quer?</h2>
+          <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="musica" className="h-7 w-7 text-amarelo" /> Que música você quer?</h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
             {CATEGORIAS.map((c) => (
               <li key={c.id} className="shrink-0">
                 <Link href={`/kids/musicas?cat=${c.id}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
-                  <span className="text-4xl" aria-hidden="true">{c.emoji}</span>
+                  <Icone nome={c.icone} className="h-10 w-10" />
                   <span className="text-sm font-bold leading-tight">{c.nome}</span>
                 </Link>
               </li>
@@ -59,12 +60,12 @@ export default async function Kids() {
         </section>
 
         <section className="mt-6">
-          <h2 className="font-titulo text-3xl tracking-wide">🧩 Jogar agora</h2>
+          <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="quebraCabeca" className="h-7 w-7 text-amarelo" /> Jogar agora</h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
             {JOGOS_KIDS.map((j) => (
               <li key={j.slug} className="shrink-0">
                 <Link href={`/kids/jogos/${j.slug}`} className={`flex w-32 flex-col rounded-3xl ${j.cor} p-4 shadow-lg transition active:scale-95`}>
-                  <span className="text-5xl" aria-hidden="true">{j.emoji}</span>
+                  <Icone nome={j.icone} className="h-12 w-12" />
                   <span className="mt-2 text-sm font-bold leading-tight">{j.titulo}</span>
                   <span className="mt-1 text-xs opacity-80">{j.idade} anos</span>
                 </Link>
@@ -75,11 +76,11 @@ export default async function Kids() {
 
         {!!itens?.length && (
           <section className="mt-6">
-            <h2 className="font-titulo text-3xl tracking-wide">📖 Da nossa igreja</h2>
+            <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="tulipa" className="h-7 w-7 text-amarelo" /> Da nossa igreja</h2>
             <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {itens.map((it, i) => (
                 <li key={it.id} className={`rounded-3xl ${cores[i % 4]} p-4 shadow-lg`}>
-                  <span className="text-4xl" aria-hidden="true">{icones[it.tipo] ?? "⭐"}</span>
+                  <Icone nome={icones[it.tipo] ?? "estrela"} className="h-10 w-10" />
                   <p className="mt-2 text-lg font-bold leading-tight">{it.titulo}</p>
                   {it.descricao && <p className="text-sm opacity-90">{it.descricao}</p>}
                 </li>

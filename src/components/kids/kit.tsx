@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { FRASES } from "./narracao";
+import { Icone } from "@/components/icone";
 
 /* ---------- Voz: narração gravada (ElevenLabs), tocada em sequência ---------- */
 
@@ -244,10 +245,10 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
         <h1 className="text-center font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{titulo}</h1>
         <span className="flex gap-2">
           <button type="button" onClick={() => falar(instrucao)} className={botao} aria-label="Ouvir instrução">
-            🔊
+            <Icone nome="som" className="h-6 w-6" />
           </button>
           <button type="button" onClick={onReiniciar} className={botao} aria-label="Jogar de novo">
-            🔄
+            <Icone nome="recomecar" className="h-6 w-6" />
           </button>
         </span>
       </div>
@@ -256,10 +257,10 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
         {children}
         {venceu && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-[2rem] bg-white/95 p-6 text-center">
-            <div className="kids-pular text-8xl" aria-hidden="true">🌟</div>
+            <div className="kids-pular text-amarelo-escuro" aria-hidden="true"><Icone nome="estrela" className="h-24 w-24 fill-amarelo" /></div>
             <p className="mt-2 font-titulo text-5xl tracking-wide">{mensagemVitoria}</p>
             <button type="button" onClick={onReiniciar} className="mt-6 h-16 rounded-full bg-azul px-8 text-2xl font-bold text-white shadow-lg">
-              🔄 Jogar de novo
+              Jogar de novo
             </button>
             <Link href="/kids/jogos" className="mt-3 text-lg font-semibold text-apagado underline">
               Escolher outro jogo

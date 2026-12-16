@@ -2,14 +2,16 @@
 export const PLAYLIST_KIDS = "https://www.youtube.com/playlist?list=PLav_6MqaF2jOZXGmaLZYejJ5eG-3yPc6l";
 
 export type Musica = { id: string; titulo: string; canal: string; seg: number; cat: Categoria };
+import type { NomeIcone } from "@/components/icones-desenho";
+
 export type Categoria = "biblia" | "dancar" | "aprender" | "louvor" | "dormir";
 
-export const CATEGORIAS: { id: Categoria; nome: string; emoji: string; cor: string }[] = [
-  { id: "biblia", nome: "Histórias da Bíblia", emoji: "📖", cor: "bg-sky-500" },
-  { id: "dancar", nome: "Pra dançar", emoji: "💃", cor: "bg-pink-500" },
-  { id: "louvor", nome: "Louvor", emoji: "🙌", cor: "bg-amber-500" },
-  { id: "aprender", nome: "Pra aprender", emoji: "🔤", cor: "bg-emerald-500" },
-  { id: "dormir", nome: "Hora de dormir", emoji: "🌙", cor: "bg-indigo-500" },
+export const CATEGORIAS: { id: Categoria; nome: string; icone: NomeIcone; cor: string }[] = [
+  { id: "biblia", nome: "Histórias da Bíblia", icone: "biblia", cor: "bg-vermelho" },
+  { id: "dancar", nome: "Pra dançar", icone: "danca", cor: "bg-roxo" },
+  { id: "louvor", nome: "Louvor", icone: "musica", cor: "bg-amarelo text-texto" },
+  { id: "aprender", nome: "Pra aprender", icone: "letras", cor: "bg-azul" },
+  { id: "dormir", nome: "Hora de dormir", icone: "lua", cor: "bg-zinc-900" },
 ];
 
 const M: [string, string, string, number, Categoria][] = [["5I-C2EUOtx0","ASSIM ÓH \"DAVI E GOLIAS\"","Rebeca Kids",190,"biblia"],

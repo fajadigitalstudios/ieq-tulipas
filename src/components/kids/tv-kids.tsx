@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { carregarApi, type YTPlayer } from "@/components/player-youtube";
 import { CATEGORIAS, MUSICAS, type Categoria, type Musica } from "./musicas";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 const capa = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const tempo = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -70,7 +71,7 @@ export function TvKids({ inicial = "todas" }: { inicial?: Categoria | "todas" })
             </div>
             <div className="flex gap-2">
               <button onClick={() => aoAcabar.current()} className="min-h-14 rounded-full bg-white px-6 text-lg font-bold text-roxo shadow-lg active:scale-95">
-                Próxima ⏭
+                <span className="flex items-center gap-2">Próxima <Icone nome="proximo" className="h-5 w-5" /></span>
               </button>
               <button
                 onClick={() => {
@@ -105,16 +106,16 @@ export function TvKids({ inicial = "todas" }: { inicial?: Categoria | "todas" })
 
       {/* Categorias */}
       <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]" role="tablist" aria-label="Escolha o tipo de música">
-        {[{ id: "todas" as const, nome: "Todas", emoji: "⭐", cor: "bg-red-500" }, ...CATEGORIAS].map((c) => (
+        {[{ id: "todas" as const, nome: "Todas", icone: "estrela" as NomeIcone, cor: "bg-amarelo text-texto" }, ...CATEGORIAS].map((c) => (
           <button
             key={c.id}
             role="tab"
             aria-selected={cat === c.id}
             ref={c.id === inicial && inicial !== "todas" ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
             onClick={() => setCat(c.id)}
-            className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold shadow-lg transition active:scale-95 ${c.cor} ${cat === c.id ? "ring-4 ring-white" : "opacity-80"}`}
+            className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold shadow-lg transition active:scale-95 ${c.cor} ${cat === c.id ? "ring-4 ring-white" : "ring-2 ring-white/50"}`}
           >
-            <span className="text-4xl" aria-hidden="true">{c.emoji}</span>
+            <Icone nome={c.icone} className="h-10 w-10" />
             <span className="text-sm">{c.nome}</span>
           </button>
         ))}
@@ -129,7 +130,7 @@ export function TvKids({ inicial = "todas" }: { inicial?: Categoria | "todas" })
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={capa(m.id)} alt="" loading="lazy" className="aspect-video w-full object-cover transition group-hover:scale-105" />
                 <span className="absolute bottom-2 right-2 rounded-lg bg-black/75 px-1.5 text-xs font-bold">{tempo(m.seg)}</span>
-                {tocando?.id === m.id && <span className="absolute inset-0 grid place-items-center bg-black/50 text-4xl">🔊</span>}
+                {tocando?.id === m.id && <span className="absolute inset-0 grid place-items-center bg-black/50"><Icone nome="som" className="h-10 w-10" /></span>}
               </span>
               <span className="mt-2 line-clamp-2 font-bold leading-snug">{m.titulo}</span>
               <span className="block text-xs opacity-80">{m.canal}</span>

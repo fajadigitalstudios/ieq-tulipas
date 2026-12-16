@@ -79,6 +79,21 @@ export const desenhos = {
   ondas: `<path ${CHEIO} d="M10 9.5h4v4h-4z"/><path d="M7.5 7a6 6 0 0 0 0 9M16.5 7a6 6 0 0 1 0 9M4.5 4a10 10 0 0 0 0 15M19.5 4a10 10 0 0 1 0 15"/>`,
   pausa: `<path d="M8 4.5v15M16 4.5v15"/>`,
   compartilhar: `<path d="M8.5 10.5l7-4M8.5 13.5l7 4"/><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/>`,
+  arcoIris: `<path d="M2 19a10 10 0 0 1 20 0M5.5 19a6.5 6.5 0 0 1 13 0M9 19a3 3 0 0 1 6 0"/>`,
+  ovelha: `<path d="M8 7.2a2.6 2.6 0 0 1 4.3-.6 2.6 2.6 0 0 1 4.4 1 2.6 2.6 0 0 1 2.3 4.2 2.6 2.6 0 0 1-2.1 4.2H9.2a2.6 2.6 0 0 1-2.4-3.6"/><path ${CHEIO} d="M2.5 9.5c0-2 1.6-3 3.3-3S9 8 9 9.8 7.6 13 5.8 13 2.5 11.5 2.5 9.5z"/><path d="M10 16v4.5M16 16v4.5"/>`,
+  leao: `<circle cx="12" cy="12.5" r="5"/><path d="M12 2v3M12 20v2M2 12.5h3M19 12.5h3M4.6 5.1l2.2 2.2M17.2 17.7l1.8 1.8M4.6 19.9l2.2-2.2M17.2 7.3l2.2-2.2"/><path ${CHEIO} d="M9.5 10.5h1.6v1.6H9.5zM12.9 10.5h1.6v1.6h-1.6zM11 14h2l-1 1.3z"/>`,
+  peixe: `<path d="M2.5 12c3.2-5.2 9.3-6.4 14.2-1.8l4.8-3.7v11l-4.8-3.7C11.8 18.4 5.7 17.2 2.5 12z"/><path ${CHEIO} d="M6.5 10.2h2v2h-2z"/>`,
+  arca: `<path d="M1.5 14h21l-3.2 6.5H4.7z"/><path d="M6 14V9h12v5M9.5 9V5.5h5V9"/>`,
+  harpa: `<path d="M6 2.5v19h13.5"/><path d="M6 2.5c8.5 2 13 8.5 13.5 19"/><path d="M9.5 6v15.5M13 9v12.5M16.5 13.5v8"/>`,
+  quebraCabeca: `<path d="M3.5 3.5h6.2a2.3 2.3 0 1 1 4.6 0h6.2v6.2a2.3 2.3 0 1 0 0 4.6v6.2h-6.2a2.3 2.3 0 1 0-4.6 0H3.5v-6.2a2.3 2.3 0 1 1 0-4.6z"/>`,
+  som: `<path d="M2.5 9h4l5.5-4.5v15L6.5 15h-4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>`,
+  recomecar: `<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5.5h5.5"/>`,
+  proximo: `<path ${CHEIO} d="M4.5 4.5l10 7.5-10 7.5z"/><path d="M18.5 4.5v15"/>`,
+  sorriso: `<circle cx="12" cy="12" r="9.5"/><path d="M7.5 13.5a5 5 0 0 0 9 0"/><path ${CHEIO} d="M8 8.5h2v2H8zM14 8.5h2v2h-2z"/>`,
+  lua: `<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>`,
+  letras: `<path d="M2.5 19.5L7 4.5h1l4.5 15M4 14.5h7"/><path d="M14.5 4.5h4a3 3 0 0 1 0 6h-4zM14.5 10.5h4.5a3.5 3.5 0 0 1 0 7h-4.5z"/>`,
+  danca: `<circle cx="13" cy="4" r="2"/><path d="M13 6.5l-1.5 6.5 3.5 3.5-1 5M11.5 13l-4 2.5-1.5 5M12.5 8.5L8 6.5 4.5 8M13 8.5l4.5 2 2.5-3"/>`,
+  festa: `<path d="M3 21l4.5-13.5 9 9z"/><path d="M14 3.5v3M18.5 5.5l-2 2M20.5 10h-3M10.5 6.5l1-1"/>`,
 } as const;
 
 export type NomeIcone = keyof typeof desenhos;
