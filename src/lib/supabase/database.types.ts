@@ -1755,6 +1755,7 @@ export type Database = {
         Row: {
           area: string
           capa_url: string | null
+          cliques: number
           cor_fundo: string | null
           curador: string | null
           destaque: boolean
@@ -1774,6 +1775,7 @@ export type Database = {
         Insert: {
           area?: string
           capa_url?: string | null
+          cliques?: number
           cor_fundo?: string | null
           curador?: string | null
           destaque?: boolean
@@ -1792,6 +1794,7 @@ export type Database = {
         Update: {
           area?: string
           capa_url?: string | null
+          cliques?: number
           cor_fundo?: string | null
           curador?: string | null
           destaque?: boolean
@@ -2408,6 +2411,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      contar_clique_playlist: { Args: { p_slug: string }; Returns: undefined }
       alternar_oracao: { Args: { p_oracao: string }; Returns: string }
       buscar_pessoas: {
         Args: { p_busca: string }

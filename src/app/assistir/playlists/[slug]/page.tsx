@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AvisoDemo } from "@/components/ui";
 import { FaixasPlaylist } from "@/components/faixas-playlist";
+import { ContarVisitaPlaylist } from "@/components/clique-playlist";
 import { Icone } from "@/components/icone";
 import { AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type AreaPlaylist } from "@/lib/playlists";
 
@@ -30,6 +31,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
 
   return (
     <div className="bg-[#121212] text-white">
+      <ContarVisitaPlaylist slug={p.slug} />
       <AvisoDemo mostrar={p.demo} texto="Playlist de demonstração." />
       {/* Topo com a cor da capa, como no Spotify */}
       <header style={{ background: `linear-gradient(180deg, ${cor} 0%, color-mix(in srgb, ${cor} 80%, black) 100%)` }} className={escuro ? "text-texto" : "text-white"}>

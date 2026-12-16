@@ -19,6 +19,7 @@ export type Playlist = {
   cor_fundo: string | null;
   fonte_url: string | null;
   destaque: boolean;
+  cliques: number;
   demo: boolean;
   playlist_itens: ItemPlaylist[];
 };
@@ -44,7 +45,7 @@ export async function playlistsDa(...areas: AreaPlaylist[]): Promise<Playlist[]>
   const db = await criarClienteServidor();
   const { data } = await db
     .from("playlists")
-    .select("id, slug, titulo, descricao, capa_url, area, cor, icone, curador, cor_fundo, fonte_url, destaque, demo, playlist_itens(id, titulo, artista, provedor, midia_id, url, duracao_seg, ordem)")
+    .select("id, slug, titulo, descricao, capa_url, area, cor, icone, curador, cor_fundo, fonte_url, destaque, cliques, demo, playlist_itens(id, titulo, artista, provedor, midia_id, url, duracao_seg, ordem)")
     .in("area", areas)
     .eq("status", "publicado")
     .order("ordem");
@@ -74,4 +75,9 @@ export function textoSobre(hex: string | null) {
   if (!c) return "claro";
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "escuro" : "claro";
+}
+
+/** Mais clicadas primeiro; empate: a marcada como destaque, depois a ordem do painel. */
+export function maisClicadas(lista: Playlist[]) {
+  return [...lista].sort((a, b) => b.cliques - a.cliques || Number(b.destaque) - Number(a.destaque));
 }

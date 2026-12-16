@@ -99,3 +99,10 @@ export async function tirarItem(formData: FormData) {
   await db.from("playlist_itens").delete().eq("id", item.id);
   atualizar(item.playlist_id, item.playlists?.slug);
 }
+
+/** Conta um clique na playlist (abrir ou tocar). A mais clicada vai para o destaque. */
+export async function registrarCliquePlaylist(slug: string) {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return;
+  const db = await criarClienteServidor();
+  await db.rpc("contar_clique_playlist", { p_slug: slug });
+}

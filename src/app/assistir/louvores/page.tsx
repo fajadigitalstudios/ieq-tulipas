@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AvisoDemo } from "@/components/ui";
 import { Icone } from "@/components/icone";
-import { BotaoTocar } from "@/components/player";
-import { AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type Playlist } from "@/lib/playlists";
+import { TocarPlaylist } from "@/components/clique-playlist";
+import { maisClicadas, AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type Playlist } from "@/lib/playlists";
 
 export const metadata: Metadata = { title: "Playlists", description: "Playlists de louvor com curadoria da comunidade IEQ Tulipas." };
 
@@ -30,13 +30,13 @@ function Cartao({ p }: { p: Playlist }) {
         <Link href={link} tabIndex={-1} aria-hidden className="block">
           <Capa p={p} />
         </Link>
-        <BotaoTocar
+        <TocarPlaylist slug={p.slug}
           lista={p.playlist_itens.map(paraMidia)}
           rotulo={`Tocar ${p.titulo}`}
           className="absolute bottom-2 right-2 flex size-12 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus:translate-y-0 sm:focus:opacity-100"
         >
           <Icone nome="play" className="ml-0.5 h-6 w-6" />
-        </BotaoTocar>
+        </TocarPlaylist>
       </div>
       <Link href={link} className="mt-3 block">
         <span className="block truncate font-bold text-white">{p.titulo}</span>
@@ -63,8 +63,8 @@ function Prateleira({ titulo, lista }: { titulo: string; lista: Playlist[] }) {
 }
 
 export default async function Playlists() {
-  const todas = (await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length);
-  const destaque = todas.find((p) => p.destaque) ?? null;
+  const todas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));
+  const destaque = todas[0] ?? null;
   const curadoria = todas.filter((p) => p.curador);
   const outras = todas.filter((p) => !p.curador);
   const cor = destaque?.cor_fundo ?? "#7f1d1d";
@@ -77,7 +77,7 @@ export default async function Playlists() {
         <Link href="/assistir" className="text-sm font-semibold text-white/60 hover:text-white">
           ← Assistir
         </Link>
-        <h1 className="mt-2 font-titulo text-5xl tracking-wide sm:text-6xl">Playlists</h1>
+        <h1 className="mt-2 font-titulo text-5xl tracking-wide sm:text-6xl">Playlists de louvores</h1>
         <p className="text-white/60">Louvor escolhido a dedo pela nossa comunidade. Toque, minimize e continue navegando.</p>
 
         {destaque && (
@@ -87,16 +87,16 @@ export default async function Playlists() {
                 <Capa p={destaque} />
               </Link>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">Em destaque · curadoria</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">Mais ouvida · curadoria</p>
                 <Link href={`/assistir/playlists/${destaque.slug}`} className="mt-1 block font-titulo text-5xl leading-[0.9] tracking-wide hover:underline sm:text-7xl">
                   {destaque.titulo}
                 </Link>
                 {destaque.descricao && <p className="mt-2 max-w-xl text-sm opacity-80 sm:text-base">{destaque.descricao}</p>}
                 <p className="mt-1 text-sm font-semibold">{[destaque.curador && `De ${destaque.curador}`, resumoPlaylist(destaque)].filter(Boolean).join(" · ")}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <BotaoTocar lista={destaque.playlist_itens.map(paraMidia)} rotulo={`Tocar ${destaque.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-amarelo shadow-xl transition hover:scale-105 active:scale-95">
+                  <TocarPlaylist slug={destaque.slug} lista={destaque.playlist_itens.map(paraMidia)} rotulo={`Tocar ${destaque.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-amarelo shadow-xl transition hover:scale-105 active:scale-95">
                     <Icone nome="play" className="h-5 w-5" /> Tocar
-                  </BotaoTocar>
+                  </TocarPlaylist>
                   <Link href={`/assistir/playlists/${destaque.slug}`} className={`inline-flex min-h-12 items-center rounded-full border-2 px-5 font-semibold ${escuro ? "border-texto/40 hover:border-texto" : "border-white/40 hover:border-white"}`}>
                     Ver músicas
                   </Link>

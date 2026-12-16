@@ -14,8 +14,8 @@ import { MapaChegada } from "@/components/mapa-chegada";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
-import { capaPlaylist, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
-import { BotaoTocar } from "@/components/player";
+import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
+import { TocarPlaylist } from "@/components/clique-playlist";
 import { GruposAbas } from "@/components/grupos-abas";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
@@ -63,8 +63,10 @@ export default async function Inicio() {
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
   ]);
-  const listas = (await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length);
-  const playlistTopo = listas.find((p) => p.destaque) ?? listas[0];
+  // Mais clicada em destaque; as outras ficam na fileira para escolher
+  const listas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));
+  const playlistTopo = listas[0];
+  const outrasPlaylists = listas.slice(1);
   const missionarios = (grupos ?? []).filter((g) => g.tipo === "grupo_missionario");
   const ministerios = (grupos ?? []).filter((g) => g.tipo === "ministerio");
   const orandoAgora = (pedidos ?? []).reduce((n, p) => n + p.orando, 0);
@@ -131,36 +133,64 @@ export default async function Inicio() {
         <div className="faixa-quadrantes h-1.5" />
       </section>
 
-      {/* Playlists em evidência: logo abaixo do topo */}
+      {/* Playlists de louvores: a mais clicada em destaque e as outras para escolher (como em Últimas mensagens) */}
       {playlistTopo && (
-        <section className="bg-[#121212] py-5 text-white sm:py-8">
+        <section className="bg-[#121212] py-8 text-white sm:py-12">
           <Container>
+            <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
+              <div>
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amarelo">
+                  <Icone nome="musica" className="h-4 w-4" /> Ouça agora
+                </p>
+                <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Playlists de louvores</h2>
+              </div>
+              <Link href="/assistir/louvores" className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold hover:border-white">
+                Todas →
+              </Link>
+            </div>
+
+            {/* Destaque: a playlist mais clicada */}
             <div
-              className="relative flex items-center gap-4 overflow-hidden rounded-3xl p-4 sm:gap-8 sm:p-7"
+              className="flex items-center gap-4 overflow-hidden rounded-3xl p-4 sm:gap-8 sm:p-7"
               style={{ background: `linear-gradient(100deg, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 52%, #121212) 0%, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 16%, #121212) 85%)` }}
             >
-              <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="block w-32 shrink-0 overflow-hidden rounded-xl shadow-[0_10px_40px_rgba(0,0,0,.6)] transition hover:scale-[1.03] sm:w-56">
+              <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="block w-32 shrink-0 overflow-hidden rounded-xl shadow-[0_10px_40px_rgba(0,0,0,.6)] transition hover:scale-[1.03] sm:w-52">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={capaPlaylist(playlistTopo) ?? ""} alt={`Capa da playlist ${playlistTopo.titulo}`} className="aspect-square w-full object-cover" />
               </Link>
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-amarelo sm:text-sm">
-                  <Icone nome="musica" className="h-4 w-4" /> Ouça agora · playlist
-                </p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 sm:text-xs">{listas.length > 1 ? "Mais ouvida" : "Em destaque"}</p>
                 <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="mt-1 block font-titulo text-4xl leading-[0.9] tracking-wide hover:underline sm:text-7xl">
                   {playlistTopo.titulo}
                 </Link>
                 <p className="mt-1.5 line-clamp-1 text-sm text-white/70 sm:text-base">{[playlistTopo.curador && `Curadoria de ${playlistTopo.curador}`, resumoPlaylist(playlistTopo)].filter(Boolean).join(" · ")}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
-                  <BotaoTocar lista={playlistTopo.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlistTopo.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-amarelo px-5 font-bold text-texto shadow-xl transition hover:scale-105 active:scale-95 sm:px-7 sm:text-lg">
-                    <Icone nome="play" className="h-5 w-5" /> Tocar
-                  </BotaoTocar>
-                  <Link href="/assistir/louvores" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-4 text-sm font-semibold hover:border-white">
-                    Todas as playlists
-                  </Link>
-                </div>
+                <TocarPlaylist slug={playlistTopo.slug} lista={playlistTopo.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlistTopo.titulo}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-amarelo px-5 font-bold text-texto shadow-xl transition hover:scale-105 active:scale-95 sm:mt-5 sm:px-7 sm:text-lg">
+                  <Icone nome="play" className="h-5 w-5" /> Tocar
+                </TocarPlaylist>
               </div>
             </div>
+
+            {/* As outras playlists, para escolher */}
+            <ul className="-mx-5 mt-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-6">
+              {outrasPlaylists.map((p) => (
+                <li key={p.slug} className="w-36 shrink-0 snap-start sm:w-auto">
+                  <Link href={`/assistir/playlists/${p.slug}`} className="group block">
+                    <span className="block overflow-hidden rounded-xl bg-white/10 shadow-lg">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={capaPlaylist(p) ?? ""} alt="" loading="lazy" className="aspect-square w-full object-cover transition group-hover:scale-105" />
+                    </span>
+                    <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{p.titulo}</span>
+                    <span className="block text-sm text-white/60">{p.curador ? `De ${p.curador}` : resumoPlaylist(p)}</span>
+                  </Link>
+                </li>
+              ))}
+              <li className="w-36 shrink-0 snap-start sm:w-auto">
+                <Link href="/assistir/louvores" className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-white/20 p-3 text-center text-sm font-semibold text-white/70 transition hover:border-white hover:text-white">
+                  <Icone nome="musica" className="h-8 w-8 text-amarelo" />
+                  {outrasPlaylists.length ? "Ver todas as playlists" : "Mais playlists em breve"}
+                </Link>
+              </li>
+            </ul>
           </Container>
         </section>
       )}
