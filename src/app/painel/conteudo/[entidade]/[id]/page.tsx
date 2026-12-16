@@ -8,6 +8,7 @@ import { Container, Subtitulo, botaoForm } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { FotosAlbum } from "@/components/painel/fotos-album";
+import { ItensPlaylist } from "@/components/painel/itens-playlist";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
   const [{ entidade, id: idBruto }, sp] = await Promise.all([params, searchParams]);
@@ -68,6 +69,8 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
       )}
 
       {e.slug === "galerias" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie o álbum primeiro. Depois de salvar, aparece aqui o botão para enviar as fotos.</p> : <FotosAlbum galeriaId={id} />)}
+
+      {e.slug === "playlists" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie a playlist primeiro. Depois de salvar, aparece aqui o espaço para colar os links dos vídeos.</p> : <ItensPlaylist playlistId={id} />)}
 
       <form action={salvarRegistro} className="mt-8 space-y-5">
         <input type="hidden" name="__entidade" value={e.slug} />

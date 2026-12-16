@@ -5,7 +5,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { igreja } from "@/config/igreja";
 import { SaidaKids } from "@/components/saida-kids";
 import { JOGOS_KIDS } from "@/components/kids/catalogo";
-import { CATEGORIAS, MUSICAS } from "@/components/kids/musicas";
+import { categoriasKids } from "@/lib/kids-musicas";
 import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Área Kids" };
@@ -16,10 +16,11 @@ const icones: Record<string, NomeIcone> = { historia: "biblia", video: "tela", m
 /** Área Kids: sem cadastro de criança, sem anúncios, sem links para fora. */
 export default async function Kids() {
   const supabase = await criarClienteServidor();
-  const { data: itens } = await supabase.from("kids_conteudos").select("*").eq("demo", false).order("ordem");
+  const [{ data: itens }, categorias] = await Promise.all([supabase.from("kids_conteudos").select("*").eq("demo", false).order("ordem"), categoriasKids()]);
+  const totalMusicas = categorias.reduce((n, c) => n + c.itens.length, 0);
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-azul to-roxo pb-12 text-white">
+    <div className="min-h-dvh bg-gradient-to-b from-azul to-roxo pb-44 text-white">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4">
         <span className="flex items-center gap-2">
           <Image src={igreja.marca.tulipaBranco} alt="" width={25} height={40} className="h-9 w-auto sm:h-10" />
@@ -36,7 +37,7 @@ export default async function Kids() {
           <Link href="/kids/musicas" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-vermelho p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <Icone nome="tela" className="h-16 w-16 sm:h-20 sm:w-20" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Músicas</span>
-            <span className="mt-1 text-sm font-semibold opacity-90">{MUSICAS.length} para cantar</span>
+            <span className="mt-1 text-sm font-semibold opacity-90">{totalMusicas} para cantar</span>
           </Link>
           <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-texto shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <Icone nome="controle" className="h-16 w-16 sm:h-20 sm:w-20" />
@@ -48,9 +49,9 @@ export default async function Kids() {
         <section className="mt-8">
           <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="musica" className="h-7 w-7 text-amarelo" /> Que música você quer?</h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
-            {CATEGORIAS.map((c) => (
-              <li key={c.id} className="shrink-0">
-                <Link href={`/kids/musicas?cat=${c.id}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
+            {categorias.map((c) => (
+              <li key={c.slug} className="shrink-0">
+                <Link href={`/kids/musicas?cat=${c.slug}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
                   <Icone nome={c.icone} className="h-10 w-10" />
                   <span className="text-sm font-bold leading-tight">{c.nome}</span>
                 </Link>

@@ -1567,7 +1567,10 @@ export type Database = {
       }
       playlists: {
         Row: {
+          area: string
           capa_url: string | null
+          cor: string | null
+          icone: string | null
           demo: boolean
           descricao: string | null
           id: string
@@ -1579,7 +1582,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          area?: string
           capa_url?: string | null
+          cor?: string | null
+          icone?: string | null
           demo?: boolean
           descricao?: string | null
           id?: string
@@ -1590,7 +1596,10 @@ export type Database = {
           titulo: string
         }
         Update: {
+          area?: string
           capa_url?: string | null
+          cor?: string | null
+          icone?: string | null
           demo?: boolean
           descricao?: string | null
           id?: string

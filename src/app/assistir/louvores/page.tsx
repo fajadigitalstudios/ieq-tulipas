@@ -1,50 +1,57 @@
 import type { Metadata } from "next";
-import { criarClienteServidor } from "@/lib/supabase/server";
+import Link from "next/link";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
-import { BotaoTocar } from "@/components/player";
-import { IconePlay } from "@/components/icones";
-import { duracao } from "@/lib/tempo";
+import { Icone } from "@/components/icone";
+import { AREAS, capaPlaylist, playlistsDa, type Playlist } from "@/lib/playlists";
 
-export const metadata: Metadata = { title: "Louvores" };
+export const metadata: Metadata = { title: "Playlists" };
 
-export default async function Louvores() {
-  const supabase = await criarClienteServidor();
-  const { data: playlists } = await supabase.from("playlists").select("*, playlist_itens(*)").order("ordem");
+function Cartao({ p }: { p: Playlist }) {
+  const capa = capaPlaylist(p);
+  return (
+    <Link href={`/assistir/playlists/${p.slug}`} className="group block">
+      <span className="relative block aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 to-vermelho/60">
+        {capa ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
+        ) : (
+          <Icone nome="musica" className="absolute inset-0 m-auto h-12 w-12 text-amarelo" />
+        )}
+        <span className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-amarelo text-texto shadow-lg">
+          <Icone nome="play" className="ml-0.5 h-5 w-5" />
+        </span>
+      </span>
+      <span className="mt-2 block font-bold leading-tight">{p.titulo}</span>
+      <span className="block text-sm text-apagado">
+        {p.playlist_itens.length} {p.playlist_itens.length === 1 ? "item" : "itens"}
+      </span>
+    </Link>
+  );
+}
+
+export default async function Playlists() {
+  const playlists = await playlistsDa("louvor", "videos");
+  const grupos = (["louvor", "videos"] as const).map((a) => [a, playlists.filter((p) => p.area === a)] as const).filter(([, l]) => l.length);
 
   return (
     <>
-      <AvisoDemo mostrar={(playlists ?? []).some((p) => p.demo)} texto="As músicas entram quando a igreja escolher as playlists." />
-      <TopoPagina titulo="Louvores" resumo="Playlists para ouvir enquanto navega pelo app." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
-      <Container className="space-y-5 py-6 sm:space-y-8 sm:py-10">
-        {!playlists?.length && <Vazio>Nenhuma playlist ainda.</Vazio>}
-        {playlists?.map((pl) => (
-          <section key={pl.id} className="rounded-3xl border border-linha p-4 sm:p-6">
-            <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{pl.titulo}</h2>
-            <p className="text-apagado">{pl.descricao}</p>
-            {pl.playlist_itens.length ? (
-              <ol className="mt-4 divide-y divide-linha">
-                {pl.playlist_itens
-                  .sort((a, b) => a.ordem - b.ordem)
-                  .map((m) => (
-                    <li key={m.id} className="flex items-center gap-3 py-3">
-                      <BotaoTocar
-                        midia={{ titulo: m.titulo, subtitulo: m.artista ?? undefined, provedor: m.provedor as "youtube" | "spotify" | "url", id: m.midia_id, url: m.url }}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-texto text-fundo"
-                      >
-                        <IconePlay className="h-4 w-4" />
-                        <span className="sr-only">Tocar {m.titulo}</span>
-                      </BotaoTocar>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">{m.titulo}</span>
-                        <span className="block truncate text-sm text-apagado">{m.artista}</span>
-                      </span>
-                      <span className="text-sm text-apagado">{duracao(m.duracao_seg)}</span>
-                    </li>
-                  ))}
-              </ol>
-            ) : (
-              <p className="mt-4 text-sm text-apagado">Músicas em breve.</p>
-            )}
+      <AvisoDemo mostrar={playlists.some((p) => p.demo)} texto="As músicas entram quando a igreja escolher as playlists." />
+      <TopoPagina titulo="Playlists" resumo="Louvores e vídeos para ouvir enquanto navega pelo app. Minimize o player e continue usando." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
+      <Container className="py-6 sm:py-10">
+        {!grupos.length && <Vazio>Nenhuma playlist ainda.</Vazio>}
+        {grupos.map(([area, lista]) => (
+          <section key={area} className="mb-10">
+            <h2 className="mb-4 flex items-center gap-2 font-titulo text-3xl tracking-wide sm:text-4xl">
+              <Icone nome={area === "louvor" ? "musica" : "tela"} className="h-7 w-7 text-vermelho" />
+              {AREAS[area]}
+            </h2>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {lista.map((p) => (
+                <li key={p.id}>
+                  <Cartao p={p} />
+                </li>
+              ))}
+            </ul>
           </section>
         ))}
       </Container>

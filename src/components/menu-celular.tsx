@@ -26,7 +26,7 @@ const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][
       ["/estudar/faculdade", "capelo", "Cursos"],
       ["/estudar/jogos", "controle", "Jogos"],
       ["/assistir", "tela", "Mensagens"],
-      ["/assistir/louvores", "musica", "Louvores"],
+      ["/assistir/louvores", "musica", "Playlists"],
     ],
   },
   {
