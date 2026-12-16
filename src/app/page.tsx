@@ -13,6 +13,7 @@ import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
 import { MapaChegada } from "@/components/mapa-chegada";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
+import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
@@ -361,16 +362,36 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {destaque && (
-        <Secao className="pt-0 sm:pt-0">
-          <Link href={`/estudar/faculdade/${destaque.slug}`} className="block overflow-hidden rounded-3xl bg-texto p-6 text-fundo sm:p-12">
-            <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Curso para a comunidade</p>
-            <p className="mt-2 font-titulo text-4xl tracking-wide sm:text-5xl">{destaque.titulo}</p>
-            <p className="mt-2 text-zinc-300">{destaque.subtitulo}</p>
-            <span className="mt-6 inline-block font-semibold underline underline-offset-4">Saiba mais →</span>
+      {/* Cursos para a comunidade: cada área leva para a Faculdade */}
+      <Secao className="pt-0 sm:pt-0">
+        <div className="overflow-hidden rounded-3xl bg-texto p-6 text-fundo sm:p-12">
+          <Link href="/estudar/faculdade#comunidade" className="group block">
+            <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Faculdade IEQ Tulipas · grátis e com certificado</p>
+            <p className="mt-2 font-titulo text-4xl leading-none tracking-wide group-hover:underline sm:text-6xl">Cursos para a comunidade</p>
+            <p className="mt-2 max-w-xl text-zinc-300">Aberto a todos: estude no seu ritmo, faça a prova e receba o certificado.</p>
           </Link>
-        </Secao>
-      )}
+          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+            {AREAS_COMUNIDADE.map((a) => (
+              <li key={a.id}>
+                <a href={`/estudar/faculdade#${a.id}`} className="flex h-full items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/20 sm:p-4">
+                  <Icone nome={a.icone} className="h-6 w-6 shrink-0 text-amarelo" />
+                  <span className="text-sm font-semibold leading-tight sm:text-base">{a.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/estudar/faculdade#comunidade" className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-5 font-semibold text-texto">
+              Ver todos os cursos →
+            </Link>
+            {destaque && (
+              <Link href={`/estudar/faculdade/${destaque.slug}`} className="text-sm text-zinc-300 underline underline-offset-4 hover:text-fundo">
+                Em destaque: {destaque.titulo}
+              </Link>
+            )}
+          </div>
+        </div>
+      </Secao>
     </>
   );
 }
