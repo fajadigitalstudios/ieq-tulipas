@@ -32,7 +32,7 @@ const GRUPOS: { titulo: string; itens: [string, string, string][] }[] = [
       ["/agenda", "📅", "Agenda"],
       ["/igreja/grupos", "🤝", "Grupos"],
       ["/igreja/pastores", "🙏", "Pastores"],
-      ["/igreja/historia", "📜", "História"],
+      ["/fotos", "📷", "Fotos"],
       ["/igreja/doutrina", "📘", "O que cremos"],
       ["/igreja/contribua", "💛", "Contribua"],
       ["/contato", "📍", "Contato"],

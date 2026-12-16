@@ -19,6 +19,7 @@ const PARTICIPE: [string, string, string, string, string][] = [
   ["/sou-novo", "👋", "Sou novo aqui", "Comece por aqui", "bg-emerald-100"],
   ["/agenda", "📅", "Agenda", "Cultos e eventos", "bg-blue-100"],
   ["/testemunhos", "🙌", "Testemunhos", "O que Deus tem feito", "bg-yellow-100"],
+  ["/fotos", "📷", "Fotos", "Momentos da igreja", "bg-rose-100"],
   ["/igreja/contribua", "💛", "Contribua", "Dízimos e ofertas", "bg-pink-100"],
 ];
 
@@ -26,7 +27,7 @@ function Blocos({ itens }: { itens: [string, string, string, string, string][] }
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {itens.map(([href, emoji, titulo, texto, cor]) => (
-        <li key={href}>
+        <li key={href} className="odd:last:col-span-2 lg:odd:last:col-span-1">
           <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 sm:p-5 ${cor}`}>
             <span className="text-3xl sm:text-4xl" aria-hidden>
               {emoji}

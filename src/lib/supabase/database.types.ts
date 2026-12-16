@@ -472,6 +472,99 @@ export type Database = {
           },
         ]
       }
+      galeria_fotos: {
+        Row: {
+          altura: number | null
+          criado_em: string
+          galeria_id: string
+          id: string
+          largura: number | null
+          legenda: string | null
+          ordem: number
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          altura?: number | null
+          criado_em?: string
+          galeria_id: string
+          id?: string
+          largura?: number | null
+          legenda?: string | null
+          ordem?: number
+          url: string
+        }
+        Update: {
+          altura?: number | null
+          criado_em?: string
+          galeria_id?: string
+          id?: string
+          largura?: number | null
+          legenda?: string | null
+          ordem?: number
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "galeria_fotos_galeria_id_fkey"
+            columns: ["galeria_id"]
+            isOneToOne: false
+            referencedRelation: "galerias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      galerias: {
+        Row: {
+          album_url: string | null
+          capa_url: string | null
+          criado_em: string
+          data: string | null
+          demo: boolean
+          descricao: string | null
+          evento_id: string | null
+          id: string
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          album_url?: string | null
+          capa_url?: string | null
+          criado_em?: string
+          data?: string | null
+          demo?: boolean
+          descricao?: string | null
+          evento_id?: string | null
+          id?: string
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo: string
+        }
+        Update: {
+          album_url?: string | null
+          capa_url?: string | null
+          criado_em?: string
+          data?: string | null
+          demo?: boolean
+          descricao?: string | null
+          evento_id?: string | null
+          id?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "galerias_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "eventos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_show_jogadores: {
         Row: {
           apelido: string

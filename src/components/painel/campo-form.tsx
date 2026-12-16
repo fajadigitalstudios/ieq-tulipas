@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Campo } from "@/config/painel";
 import { campo as estiloCampo } from "@/components/ui";
 import { isoParaLocal, type Registro } from "@/lib/painel";
+import { EntradaFoto } from "@/components/painel/entrada-foto";
 
 function valorInicial(c: Campo, r: Registro | null): string {
   const v = r ? r[c.nome] : c.padrao;
@@ -81,10 +82,11 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
         {valor && (
           <Image src={valor} alt="" width={160} height={160} unoptimized className="mb-3 h-32 w-auto rounded-lg border border-linha object-contain" />
         )}
-        <label className="block text-sm">
-          Enviar foto do celular ou computador
-          <input type="file" name={`${c.nome}__arquivo`} accept="image/jpeg,image/png,image/webp,image/avif" className="mt-1 block w-full text-sm" />
-        </label>
+        <div className="block text-sm">
+          <span>Enviar foto do celular ou computador</span>
+          <EntradaFoto nome={`${c.nome}__arquivo`} />
+          <span className="mt-1 block text-xs text-apagado">A foto é diminuída sozinha para o site ficar rápido.</span>
+        </div>
         <label className="mt-3 block text-sm">
           ou colar o link da imagem
           <input name={c.nome} defaultValue={valor} className={`${estiloCampo} mt-1`} />

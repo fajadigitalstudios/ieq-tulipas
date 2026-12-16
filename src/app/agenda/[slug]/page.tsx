@@ -33,6 +33,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   if (!e) notFound();
 
   const usuario = await usuarioAtual();
+  const { data: albuns } = await supabase.from("galerias").select("slug, titulo, capa_url, primeira:galeria_fotos(url, ordem)").eq("evento_id", e.id).eq("status", "publicado").order("ordem", { referencedTable: "primeira" }).limit(1, { referencedTable: "primeira" });
   const minha = usuario
     ? (await supabase.from("inscricoes").select("id, status").eq("evento_id", e.id).eq("user_id", usuario.id).neq("status", "cancelada").maybeSingle()).data
     : null;
@@ -118,6 +119,21 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             {e.link_online && <Botao href={e.link_online} externo variante="contorno">Link online</Botao>}
             <BotaoCompartilhar titulo={e.titulo} caminho={voltar} />
           </div>
+          {albuns?.map((a) => {
+            const capa = a.capa_url ?? a.primeira[0]?.url;
+            return (
+              <Link key={a.slug} href={`/fotos/${a.slug}`} className="mt-6 flex items-center gap-4 rounded-2xl bg-zinc-950 p-3 text-white transition hover:-translate-y-0.5">
+                <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-white/10">
+                  {capa && <Image src={capa} alt="" fill sizes="96px" className="object-cover" />}
+                </span>
+                <span className="flex-1">
+                  <span className="block text-xs font-bold uppercase tracking-widest text-amber-300">📷 Fotos</span>
+                  <span className="block font-semibold">{a.titulo}</span>
+                </span>
+                <span className="text-2xl" aria-hidden>›</span>
+              </Link>
+            );
+          })}
         </div>
 
         {e.vagas != null && (

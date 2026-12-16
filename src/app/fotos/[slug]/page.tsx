@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { AvisoDemo, Container } from "@/components/ui";
+import { VisorFotos } from "@/components/visor-fotos";
+import { dataSimples } from "@/lib/tempo";
+
+const lerAlbum = cache(async (slug: string) => {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase
+    .from("galerias")
+    .select("id, slug, titulo, descricao, data, capa_url, album_url, demo, eventos(slug, titulo), galeria_fotos(id, url, largura, altura, legenda, ordem)")
+    .eq("slug", slug)
+    .order("ordem", { referencedTable: "galeria_fotos" })
+    .maybeSingle();
+  return data;
+});
+
+export async function generateMetadata({ params }: PageProps<"/fotos/[slug]">): Promise<Metadata> {
+  const a = await lerAlbum((await params).slug);
+  if (!a) return { title: "Fotos" };
+  const capa = a.capa_url ?? a.galeria_fotos[0]?.url;
+  return { title: a.titulo, description: a.descricao ?? `Fotos: ${a.titulo}`, openGraph: capa ? { images: [capa] } : undefined };
+}
+
+export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
+  const a = await lerAlbum((await params).slug);
+  if (!a) notFound();
+
+  return (
+    <>
+      <AvisoDemo mostrar={a.demo} />
+      <header className="bg-zinc-950 text-white">
+        <Container className="py-6 sm:py-10">
+          <Link href="/fotos" className="text-sm font-medium text-white/70 hover:text-white">
+            ← Todos os álbuns
+          </Link>
+          <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{a.titulo}</h1>
+          <p className="mt-2 text-sm text-white/70">
+            {[a.data && dataSimples(a.data), `${a.galeria_fotos.length} ${a.galeria_fotos.length === 1 ? "foto" : "fotos"}`].filter(Boolean).join(" · ")}
+          </p>
+          {a.descricao && <p className="mt-3 max-w-2xl text-white/85">{a.descricao}</p>}
+          {a.eventos && (
+            <Link href={`/agenda/${a.eventos.slug}`} className="mt-4 inline-flex rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+              📅 {a.eventos.titulo}
+            </Link>
+          )}
+        </Container>
+      </header>
+
+      <div className="sm:py-6">
+        <Container className="px-0 sm:px-5">
+          {a.galeria_fotos.length ? <VisorFotos fotos={a.galeria_fotos} titulo={a.titulo} /> : <p className="p-8 text-center text-apagado">As fotos deste álbum chegam em breve.</p>}
+        </Container>
+      </div>
+
+      {a.album_url && (
+        <Container className="py-6">
+          <a href={a.album_url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amarelo px-6 font-semibold text-texto hover:brightness-95">
+            🖼️ Ver todas as fotos do álbum completo ↗
+          </a>
+        </Container>
+      )}
+    </>
+  );
+}
