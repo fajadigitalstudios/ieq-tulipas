@@ -7,6 +7,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Botao, Container, Secao } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { Miniatura } from "@/components/miniatura-mensagem";
+import { PastorRotativo } from "@/components/pastor-rotativo";
 import { dataSimples } from "@/lib/tempo";
 
 const atalhos: [string, string, string, string][] = [
@@ -62,20 +63,31 @@ export default async function Inicio() {
     <>
       <AvisoDemo mostrar={demo} texto="Endereço, contatos e textos aguardam validação da igreja." />
 
-      {/* Abertura */}
+      {/* Abertura: boas-vindas com o pastor em destaque */}
       <section className="relative overflow-hidden bg-texto text-fundo">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.18),transparent_60%)]" aria-hidden />
-        <Container className="relative grid items-center gap-8 py-8 md:grid-cols-[1.2fr_1fr] md:py-20">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.25em] text-zinc-400">{igreja.cidade}</p>
-            <h1 className="mt-3 font-titulo text-[3.4rem] leading-[0.9] tracking-wide sm:text-8xl">
+        <Image src={igreja.marca.oficialBranco} alt="" width={1000} height={383} className="pointer-events-none absolute -right-24 top-6 hidden h-auto w-[44rem] opacity-[0.05] md:block" aria-hidden />
+        <Container className="relative grid gap-x-8 pt-7 md:grid-cols-[1.15fr_1fr] md:grid-rows-[auto_1fr] md:pt-16">
+          <div className="md:col-start-1 md:row-start-1">
+            <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-12 w-auto sm:h-16" priority />
+            <p className="mt-5 text-sm font-bold uppercase tracking-[0.25em] text-zinc-400">{igreja.cidade}</p>
+            <h1 className="mt-2 font-titulo text-[3.4rem] leading-[0.9] tracking-wide sm:text-8xl">
               Bem-vindo
               <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>
             </h1>
             <p className="mt-4 max-w-md text-zinc-300 sm:mt-5 sm:text-lg">{igreja.slogan} Venha como você está.</p>
+          </div>
 
+          <PastorRotativo
+            fotos={igreja.pastor.fotos}
+            nome={igreja.pastor.nome}
+            funcao={igreja.pastor.funcao}
+            className="mt-2 h-[22rem] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:h-[36rem] md:self-end"
+          />
+
+          <div className="pb-8 md:col-start-1 md:row-start-2 md:pb-16">
             {proximo && (
-              <a href="#visita" className="mt-6 flex items-center gap-4 rounded-2xl bg-amarelo p-4 text-texto transition hover:-translate-y-0.5 sm:max-w-md">
+              <a href="#visita" className="mt-4 flex items-center gap-4 rounded-2xl bg-amarelo p-4 text-texto transition hover:-translate-y-0.5 sm:max-w-md md:mt-6">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-texto text-2xl" aria-hidden>
                   ⛪
                 </span>
@@ -100,9 +112,6 @@ export default async function Inicio() {
                 Sou novo aqui
               </Botao>
             </div>
-          </div>
-          <div className="hidden justify-center md:flex">
-            <Image src={igreja.marca.simboloBranco} alt="" width={340} height={240} className="h-auto w-80 opacity-95" priority />
           </div>
         </Container>
         <div className="faixa-quadrantes h-1.5" />

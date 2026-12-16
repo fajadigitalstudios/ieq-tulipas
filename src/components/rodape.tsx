@@ -24,7 +24,7 @@ export async function Rodape() {
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-4">
         <div className="col-span-2 flex items-center gap-4 md:col-span-1 md:block">
-          <Image src={igreja.marca.logoBranco} alt={igreja.nome} width={120} height={126} className="h-20 w-auto shrink-0 md:h-28" />
+          <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-14 w-auto shrink-0 md:h-16" />
           <div>
             <p className="text-sm text-zinc-400 md:mt-4">{cfg?.endereco ?? igreja.cidade}</p>
             {!!redes.length && (

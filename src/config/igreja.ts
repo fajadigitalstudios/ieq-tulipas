@@ -11,6 +11,9 @@ export const igreja = {
   denominacao: "Igreja do Evangelho Quadrangular",
   slogan: "Uma família para você pertencer.",
   marca: {
+    // Logotipo oficial (símbolo | coração #PrMks). Use este como padrão.
+    oficial: "/marca/logo-oficial.webp",
+    oficialBranco: "/marca/logo-oficial-branco.webp",
     logo: "/marca/logo-completo.webp",
     logoBranco: "/marca/logo-completo-branco.webp",
     simbolo: "/marca/simbolo.webp",
@@ -19,6 +22,19 @@ export const igreja = {
     tulipaBranco: "/marca/tulipa-branco.webp",
     assinatura: "/marca/assinatura.webp",
     assinaturaBranco: "/marca/assinatura-branco.webp",
+  },
+  // Pastor titular: aparece na abertura do site e na página Pastores.
+  pastor: {
+    nome: "Pr. Markinhos Luxo",
+    funcao: "Pastor da IEQ Tulipas",
+    casal: "Pr. Markinhos Luxo e Pra. Milena Martins",
+    fotos: [
+      { src: "/pastor/pastor-sorriso.webp", w: 704, h: 1100 },
+      { src: "/pastor/pastor-fala.webp", w: 1119, h: 1100 },
+      { src: "/pastor/pastor-aponta.webp", w: 1049, h: 1100 },
+      { src: "/pastor/pastor-louvor.webp", w: 1266, h: 1045 },
+    ],
+    fotoCasal: { src: "/pastor/casal-pastoral.webp", w: 927, h: 1100 },
   },
   // Cores dos quatro quadrantes, usadas só como acento
   acentos: {
