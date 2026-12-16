@@ -29,7 +29,7 @@ export function EditorDocumento({ doc, tipo, modelo, pregacaoId }: { doc?: { id:
             <legend className="font-semibold">Modelo</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {Object.entries(modelos).map(([k, v]) => (
-                <label key={k} className="flex cursor-pointer gap-3 rounded-xl border border-linha p-3 has-[:checked]:border-texto">
+                <label key={k} className="flex cursor-pointer gap-3 rounded-xl border-2 border-linha p-3 has-[:checked]:border-texto has-[:checked]:bg-sky-50">
                   <input type="radio" name="modelo" value={k} defaultChecked={m === k} />
                   <span>
                     <strong>{v.rotulo}</strong>
@@ -58,7 +58,9 @@ export function EditorDocumento({ doc, tipo, modelo, pregacaoId }: { doc?: { id:
           Aplicação
           <textarea name="aplicacao" rows={3} defaultValue={c.aplicacao ?? ""} className={`${campo} mt-1`} />
         </label>
-        <button className={botaoForm}>Salvar</button>
+        <div className="sticky bottom-20 z-10 -mx-2 flex justify-end rounded-full border border-linha bg-fundo/95 p-2 shadow-xl backdrop-blur md:bottom-4">
+          <button className={`${botaoForm} w-full sm:w-auto`}>💾 Salvar</button>
+        </div>
       </form>
       {doc && (
         <form action={apagarDocumento} className="mt-8 border-t border-linha pt-4">
