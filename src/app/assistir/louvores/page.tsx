@@ -1,60 +1,117 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
+import { AvisoDemo } from "@/components/ui";
 import { Icone } from "@/components/icone";
-import { AREAS, capaPlaylist, playlistsDa, type Playlist } from "@/lib/playlists";
+import { BotaoTocar } from "@/components/player";
+import { AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type Playlist } from "@/lib/playlists";
 
-export const metadata: Metadata = { title: "Playlists" };
+export const metadata: Metadata = { title: "Playlists", description: "Playlists de louvor com curadoria da comunidade IEQ Tulipas." };
 
-function Cartao({ p }: { p: Playlist }) {
+function Capa({ p, className = "" }: { p: Playlist; className?: string }) {
   const capa = capaPlaylist(p);
   return (
-    <Link href={`/assistir/playlists/${p.slug}`} className="group block">
-      <span className="relative block aspect-square overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 to-vermelho/60">
-        {capa ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
-        ) : (
-          <Icone nome="musica" className="absolute inset-0 m-auto h-12 w-12 text-amarelo" />
-        )}
-        <span className="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-amarelo text-texto shadow-lg">
-          <Icone nome="play" className="ml-0.5 h-5 w-5" />
-        </span>
-      </span>
-      <span className="mt-2 block font-bold leading-tight">{p.titulo}</span>
-      <span className="block text-sm text-apagado">
-        {p.playlist_itens.length} {p.playlist_itens.length === 1 ? "item" : "itens"}
-      </span>
-    </Link>
+    <span className={`relative block aspect-square overflow-hidden rounded-md bg-gradient-to-br from-zinc-800 to-vermelho/60 shadow-[0_8px_24px_rgba(0,0,0,.5)] ${className}`}>
+      {capa ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : (
+        <Icone nome="musica" className="absolute inset-0 m-auto h-12 w-12 text-amarelo" />
+      )}
+    </span>
+  );
+}
+
+/** Cartão no estilo Spotify: capa, nome e quem fez; o botão de tocar aparece ao passar o mouse. */
+function Cartao({ p }: { p: Playlist }) {
+  const link = `/assistir/playlists/${p.slug}`;
+  return (
+    <div className="group rounded-lg p-2.5 transition hover:bg-white/10 sm:p-3">
+      <div className="relative">
+        <Link href={link} tabIndex={-1} aria-hidden className="block">
+          <Capa p={p} />
+        </Link>
+        <BotaoTocar
+          lista={p.playlist_itens.map(paraMidia)}
+          rotulo={`Tocar ${p.titulo}`}
+          className="absolute bottom-2 right-2 flex size-12 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus:translate-y-0 sm:focus:opacity-100"
+        >
+          <Icone nome="play" className="ml-0.5 h-6 w-6" />
+        </BotaoTocar>
+      </div>
+      <Link href={link} className="mt-3 block">
+        <span className="block truncate font-bold text-white">{p.titulo}</span>
+        <span className="line-clamp-2 text-sm text-white/60">{p.curador ? `De ${p.curador}` : (p.descricao ?? resumoPlaylist(p))}</span>
+      </Link>
+    </div>
+  );
+}
+
+function Prateleira({ titulo, lista }: { titulo: string; lista: Playlist[] }) {
+  if (!lista.length) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="px-2 text-xl font-bold text-white sm:text-2xl">{titulo}</h2>
+      <ul className="-mx-3 mt-2 flex snap-x gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+        {lista.map((p) => (
+          <li key={p.id} className="w-40 shrink-0 snap-start sm:w-auto">
+            <Cartao p={p} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export default async function Playlists() {
-  const playlists = await playlistsDa("louvor", "videos");
-  const grupos = (["louvor", "videos"] as const).map((a) => [a, playlists.filter((p) => p.area === a)] as const).filter(([, l]) => l.length);
+  const todas = (await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length);
+  const destaque = todas.find((p) => p.destaque) ?? null;
+  const curadoria = todas.filter((p) => p.curador);
+  const outras = todas.filter((p) => !p.curador);
+  const cor = destaque?.cor_fundo ?? "#7f1d1d";
+  const escuro = textoSobre(cor) === "escuro";
 
   return (
-    <>
-      <AvisoDemo mostrar={playlists.some((p) => p.demo)} texto="As músicas entram quando a igreja escolher as playlists." />
-      <TopoPagina titulo="Playlists" resumo="Louvores e vídeos para ouvir enquanto navega pelo app. Minimize o player e continue usando." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
-      <Container className="py-6 sm:py-10">
-        {!grupos.length && <Vazio>Nenhuma playlist ainda.</Vazio>}
-        {grupos.map(([area, lista]) => (
-          <section key={area} className="mb-10">
-            <h2 className="mb-4 flex items-center gap-2 font-titulo text-3xl tracking-wide sm:text-4xl">
-              <Icone nome={area === "louvor" ? "musica" : "tela"} className="h-7 w-7 text-vermelho" />
-              {AREAS[area]}
-            </h2>
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {lista.map((p) => (
-                <li key={p.id}>
-                  <Cartao p={p} />
-                </li>
-              ))}
-            </ul>
-          </section>
+    <div className="min-h-screen bg-[#121212] pb-12 text-white">
+      <AvisoDemo mostrar={todas.some((p) => p.demo)} texto="Algumas playlists são de demonstração." />
+      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-5">
+        <Link href="/assistir" className="text-sm font-semibold text-white/60 hover:text-white">
+          ← Assistir
+        </Link>
+        <h1 className="mt-2 font-titulo text-5xl tracking-wide sm:text-6xl">Playlists</h1>
+        <p className="text-white/60">Louvor escolhido a dedo pela nossa comunidade. Toque, minimize e continue navegando.</p>
+
+        {destaque && (
+          <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-texto" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #121212) 100%)` }}>
+            <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
+              <Link href={`/assistir/playlists/${destaque.slug}`} className="mx-auto block w-48 shrink-0 sm:mx-0 sm:w-56">
+                <Capa p={destaque} />
+              </Link>
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">Em destaque · curadoria</p>
+                <Link href={`/assistir/playlists/${destaque.slug}`} className="mt-1 block font-titulo text-5xl leading-[0.9] tracking-wide hover:underline sm:text-7xl">
+                  {destaque.titulo}
+                </Link>
+                {destaque.descricao && <p className="mt-2 max-w-xl text-sm opacity-80 sm:text-base">{destaque.descricao}</p>}
+                <p className="mt-1 text-sm font-semibold">{[destaque.curador && `De ${destaque.curador}`, resumoPlaylist(destaque)].filter(Boolean).join(" · ")}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <BotaoTocar lista={destaque.playlist_itens.map(paraMidia)} rotulo={`Tocar ${destaque.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-amarelo shadow-xl transition hover:scale-105 active:scale-95">
+                    <Icone nome="play" className="h-5 w-5" /> Tocar
+                  </BotaoTocar>
+                  <Link href={`/assistir/playlists/${destaque.slug}`} className={`inline-flex min-h-12 items-center rounded-full border-2 px-5 font-semibold ${escuro ? "border-texto/40 hover:border-texto" : "border-white/40 hover:border-white"}`}>
+                    Ver músicas
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <Prateleira titulo="Curadoria da comunidade" lista={curadoria} />
+        {(["louvor", "videos"] as const).map((a) => (
+          <Prateleira key={a} titulo={AREAS[a]} lista={outras.filter((p) => p.area === a)} />
         ))}
-      </Container>
-    </>
+        {!todas.length && <p className="mt-10 text-white/60">Nenhuma playlist ainda.</p>}
+      </div>
+    </div>
   );
 }

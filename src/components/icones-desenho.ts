@@ -88,6 +88,7 @@ export const desenhos = {
   quebraCabeca: `<path d="M3.5 3.5h6.2a2.3 2.3 0 1 1 4.6 0h6.2v6.2a2.3 2.3 0 1 0 0 4.6v6.2h-6.2a2.3 2.3 0 1 0-4.6 0H3.5v-6.2a2.3 2.3 0 1 1 0-4.6z"/>`,
   som: `<path d="M2.5 9h4l5.5-4.5v15L6.5 15h-4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>`,
   recomecar: `<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3v5.5h5.5"/>`,
+  aleatorio: `<path d="M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8C14.3 16 15.5 17 17.5 17H21"/><path d="M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M14.3 8.4c.8-.9 1.8-1.4 3.2-1.4H21"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>`,
   proximo: `<path ${CHEIO} d="M4.5 4.5l10 7.5-10 7.5z"/><path d="M18.5 4.5v15"/>`,
   sorriso: `<circle cx="12" cy="12" r="9.5"/><path d="M7.5 13.5a5 5 0 0 0 9 0"/><path ${CHEIO} d="M8 8.5h2v2H8zM14 8.5h2v2h-2z"/>`,
   lua: `<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>`,

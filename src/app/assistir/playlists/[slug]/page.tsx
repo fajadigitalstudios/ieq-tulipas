@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { AvisoDemo, Container } from "@/components/ui";
-import { ListaTocavel } from "@/components/lista-tocavel";
+import { AvisoDemo } from "@/components/ui";
+import { FaixasPlaylist } from "@/components/faixas-playlist";
 import { Icone } from "@/components/icone";
-import { AREAS, capaPlaylist, paraMidia, playlistsDa, type AreaPlaylist } from "@/lib/playlists";
+import { AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type AreaPlaylist } from "@/lib/playlists";
 
 async function achar(slug: string) {
   return (await playlistsDa("louvor", "videos")).find((p) => p.slug === slug) ?? null;
@@ -12,41 +12,65 @@ async function achar(slug: string) {
 
 export async function generateMetadata({ params }: PageProps<"/assistir/playlists/[slug]">): Promise<Metadata> {
   const p = await achar((await params).slug);
-  return { title: p?.titulo ?? "Playlist" };
+  if (!p) return { title: "Playlist" };
+  const capa = capaPlaylist(p);
+  return {
+    title: p.titulo,
+    description: p.descricao ?? undefined,
+    openGraph: capa ? { images: [{ url: capa }] } : undefined,
+  };
 }
 
 export default async function PaginaPlaylist({ params }: PageProps<"/assistir/playlists/[slug]">) {
   const p = await achar((await params).slug);
   if (!p) notFound();
   const capa = capaPlaylist(p);
+  const cor = p.cor_fundo ?? "#7f1d1d";
+  const escuro = textoSobre(cor) === "escuro";
 
   return (
-    <>
+    <div className="bg-[#121212] text-white">
       <AvisoDemo mostrar={p.demo} texto="Playlist de demonstração." />
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-vermelho/40 text-white">
-        <Container className="flex flex-col gap-5 py-8 sm:flex-row sm:items-end sm:py-12">
-          <span className="relative block aspect-square w-40 shrink-0 overflow-hidden rounded-2xl bg-white/10 shadow-2xl sm:w-52">
-            {capa ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={capa} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <Icone nome="musica" className="absolute inset-0 m-auto h-14 w-14 text-amarelo" />
-            )}
-          </span>
-          <div>
-            <Link href="/assistir/louvores" className="text-sm text-white/70 hover:text-white">
-              ← Playlists
-            </Link>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.25em] text-amarelo">{AREAS[p.area as AreaPlaylist] ?? "Playlist"}</p>
-            <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-6xl">{p.titulo}</h1>
-            {p.descricao && <p className="mt-2 max-w-xl text-white/80">{p.descricao}</p>}
-            <p className="mt-1 text-sm text-white/60">{p.playlist_itens.length} itens</p>
+      {/* Topo com a cor da capa, como no Spotify */}
+      <header style={{ background: `linear-gradient(180deg, ${cor} 0%, color-mix(in srgb, ${cor} 80%, black) 100%)` }} className={escuro ? "text-texto" : "text-white"}>
+        <div className="mx-auto max-w-6xl px-5 pb-6 pt-4 sm:pb-8">
+          <Link href="/assistir/louvores" className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold ${escuro ? "bg-black/10 hover:bg-black/20" : "bg-black/30 hover:bg-black/50"}`}>
+            ← Playlists
+          </Link>
+          <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:items-end sm:gap-7">
+            <span className="relative block aspect-square w-56 shrink-0 overflow-hidden rounded-md bg-black/20 shadow-[0_8px_40px_rgba(0,0,0,.55)] sm:w-60">
+              {capa ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={capa} alt={`Capa da playlist ${p.titulo}`} className="h-full w-full object-cover" />
+              ) : (
+                <Icone nome="musica" className="absolute inset-0 m-auto h-16 w-16 text-amarelo" />
+              )}
+            </span>
+            <div className="w-full min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">{p.curador ? "Playlist · curadoria" : `Playlist · ${AREAS[p.area as AreaPlaylist] ?? ""}`}</p>
+              <h1 className="mt-1 font-titulo text-5xl leading-[0.9] tracking-wide sm:text-7xl lg:text-8xl">{p.titulo}</h1>
+              {p.descricao && <p className="mt-3 max-w-2xl text-sm opacity-80 sm:text-base">{p.descricao}</p>}
+              <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm">
+                {p.curador && (
+                  <>
+                    <span className="flex size-6 items-center justify-center rounded-full bg-texto font-titulo text-sm text-amarelo" aria-hidden>
+                      {p.curador.charAt(0)}
+                    </span>
+                    <strong className="mr-1">{p.curador}</strong>
+                  </>
+                )}
+                <span className="opacity-80">{p.curador ? "· " : ""}{resumoPlaylist(p)}</span>
+              </p>
+            </div>
           </div>
-        </Container>
+        </div>
       </header>
-      <Container className="py-6 sm:py-8">
-        <ListaTocavel itens={p.playlist_itens.map(paraMidia)} duracoes={p.playlist_itens.map((i) => i.duracao_seg)} />
-      </Container>
-    </>
+      <section style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${cor} 28%, #121212) 0px, #121212 260px)` }}>
+        <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-5">
+          <FaixasPlaylist itens={p.playlist_itens.map(paraMidia)} duracoes={p.playlist_itens.map((i) => i.duracao_seg)} fonteUrl={p.fonte_url} />
+          <p className="mt-8 px-2 text-xs text-white/40">As músicas tocam pelo YouTube no player do site: dá para minimizar e continuar navegando.</p>
+        </div>
+      </section>
+    </div>
   );
 }

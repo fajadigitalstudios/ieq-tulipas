@@ -1755,6 +1755,10 @@ export type Database = {
         Row: {
           area: string
           capa_url: string | null
+          cor_fundo: string | null
+          curador: string | null
+          destaque: boolean
+          fonte_url: string | null
           cor: string | null
           icone: string | null
           demo: boolean
@@ -1770,6 +1774,10 @@ export type Database = {
         Insert: {
           area?: string
           capa_url?: string | null
+          cor_fundo?: string | null
+          curador?: string | null
+          destaque?: boolean
+          fonte_url?: string | null
           cor?: string | null
           icone?: string | null
           demo?: boolean
@@ -1784,6 +1792,10 @@ export type Database = {
         Update: {
           area?: string
           capa_url?: string | null
+          cor_fundo?: string | null
+          curador?: string | null
+          destaque?: boolean
+          fonte_url?: string | null
           cor?: string | null
           icone?: string | null
           demo?: boolean

@@ -14,6 +14,8 @@ import { MapaChegada } from "@/components/mapa-chegada";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
+import { capaPlaylist, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
+import { BotaoTocar } from "@/components/player";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
@@ -60,6 +62,8 @@ export default async function Inicio() {
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
   ]);
+  const listas = (await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length);
+  const playlistTopo = listas.find((p) => p.destaque) ?? listas[0];
   const missionarios = (grupos ?? []).filter((g) => g.tipo === "grupo_missionario");
   const ministerios = (grupos ?? []).filter((g) => g.tipo === "ministerio");
   const orandoAgora = (pedidos ?? []).reduce((n, p) => n + p.orando, 0);
@@ -166,6 +170,38 @@ export default async function Inicio() {
                 </li>
               ))}
             </ul>
+          </Container>
+        </section>
+      )}
+
+      {/* Playlists: curadoria da comunidade, no estilo dos apps de música */}
+      {playlistTopo && (
+        <section className={`bg-zinc-950 pb-8 text-white sm:pb-12 ${pregacoes?.length ? "" : "pt-8 sm:pt-12"}`}>
+          <Container>
+            <div
+              className="flex items-center gap-4 overflow-hidden rounded-2xl p-3 pr-4 sm:gap-6 sm:p-5"
+              style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 48%, #121212) 0%, color-mix(in srgb, ${playlistTopo.cor_fundo ?? "#7f1d1d"} 18%, #121212) 80%)` }}
+            >
+              <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="block w-28 shrink-0 overflow-hidden rounded-lg shadow-2xl sm:w-40">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={capaPlaylist(playlistTopo) ?? ""} alt={`Capa da playlist ${playlistTopo.titulo}`} className="aspect-square w-full object-cover" />
+              </Link>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-white/80 sm:text-xs">Playlists · curadoria</p>
+                <Link href={`/assistir/playlists/${playlistTopo.slug}`} className="mt-0.5 block font-titulo text-3xl leading-none tracking-wide hover:underline sm:text-5xl">
+                  {playlistTopo.titulo}
+                </Link>
+                <p className="mt-1 truncate text-sm text-white/70">{resumoPlaylist(playlistTopo)}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <BotaoTocar lista={playlistTopo.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlistTopo.titulo}`} className="flex size-11 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition hover:scale-105">
+                    <Icone nome="play" className="ml-0.5 h-5 w-5" />
+                  </BotaoTocar>
+                  <Link href="/assistir/louvores" className="rounded-full border border-white/30 px-3 py-1.5 text-sm font-semibold hover:border-white">
+                    Todas as playlists
+                  </Link>
+                </div>
+              </div>
+            </div>
           </Container>
         </section>
       )}

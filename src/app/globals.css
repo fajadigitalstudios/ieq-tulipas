@@ -170,3 +170,7 @@ font[style] { background: transparent !important; box-shadow: none !important; }
 
 @keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { [class*="animate-[surgir"] { animation: none; } }
+
+/* Playlists: equalizador da música que está tocando */
+@keyframes equalizar { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+@media (prefers-reduced-motion: reduce) { [class*="animate-[equalizar"] { animation: none; height: 10px !important; } }
