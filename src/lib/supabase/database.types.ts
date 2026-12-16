@@ -2221,6 +2221,16 @@ export type Database = {
         }[]
       }
       cancelar_inscricao: { Args: { p_id: string }; Returns: undefined }
+      historico_acessos: {
+        Args: { p_alvo: string }
+        Returns: {
+          acao: string
+          criado_em: string
+          grupo: string
+          papel: string
+          por: string
+        }[]
+      }
       conteudo_aula: {
         Args: { p_aula: string }
         Returns: {

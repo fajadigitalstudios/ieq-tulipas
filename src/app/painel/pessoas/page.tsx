@@ -5,6 +5,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Pessoas e acessos" };
 
@@ -17,6 +18,33 @@ const principais = [
 const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", instrutor: "Instrutor", lider: "Líder (antigo)" };
 
 type Lidera = { id: string; nome: string }[];
+
+const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", ...antigos };
+const quando = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+/** Linha do tempo: quando cada acesso entrou ou saiu, e quem fez. */
+async function Historico({ alvo }: { alvo: string }) {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.rpc("historico_acessos", { p_alvo: alvo });
+  if (!data?.length) return <p className="mt-3 rounded-xl bg-suave p-3 text-sm text-apagado">Nenhuma mudança de acesso registrada. Só membro desde que criou a conta.</p>;
+  return (
+    <ol className="mt-3 space-y-2 border-l-2 border-linha pl-4 text-sm">
+      {data.map((h, i) => {
+        const ganhou = h.acao === "conceder_papel" || h.acao === "nomear_lider";
+        const oque = h.papel ? nomesPapel[h.papel] ?? h.papel : `Líder de ${h.grupo ?? "um grupo apagado"}`;
+        return (
+          <li key={i} className="relative">
+            <span className={`absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full ${ganhou ? "bg-amarelo" : "bg-zinc-400"}`} aria-hidden />
+            <strong className={ganhou ? "text-texto" : "text-apagado"}>{ganhou ? "Ganhou" : "Saiu de"} {oque}</strong>
+            <span className="block text-xs text-apagado">
+              {quando(h.criado_em)} · por {h.por}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 function BotaoPapel({ alvo, papel, rotulo, tem, q }: { alvo: string; papel: string; rotulo: string; tem: boolean; q: string }) {
   return (
@@ -38,6 +66,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
   const u = await usuarioAtual();
   if (!u?.eAdmin) redirect("/painel?sem_permissao=1");
   const q = typeof sp.q === "string" ? sp.q : "";
+  const aberto = typeof sp.historico === "string" ? sp.historico : "";
   const supabase = await criarClienteServidor();
   const [{ data: pessoas }, { data: grupos }] = await Promise.all([
     supabase.rpc("buscar_pessoas", { p_busca: q }),
@@ -49,6 +78,9 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
       <Subtitulo>Pessoas e acessos</Subtitulo>
       <p className="mt-1 text-apagado">
         Quem cria conta no site já é <strong className="text-texto">membro</strong>: guarda o próprio progresso, planos, anotações e inscrições. Aqui você dá acessos a mais. Toda mudança fica no histórico.
+      </p>
+      <p className="mt-2 rounded-xl border-l-4 border-amarelo bg-amarelo-claro p-3 text-sm">
+        Os acessos se somam: a mesma pessoa pode ser líder de um grupo e secretaria ao mesmo tempo. Tirar um acesso só tira aquele poder. A conta de membro continua igual, com cursos, planos, anotações, documentos e inscrições. A pessoa também continua no grupo, agora como integrante.
       </p>
       <ul className="mt-4 grid gap-2 text-sm text-apagado sm:grid-cols-3">
         {principais.map(([, r, d]) => (
@@ -85,6 +117,9 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
               <p className="text-sm text-apagado">{p.email}</p>
 
               <div className="mt-3 flex flex-wrap gap-2">
+                <span title="Toda conta é membro. Esse acesso não sai." className="rounded-full bg-suave px-3 py-1.5 text-sm font-semibold text-apagado">
+                  ✓ Membro
+                </span>
                 {principais.map(([papel, rotulo]) => (
                   <BotaoPapel key={papel} alvo={p.id} papel={papel} rotulo={rotulo} tem={!!p.papeis?.includes(papel)} q={q} />
                 ))}
@@ -108,7 +143,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                   </form>
                 ))}
                 {!!livres.length && (
-                  <form action={alterarLider} className="flex items-center gap-2">
+                  <form action={alterarLider} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="alvo" value={p.id} />
                     <input type="hidden" name="conceder" value="1" />
                     <input type="hidden" name="q" value={q} />
@@ -120,10 +155,19 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                         </option>
                       ))}
                     </select>
-                    <button className="rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear líder</button>
+                    <button className="whitespace-nowrap rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear líder</button>
                   </form>
                 )}
               </div>
+
+              <Link
+                href={`/painel/pessoas?q=${encodeURIComponent(q)}${aberto === p.id ? "" : `&historico=${p.id}`}`}
+                scroll={false}
+                className="mt-3 inline-block text-sm font-semibold underline underline-offset-4"
+              >
+                {aberto === p.id ? "Esconder histórico" : "Ver histórico de acessos"}
+              </Link>
+              {aberto === p.id && <Historico alvo={p.id} />}
             </div>
           );
         })}
