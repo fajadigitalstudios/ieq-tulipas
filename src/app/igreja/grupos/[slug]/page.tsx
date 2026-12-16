@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { SeloComunidade } from "@/components/selo-comunidade";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { demonstrarInteresse } from "@/lib/acoes/participacao";
@@ -126,6 +127,15 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
 
       <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-12">
+          {g.slug === "chomneq" && (
+            <Link href="/igreja/empresarios" className="flex items-center gap-4 rounded-3xl bg-texto p-5 text-fundo transition hover:-translate-y-0.5">
+              <SeloComunidade tamanho={64} className="text-amarelo" />
+              <span>
+                <span className="block font-titulo text-3xl tracking-wide">Guia de empresários</span>
+                <span className="text-sm text-fundo/75">Conheça e contrate os negócios da nossa comunidade →</span>
+              </span>
+            </Link>
+          )}
           {(g.historia || !!g.atividades?.length) && (
             <section>
               <Markdown texto={g.historia} />

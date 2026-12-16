@@ -457,6 +457,69 @@ export type Database = {
           },
         ]
       }
+      empresas: {
+        Row: {
+          aprovado_por: string | null
+          atualizado_em: string
+          autorizo: boolean
+          bairro: string | null
+          cidade: string
+          criado_em: string
+          descricao: string | null
+          destaque: boolean
+          id: string
+          instagram: string | null
+          logo_url: string | null
+          nome: string
+          ramo: string
+          selo_comunidade: boolean
+          site: string | null
+          status: string
+          user_id: string
+          whatsapp: string | null
+        }
+        Insert: {
+          aprovado_por?: string | null
+          atualizado_em?: string
+          autorizo: boolean
+          bairro?: string | null
+          cidade?: string
+          criado_em?: string
+          descricao?: string | null
+          destaque?: boolean
+          id?: string
+          instagram?: string | null
+          logo_url?: string | null
+          nome: string
+          ramo: string
+          selo_comunidade?: boolean
+          site?: string | null
+          status?: string
+          user_id?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          aprovado_por?: string | null
+          atualizado_em?: string
+          autorizo?: boolean
+          bairro?: string | null
+          cidade?: string
+          criado_em?: string
+          descricao?: string | null
+          destaque?: boolean
+          id?: string
+          instagram?: string | null
+          logo_url?: string | null
+          nome?: string
+          ramo?: string
+          selo_comunidade?: boolean
+          site?: string | null
+          status?: string
+          user_id?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       eventos: {
         Row: {
           ao_vivo_url: string | null
@@ -2391,6 +2454,7 @@ export type Database = {
       e_equipe: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
       e_lider: { Args: Record<PropertyKey, never>; Returns: boolean }
+      cuida_do_guia: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
       e_so_secretaria: { Args: Record<PropertyKey, never>; Returns: boolean }
       aprovar_evento: { Args: { p_evento: string; p_aprovar: boolean }; Returns: undefined }

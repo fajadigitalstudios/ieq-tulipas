@@ -22,6 +22,7 @@ const PARTICIPE: Bloco[] = [
   ["/agenda", "calendario", "Agenda", "Cultos e eventos", "roxo"],
   ["/testemunhos", "aspas", "Testemunhos", "O que Deus tem feito", "vermelho"],
   ["/fotos", "camera", "Fotos", "Momentos da igreja", "azul"],
+  ["/igreja/empresarios", "caixa", "Empresários", "Negócios da nossa gente", "amarelo"],
   ["/igreja/contribua", "coracao", "Contribua", "Dízimos e ofertas", "escuro"],
 ];
 

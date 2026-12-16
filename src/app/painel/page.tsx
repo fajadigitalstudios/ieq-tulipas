@@ -14,12 +14,13 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const sp = await searchParams;
   const supabase = await criarClienteServidor();
   const usuario = await usuarioAtual();
-  const [{ data: fila }, { count: eventos }, { count: interesses }, { count: agendaPendente }, { count: conversasNovas }] = await Promise.all([
+  const [{ data: fila }, { count: eventos }, { count: interesses }, { count: agendaPendente }, { count: conversasNovas }, { count: empresasPendentes }] = await Promise.all([
     supabase.rpc("fila_moderacao"),
     supabase.from("eventos").select("id", { count: "exact", head: true }).gte("inicio", new Date().toISOString()),
     supabase.from("grupo_interesses").select("id", { count: "exact", head: true }).eq("atendido", false),
     supabase.from("eventos").select("id", { count: "exact", head: true }).eq("aguardando_aprovacao", true),
     supabase.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada"),
+    supabase.from("empresas").select("id", { count: "exact", head: true }).eq("status", "pendente"),
   ]);
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
@@ -43,6 +44,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   ];
 
   const atalhos: Bloco[] = [
+    ...(editor || usuario?.eSecretaria ? [{ href: "/painel/empresarios", emoji: "caixa", titulo: (empresasPendentes ?? 0) > 0 ? `Empresários (${empresasPendentes} para aprovar)` : "Empresários", texto: "Aprovar o guia e dar o selo de membro", cor: "bg-vermelho-claro" }] : []),
     ...(editor || usuario?.eSecretaria ? [{ href: "/painel/calendario", emoji: "calendario", titulo: "Calendário", texto: "Marcar cultos e eventos de 2026 a 2028", cor: "bg-azul-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo", emoji: "editar", titulo: "Editar o site", texto: "Pastores, agenda, mensagens, cursos, kids e páginas", cor: "bg-amarelo-claro" }] : []),
     ...(editor ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: "Grupos", texto: "Página de cada grupo, mostrar ou esconder", cor: "bg-roxo-claro" }] : []),
