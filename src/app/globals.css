@@ -116,3 +116,7 @@ iframe.skiptranslate,
 .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
 body { top: 0 !important; }
 font[style] { background: transparent !important; box-shadow: none !important; }
+
+/* Texto bíblico: tamanho escolhido pela pessoa (A− / A+) */
+.texto-biblia { font-size: var(--letra-biblia, 18px); line-height: 1.75; }
+.texto-biblia [data-yv-sdk], .texto-biblia [data-yv-sdk] * { font-size: inherit !important; line-height: inherit; }

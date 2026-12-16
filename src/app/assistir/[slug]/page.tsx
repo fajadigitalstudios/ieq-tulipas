@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
+import { AvisoDemo, Container } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { BotaoCompartilhar } from "@/components/compartilhar";
 import { BotaoTocar } from "@/components/player";
@@ -33,26 +33,33 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
   return (
     <>
       <AvisoDemo mostrar={p.demo} />
-      <TopoPagina titulo={p.titulo} resumo={[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")} voltar={{ href: "/assistir", rotulo: "Assistir" }} />
-      <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
-        <div>
+      <Container className="grid gap-6 pb-10 pt-0 sm:gap-10 sm:pt-6 lg:grid-cols-[1fr_340px]">
+        <div className="min-w-0">
+          <Link href="/assistir" className="hidden text-sm font-semibold text-apagado hover:text-texto sm:mb-3 sm:inline-block">
+            ← Assistir
+          </Link>
           {temVideo ? (
-            <div className={`overflow-hidden rounded-2xl bg-texto ${p.orientacao === "vertical" ? "mx-auto aspect-[9/16] max-w-sm" : "aspect-video"}`}>
+            <div className={`-mx-5 overflow-hidden bg-texto sm:mx-0 sm:rounded-2xl ${p.orientacao === "vertical" ? "aspect-[9/16] sm:mx-auto sm:max-w-sm" : "aspect-video"}`}>
               <iframe src={`https://www.youtube-nocookie.com/embed/${p.midia_id}?rel=0`} title={p.titulo} allow="encrypted-media; picture-in-picture; fullscreen" className="h-full w-full" />
             </div>
           ) : (
-            <div className="flex aspect-video items-center justify-center rounded-2xl bg-suave text-apagado">Vídeo em breve</div>
+            <div className="-mx-5 flex aspect-video items-center justify-center bg-suave text-apagado sm:mx-0 sm:rounded-2xl">Vídeo em breve</div>
           )}
-          <div className="mt-4 flex flex-wrap gap-3">
+          <h1 className="mt-4 font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{p.titulo}</h1>
+          <p className="mt-2 text-sm text-apagado">
+            {[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}
+            {p.passagem_principal && <> · 📖 {p.passagem_principal}</>}
+          </p>
+          <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {temVideo && (
-              <BotaoTocar midia={{ titulo: p.titulo, subtitulo: p.pregador ?? undefined, provedor: "youtube", id: p.midia_id }} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-semibold text-fundo">
-                <IconePlay className="h-5 w-5" /> Ouvir no mini player
+              <BotaoTocar midia={{ titulo: p.titulo, subtitulo: p.pregador ?? undefined, provedor: "youtube", id: p.midia_id }} className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-texto px-5 text-sm font-semibold text-fundo">
+                <IconePlay className="h-4 w-4" /> Ouvir no mini player
               </BotaoTocar>
             )}
             <BotaoCompartilhar titulo={p.titulo} caminho={`/assistir/${p.slug}`} />
           </div>
 
-          {p.resumo && <Markdown texto={p.resumo} className="mt-8" />}
+          {p.resumo && <Markdown texto={p.resumo} className="mt-6 sm:mt-8" />}
 
           {!!p.pontos?.length && (
             <section className="mt-8">
@@ -87,7 +94,7 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-3xl bg-suave p-6">
+          <div className="rounded-3xl bg-suave p-5 sm:p-6 lg:sticky lg:top-24">
             <h2 className="font-titulo text-3xl tracking-wide">Depois do culto</h2>
             {p.passagem_principal && <p className="mt-1 text-apagado">Leia: {p.passagem_principal}</p>}
             <ul className="mt-4 space-y-3">

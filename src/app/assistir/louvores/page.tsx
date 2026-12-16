@@ -15,11 +15,11 @@ export default async function Louvores() {
     <>
       <AvisoDemo mostrar={(playlists ?? []).some((p) => p.demo)} texto="As músicas entram quando a igreja escolher as playlists." />
       <TopoPagina titulo="Louvores" resumo="Playlists para ouvir enquanto navega pelo app." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
-      <Container className="space-y-8 py-10">
+      <Container className="space-y-5 py-6 sm:space-y-8 sm:py-10">
         {!playlists?.length && <Vazio>Nenhuma playlist ainda.</Vazio>}
         {playlists?.map((pl) => (
-          <section key={pl.id} className="rounded-3xl border border-linha p-6">
-            <h2 className="font-titulo text-4xl tracking-wide">{pl.titulo}</h2>
+          <section key={pl.id} className="rounded-3xl border border-linha p-4 sm:p-6">
+            <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{pl.titulo}</h2>
             <p className="text-apagado">{pl.descricao}</p>
             {pl.playlist_itens.length ? (
               <ol className="mt-4 divide-y divide-linha">
@@ -29,7 +29,7 @@ export default async function Louvores() {
                     <li key={m.id} className="flex items-center gap-3 py-3">
                       <BotaoTocar
                         midia={{ titulo: m.titulo, subtitulo: m.artista ?? undefined, provedor: m.provedor as "youtube" | "spotify" | "url", id: m.midia_id, url: m.url }}
-                        className="rounded-full bg-texto p-2 text-fundo"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-texto text-fundo"
                       >
                         <IconePlay className="h-4 w-4" />
                         <span className="sr-only">Tocar {m.titulo}</span>

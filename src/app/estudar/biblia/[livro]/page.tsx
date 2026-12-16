@@ -20,11 +20,11 @@ export default async function LivroBiblia({ params }: PageProps<"/estudar/biblia
   return (
     <>
       <TopoPagina titulo={livro.nome} resumo={`${total} ${total === 1 ? "capítulo" : "capítulos"}. Escolha um para ler.`} voltar={{ href: "/estudar/biblia", rotulo: "Bíblia" }} />
-      <Container className="py-10">
+      <Container className="py-6 sm:py-10">
         <ul className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-12">
           {Array.from({ length: total }, (_, i) => i + 1).map((c) => (
             <li key={c}>
-              <Link href={`/estudar/biblia/${livro.slug}/${c}`} className="flex h-12 items-center justify-center rounded-xl border border-linha font-semibold hover:border-texto hover:bg-suave">
+              <Link href={`/estudar/biblia/${livro.slug}/${c}`} className="flex h-12 items-center justify-center rounded-xl bg-suave font-bold hover:bg-texto hover:text-fundo">
                 {c}
               </Link>
             </li>

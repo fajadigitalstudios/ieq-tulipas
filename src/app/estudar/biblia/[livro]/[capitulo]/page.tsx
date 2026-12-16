@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { LeitorBiblia } from "@/components/leitor-biblia";
+import { LembrarLeitura, TamanhoLetra } from "@/components/biblia-extras";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import {
   lerCapitulo,
@@ -56,18 +57,38 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
   const link = (x: { livro: { slug: string }; capitulo: number }) => `/estudar/biblia/${x.livro.slug}/${x.capitulo}${q}`;
 
   const navegacao = (
-    <nav className="flex items-center justify-between gap-3" aria-label="Capítulos">
+    <nav className="grid grid-cols-2 gap-3" aria-label="Capítulos">
       {anterior ? (
-        <Link href={link(anterior)} className="rounded-full border-2 border-texto px-4 py-2 text-sm font-semibold hover:bg-suave">← {anterior.livro.nome} {anterior.capitulo}</Link>
+        <Link href={link(anterior)} className="flex min-h-14 flex-col justify-center rounded-2xl border border-linha px-4 hover:bg-suave">
+          <span className="text-xs text-apagado">← Anterior</span>
+          <span className="font-semibold">{anterior.livro.nome} {anterior.capitulo}</span>
+        </Link>
       ) : <span />}
       {proximo ? (
-        <Link href={link(proximo)} className="rounded-full border-2 border-texto px-4 py-2 text-sm font-semibold hover:bg-suave">{proximo.livro.nome} {proximo.capitulo} →</Link>
+        <Link href={link(proximo)} className="flex min-h-14 flex-col justify-center rounded-2xl bg-texto px-4 text-right text-fundo hover:bg-zinc-800">
+          <span className="text-xs opacity-70">Próximo →</span>
+          <span className="font-semibold">{proximo.livro.nome} {proximo.capitulo}</span>
+        </Link>
       ) : <span />}
     </nav>
   );
+  const seta = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-suave text-lg font-bold hover:bg-linha";
 
   return (
-    <Container className="max-w-3xl pb-48 pt-10">
+    <>
+    <LembrarLeitura href={`/estudar/biblia/${livro.slug}/${capitulo}${q}`} rotulo={`${livro.nome} ${capitulo}`} />
+    {/* Barra fixa de leitura: capítulo anterior/próximo, versão e tamanho da letra */}
+    <div className="sticky top-16 z-30 border-b border-linha bg-fundo/95 backdrop-blur">
+      <Container className="flex max-w-3xl items-center gap-2 py-2">
+        {anterior ? <Link href={link(anterior)} className={seta} aria-label={`${anterior.livro.nome} ${anterior.capitulo}`}>‹</Link> : <span className="w-9" />}
+        <Link href={`/estudar/biblia/${livro.slug}`} className="min-w-0 flex-1 truncate text-center font-bold" title="Escolher capítulo">
+          {livro.nome} {capitulo} <span className="text-apagado">▾</span>
+        </Link>
+        {proximo ? <Link href={link(proximo)} className={seta} aria-label={`${proximo.livro.nome} ${proximo.capitulo}`}>›</Link> : <span className="w-9" />}
+        <TamanhoLetra />
+      </Container>
+    </div>
+    <Container className="max-w-3xl pb-48 pt-5 sm:pt-8">
       {externo && (
         <>
           <link rel="stylesheet" href="https://cdn.youversion.com/platform/1/bible.css" precedence="default" />
@@ -75,9 +96,7 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         </>
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium text-apagado">
-        <Link href="/estudar/biblia" className="hover:text-texto">Bíblia</Link>
-        <span>/</span>
-        <Link href={`/estudar/biblia/${livro.slug}`} className="hover:text-texto">{livro.nome}</Link>
+        <Link href="/estudar/biblia" className="hover:text-texto">← Bíblia</Link>
         {disponiveis.length > 1 && (
           <span className="ml-auto flex gap-1" role="group" aria-label="Versão">
             {disponiveis.map((v) => (
@@ -94,15 +113,13 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
           </span>
         )}
       </div>
-      <h1 className="mt-4 font-titulo text-5xl tracking-wide">
+      <h1 className="mt-3 font-titulo text-5xl tracking-wide">
         {livro.nome} {capitulo}
       </h1>
       <p className="mt-1 text-sm text-apagado">Capítulo {capitulo} de {totalCapitulos(livro)}</p>
       {falhou && (
         <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">A {sigla} não carregou agora. Mostrando a {VERSAO_LIVRE.nome}.</p>
       )}
-
-      <div className="mt-6">{navegacao}</div>
 
       <LeitorBiblia
         usfm={livro.usfm}
@@ -114,9 +131,9 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         caminho={`/estudar/biblia/${livro.slug}/${capitulo}${q}`}
       >
       {externo ? (
-        <article data-yv-sdk="" data-slot="yv-bible-renderer" className="mt-8" dangerouslySetInnerHTML={{ __html: externo.html }} />
+        <article data-yv-sdk="" data-slot="yv-bible-renderer" className="texto-biblia mt-6" dangerouslySetInnerHTML={{ __html: externo.html }} />
       ) : (
-        <div className="mt-8 space-y-1 text-lg leading-relaxed">
+        <div className="texto-biblia mt-6 space-y-1">
           {versiculos?.map(([n, texto]) => (
             <p key={n} id={`v${n}`} data-v={n} className="scroll-mt-24 rounded-lg px-2 py-1">
               <a href={`#v${n}`} className="mr-2 align-super text-xs font-bold text-apagado no-underline hover:text-texto">{n}</a>
@@ -139,5 +156,6 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         )}
       </p>
     </Container>
+    </>
   );
 }

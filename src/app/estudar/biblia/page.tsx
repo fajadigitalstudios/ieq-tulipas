@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container, Selo, TopoPagina, campo } from "@/components/ui";
+import { Container, Selo } from "@/components/ui";
+import { ContinuarLendo } from "@/components/biblia-extras";
 import { LIVROS, VERSAO_LIVRE } from "@/lib/biblia";
 
 export const metadata: Metadata = { title: "Bíblia" };
@@ -12,19 +13,46 @@ const statusLicenca: Record<string, [string, "verde" | "amarelo" | "zinc"]> = {
   recusada: ["Indisponível", "zinc"],
 };
 
+/** Grupos de livros na ordem da Bíblia (quantos livros cada um tem). */
+const GRUPOS: [string, number, string][] = [
+  ["Lei", 5, "bg-amber-100 border-amber-200"],
+  ["Históricos", 12, "bg-orange-100 border-orange-200"],
+  ["Poéticos", 5, "bg-rose-100 border-rose-200"],
+  ["Profetas maiores", 5, "bg-violet-100 border-violet-200"],
+  ["Profetas menores", 12, "bg-indigo-100 border-indigo-200"],
+  ["Evangelhos", 4, "bg-emerald-100 border-emerald-200"],
+  ["Histórico", 1, "bg-teal-100 border-teal-200"],
+  ["Cartas de Paulo", 13, "bg-sky-100 border-sky-200"],
+  ["Cartas gerais", 8, "bg-blue-100 border-blue-200"],
+  ["Profecia", 1, "bg-fuchsia-100 border-fuchsia-200"],
+];
+
+const GRUPOS_LIVROS = GRUPOS.map(([nome, n, cor], k) => {
+  const inicio = GRUPOS.slice(0, k).reduce((t, g) => t + g[1], 0);
+  return { nome, cor, livros: LIVROS.slice(inicio, inicio + n) };
+});
+
 function Livros({ titulo, testamento }: { titulo: string; testamento: "AT" | "NT" }) {
+  const grupos = GRUPOS_LIVROS.filter((g) => g.livros[0]?.testamento === testamento);
   return (
-    <section className="mt-10">
-      <h2 className="font-titulo text-3xl tracking-wide">{titulo}</h2>
-      <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-        {LIVROS.filter((l) => l.testamento === testamento).map((l) => (
-          <li key={l.codigo}>
-            <Link href={`/estudar/biblia/${l.slug}`} className="block rounded-xl border border-linha px-4 py-3 font-semibold hover:border-texto hover:bg-suave">
-              {l.nome}
-            </Link>
-          </li>
+    <section className="mt-8 sm:mt-10">
+      <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{titulo}</h2>
+      <div className="mt-3 space-y-4">
+        {grupos.map((g) => (
+          <div key={g.nome}>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{g.nome}</p>
+            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              {g.livros.map((l) => (
+                <li key={l.codigo}>
+                  <Link href={`/estudar/biblia/${l.slug}`} className={`flex min-h-11 items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-semibold leading-tight text-zinc-900 hover:brightness-95 ${g.cor}`}>
+                    {l.nome}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
@@ -36,22 +64,29 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
 
   return (
     <>
-      <TopoPagina titulo="Bíblia" resumo="Leia a Bíblia completa na NVI ou na Bíblia Livre. Troque a versão no topo de cada capítulo." voltar={{ href: "/estudar", rotulo: "Estudar" }}>
-        <form action="/estudar/biblia/ir" className="mt-6 flex max-w-xl flex-wrap gap-2">
-          <label className="sr-only" htmlFor="ref">Ir para</label>
-          <input id="ref" name="ref" placeholder="Ex.: João 3:16, Salmos 23, Gn 1" className={`${campo} min-w-0 flex-1`} />
-          <button className="min-h-12 rounded-full bg-texto px-6 font-semibold text-fundo hover:bg-zinc-800">Abrir</button>
-        </form>
-        <Link href="/estudar/biblia/favoritos" className="mt-4 inline-block font-semibold underline">★ Meus favoritos e anotações</Link>
-        {typeof nao === "string" && (
-          <p className="mt-3 text-sm font-semibold text-red-700">Não encontrei “{nao}”. Tente o nome do livro e o capítulo, ex.: Romanos 8.</p>
-        )}
-      </TopoPagina>
-      <Container className="py-10">
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white">
+        <Container className="max-w-3xl py-8 sm:py-12">
+          <Link href="/estudar" className="text-sm font-semibold text-white/70 hover:text-white">
+            ← Estudar
+          </Link>
+          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Bíblia</h1>
+          <form action="/estudar/biblia/ir" className="mt-4 flex gap-2">
+            <label className="sr-only" htmlFor="ref">Ir para</label>
+            <input id="ref" name="ref" placeholder="João 3:16, Salmos 23, Gn 1" className="min-h-12 min-w-0 flex-1 rounded-full border-0 bg-white px-5 text-base text-zinc-900 outline-none ring-amber-400 focus:ring-2" />
+            <button className="min-h-12 shrink-0 rounded-full bg-amber-400 px-5 font-semibold text-zinc-900 hover:bg-amber-300">Abrir</button>
+          </form>
+          {typeof nao === "string" && <p className="mt-3 text-sm font-semibold text-red-300">Não encontrei “{nao}”. Tente o nome do livro e o capítulo, ex.: Romanos 8.</p>}
+          <ContinuarLendo />
+          <Link href="/estudar/biblia/favoritos" className="mt-3 inline-block text-sm font-semibold text-amber-300 underline underline-offset-4">
+            ★ Meus favoritos e anotações
+          </Link>
+        </Container>
+      </header>
+      <Container className="max-w-5xl py-4 sm:py-8">
         <Livros titulo="Antigo Testamento" testamento="AT" />
         <Livros titulo="Novo Testamento" testamento="NT" />
 
-        <h2 className="mt-14 font-titulo text-3xl tracking-wide">Versões</h2>
+        <h2 className="mt-12 font-titulo text-3xl tracking-wide">Versões</h2>
         <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
           {versoes?.map((v) => {
             const [rotulo, cor] = statusLicenca[v.licenca_status] ?? [v.licenca_status, "zinc"];
