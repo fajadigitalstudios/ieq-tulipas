@@ -7,7 +7,7 @@ type Foto = { src: string; w: number; h: number };
 
 /**
  * Fotos recortadas do pastor trocando sozinhas (com transição suave).
- * Para no passar do mouse e respeita quem pediu "menos movimento" no aparelho.
+ * Troca a cada 30 segundos; para enquanto o mouse está em cima.
  */
 export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos: readonly Foto[]; nome: string; funcao: string; className?: string }) {
   const [atual, setAtual] = useState(0);
@@ -15,8 +15,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
   useEffect(() => {
     if (pausado || fotos.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setInterval(() => setAtual((i) => (i + 1) % fotos.length), 5000);
+    const t = window.setInterval(() => setAtual((i) => (i + 1) % fotos.length), 30000);
     return () => window.clearInterval(t);
   }, [pausado, fotos.length]);
 

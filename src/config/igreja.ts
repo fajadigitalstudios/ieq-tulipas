@@ -30,9 +30,8 @@ export const igreja = {
     casal: "Pr. Markinhos Luxo e Pra. Milena Martins",
     fotos: [
       { src: "/pastor/pastor-sorriso.webp", w: 704, h: 1100 },
-      { src: "/pastor/pastor-fala.webp", w: 1119, h: 1100 },
       { src: "/pastor/pastor-aponta.webp", w: 1049, h: 1100 },
-      { src: "/pastor/pastor-louvor.webp", w: 1266, h: 1045 },
+      { src: "/pastor/pastor-fala.webp", w: 1119, h: 1100 },
     ],
     fotoCasal: { src: "/pastor/casal-pastoral.webp", w: 927, h: 1100 },
   },
