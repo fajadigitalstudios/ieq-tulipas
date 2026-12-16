@@ -222,6 +222,69 @@ export type Database = {
           },
         ]
       }
+      conversa_mensagens: {
+        Row: {
+          autor: string | null
+          conversa_id: string
+          criado_em: string
+          da_igreja: boolean
+          id: string
+          texto: string
+        }
+        Insert: {
+          autor?: string | null
+          conversa_id: string
+          criado_em?: string
+          da_igreja?: boolean
+          id?: string
+          texto: string
+        }
+        Update: {
+          autor?: string | null
+          conversa_id?: string
+          criado_em?: string
+          da_igreja?: boolean
+          id?: string
+          texto?: string
+        }
+        Relationships: []
+      }
+      conversas: {
+        Row: {
+          assunto: string
+          atualizado_em: string
+          criado_em: string
+          id: string
+          nova_para_igreja: boolean
+          nova_para_pessoa: boolean
+          status: string
+          tipo: string
+          user_id: string
+        }
+        Insert: {
+          assunto: string
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nova_para_igreja?: boolean
+          nova_para_pessoa?: boolean
+          status?: string
+          tipo: string
+          user_id?: string
+        }
+        Update: {
+          assunto?: string
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nova_para_igreja?: boolean
+          nova_para_pessoa?: boolean
+          status?: string
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       configuracoes: {
         Row: {
           atualizado_em: string
@@ -398,6 +461,9 @@ export type Database = {
         Row: {
           ao_vivo_url: string | null
           atualizado_em: string
+          aguardando_aprovacao: boolean
+          aprovado_por: string | null
+          pedido_por: string | null
           demo: boolean
           descricao: string | null
           fim: string | null
@@ -421,6 +487,9 @@ export type Database = {
         Insert: {
           ao_vivo_url?: string | null
           atualizado_em?: string
+          aguardando_aprovacao?: boolean
+          aprovado_por?: string | null
+          pedido_por?: string | null
           demo?: boolean
           descricao?: string | null
           fim?: string | null
@@ -443,6 +512,9 @@ export type Database = {
         Update: {
           ao_vivo_url?: string | null
           atualizado_em?: string
+          aguardando_aprovacao?: boolean
+          aprovado_por?: string | null
+          pedido_por?: string | null
           demo?: boolean
           descricao?: string | null
           fim?: string | null
@@ -2320,6 +2392,10 @@ export type Database = {
       e_instrutor_da_turma: { Args: { p_turma: string }; Returns: boolean }
       e_lider: { Args: Record<PropertyKey, never>; Returns: boolean }
       e_lider_do_grupo: { Args: { p_grupo: string }; Returns: boolean }
+      e_so_secretaria: { Args: Record<PropertyKey, never>; Returns: boolean }
+      aprovar_evento: { Args: { p_evento: string; p_aprovar: boolean }; Returns: undefined }
+      marcar_conversa_lida: { Args: { p_conversa: string }; Returns: undefined }
+      pode_atender: { Args: { p_tipo: string }; Returns: boolean }
       e_lider_da_trilha: { Args: { p_trilha: string }; Returns: boolean }
       e_lider_do_curso: { Args: { p_curso: string }; Returns: boolean }
       e_membro_do_grupo: { Args: { p_grupo: string }; Returns: boolean }

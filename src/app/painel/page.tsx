@@ -14,10 +14,12 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const sp = await searchParams;
   const supabase = await criarClienteServidor();
   const usuario = await usuarioAtual();
-  const [{ data: fila }, { count: eventos }, { count: interesses }] = await Promise.all([
+  const [{ data: fila }, { count: eventos }, { count: interesses }, { count: agendaPendente }, { count: conversasNovas }] = await Promise.all([
     supabase.rpc("fila_moderacao"),
     supabase.from("eventos").select("id", { count: "exact", head: true }).gte("inicio", new Date().toISOString()),
     supabase.from("grupo_interesses").select("id", { count: "exact", head: true }).eq("atendido", false),
+    supabase.from("eventos").select("id", { count: "exact", head: true }).eq("aguardando_aprovacao", true),
+    supabase.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada"),
   ]);
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
@@ -33,12 +35,15 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   // O que precisa de alguém agora
   const atencao: Bloco[] = [
+    ...(usuario?.eAdmin || usuario?.eSecretaria ? [{ href: "/painel/mensagens", emoji: "envelope", titulo: "Linha privada", texto: "Mensagens e pedidos", cor: "bg-amarelo-claro border-amarelo/30", numero: conversasNovas ?? 0, alerta: (conversasNovas ?? 0) > 0 }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/calendario", emoji: "calendario", titulo: "Agenda para aprovar", texto: "Marcada pela secretaria", cor: "bg-amarelo-claro border-amarelo/30", numero: agendaPendente ?? 0, alerta: (agendaPendente ?? 0) > 0 }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", emoji: "check", titulo: "Para aprovar", texto: "Orações e testemunhos", cor: "bg-vermelho-claro border-vermelho/20", numero: pendentes, alerta: pendentes > 0 }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", emoji: "ola", titulo: "Interessados", texto: "Querem entrar num grupo", cor: "bg-roxo-claro border-roxo/20", numero: interesses ?? 0, alerta: (interesses ?? 0) > 0 }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos", emoji: "calendario", titulo: "Eventos futuros", texto: editor || usuario?.eSecretaria ? "Cultos e eventos" : "Dos seus grupos", cor: "bg-azul-claro border-azul/20", numero: eventos ?? 0 }] : []),
   ];
 
   const atalhos: Bloco[] = [
+    ...(editor || usuario?.eSecretaria ? [{ href: "/painel/calendario", emoji: "calendario", titulo: "Calendário", texto: "Marcar cultos e eventos de 2026 a 2028", cor: "bg-azul-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo", emoji: "editar", titulo: "Editar o site", texto: "Pastores, agenda, mensagens, cursos, kids e páginas", cor: "bg-amarelo-claro" }] : []),
     ...(editor ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: "Grupos", texto: "Página de cada grupo, mostrar ou esconder", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", emoji: "igreja", titulo: "Dados da igreja", texto: "Endereço, WhatsApp, redes, horários e Pix", cor: "bg-suave" }] : []),
@@ -68,7 +73,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
         {!!atencao.length && (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {atencao.map((b, i) => (
-              <li key={b.href} className={atencao.length === 3 && i === 2 ? "col-span-2 sm:col-span-1" : ""}>
+              <li key={b.href} className={atencao.length % 2 === 1 && i === atencao.length - 1 ? "col-span-2 sm:col-span-1" : ""}>
                 <Link href={b.href} className={`relative flex h-full flex-col rounded-2xl border p-4 transition hover:-translate-y-0.5 ${b.cor}`}>
                   {b.alerta && <span className="absolute right-3 top-3 h-3 w-3 animate-pulse rounded-full bg-vermelho" aria-label="Precisa de atenção" />}
                   <Icone nome={b.emoji as NomeIcone} className="h-6 w-6" />

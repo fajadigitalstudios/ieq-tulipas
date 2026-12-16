@@ -8,6 +8,9 @@ export type ConfigIgreja = {
   nome_completo?: string;
   cidade?: string;
   endereco?: string | null;
+  cep?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   mapa_url?: string | null;
   whatsapp?: string | null;
   whatsapp_mensagem?: string | null;

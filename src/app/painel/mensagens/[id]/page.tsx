@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { usuarioAtual } from "@/lib/auth";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { mudarEstadoConversa } from "@/lib/acoes/conversas";
+import { Container } from "@/components/ui";
+import { Aviso } from "@/components/aviso";
+import { FioConversa } from "@/components/conversa";
+import { ESTADOS_CONVERSA, tipoConversa } from "@/lib/conversas";
+
+export const metadata: Metadata = { title: "Conversa" };
+
+export default async function ConversaPainel({ params, searchParams }: PageProps<"/painel/mensagens/[id]">) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const u = await usuarioAtual();
+  if (!u) redirect(`/entrar?voltar=/painel/mensagens/${id}`);
+  if (!(u.eAdmin || u.eSecretaria)) redirect("/painel?sem_permissao=1");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const db = await criarClienteServidor();
+  const { data: c } = await db.from("conversas").select("id, user_id, tipo, assunto, status, criado_em").eq("id", id).maybeSingle();
+  if (!c) notFound();
+  const [{ data: msgs }, { data: perfil }] = await Promise.all([
+    db.from("conversa_mensagens").select("id, texto, da_igreja, criado_em").eq("conversa_id", id).order("criado_em"),
+    db.from("perfis").select("nome").eq("id", c.user_id).maybeSingle(),
+    db.rpc("marcar_conversa_lida", { p_conversa: id }),
+  ]);
+  const t = tipoConversa(c.tipo);
+  const encerrada = c.status === "encerrada";
+
+  return (
+    <Container className="max-w-2xl py-10">
+      <Link href="/painel/mensagens" className="text-sm font-semibold text-apagado">
+        ← Linha privada
+      </Link>
+      <p className="mt-3 text-xs font-bold uppercase tracking-widest text-apagado">
+        {t.rotulo} · {ESTADOS_CONVERSA[c.status]}
+      </p>
+      <h1 className="notranslate mt-1 text-2xl font-bold leading-tight" translate="no">
+        {c.assunto}
+      </h1>
+      <p className="notranslate text-sm text-apagado" translate="no">
+        De {perfil?.nome ?? "pessoa cadastrada"}
+      </p>
+      {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
+      <div className="mt-6">
+        <FioConversa conversa={c.id} mensagens={msgs ?? []} ladoIgreja encerrada={encerrada} />
+      </div>
+      <form action={mudarEstadoConversa} className="mt-6 border-t border-linha pt-4">
+        <input type="hidden" name="conversa" value={c.id} />
+        <input type="hidden" name="estado" value={encerrada ? "aberta" : "encerrada"} />
+        <button className="min-h-11 rounded-full border border-linha px-5 text-sm font-semibold">{encerrada ? "Reabrir conversa" : "Encerrar conversa"}</button>
+      </form>
+    </Container>
+  );
+}
