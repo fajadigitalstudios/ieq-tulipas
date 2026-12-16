@@ -18,14 +18,14 @@ export default function JogosKids() {
         <SaidaKids />
       </div>
       <div className="mx-auto max-w-4xl px-5">
-        <h1 className="font-titulo text-6xl leading-none tracking-wide">Vamos brincar? 🎉</h1>
-        <p className="mt-2 text-xl opacity-90">Escolha um jogo. Toque no 🔊 para ouvir o que fazer.</p>
-        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Vamos brincar? 🎉</h1>
+        <p className="mt-2 text-lg opacity-90 sm:text-xl">Escolha um jogo. Toque no 🔊 para ouvir o que fazer.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
           {JOGOS_KIDS.map((j) => (
             <li key={j.slug}>
-              <Link href={`/kids/jogos/${j.slug}`} className={`block h-full rounded-3xl ${j.cor} p-5 shadow-lg transition active:scale-95 hover:-translate-y-1`}>
-                <span className="block text-6xl" aria-hidden="true">{j.emoji}</span>
-                <span className="mt-2 block text-xl font-bold leading-tight">{j.titulo}</span>
+              <Link href={`/kids/jogos/${j.slug}`} className={`block h-full rounded-3xl ${j.cor} p-4 shadow-lg transition active:scale-95 hover:-translate-y-1 sm:p-5`}>
+                <span className="block text-5xl sm:text-6xl" aria-hidden="true">{j.emoji}</span>
+                <span className="mt-2 block text-lg font-bold leading-tight sm:text-xl">{j.titulo}</span>
                 <span className="mt-1 block text-sm opacity-90">{j.historia}</span>
                 <span className="mt-2 inline-block rounded-full bg-white/25 px-2 py-0.5 text-xs font-bold">{j.idade} anos</span>
               </Link>

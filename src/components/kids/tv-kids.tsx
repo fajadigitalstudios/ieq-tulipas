@@ -8,8 +8,8 @@ const capa = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const tempo = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 /** TV de músicas no estilo YouTube Kids: categorias grandes, capas grandes e toca a próxima sozinha. */
-export function TvKids() {
-  const [cat, setCat] = useState<Categoria | "todas">("todas");
+export function TvKids({ inicial = "todas" }: { inicial?: Categoria | "todas" }) {
+  const [cat, setCat] = useState<Categoria | "todas">(inicial);
   const [tocando, setTocando] = useState<Musica | null>(null);
   const lista = useMemo(() => (cat === "todas" ? MUSICAS : MUSICAS.filter((m) => m.cat === cat)), [cat]);
   const fila = useRef(lista);
@@ -104,12 +104,13 @@ export function TvKids() {
       </div>
 
       {/* Categorias */}
-      <div className="flex gap-3 overflow-x-auto pb-3" role="tablist" aria-label="Escolha o tipo de música">
+      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]" role="tablist" aria-label="Escolha o tipo de música">
         {[{ id: "todas" as const, nome: "Todas", emoji: "⭐", cor: "bg-red-500" }, ...CATEGORIAS].map((c) => (
           <button
             key={c.id}
             role="tab"
             aria-selected={cat === c.id}
+            ref={c.id === inicial && inicial !== "todas" ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
             onClick={() => setCat(c.id)}
             className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold shadow-lg transition active:scale-95 ${c.cor} ${cat === c.id ? "ring-4 ring-white" : "opacity-80"}`}
           >
