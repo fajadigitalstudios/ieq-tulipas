@@ -1,0 +1,45 @@
+/**
+ * Mensagem pronta do WhatsApp conforme a página em que a pessoa está.
+ * Ex.: no grupo de adolescentes → "quero participar do grupo Adolescentes".
+ */
+export function numeroWhatsapp(numero: string | null | undefined) {
+  const n = (numero ?? "").replace(/\D/g, "");
+  if (!n) return null;
+  return n.length <= 11 ? `55${n}` : n; // sem o 55, o WhatsApp não acha o número
+}
+
+export function linkWhats(numero: string | null | undefined, mensagem?: string | null) {
+  const n = numeroWhatsapp(numero);
+  if (!n) return null;
+  return `https://wa.me/${n}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ""}`;
+}
+
+const OLA = "Olá! Vim pelo site da IEQ Tulipas";
+
+export function mensagemDaPagina(caminho: string, tituloPagina: string, padrao?: string | null) {
+  const titulo = tituloPagina.split(" · ")[0].trim();
+  const c = caminho.replace(/\/$/, "") || "/";
+  if (c === "/") return padrao || `${OLA} e quero planejar minha visita.`;
+  if (c.startsWith("/sou-novo")) return `${OLA}. Sou novo por aqui (conheci Jesus há pouco tempo / quero conhecer a igreja) e quero participar. Como dou os próximos passos?`;
+  if (c.startsWith("/igreja/empresarios")) return `${OLA}. Quero saber sobre o Guia de empresários da comunidade.`;
+  if (/^\/igreja\/grupos\/[^/]+/.test(c)) return `${OLA}. Quero participar ${/^(grupo|minist)/i.test(titulo) ? `do ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : `do grupo ${titulo}`}. Como faço?`;
+  if (c.startsWith("/igreja/grupos")) return `${OLA}. Quero participar de um grupo ou ministério. Pode me ajudar a escolher?`;
+  if (/^\/estudar\/faculdade\/[^/]+/.test(c)) return `${OLA}. Tenho interesse no curso ${titulo}. Pode me passar mais informações?`;
+  if (c.startsWith("/estudar/faculdade")) return `${OLA}. Tenho interesse nos cursos da Faculdade IEQ Tulipas.`;
+  if (c.startsWith("/oracoes")) return `${OLA}. Gostaria de um pedido de oração.`;
+  if (c.startsWith("/agenda")) return `${OLA}. Tenho uma dúvida sobre a agenda da igreja.`;
+  if (c.startsWith("/contribua")) return `${OLA}. Tenho uma dúvida sobre como contribuir.`;
+  if (c.startsWith("/igreja/pastores")) return `${OLA}. Gostaria de falar com os pastores.`;
+  if (/^\/assistir\/[^/]+/.test(c) && !c.startsWith("/assistir/louvores")) return `${OLA}. Assisti à mensagem "${titulo}" e queria conversar sobre ela.`;
+  if (c.startsWith("/contato")) return `${OLA} e gostaria de falar com a igreja.`;
+  return `${OLA}, na página "${titulo}", e gostaria de falar com a igreja.`;
+}
+
+/** E-mail da igreja com assunto e mensagem prontos, conforme a página. */
+export function linkEmail(email: string | null | undefined, caminho: string, tituloPagina: string, assunto?: string) {
+  if (!email) return null;
+  const titulo = tituloPagina.split(" · ")[0].trim();
+  const corpo = mensagemDaPagina(caminho, tituloPagina).replace(/^Olá! Vim pelo site da IEQ Tulipas/, "Olá! Vim pelo site da IEQ Tulipas");
+  const a = assunto ?? `Contato pelo site${titulo ? ` · ${titulo}` : ""}`;
+  return `mailto:${email}?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(`${corpo}\n\n`)}`;
+}

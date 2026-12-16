@@ -8,6 +8,7 @@ import { igreja } from "@/config/igreja";
 import { MapaChegada } from "@/components/mapa-chegada";
 import Link from "next/link";
 import { TIPOS_CONVERSA } from "@/lib/conversas";
+import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Contato" };
 
@@ -15,7 +16,7 @@ const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `
 
 export default async function Contato() {
   const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
-  const whats = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
+  const whats = linkWhatsapp(cfg?.whatsapp, mensagemDaPagina("/contato", ""));
   const grade = agruparHorarios(horarios);
 
   // Só aparecem os canais que a igreja já preencheu no painel
@@ -24,7 +25,7 @@ export default async function Contato() {
     cfg?.mapa_url && { href: cfg.mapa_url, icone: "pino", rotulo: "Como chegar", texto: "Abrir no mapa", cor: "bg-texto text-fundo" },
     cfg?.instagram && { href: cfg.instagram, icone: "instagram", rotulo: "Instagram", texto: "Fotos e avisos", cor: "bg-roxo text-white" },
     cfg?.youtube && { href: cfg.youtube, icone: "youtube", rotulo: "YouTube", texto: "Cultos e mensagens", cor: "bg-vermelho text-white" },
-    cfg?.email && { href: `mailto:${cfg.email}`, icone: "envelope", rotulo: "E-mail", texto: cfg.email, cor: "bg-azul-claro text-azul" },
+    cfg?.email && { href: linkEmail(cfg.email, "/contato", "", "Contato pelo site")!, icone: "envelope", rotulo: "E-mail", texto: cfg.email, cor: "bg-azul-claro text-azul" },
   ].filter(Boolean) as { href: string; icone: NomeIcone; rotulo: string; texto: string; cor: string }[];
 
   const blocos = (
@@ -92,7 +93,7 @@ export default async function Contato() {
             </a>
           )}
           {cfg?.email && (
-            <a href={`mailto:${cfg.email}`} className="inline-flex items-center gap-1.5 rounded-full bg-fundo/10 px-4 py-2 font-semibold">
+            <a href={linkEmail(cfg.email, "/contato", "", "Contato pelo site")!} className="inline-flex items-center gap-1.5 rounded-full bg-fundo/10 px-4 py-2 font-semibold">
               <Icone nome="envelope" className="h-4 w-4" /> E-mail
             </a>
           )}

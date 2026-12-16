@@ -15,6 +15,8 @@ import { CartaoCurso } from "@/components/cartao-curso";
 import { BotaoTocar, capaYoutube, type Midia } from "@/components/player";
 import { diasSemana } from "@/config/igreja";
 import { horasAtras } from "@/lib/tempo";
+import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
+import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo } from "@/lib/grupos";
 
 export async function generateMetadata({ params }: PageProps<"/igreja/grupos/[slug]">) {
@@ -56,6 +58,9 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const devocionais = de("devocional").slice(0, 6);
   const cursos = (escola?.cursos ?? []).sort((a, b) => a.ordem - b.ordem);
   const cor = corDoGrupo(g);
+  const { valor: cfgIgreja } = await configuracao<ConfigIgreja>("igreja");
+  const email = linkEmail(cfgIgreja?.email, `/igreja/grupos/${g.slug}`, g.nome, `Quero participar · ${g.nome}`);
+  const whats = linkWhatsapp(cfgIgreja?.whatsapp, mensagemDaPagina(`/igreja/grupos/${g.slug}`, g.nome));
   const ehLider = !!usuario && (usuario.eEditor || usuario.gruposLiderados.includes(g.id));
 
   const menu = (
@@ -302,6 +307,17 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
 
         <aside id="participar" className="h-fit scroll-mt-24 rounded-3xl bg-suave p-6 lg:sticky lg:top-16">
           <h2 className="font-titulo text-3xl tracking-wide">Quero participar</h2>
+          {whats && (
+            <a href={whats} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-texto">
+              <Icone nome="whatsapp" className="h-5 w-5" /> Chamar no WhatsApp
+            </a>
+          )}
+          {email && (
+            <a href={email} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-linha bg-fundo px-5 text-sm font-semibold">
+              <Icone nome="envelope" className="h-4 w-4" /> Mandar e-mail
+            </a>
+          )}
+          {whats && <p className="mt-2 text-center text-xs text-apagado">WhatsApp e e-mail já vão com a mensagem: “quero participar do grupo {g.nome}”.</p>}
           {sp.ok && <Aviso tipo="ok">Recebemos! A liderança vai falar com você.</Aviso>}
           {sp.erro && <Aviso tipo="erro">Não foi possível enviar. Tente de novo.</Aviso>}
           {usuario ? (

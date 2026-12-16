@@ -5,6 +5,7 @@ import { Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { configuracao, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
+import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Sou novo aqui" };
 
@@ -12,7 +13,7 @@ const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `
 
 export default async function SouNovo() {
   const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
-  const whats = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
+  const whats = linkWhatsapp(cfg?.whatsapp, mensagemDaPagina("/sou-novo", ""));
   const proximo = proximoCulto(horarios);
   const grade = agruparHorarios(horarios);
 
@@ -66,6 +67,11 @@ export default async function SouNovo() {
             {whats && (
               <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">
                 <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp
+              </a>
+            )}
+            {cfg?.email && (
+              <a href={linkEmail(cfg.email, "/sou-novo", "", "Sou novo e quero participar")!} className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+                <Icone nome="envelope" className="h-4 w-4" /> E-mail
               </a>
             )}
             {cfg?.grupo_boas_vindas_url && (

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { igreja } from "@/config/igreja";
-import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
+import { configuracao, type ConfigIgreja } from "@/lib/dados";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { EmailContexto, WhatsContexto } from "@/components/whats-contexto";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
@@ -14,9 +15,7 @@ const colunas = [
 
 export async function Rodape() {
   const { valor: cfg } = await configuracao<ConfigIgreja>("igreja");
-  const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
   const redes = ([
-    whatsapp && ([whatsapp, "whatsapp", "WhatsApp"] as const),
     cfg?.instagram && ([cfg.instagram, "instagram", "Instagram"] as const),
     cfg?.youtube && ([cfg.youtube, "youtube", "YouTube"] as const),
     cfg?.mapa_url && ([cfg.mapa_url, "bussola", "Como chegar"] as const),
@@ -30,8 +29,22 @@ export async function Rodape() {
           <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-14 w-auto shrink-0 md:h-16" />
           <div>
             <p className="text-sm text-zinc-400 md:mt-4">{cfg?.endereco ?? igreja.cidade}</p>
-            {!!redes.length && (
+            {(!!redes.length || cfg?.whatsapp || cfg?.email) && (
               <ul className="mt-3 flex flex-wrap gap-2">
+                {cfg?.whatsapp && (
+                  <li>
+                    <WhatsContexto numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
+                      <Icone nome="whatsapp" className="h-4 w-4 text-amarelo" /> WhatsApp
+                    </WhatsContexto>
+                  </li>
+                )}
+                {cfg?.email && (
+                  <li>
+                    <EmailContexto email={cfg.email} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
+                      <Icone nome="envelope" className="h-4 w-4 text-amarelo" /> E-mail
+                    </EmailContexto>
+                  </li>
+                )}
                 {redes.map(([href, icone, rotulo]) => (
                   <li key={rotulo}>
                     <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">

@@ -48,7 +48,7 @@ export default async function Igreja() {
   const [{ valor: cfg }, { valor: horarios }, eventos] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios"), proximosEventos(3)]);
   const proximo = proximoCulto(horarios);
   const grade = agruparHorarios(horarios);
-  const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
+  const whatsapp = linkWhatsapp(cfg?.whatsapp, "Olá! Vim pelo site da IEQ Tulipas e quero conhecer melhor a igreja.");
   const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `${d}-feira` : d);
 
   return (

@@ -50,7 +50,8 @@ export async function proximosEventos(limite = 6, tipo?: string) {
 
 export function linkWhatsapp(numero: string | null | undefined, mensagem?: string | null) {
   if (!numero) return null;
-  const n = numero.replace(/\D/g, "");
+  const d = numero.replace(/\D/g, "");
+  const n = d.length <= 11 ? `55${d}` : d;
   return `https://wa.me/${n}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ""}`;
 }
 
