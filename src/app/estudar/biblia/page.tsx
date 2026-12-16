@@ -3,7 +3,9 @@ import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container, Selo } from "@/components/ui";
 import { ContinuarLendo } from "@/components/biblia-extras";
-import { LIVROS, VERSAO_LIVRE } from "@/lib/biblia";
+import { LIVROS, VERSAO_LIVRE, totalCapitulos } from "@/lib/biblia";
+import { cookies } from "next/headers";
+import { EscolhaModoBiblia, type ModoBiblia } from "@/components/modo-biblia";
 
 export const metadata: Metadata = { title: "Bíblia" };
 
@@ -57,8 +59,33 @@ function Livros({ titulo, testamento }: { titulo: string; testamento: "AT" | "NT
   );
 }
 
+/** Jeito tradicional: os 66 livros em ordem, como o índice de uma Bíblia impressa. */
+function Indice({ titulo, testamento }: { titulo: string; testamento: "AT" | "NT" }) {
+  const livros = LIVROS.filter((l) => l.testamento === testamento);
+  const inicio = testamento === "AT" ? 1 : 40;
+  return (
+    <section>
+      <h2 className="border-b-2 border-texto pb-2 font-titulo text-3xl tracking-wide sm:text-4xl">{titulo}</h2>
+      <ol className="divide-y divide-linha">
+        {livros.map((l, i) => (
+          <li key={l.codigo}>
+            <Link href={`/estudar/biblia/${l.slug}`} className="flex items-baseline gap-3 py-2.5 hover:bg-suave sm:px-2">
+              <span className="w-6 shrink-0 text-right text-xs tabular-nums text-apagado">{inicio + i}</span>
+              <span className="flex-1 font-semibold">{l.nome}</span>
+              <span className="text-xs text-apagado">{totalCapitulos(l)} cap.</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default async function Biblia({ searchParams }: PageProps<"/estudar/biblia">) {
-  const nao = (await searchParams).nao;
+  const sp = await searchParams;
+  const nao = sp.nao;
+  const guardado = (await cookies()).get("biblia_modo")?.value;
+  const modo: ModoBiblia = sp.modo === "tradicional" || sp.modo === "visual" ? sp.modo : guardado === "tradicional" ? "tradicional" : "visual";
   const supabase = await criarClienteServidor();
   const { data: versoes } = await supabase.from("biblia_versoes").select("*").order("ordem");
 
@@ -83,8 +110,20 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
         </Container>
       </header>
       <Container className="max-w-5xl py-4 sm:py-8">
-        <Livros titulo="Antigo Testamento" testamento="AT" />
-        <Livros titulo="Novo Testamento" testamento="NT" />
+        <div className="mt-4 max-w-md sm:mt-6">
+          <EscolhaModoBiblia atual={modo} />
+        </div>
+        {modo === "visual" ? (
+          <>
+            <Livros titulo="Antigo Testamento" testamento="AT" />
+            <Livros titulo="Novo Testamento" testamento="NT" />
+          </>
+        ) : (
+          <div className="mt-8 grid gap-10 md:grid-cols-2">
+            <Indice titulo="Antigo Testamento" testamento="AT" />
+            <Indice titulo="Novo Testamento" testamento="NT" />
+          </div>
+        )}
 
         <h2 className="mt-12 font-titulo text-3xl tracking-wide">Versões</h2>
         <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">

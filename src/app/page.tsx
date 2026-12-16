@@ -10,6 +10,9 @@ import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
 import { dataSimples } from "@/lib/tempo";
 import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
+import { MapaChegada } from "@/components/mapa-chegada";
+import { SeloComunidade } from "@/components/selo-comunidade";
+import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
@@ -18,7 +21,7 @@ const atalhos: [string, NomeIcone, string, Tom][] = [
   ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
   ["/assistir", "tela", "Assistir", "amarelo"],
   ["/estudar/faculdade", "capelo", "Cursos", "azul"],
-  ["/estudar/jogos", "controle", "Jogos", "azul"],
+  ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
   ["/agenda", "calendario", "Agenda", "roxo"],
   ["/kids", "tulipa", "Kids", "roxo"],
 ];
@@ -45,7 +48,7 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
@@ -54,7 +57,10 @@ export default async function Inicio() {
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
+    supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
   ]);
+  const missionarios = (grupos ?? []).filter((g) => g.tipo === "grupo_missionario");
+  const ministerios = (grupos ?? []).filter((g) => g.tipo === "ministerio");
   const orandoAgora = (pedidos ?? []).reduce((n, p) => n + p.orando, 0);
 
   const proximo = proximoCulto(horarios);
@@ -135,6 +141,91 @@ export default async function Inicio() {
         </Container>
       </nav>
 
+      {/* Mensagens */}
+      {!!pregacoes?.length && (
+        <section className="bg-zinc-950 py-8 text-white sm:py-12">
+          <Container>
+            <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Assistir</p>
+                <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Últimas mensagens</h2>
+              </div>
+              <Link href="/assistir" className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold hover:border-white">
+                Todas →
+              </Link>
+            </div>
+            <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+              {pregacoes.map((p) => (
+                <li key={p.slug} className="w-64 shrink-0 snap-start sm:w-auto">
+                  <Link href={`/assistir/${p.slug}`} className="group block">
+                    <Miniatura p={p} />
+                    <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{p.titulo}</span>
+                    <span className="block text-sm text-white/60">{[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {/* Agenda */}
+      {!!eventos.length && (
+        <section className="py-8 sm:py-12">
+          <Container>
+            <Cabeca etiqueta="Agenda" titulo="O que vem por aí" href="/agenda" />
+            <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
+              {eventos.map((e) => (
+                <li key={e.id}>
+                  <ItemEvento e={e} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {/* Grupos e ministérios: cada um com sua cor e ícone */}
+      {!!(missionarios.length || ministerios.length) && (
+        <section className="py-8 sm:py-12">
+          <Container>
+            <Cabeca etiqueta="Faça parte" titulo="Grupos e ministérios" href="/igreja/grupos" rotulo="Todos" />
+            {[
+              ["Grupos missionários", missionarios],
+              ["Ministérios", ministerios],
+            ].map(([titulo, lista]) =>
+              (lista as typeof missionarios).length ? (
+                <div key={titulo as string} className="mb-6 last:mb-0">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{titulo as string}</p>
+                  <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+                    {(lista as typeof missionarios).map((g) => {
+                      const cor = corDoGrupo(g);
+                      return (
+                        <li key={g.slug} className="w-44 shrink-0 snap-start sm:w-auto">
+                          <Link href={`/igreja/grupos/${g.slug}`} className={`flex h-full flex-col rounded-2xl p-4 transition hover:-translate-y-1 ${cor.forte}`}>
+                            <Icone nome={iconeDoGrupo(g)} className="h-8 w-8" />
+                            <span className="mt-2 font-bold leading-tight">{g.nome}</span>
+                            {g.proposito && <span className="mt-1 line-clamp-2 text-xs opacity-80">{g.proposito}</span>}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null,
+            )}
+            <Link href="/igreja/empresarios" className="mt-6 flex items-center gap-4 rounded-3xl border border-linha p-4 transition hover:border-texto sm:p-5">
+              <SeloComunidade tamanho={56} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-titulo text-3xl leading-none tracking-wide">Guia de empresários</span>
+                <span className="text-sm text-apagado">Negócios e serviços da nossa comunidade</span>
+              </span>
+              <span className="text-2xl" aria-hidden>›</span>
+            </Link>
+          </Container>
+        </section>
+      )}
+
       {/* Vida com Deus: oração, devocional e testemunhos em destaque */}
       <section className="py-8 sm:py-14">
         <Container>
@@ -191,50 +282,6 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Mensagens */}
-      {!!pregacoes?.length && (
-        <section className="bg-zinc-950 py-8 text-white sm:py-12">
-          <Container>
-            <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Assistir</p>
-                <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Últimas mensagens</h2>
-              </div>
-              <Link href="/assistir" className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold hover:border-white">
-                Todas →
-              </Link>
-            </div>
-            <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-              {pregacoes.map((p) => (
-                <li key={p.slug} className="w-64 shrink-0 snap-start sm:w-auto">
-                  <Link href={`/assistir/${p.slug}`} className="group block">
-                    <Miniatura p={p} />
-                    <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{p.titulo}</span>
-                    <span className="block text-sm text-white/60">{[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
-      )}
-
-      {/* Agenda */}
-      {!!eventos.length && (
-        <section className="py-8 sm:py-12">
-          <Container>
-            <Cabeca etiqueta="Agenda" titulo="O que vem por aí" href="/agenda" />
-            <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
-              {eventos.map((e) => (
-                <li key={e.id}>
-                  <ItemEvento e={e} />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
-      )}
-
       {/* Cursos livres */}
       {!!cursosLivres?.length && (
         <section className="bg-suave py-8 sm:py-12">
@@ -258,7 +305,7 @@ export default async function Inicio() {
       {/* Visita */}
       <section id="visita" className="scroll-mt-20 py-8 sm:py-12">
         <Container>
-          <Cabeca etiqueta="Venha nos visitar" titulo="Cultos e endereço" />
+          <Cabeca etiqueta="Venha nos visitar" titulo="Como chegar" href="/contato" rotulo="Contato" />
           <div className="grid gap-3 md:grid-cols-2 md:gap-5">
             <div className="rounded-3xl border border-linha p-5 sm:p-6">
               <p className="flex items-center gap-2 text-sm font-semibold text-apagado"><Icone nome="relogio" className="h-4 w-4 text-roxo" /> Horários dos cultos</p>
@@ -279,7 +326,10 @@ export default async function Inicio() {
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> Onde estamos</p>
                 <p className="mt-2 text-lg font-semibold leading-snug">{cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
-                <p className="text-apagado">{cfg?.cidade ?? igreja.cidade}</p>
+                <p className="text-apagado">
+                  {cfg?.cidade ?? igreja.cidade}
+                  {cfg?.cep ? ` · CEP ${cfg.cep}` : ""}
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {cfg?.mapa_url ? (
@@ -303,6 +353,11 @@ export default async function Inicio() {
               </div>
             </div>
           </div>
+          {cfg?.lat != null && cfg?.lng != null && (
+            <div className="mt-5">
+              <MapaChegada lat={cfg.lat} lng={cfg.lng} endereco={cfg.endereco ?? ""} cidade={cfg.cidade ?? igreja.cidade} mapaUrl={cfg.mapa_url} />
+            </div>
+          )}
         </Container>
       </section>
 
