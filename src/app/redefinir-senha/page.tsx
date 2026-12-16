@@ -10,12 +10,17 @@ export const metadata: Metadata = { title: "Nova senha" };
 export default async function RedefinirSenha({ searchParams }: PageProps<"/redefinir-senha">) {
   const sp = await searchParams;
   return (
-    <CaixaAuth titulo="Nova senha">
-      {sp.erro && <div className="mb-4"><Aviso tipo="erro">{sp.erro === "senha" ? "Use pelo menos 8 caracteres." : "Abra de novo o link do e-mail e tente outra vez."}</Aviso></div>}
-      <form action={redefinirSenha} className="space-y-3">
+    <CaixaAuth titulo="Nova senha" emoji="🔐" subtitulo="Escolha uma senha nova para sua conta.">
+      {sp.erro && (
+        <div className="mb-4">
+          <Aviso tipo="erro">{sp.erro === "senha" ? "Use pelo menos 8 caracteres." : "Abra de novo o link do e-mail e tente outra vez."}</Aviso>
+        </div>
+      )}
+      <form action={redefinirSenha} className="space-y-4">
         <label className="block text-sm font-semibold">
           Nova senha
           <CampoSenha className={campo} autoComplete="new-password" minLength={8} />
+          <span className="mt-1 block text-xs font-normal text-apagado">Pelo menos 8 letras ou números.</span>
         </label>
         <button className={`${botaoForm} w-full`}>Salvar senha</button>
       </form>

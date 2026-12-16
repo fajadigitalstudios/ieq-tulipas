@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { entrarComSenha } from "@/lib/acoes/conta";
 import { BotaoGoogle } from "@/components/botao-google";
-import { CaixaAuth } from "@/components/caixa-auth";
+import { CaixaAuth, Separador } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
@@ -21,30 +21,45 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
   const erro = typeof sp.erro === "string" ? erros[sp.erro] : null;
 
   return (
-    <CaixaAuth titulo="Entrar">
-      {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+    <CaixaAuth
+      titulo="Que bom te ver!"
+      subtitulo="Entre para salvar seus estudos, devocionais e pedidos de oração."
+      rodape={
+        <div className="text-center">
+          <p className="font-semibold">Ainda não tem conta?</p>
+          <p className="mt-1 text-sm text-apagado">É grátis e leva menos de um minuto.</p>
+          <Link href={voltar === "/perfil" ? "/cadastro" : `/cadastro?voltar=${encodeURIComponent(voltar)}`} className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-amarelo font-semibold text-texto hover:brightness-95">
+            ✨ Criar minha conta
+          </Link>
+        </div>
+      }
+    >
+      {erro && (
+        <div className="mb-4">
+          <Aviso tipo="erro">{erro}</Aviso>
+        </div>
+      )}
       <BotaoGoogle voltar={voltar} />
 
-      <div className="my-6 flex items-center gap-3 text-sm text-apagado">
-        <span className="h-px flex-1 bg-linha" /> ou com e-mail <span className="h-px flex-1 bg-linha" />
-      </div>
+      <Separador />
 
-      <form action={entrarComSenha} className="space-y-3">
+      <form action={entrarComSenha} className="space-y-4">
         <input type="hidden" name="voltar" value={voltar} />
         <label className="block text-sm font-semibold">
           E-mail
-          <input name="email" type="email" autoComplete="email" required className={`${campo} mt-1`} />
+          <input name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required placeholder="seuemail@exemplo.com" className={`${campo} mt-1`} />
         </label>
         <label className="block text-sm font-semibold">
-          Senha
+          <span className="flex items-center justify-between">
+            Senha
+            <Link href="/esqueci-senha" className="font-normal text-apagado underline underline-offset-4">
+              Esqueci a senha
+            </Link>
+          </span>
           <CampoSenha className={campo} autoComplete="current-password" />
         </label>
         <button className={`${botaoForm} w-full`}>Entrar</button>
       </form>
-      <div className="mt-5 flex justify-between text-sm">
-        <Link href="/esqueci-senha" className="underline underline-offset-4">Esqueci minha senha</Link>
-        <Link href="/cadastro" className="font-semibold underline underline-offset-4">Criar conta</Link>
-      </div>
     </CaixaAuth>
   );
 }

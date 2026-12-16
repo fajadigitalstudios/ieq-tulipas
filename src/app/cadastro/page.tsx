@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cadastrar } from "@/lib/acoes/conta";
-import { CaixaAuth } from "@/components/caixa-auth";
+import { CaixaAuth, Separador } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
@@ -16,44 +16,81 @@ const erros: Record<string, string> = {
   geral: "Não foi possível criar a conta agora.",
 };
 
+const vantagens: [string, string][] = [
+  ["🎓", "Cursos com certificado"],
+  ["📖", "Devocionais salvos"],
+  ["🕯️", "Seus pedidos de oração"],
+  ["📅", "Inscrição em eventos"],
+];
+
 export default async function Cadastro({ searchParams }: PageProps<"/cadastro">) {
   const sp = await searchParams;
+  const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : "/perfil";
   if (sp.ok) {
     return (
-      <CaixaAuth titulo="Confira seu e-mail">
-        <p className="text-center text-apagado">Enviamos um link para confirmar sua conta. Depois de clicar, é só entrar.</p>
+      <CaixaAuth titulo="Confira seu e-mail" emoji="📬" subtitulo="Enviamos um link para confirmar sua conta. Depois de tocar nele, é só entrar.">
+        <ul className="space-y-2 rounded-2xl bg-suave p-4 text-sm">
+          <li>📥 Procure um e-mail da IEQ Tulipas na caixa de entrada.</li>
+          <li>🔎 Não chegou? Olhe também no spam ou em “Promoções”.</li>
+          <li>⏳ Pode levar alguns minutos.</li>
+        </ul>
+        <Link href="/entrar" className={`${botaoForm} mt-5 w-full`}>
+          Já confirmei, quero entrar
+        </Link>
       </CaixaAuth>
     );
   }
   const erro = typeof sp.erro === "string" ? erros[sp.erro] : null;
   return (
-    <CaixaAuth titulo="Criar conta">
-      {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
-      <BotaoGoogle />
-      <p className="mt-2 text-center text-sm text-apagado">Mais rápido: cria a conta com um clique, sem senha.</p>
+    <CaixaAuth
+      titulo="Criar conta"
+      subtitulo="É grátis. Com ela você guarda tudo o que faz no site."
+      rodape={
+        <div className="flex items-center justify-between gap-4">
+          <p className="font-semibold">Já tem conta?</p>
+          <Link href={voltar === "/perfil" ? "/entrar" : `/entrar?voltar=${encodeURIComponent(voltar)}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-texto px-5 font-semibold hover:bg-texto hover:text-fundo">
+            Entrar
+          </Link>
+        </div>
+      }
+    >
+      <ul className="mb-6 grid grid-cols-2 gap-2">
+        {vantagens.map(([emoji, texto]) => (
+          <li key={texto} className="flex items-center gap-2 rounded-xl bg-suave px-3 py-2 text-xs font-semibold leading-tight">
+            <span className="text-lg" aria-hidden>
+              {emoji}
+            </span>
+            {texto}
+          </li>
+        ))}
+      </ul>
 
-      <div className="my-6 flex items-center gap-3 text-sm text-apagado">
-        <span className="h-px flex-1 bg-linha" /> ou com e-mail <span className="h-px flex-1 bg-linha" />
-      </div>
+      {erro && (
+        <div className="mb-4">
+          <Aviso tipo="erro">{erro}</Aviso>
+        </div>
+      )}
+      <BotaoGoogle voltar={voltar} />
+      <p className="mt-2 text-center text-sm text-apagado">Mais rápido: cria a conta com um toque, sem senha.</p>
 
-      <form action={cadastrar} className="space-y-3">
+      <Separador />
+
+      <form action={cadastrar} className="space-y-4">
         <label className="block text-sm font-semibold">
-          Nome
-          <input name="nome" autoComplete="name" required maxLength={120} className={`${campo} mt-1`} />
+          Seu nome
+          <input name="nome" autoComplete="name" autoCapitalize="words" required maxLength={120} placeholder="Como quer ser chamado" className={`${campo} mt-1`} />
         </label>
         <label className="block text-sm font-semibold">
           E-mail
-          <input name="email" type="email" autoComplete="email" required className={`${campo} mt-1`} />
+          <input name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required placeholder="seuemail@exemplo.com" className={`${campo} mt-1`} />
         </label>
         <label className="block text-sm font-semibold">
-          Senha (mínimo 8 caracteres)
+          Crie uma senha
           <CampoSenha className={campo} autoComplete="new-password" minLength={8} />
+          <span className="mt-1 block text-xs font-normal text-apagado">Pelo menos 8 letras ou números.</span>
         </label>
-        <button className={`${botaoForm} w-full`}>Criar conta</button>
+        <button className={`${botaoForm} w-full`}>Criar minha conta</button>
       </form>
-      <p className="mt-5 text-center text-sm">
-        Já tem conta? <Link href="/entrar" className="font-semibold underline underline-offset-4">Entrar</Link>
-      </p>
     </CaixaAuth>
   );
 }
