@@ -239,9 +239,62 @@ export default async function Inicio() {
         </section>
       )}
 
+      {/* Conheça a igreja: pastores em destaque, história, doutrina e valores */}
+      <section className="secao-escura py-8 sm:py-12">
+        <Container>
+          <div className="mb-4 sm:mb-6">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Quem somos</p>
+            <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Conheça a nossa igreja</h2>
+          </div>
+          <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <Link href="/igreja/pastores" className="group relative flex flex-col overflow-hidden sm:flex-row sm:items-end rounded-3xl bg-gradient-to-br from-amarelo-escuro/50 via-zinc-900 to-black ring-1 ring-white/10">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(242,183,5,0.45),transparent_60%)]" aria-hidden />
+              <div className="relative z-10 flex-1 p-5 pb-0 sm:self-center sm:p-8">
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Nossos pastores</p>
+                <p className="notranslate mt-2 font-titulo text-4xl leading-[0.95] tracking-wide text-white sm:text-6xl" translate="no">
+                  {igreja.pastor.casal}
+                </p>
+                <p className="mt-2 max-w-xs text-sm text-white/75 sm:text-base">Conheça a história, o chamado e a caminhada de quem cuida da nossa família.</p>
+                <span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-amarelo px-5 text-sm font-bold text-zinc-900 transition group-hover:scale-105 sm:text-base">
+                  Ler a história dos pastores →
+                </span>
+              </div>
+              <Image
+                src={igreja.pastor.fotoCasal.src}
+                alt={igreja.pastor.casal}
+                width={igreja.pastor.fotoCasal.w}
+                height={igreja.pastor.fotoCasal.h}
+                sizes="(min-width: 1024px) 320px, 45vw"
+                className="relative mx-auto -mt-2 w-[78%] max-w-72 shrink-0 drop-shadow sm:mx-0 sm:mt-0 sm:w-[42%] sm:self-end-[0_10px_30px_rgba(0,0,0,0.6)] transition group-hover:scale-[1.03]"
+              />
+            </Link>
+            <ul className="grid grid-cols-3 gap-3 lg:grid-cols-1">
+              {(
+                [
+                  ["/igreja/historia", "marcador", "Nossa história", "Do bairro ao mundo", "bg-roxo"],
+                  ["/igreja/doutrina", "cruz", "O que cremos", "Evangelho Quadrangular", "bg-vermelho"],
+                  ["/igreja/valores", "coracao", "Nossos valores", "O que nos guia", "bg-azul"],
+                ] as [string, NomeIcone, string, string, string][]
+              ).map(([href, icone, titulo, texto, cor]) => (
+                <li key={href}>
+                  <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-3 text-white transition hover:-translate-y-0.5 sm:p-5 lg:flex-row lg:items-center lg:gap-4 ${cor}`}>
+                    <Icone nome={icone} className="h-7 w-7 shrink-0 sm:h-9 sm:w-9" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-titulo text-xl leading-none tracking-wide sm:text-3xl">{titulo}</span>
+                      <span className="mt-1 hidden text-sm text-white/80 sm:block">{texto}</span>
+                    </span>
+                    <span className="hidden text-2xl lg:block" aria-hidden>›</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
       {/* Agenda */}
       {!!eventos.length && (
-        <section className="secao-escura py-8 sm:py-12">
+        <section className="py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Agenda" titulo="O que vem por aí" href="/agenda" />
             <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
@@ -257,7 +310,7 @@ export default async function Inicio() {
 
       {/* Grupos e ministérios: cada um com sua cor e ícone */}
       {!!(missionarios.length || ministerios.length) && (
-        <section className="py-8 sm:py-12">
+        <section className="secao-escura py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Faça parte" titulo="Grupos e ministérios" href="/igreja/grupos" rotulo="Todos" />
             <GruposAbas
@@ -285,7 +338,7 @@ export default async function Inicio() {
       )}
 
       {/* Vida com Deus: oração, devocional e testemunhos em destaque */}
-      <section className="secao-escura py-8 sm:py-14">
+      <section className="py-8 sm:py-14">
         <Container>
           <Cabeca etiqueta="Vida com Deus" titulo="Ore, medite e compartilhe" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -342,7 +395,7 @@ export default async function Inicio() {
 
       {/* Cursos livres */}
       {!!cursosLivres?.length && (
-        <section className="bg-suave py-8 sm:py-12">
+        <section className="secao-escura py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Estudar" titulo="Cursos grátis com certificado" href="/estudar/faculdade" />
             <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
@@ -361,7 +414,7 @@ export default async function Inicio() {
       )}
 
       {/* Visita */}
-      <section id="visita" className="secao-escura scroll-mt-20 py-8 sm:py-12">
+      <section id="visita" className="scroll-mt-20 py-8 sm:py-12">
         <Container>
           <Cabeca etiqueta="Venha nos visitar" titulo="Como chegar" href="/contato" rotulo="Contato" />
           <div className="grid gap-3 md:grid-cols-2 md:gap-5">
@@ -420,8 +473,8 @@ export default async function Inicio() {
       </section>
 
       {/* Cursos para a comunidade: cada área leva para a Faculdade */}
-      <Secao>
-        <div className="overflow-hidden rounded-3xl bg-texto p-6 text-fundo sm:p-12">
+      <Secao className="bg-texto">
+        <div className="overflow-hidden rounded-3xl bg-texto py-2 text-fundo sm:p-6">
           <Link href="/estudar/faculdade#comunidade" className="group block">
             <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Faculdade IEQ Tulipas · grátis e com certificado</p>
             <p className="mt-2 font-titulo text-4xl leading-none tracking-wide group-hover:underline sm:text-6xl">Cursos para a comunidade</p>
@@ -449,6 +502,26 @@ export default async function Inicio() {
           </div>
         </div>
       </Secao>
+
+      {/* Contribua com a obra: fechamento da página */}
+      <section className="pt-8 sm:pt-12">
+        <Container>
+          <Link href="/igreja/contribua" className="group relative flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-amarelo p-6 text-zinc-900 sm:flex-row sm:items-center sm:gap-8 sm:p-10">
+            <div className="pointer-events-none absolute -right-10 -top-10 size-48 rounded-full bg-white/25" aria-hidden />
+            <span className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-amarelo sm:size-20">
+              <Icone nome="coracao" className="h-8 w-8 sm:h-10 sm:w-10" />
+            </span>
+            <span className="relative min-w-0 flex-1">
+              <span className="block text-xs font-bold uppercase tracking-[0.25em]">Dízimos e ofertas</span>
+              <span className="mt-1 block font-titulo text-4xl leading-none tracking-wide sm:text-6xl">Contribua com a obra</span>
+              <span className="mt-2 block max-w-xl text-sm sm:text-base">Sua oferta sustenta a missão, o cuidado com as famílias e o alcance de Jundiaí e das nações.</span>
+            </span>
+            <span className="relative inline-flex min-h-12 shrink-0 items-center rounded-full bg-zinc-900 px-6 font-bold text-white transition group-hover:scale-105">
+              Quero contribuir →
+            </span>
+          </Link>
+        </Container>
+      </section>
     </>
   );
 }

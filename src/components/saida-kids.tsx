@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-/** Para sair da Área Kids, um adulto responde uma conta. */
+/** Para sair da Área Kids, um adulto responde uma conta de mais (fácil para adulto, difícil para criança de 3 a 7 anos). */
 export function SaidaKids() {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
-  const [conta, setConta] = useState<[number, number]>([7, 5]);
+  const [conta, setConta] = useState<[number, number]>([14, 23]);
   const [resposta, setResposta] = useState("");
   const [erro, setErro] = useState(false);
 
   function abrir() {
-    setConta([6 + Math.floor(Math.random() * 7), 3 + Math.floor(Math.random() * 7)]);
+    setConta([11 + Math.floor(Math.random() * 19), 11 + Math.floor(Math.random() * 19)]);
     setResposta("");
     setErro(false);
     setAberto(true);
@@ -20,7 +20,7 @@ export function SaidaKids() {
 
   function conferir(e: React.FormEvent) {
     e.preventDefault();
-    if (Number(resposta) === conta[0] * conta[1]) router.push("/");
+    if (Number(resposta) === conta[0] + conta[1]) router.push("/");
     else setErro(true);
   }
 
@@ -34,7 +34,7 @@ export function SaidaKids() {
           <form onSubmit={conferir} className="w-full max-w-sm rounded-3xl bg-fundo p-6 text-texto">
             <h2 id="titulo-saida" className="font-titulo text-3xl tracking-wide">Só para adultos</h2>
             <label className="mt-2 block">
-              Quanto é {conta[0]} × {conta[1]}?
+              Quanto é {conta[0]} + {conta[1]}?
               <input inputMode="numeric" autoFocus value={resposta} onChange={(e) => setResposta(e.target.value)} className="mt-2 w-full rounded-xl border border-linha px-4 py-3 text-lg" />
             </label>
             {erro && <p role="alert" className="mt-2 text-sm text-red-700">Resposta errada.</p>}
