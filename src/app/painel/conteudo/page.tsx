@@ -15,9 +15,10 @@ export default async function Conteudo() {
   const visiveis = entidades.filter((e) => !e.oculta && escopoDe(u, e));
   if (!visiveis.length) redirect("/painel?sem_permissao=1");
   const grupos = [...new Set(visiveis.map((e) => e.grupo))];
+  const emojiGrupo: Record<string, string> = { Igreja: "⛪", Agenda: "📅", Assistir: "📺", Estudar: "📚", Kids: "🧸", Site: "🌐" };
 
   return (
-    <Container className="py-10">
+    <Container className="py-6 sm:py-10">
       <Subtitulo>Conteúdo do site</Subtitulo>
       <p className="mt-1 text-apagado">Escolha o que quer mudar. Tudo que você salva aparece no site na hora.</p>
       {u.eEditor && <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -29,14 +30,17 @@ export default async function Conteudo() {
       </div>}
       {grupos.map((g) => (
         <section key={g} className="mt-8">
-          <h2 className="mb-3 font-titulo text-3xl tracking-wide">{g}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="mb-3 font-titulo text-3xl tracking-wide">
+            {emojiGrupo[g] ? `${emojiGrupo[g]} ` : ""}
+            {g}
+          </h2>
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
             {visiveis
               .filter((e) => e.grupo === g)
               .map((e) => (
-                <Link key={e.slug} href={`/painel/conteudo/${e.slug}`} className="rounded-2xl border border-linha p-5 hover:border-texto">
-                  <span className="block text-lg font-bold">{e.nome}</span>
-                  {e.descricao && <span className="block text-sm text-apagado">{e.descricao}</span>}
+                <Link key={e.slug} href={`/painel/conteudo/${e.slug}`} className="rounded-2xl border border-linha p-3 hover:border-texto sm:p-5">
+                  <span className="block font-bold leading-tight sm:text-lg">{e.nome}</span>
+                  {e.descricao && <span className="mt-0.5 line-clamp-2 block text-xs text-apagado sm:text-sm">{e.descricao}</span>}
                 </Link>
               ))}
           </div>

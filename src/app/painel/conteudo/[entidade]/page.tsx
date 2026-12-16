@@ -22,7 +22,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
   const aqui = `/painel/conteudo/${e.slug}${qsFiltro}`;
 
   return (
-    <Container className="py-10">
+    <Container className="py-6 sm:py-10">
       <Link href={voltar} className="text-sm font-medium text-apagado hover:text-texto">
         ← Voltar
       </Link>
@@ -33,15 +33,15 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
           {acesso.restrito && <p className="text-apagado">Você vê aqui só o que é dos grupos que você lidera.</p>}
         </div>
         {acesso.podeCriar && (
-          <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="rounded-full bg-texto px-5 py-3 text-sm font-semibold text-fundo">
+          <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex min-h-12 w-full items-center justify-center rounded-full bg-texto px-5 text-sm font-semibold text-fundo sm:w-auto">
             + Novo {e.singular}
           </Link>
         )}
       </div>
 
       {!f && (
-        <form className="mt-6 max-w-sm">
-          <input name="q" defaultValue={busca} placeholder="Buscar pelo título" aria-label="Buscar" className={campo} />
+        <form className="mt-5 sm:max-w-sm">
+          <input name="q" type="search" defaultValue={busca} placeholder="🔍 Buscar pelo título" aria-label="Buscar" className={campo} />
         </form>
       )}
       {sp.apagado && <div className="mt-4"><Aviso tipo="ok">Apagado. Já saiu do site.</Aviso></div>}
@@ -56,7 +56,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
               const id = idDoRegistro(e, r);
               return (
                 <li key={id}>
-                  <Link href={`/painel/conteudo/${e.slug}/${encodeURIComponent(id)}${f ? `?voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex items-center justify-between gap-3 p-4 hover:bg-suave">
+                  <Link href={`/painel/conteudo/${e.slug}/${encodeURIComponent(id)}${f ? `?voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex min-h-14 items-center justify-between gap-3 p-4 hover:bg-suave">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{e.slug === "dias-plano" ? `Dia ${r.dia}` : textoDaLista(e, r, e.titulo) || "(sem título)"}</span>
                       {e.subtitulo && <span className="block truncate text-sm text-apagado">{textoDaLista(e, r, e.subtitulo)}</span>}
@@ -64,6 +64,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
                     <span className="flex shrink-0 gap-1">
                       {r.demo === true && <Selo cor="amarelo">demo</Selo>}
                       {typeof r.status === "string" && <Selo cor={corStatus[r.status] ?? "zinc"}>{r.status}</Selo>}
+                      <span className="pl-1 text-apagado" aria-hidden>›</span>
                     </span>
                   </Link>
                 </li>

@@ -18,8 +18,9 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada);
 
   return (
-    <Container className="py-10">
+    <Container className="py-6 sm:py-10">
       <Subtitulo>Moderação</Subtitulo>
+      <p className="mt-1 text-apagado">{pendentes.length ? `${pendentes.length} ${pendentes.length === 1 ? "item aguardando" : "itens aguardando"}. Nada aparece no site antes de aprovar.` : "Tudo em dia."}</p>
       <div className="mt-3 space-y-2">
         {sp.ok && <Aviso tipo="ok">Feito.</Aviso>}
         {(sp.erro || error) && <Aviso tipo="erro">Sem permissão ou item inválido. A moderação é de quem tem papel de moderador.</Aviso>}
@@ -27,7 +28,7 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
       <div className="mt-6 space-y-4">
         {!pendentes.length && <Vazio>Nada aguardando. 🙌</Vazio>}
         {pendentes.map((f) => (
-          <article key={`${f.entidade}-${f.id}`} className="rounded-2xl border border-linha p-5">
+          <article key={`${f.entidade}-${f.id}`} className={`rounded-2xl border p-4 sm:p-5 ${f.pedido_retirada ? "border-red-300" : "border-linha"}`}>
             <div className="flex flex-wrap items-center gap-2 text-sm text-apagado">
               <Selo cor={f.entidade === "oracoes" ? "azul" : "amarelo"}>{f.entidade === "oracoes" ? "Oração" : "Testemunho"}</Selo>
               {f.pedido_retirada && <Selo cor="vermelho">Autor pediu retirada</Selo>}
@@ -37,19 +38,19 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
               </span>
             </div>
             {f.titulo && <h3 className="mt-2 font-bold">{f.titulo}</h3>}
-            <p className="mt-2 whitespace-pre-line">{f.texto}</p>
-            <form action={moderar} className="mt-4 flex flex-wrap items-center gap-2">
+            <p className="mt-2 whitespace-pre-line rounded-xl bg-suave p-3 leading-relaxed">{f.texto}</p>
+            <form action={moderar} className="mt-4 grid gap-2 sm:flex sm:flex-wrap sm:items-center">
               <input type="hidden" name="entidade" value={f.entidade} />
               <input type="hidden" name="id" value={f.id} />
-              <input name="nota" placeholder="Nota para o autor (opcional)" className={`${campo} sm:max-w-xs`} maxLength={500} />
+              <input name="nota" placeholder="Nota para o autor (opcional)" className={`${campo} sm:max-w-xs`} aria-label="Nota para o autor" maxLength={500} />
               {f.pedido_retirada ? (
-                <button name="acao" value="retirado" className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">Retirar</button>
+                <button name="acao" value="retirado" className="min-h-12 rounded-full bg-texto px-5 font-semibold text-fundo">Retirar do site</button>
               ) : (
-                <>
-                  <button name="acao" value="aprovado" className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">Aprovar</button>
-                  <button name="acao" value="devolvido" className="rounded-full border border-texto px-4 py-2 text-sm font-semibold">Devolver</button>
-                  <button name="acao" value="rejeitado" className="rounded-full border border-red-700 px-4 py-2 text-sm font-semibold text-red-700">Rejeitar</button>
-                </>
+                <div className="grid grid-cols-3 gap-2 sm:flex">
+                  <button name="acao" value="aprovado" className="min-h-12 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white">✓ Aprovar</button>
+                  <button name="acao" value="devolvido" className="min-h-12 rounded-full border border-texto px-4 text-sm font-semibold">↩ Devolver</button>
+                  <button name="acao" value="rejeitado" className="min-h-12 rounded-full border border-red-700 px-4 text-sm font-semibold text-red-700">✕ Rejeitar</button>
+                </div>
               )}
             </form>
           </article>
