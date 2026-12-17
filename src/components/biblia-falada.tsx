@@ -5,8 +5,13 @@ import { Icone } from "@/components/icone";
 
 const VELOCIDADES = [0.8, 1, 1.2, 1.4];
 
+/** Melhor voz em português do aparelho: as do Google e as "naturais" falam mais claro e mais alto. */
 function vozPortugues() {
-  return window.speechSynthesis?.getVoices().find((v) => v.lang.toLowerCase().startsWith("pt"));
+  const vozes = window.speechSynthesis?.getVoices() ?? [];
+  const pt = vozes.filter((v) => v.lang.toLowerCase().startsWith("pt"));
+  const br = pt.filter((v) => /br/i.test(v.lang));
+  const boa = (v: SpeechSynthesisVoice) => /google|natural|online|premium|enhanced|luciana|francisca|thalita/i.test(v.name);
+  return br.find(boa) ?? pt.find(boa) ?? br[0] ?? pt[0];
 }
 
 /**
@@ -45,6 +50,8 @@ export function useBibliaFalada(versiculos: [number, string][], titulo: string, 
         const fala = new SpeechSynthesisUtterance(`${abertura}${texto}`);
         fala.lang = "pt-BR";
         fala.rate = vel;
+        fala.volume = 1;
+        fala.pitch = 1;
         const voz = vozPortugues();
         if (voz) fala.voice = voz;
         fala.onstart = () => {
@@ -111,6 +118,7 @@ export function ControlesFalados({ c, className = "" }: { c: ControleFalado; cla
         {String(c.velocidade).replace(".", ",")}×
       </button>
       <span className="px-1 text-sm text-apagado">Versículo {c.atual}</span>
+      <span className="basis-full px-2 pb-1 text-xs text-apagado sm:hidden">Baixo? Aumente o volume de mídia do celular.</span>
       <button type="button" onClick={c.parar} className="grid h-10 w-10 place-items-center rounded-full" aria-label="Parar leitura">
         <Icone nome="fechar" className="h-5 w-5" />
       </button>
@@ -129,8 +137,8 @@ export function TextoFalado({ versiculos, titulo }: { versiculos: [number, strin
       {/* Como na Bíblia: um versículo por linha, com o número na frente */}
       <div className="texto-biblia mt-2 space-y-1">
         {versiculos.map(([n, t]) => (
-          <p key={n} id={`vf-${n}`} className={`scroll-mt-32 rounded-lg px-2 py-1 transition-colors ${c.atual === n ? "bg-amarelo-claro" : ""}`}>
-            <button type="button" onClick={() => c.lerDoVersiculo(n)} className="mr-2 align-super text-xs font-bold text-apagado hover:text-texto" aria-label={`Ouvir a partir do versículo ${n}`}>
+          <p key={n} id={`vf-${n}`} data-v={n} className={`scroll-mt-32 rounded-lg px-2 py-1 transition-colors ${c.atual === n ? "bg-amarelo-claro" : ""}`}>
+            <button type="button" onClick={(e) => (e.stopPropagation(), c.lerDoVersiculo(n))} className="mr-2 align-super text-xs font-bold text-apagado hover:text-texto" aria-label={`Ouvir a partir do versículo ${n}`}>
               {n}
             </button>
             {t}

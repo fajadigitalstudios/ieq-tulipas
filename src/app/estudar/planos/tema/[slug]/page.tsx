@@ -5,6 +5,10 @@ import { Markdown } from "@/components/markdown";
 import { DiasPlano, MarcarDia } from "@/components/planos-tema";
 import { TextoFalado } from "@/components/biblia-falada";
 import { lerTrecho } from "@/lib/devocional";
+import { VERSAO_LIVRE } from "@/lib/biblia";
+import { lerReferencia } from "@/lib/referencia";
+import { LeitorBiblia } from "@/components/leitor-biblia";
+import { marcadosDoCapitulo } from "@/lib/biblia-marcados";
 import { PLANOS, TEMAS, oracaoDoDia, planoPorSlug, somarData } from "@/conteudo/devocionais";
 
 export function generateStaticParams() {
@@ -25,6 +29,8 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
   const n = Math.min(Math.max(Number(sp.dia) || 1, 1), plano.dias.length);
   const dia = plano.dias[n - 1];
   const trecho = await lerTrecho(dia.passagem);
+  const ref = lerReferencia(dia.passagem);
+  const m = ref ? await marcadosDoCapitulo(ref.livro.usfm, ref.capitulo) : null;
 
   return (
     <>
@@ -52,7 +58,11 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
 
           <section className="mt-6 rounded-3xl border border-linha p-5 sm:p-7">
             <h3 className="font-titulo text-2xl tracking-wide">Leitura: {trecho?.titulo ?? dia.passagem}</h3>
-            {trecho ? <TextoFalado versiculos={trecho.versiculos} titulo={trecho.titulo} /> : <p className="mt-2 text-apagado">Abra a Bíblia em {dia.passagem}.</p>}
+            {trecho && ref && m ? (
+              <LeitorBiblia usfm={ref.livro.usfm} livroNome={ref.livro.nome} capitulo={ref.capitulo} versao={VERSAO_LIVRE.sigla} logado={m.logado} iniciais={m.marcados} caminho={`/estudar/planos/tema/${plano.slug}?dia=${n}`}>
+                <TextoFalado versiculos={trecho.versiculos} titulo={trecho.titulo} />
+              </LeitorBiblia>
+            ) : trecho ? <TextoFalado versiculos={trecho.versiculos} titulo={trecho.titulo} /> : <p className="mt-2 text-apagado">Abra a Bíblia em {dia.passagem}.</p>}
             <Link href={`/estudar/biblia/ir?ref=${encodeURIComponent(dia.passagem)}`} className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">
               Abrir o capítulo inteiro na Bíblia →
             </Link>

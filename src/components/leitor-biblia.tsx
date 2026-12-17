@@ -59,15 +59,22 @@ function noNoPonto(x: number, y: number): Node | null {
   return doc.caretRangeFromPoint?.(x, y)?.startContainer ?? null;
 }
 
-function pintar(nome: string, faixas: (Range | null)[]) {
+// Cada leitor da página guarda as suas faixas; o realce junta todas (um dia de plano pode ter vários capítulos)
+const FAIXAS = new Map<string, Map<object, Range[]>>();
+
+function pintar(nome: string, faixas: (Range | null)[], dono: object) {
   if (typeof CSS === "undefined" || !("highlights" in CSS)) return;
-  const validas = faixas.filter((f): f is Range => Boolean(f));
-  if (validas.length) CSS.highlights.set(nome, new Highlight(...validas));
+  const porDono = FAIXAS.get(nome) ?? new Map<object, Range[]>();
+  FAIXAS.set(nome, porDono);
+  porDono.set(dono, faixas.filter((f): f is Range => Boolean(f)));
+  const todas = [...porDono.values()].flat();
+  if (todas.length) CSS.highlights.set(nome, new Highlight(...todas));
   else CSS.highlights.delete(nome);
 }
 
 export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, logado, iniciais, caminho }: Props) {
   const raiz = useRef<HTMLDivElement>(null);
+  const [dono] = useState(() => ({}));
   const [marcados, setMarcados] = useState<Marcado>(iniciais);
   const [sel, setSel] = useState<number | null>(null);
   const [editando, setEditando] = useState(false);
@@ -81,17 +88,17 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
     const r = raiz.current;
     if (!r) return;
     // salvos sem cor ficam com o amarelinho claro; cada cor tem seu marca-texto
-    pintar("versiculo-favorito", Object.entries(marcados).filter(([, m]) => !m.cor).map(([n]) => faixaDoVersiculo(r, Number(n))));
-    for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, Object.entries(marcados).filter(([, m]) => m.cor === c.id).map(([n]) => faixaDoVersiculo(r, Number(n))));
-    pintar("versiculo-selecionado", sel ? [faixaDoVersiculo(r, sel)] : []);
-  }, [marcados, sel]);
+    pintar("versiculo-favorito", Object.entries(marcados).filter(([, m]) => !m.cor).map(([n]) => faixaDoVersiculo(r, Number(n))), dono);
+    for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, Object.entries(marcados).filter(([, m]) => m.cor === c.id).map(([n]) => faixaDoVersiculo(r, Number(n))), dono);
+    pintar("versiculo-selecionado", sel ? [faixaDoVersiculo(r, sel)] : [], dono);
+  }, [marcados, sel, dono]);
 
   useEffect(
     () => () => {
-      pintar("versiculo-favorito", []);
-      for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, []);
+      pintar("versiculo-favorito", [], dono);
+      for (const c of CORES_BIBLIA) pintar(`versiculo-cor-${c.id}`, [], dono);
     },
-    [],
+    [dono],
   );
 
   // Link com #v16 abre o versículo já selecionado.

@@ -193,3 +193,39 @@ font[style] { background: transparent !important; box-shadow: none !important; }
   background-color: var(--fundo);
   color: var(--texto);
 }
+
+/*
+ * Site escuro (opcional, escolhido pela pessoa no botão da lua).
+ * Usa os mesmos tons da seção escura; as seções escuras ficam pretas para
+ * continuar separando as partes da página.
+ */
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #121110;
+  --texto: #f6f4ef;
+  --suave: #1f1d1a;
+  --linha: #36322d;
+  --apagado: #b4aea5;
+  --vermelho-claro: #3b1719;
+  --amarelo-claro: #3a2f0c;
+  --amarelo-escuro: #f2b705;
+  --azul-claro: #172341;
+  --roxo-claro: #2a1b45;
+}
+html[data-tema="escuro"] .secao-escura {
+  --fundo: #050505;
+  --suave: #171513;
+}
+/* Blocos pretos do site (abertura, rodapé...) usam as cores invertidas: no escuro continuam pretos */
+html[data-tema="escuro"] :is(section, header, footer).bg-texto {
+  --fundo: #ffffff;
+  --texto: #050505;
+  --suave: #f6f4ef;
+  --linha: #e7e3da;
+  --apagado: #5f5a52;
+  --vermelho-claro: #fbe8ea;
+  --amarelo-claro: #fdf3d3;
+  --amarelo-escuro: #8a6300;
+  --azul-claro: #e6ecfc;
+  --roxo-claro: #efe8fc;
+}

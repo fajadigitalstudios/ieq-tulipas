@@ -5,6 +5,7 @@ import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
 import { MenuCelular } from "@/components/menu-celular";
 import { MenuConta } from "@/components/menu-conta";
+import { BotaoTema } from "@/components/tema";
 
 export async function Cabecalho() {
   const usuario = await usuarioAtual();
@@ -24,6 +25,7 @@ export async function Cabecalho() {
           ))}
         </nav>
         <div className="flex items-center gap-1.5 min-[400px]:gap-2">
+          <BotaoTema className="hidden h-10 w-10 place-items-center rounded-full border border-linha sm:grid" />
           <SeletorIdioma compacto />
           {usuario?.eEquipe && (
             <Link href="/painel" className="hidden rounded-full border border-linha px-4 py-2 text-sm font-semibold sm:inline-block">

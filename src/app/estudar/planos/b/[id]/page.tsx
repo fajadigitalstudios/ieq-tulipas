@@ -7,7 +7,9 @@ import { DiasPlano, MarcarDia } from "@/components/planos-tema";
 import { ComecarPlano, ListaDias } from "@/components/biblioteca-planos";
 import { TextoFalado } from "@/components/biblia-falada";
 import { BIBLIOTECA, chaveProgresso, expandirReferencia, planoBiblioteca } from "@/conteudo/biblioteca";
-import { lerCapitulo, livroPorSlug } from "@/lib/biblia";
+import { VERSAO_LIVRE, lerCapitulo, livroPorSlug } from "@/lib/biblia";
+import { LeitorBiblia } from "@/components/leitor-biblia";
+import { marcadosDoCapitulo } from "@/lib/biblia-marcados";
 
 export function generateStaticParams() {
   return BIBLIOTECA.map((p) => ({ id: p.id }));
@@ -83,8 +85,9 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
   const trechos = dia.references.flatMap(expandirReferencia);
   const textos = await Promise.all(
     trechos.map(async (t) => {
-      const v = await lerCapitulo(livroPorSlug(t.slug)!, t.capitulo);
-      return { t, versiculos: (v ?? []).filter(([k]) => !t.inicio || (k >= t.inicio && k <= (t.fim ?? t.inicio))) };
+      const livro = livroPorSlug(t.slug)!;
+      const [v, m] = await Promise.all([lerCapitulo(livro, t.capitulo), marcadosDoCapitulo(livro.usfm, t.capitulo)]);
+      return { t, livro, m, versiculos: (v ?? []).filter(([k]) => !t.inicio || (k >= t.inicio && k <= (t.fim ?? t.inicio))) };
     }),
   );
 
@@ -109,7 +112,7 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
         <h1 className="mt-5 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dia.title}</h1>
         <p className="mt-1 text-apagado">{dia.references.join(" · ")}</p>
         <div className="mt-6 space-y-10">
-          {textos.map(({ t, versiculos }) => (
+          {textos.map(({ t, livro, m, versiculos }) => (
             <section key={t.rotulo}>
               <div className="flex items-baseline justify-between gap-3 border-b border-linha pb-2">
                 <h2 className="font-titulo text-3xl tracking-wide">{t.rotulo}</h2>
@@ -117,7 +120,13 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
                   <Icone nome="biblia" className="h-4 w-4" /> Abrir
                 </Link>
               </div>
-              {versiculos.length ? <TextoFalado versiculos={versiculos} titulo={t.rotulo} /> : <p className="mt-2 text-apagado">Abra a Bíblia em {t.rotulo}.</p>}
+              {versiculos.length ? (
+                <LeitorBiblia usfm={livro.usfm} livroNome={livro.nome} capitulo={t.capitulo} versao={VERSAO_LIVRE.sigla} logado={m.logado} iniciais={m.marcados} caminho={`${base}?dia=${n}`}>
+                  <TextoFalado versiculos={versiculos} titulo={t.rotulo} />
+                </LeitorBiblia>
+              ) : (
+                <p className="mt-2 text-apagado">Abra a Bíblia em {t.rotulo}.</p>
+              )}
             </section>
           ))}
         </div>

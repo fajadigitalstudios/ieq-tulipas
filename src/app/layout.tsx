@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/dados";
 import { Tradutor } from "@/components/tradutor";
 import { BoasVindas } from "@/components/boas-vindas";
 import { AvisoEntrou } from "@/components/aviso-entrou";
+import { SCRIPT_TEMA } from "@/lib/tema";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const bebas = Bebas_Neue({ variable: "--font-bebas", weight: "400", subsets: ["latin"] });
@@ -33,7 +34,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${inter.variable} ${bebas.variable} h-full antialiased`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${bebas.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-texto focus:px-4 focus:py-2 focus:text-fundo">
           Pular para o conteúdo

@@ -62,8 +62,8 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
       <AvisoDemo mostrar={(planos ?? []).some((p) => p.demo)} />
       <header className="bg-zinc-950 text-white">
         <Container className="pb-6 pt-5 sm:pb-10 sm:pt-8">
-          <Link href="/estudar" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Estudar
+          <Link href="/estudar/biblia" className="text-sm font-medium text-white/70 hover:text-white">
+            ← Bíblia
           </Link>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Planos de leitura</h1>
           <p className="mt-1 text-white/70">{usuario ? "Um pouco por dia. Seu progresso fica salvo." : "Um pouco por dia. Entre na conta para salvar o progresso."}</p>

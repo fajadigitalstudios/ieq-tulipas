@@ -9,7 +9,7 @@ import { ItemEvento } from "@/components/item-evento";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
 import { dataSimples } from "@/lib/tempo";
-import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
+import { Icone, Selo, type NomeIcone } from "@/components/icone";
 import { MapaChegada } from "@/components/mapa-chegada";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
@@ -19,18 +19,8 @@ import { TocarPlaylist } from "@/components/clique-playlist";
 import { GruposAbas } from "@/components/grupos-abas";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData } from "@/lib/devocional-dia";
+import { AtalhosInicio } from "@/components/atalhos-inicio";
 
-// Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
-const atalhos: [string, NomeIcone, string, Tom][] = [
-  ["/oracoes", "pomba", "Orar", "escuro"],
-  ["/devocional", "livro", "Devocional", "ouro"],
-  ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
-  ["/assistir", "tela", "Assistir", "amarelo"],
-  ["/estudar/faculdade", "capelo", "Cursos", "azul"],
-  ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
-  ["/agenda", "calendario", "Agenda", "roxo"],
-  ["/kids", "tulipa", "Kids", "roxo"],
-];
 
 const iconeCurso: Record<string, NomeIcone> = { saude: "calice", ingles: "globo", frances: "globo", criatividade: "lapis", financas: "estrela" };
 const comFeira = (dia: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(dia) ? `${dia}-feira` : dia);
@@ -139,16 +129,7 @@ export default async function Inicio() {
       {/* Acesso rápido: tudo o que o site oferece, à mão */}
       <nav aria-label="Acesso rápido" className="border-b border-linha">
         <Container className="py-5 sm:py-6">
-          <ul className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8 sm:gap-3">
-            {atalhos.map(([href, icone, rotulo, tom]) => (
-              <li key={href}>
-                <Link href={href} className="group flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight sm:text-sm">
-                  <Selo nome={icone} tom={tom} className="transition group-hover:-translate-y-0.5 sm:h-16 sm:w-16" />
-                  {rotulo}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <AtalhosInicio />
         </Container>
       </nav>
 
