@@ -39,6 +39,18 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
         )}
       </div>
 
+      {e.slug === "devocionais" && acesso.podeCriar && (
+        <form action="/painel/conteudo/devocionais/novo" className="mt-5 rounded-3xl bg-amarelo-claro p-5">
+          <label htmlFor="dia-devocional" className="block font-bold">
+            Mudar o devocional de um dia
+          </label>
+          <p className="text-sm text-apagado">Escolha a data (até 31/12/2028). O devocional desse dia abre já preenchido para você mudar o que quiser.</p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input id="dia-devocional" name="dia" type="date" required min="2026-12-17" max="2028-12-31" className={`${campo} sm:max-w-xs`} />
+            <button className="min-h-12 rounded-full bg-texto px-6 font-semibold text-fundo">Abrir esse dia</button>
+          </div>
+        </form>
+      )}
       {!f && (
         <form className="mt-5 sm:max-w-sm">
           <input name="q" type="search" defaultValue={busca} placeholder="Buscar pelo título" aria-label="Buscar" className={campo} />

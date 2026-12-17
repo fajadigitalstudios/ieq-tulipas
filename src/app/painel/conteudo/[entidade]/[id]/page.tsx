@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { bancoLivre } from "@/lib/painel";
+import { devocionalGerado } from "@/lib/devocional-dia";
 import Link from "next/link";
 import { entidadePorSlug, entidades } from "@/config/painel";
 import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
@@ -19,7 +21,19 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   const novo = id === "novo";
   if (novo && !acesso.podeCriar) notFound();
 
-  const registro = novo ? null : await lerRegistro(e, id);
+  // Devocional de um dia escolhido: abre o que já existe no painel ou o automático, já preenchido
+  const diaEscolhido = e.slug === "devocionais" && novo && typeof sp.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) ? sp.dia : null;
+  if (diaEscolhido) {
+    const db = await bancoLivre();
+    const { data: ja } = await db.from("devocionais").select("id").eq("data", diaEscolhido).maybeSingle();
+    if (ja) redirect(`/painel/conteudo/devocionais/${ja.id}`);
+  }
+  const automatico = diaEscolhido ? await devocionalGerado(diaEscolhido) : null;
+  const registro = novo
+    ? automatico
+      ? { data: automatico.data, titulo: automatico.titulo, slug: automatico.slug, frase: automatico.frase, frase_autor: automatico.frase_autor, passagem: automatico.passagem, texto: automatico.texto, oracao: automatico.oracao, status: "publicado", demo: true }
+      : null
+    : await lerRegistro(e, id);
   if (!novo && (!registro || !itemPermitido(acesso, registro))) notFound();
 
   // Campo fixado pelo item pai (ex.: novo marco dentro do nível "local")
@@ -32,7 +46,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   const opcoes = Object.fromEntries(
     await Promise.all(campos.filter((c) => c.tipo === "relacao").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
   );
-  const linkSite = registro && e.verNoSite ? e.verNoSite(registro) : null;
+  const linkSite = registro && !novo && e.verNoSite ? e.verNoSite(registro) : null;
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";
 
   return (
@@ -41,7 +55,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         ← Voltar para {e.nome.toLowerCase()}
       </Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <Subtitulo>{novo ? `Novo ${e.singular}` : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
+        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? `Novo ${e.singular}` : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
         {linkSite && (
           <a href={linkSite} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
             Ver no site           </a>
@@ -49,6 +63,13 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
       </div>
 
       <div className="mt-4 space-y-2">
+        {diaEscolhido && (
+          <Aviso tipo="ok">
+            {automatico
+              ? `Este é o devocional automático de ${diaEscolhido.split("-").reverse().join("/")}. Mude o que quiser e toque em Criar: ele passa a valer no lugar do automático nesse dia.`
+              : "Não há devocional automático nessa data. Preencha os campos para criar um."}
+          </Aviso>
+        )}
         {sp.salvo && <Aviso tipo="ok">Salvo! Já está no site.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
