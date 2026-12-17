@@ -5,7 +5,6 @@ import { usuarioAtual } from "@/lib/auth";
 import { Container } from "@/components/ui";
 import { CartaoCurso } from "@/components/cartao-curso";
 import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Estudar" };
 
@@ -52,8 +51,7 @@ export default async function Estudar() {
 
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/45 text-white">
-        <Paisagem arte={2} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/45 text-white">
         <Container className="py-8 sm:py-14">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Estudar</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Cresça no seu ritmo</h1>

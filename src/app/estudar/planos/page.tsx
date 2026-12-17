@@ -7,7 +7,6 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { FileiraPlanos } from "@/components/planos-tema";
 import { PLANOS, TEMAS, diaDoCalendario, type Tema } from "@/conteudo/devocionais";
 import { hojeIgreja } from "@/lib/devocional";
-import { Paisagem } from "@/components/paisagem";
 
 const ORDEM_TEMAS: Tema[] = ["novos", "quadrangular", "historias", "profecias", "vida"];
 
@@ -35,8 +34,7 @@ export default async function Planos() {
   return (
     <>
       <AvisoDemo mostrar={(planos ?? []).some((p) => p.demo)} />
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
-        <Paisagem arte={5} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
         <Container className="py-8 sm:py-12">
           <Link href="/estudar" className="text-sm font-medium text-white/70 hover:text-white">
             ← Estudar

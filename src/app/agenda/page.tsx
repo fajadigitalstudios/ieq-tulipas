@@ -5,7 +5,6 @@ import { ItemEvento } from "@/components/item-evento";
 import { TIPOS_EVENTO } from "@/lib/eventos";
 import { Icone } from "@/components/icone";
 import { chaveDia, horasAtras, rotuloDia } from "@/lib/tempo";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -35,8 +34,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <>
       <AvisoDemo mostrar={(eventos ?? []).some((e) => e.demo)} />
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
-        <Paisagem arte={3} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
         <Container className="py-8 sm:py-14">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-300">Agenda</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">O que vem por aí</h1>

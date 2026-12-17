@@ -9,7 +9,6 @@ import { MapaChegada } from "@/components/mapa-chegada";
 import Link from "next/link";
 import { TIPOS_CONVERSA } from "@/lib/conversas";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Contato" };
 
@@ -115,8 +114,7 @@ export default async function Contato() {
       slug="contato"
       antes={blocos}
       topo={(p) => (
-        <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/40 text-white">
-        <Paisagem arte={9} />
+        <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/40 text-white">
           <Container className="max-w-3xl py-8 sm:py-14">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Contato</p>
             <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{p.titulo}</h1>

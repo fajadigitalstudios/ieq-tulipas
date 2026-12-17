@@ -173,8 +173,7 @@ function aleatorio(semente: number) {
   };
 }
 
-/** Largura do desenho (400 = retrato 4:5; maior = faixa larga para topos de página). */
-let L = 400;
+const L = 400;
 const A = 500;
 
 function caminho(c: Camada) {
@@ -198,7 +197,7 @@ function caminho(c: Camada) {
   const fase = r() * Math.PI * 2;
   const pts: string[] = [`M0 ${A}`];
   for (let x = 0; x <= L; x += 10) {
-    const t = (x / 400) * Math.PI;
+    const t = (x / L) * Math.PI;
     const y = c.base - c.amp * (0.6 * Math.sin(t * f1 + fase) + 0.4 * Math.sin(t * f2 + fase * 2));
     pts.push(`L${x} ${y.toFixed(1)}`);
   }
@@ -209,7 +208,7 @@ function caminho(c: Camada) {
 function tulipas(cor: string) {
   const r = aleatorio(99);
   const partes: string[] = [];
-  for (let i = 0; i < Math.round((34 * L) / 400); i++) {
+  for (let i = 0; i < 34; i++) {
     const x = r() * L;
     const y = 440 + r() * 60;
     const s = 0.6 + ((y - 440) / 60) * 0.7;
@@ -222,7 +221,7 @@ function tulipas(cor: string) {
 
 function estrelas() {
   const r = aleatorio(7);
-  return Array.from({ length: Math.round((60 * L) / 400) }, () => `<circle cx="${(r() * L).toFixed(0)}" cy="${(r() * 280).toFixed(0)}" r="${(0.5 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`).join("");
+  return Array.from({ length: 60 }, () => `<circle cx="${(r() * L).toFixed(0)}" cy="${(r() * 280).toFixed(0)}" r="${(0.5 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`).join("");
 }
 
 function passaros() {
@@ -235,15 +234,13 @@ function passaros() {
     .join("");
 }
 
-/** SVG completo da arte `n`. Padrão 4:5; com `largura` maior vira faixa larga (mesma altura). */
-export function svgArte(n: number, largura = 400) {
-  L = largura;
-  const escala = largura / 400;
+/** SVG completo da arte `n` (proporção 4:5). */
+export function svgArte(n: number) {
   const c = ARTES[((n % TOTAL_ARTES) + TOTAL_ARTES) % TOTAL_ARTES];
   const id = `a${n}`;
   const paradas = c.ceu.map((cor, i) => `<stop offset="${(i / (c.ceu.length - 1)) * 100}%" stop-color="${cor}"/>`).join("");
   const astro = c.astro
-    ? `<circle cx="${c.astro.x * escala}" cy="${c.astro.y}" r="${c.astro.r * 2.6}" fill="url(#${id}b)"/><circle cx="${c.astro.x * escala}" cy="${c.astro.y}" r="${c.astro.r}" fill="${c.astro.cor}"/>`
+    ? `<circle cx="${c.astro.x}" cy="${c.astro.y}" r="${c.astro.r * 2.6}" fill="url(#${id}b)"/><circle cx="${c.astro.x}" cy="${c.astro.y}" r="${c.astro.r}" fill="${c.astro.cor}"/>`
     : "";
   const brilho = c.astro
     ? `<radialGradient id="${id}b"><stop offset="0%" stop-color="${c.astro.brilho}" stop-opacity="0.75"/><stop offset="100%" stop-color="${c.astro.brilho}" stop-opacity="0"/></radialGradient>`
@@ -253,7 +250,7 @@ export function svgArte(n: number, largura = 400) {
 }
 
 /** Arte como endereço de imagem (serve em <img> e no canvas). */
-export const urlArte = (n: number, largura = 400) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgArte(n, largura))}`;
+export const urlArte = (n: number) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgArte(n))}`;
 
 export const tintaArte = (n: number) => ARTES[((n % TOTAL_ARTES) + TOTAL_ARTES) % TOTAL_ARTES].tinta;
 

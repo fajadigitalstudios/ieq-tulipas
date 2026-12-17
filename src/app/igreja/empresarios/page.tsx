@@ -6,7 +6,6 @@ import { Icone } from "@/components/icone";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { CartaoEmpresa, type Empresa } from "@/components/cartao-empresa";
 import { RAMOS } from "@/lib/empresas";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = {
   title: "Guia de empresários",
@@ -50,8 +49,7 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
 
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/40 text-white">
-        <Paisagem arte={9} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/40 text-white">
         <Container className="flex items-center justify-between gap-4 py-8 sm:py-14">
           <div>
             <Link href="/igreja" className="text-sm font-semibold text-white/60">

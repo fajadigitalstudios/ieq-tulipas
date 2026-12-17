@@ -5,7 +5,6 @@ import { AvisoDemo, Container, Vazio } from "@/components/ui";
 import { dataSimples } from "@/lib/tempo";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { Icone, type NomeIcone } from "@/components/icone";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Assistir" };
 
@@ -20,8 +19,7 @@ export default async function Assistir({ searchParams }: PageProps<"/assistir">)
   return (
     <>
       <AvisoDemo mostrar={(pregacoes ?? []).some((p) => p.demo)} texto="Os vídeos entram quando a igreja indicar o canal oficial." />
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-vermelho/40 text-white">
-        <Paisagem arte={5} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-vermelho/40 text-white">
         <Container className="py-8 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Assistir</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Mensagens e louvores</h1>

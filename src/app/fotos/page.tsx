@@ -5,7 +5,6 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { dataSimples } from "@/lib/tempo";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Fotos" };
 
@@ -23,8 +22,7 @@ export default async function Fotos() {
   return (
     <>
       <AvisoDemo mostrar={(albuns ?? []).some((a) => a.demo)} />
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
-        <Paisagem arte={11} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
         <Container className="py-8 sm:py-12">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Fotos</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Momentos da igreja</h1>

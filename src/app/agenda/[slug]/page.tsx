@@ -12,7 +12,6 @@ import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
 import { BotaoCompartilhar } from "@/components/compartilhar";
 import { estadoEvento, hora, partesData, rotuloDia, rotuloEstado } from "@/lib/tempo";
-import { Paisagem } from "@/components/paisagem";
 
 export async function generateMetadata({ params }: PageProps<"/agenda/[slug]">) {
   const { slug } = await params;
@@ -50,8 +49,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   return (
     <>
       <AvisoDemo mostrar={e.demo} />
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
-        <Paisagem arte={11} />
+      <header className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
         {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
         <Container className="relative py-6 sm:py-12">
           <Link href="/agenda" className="text-sm font-semibold text-white/80 hover:text-white">

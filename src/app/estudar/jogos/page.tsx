@@ -5,7 +5,6 @@ import { usuarioAtual } from "@/lib/auth";
 import { Container } from "@/components/ui";
 import { JogoMemoria } from "@/components/jogo-memoria";
 import { JOGOS_ADULTOS } from "@/components/jogos-adultos/catalogo";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Jogos bíblicos" };
 
@@ -21,8 +20,7 @@ export default async function Jogos() {
 
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-indigo-950 via-blue-900 to-sky-800 text-white">
-        <Paisagem arte={4} />
+      <header className="bg-gradient-to-br from-indigo-950 via-blue-900 to-sky-800 text-white">
         <Container className="py-8 sm:py-12">
           <Link href="/estudar" className="text-sm font-medium text-white/70 hover:text-white">
             ← Estudar

@@ -6,7 +6,6 @@ import { ContinuarLendo } from "@/components/biblia-extras";
 import { LIVROS, VERSAO_LIVRE, totalCapitulos } from "@/lib/biblia";
 import { cookies } from "next/headers";
 import { EscolhaModoBiblia, type ModoBiblia } from "@/components/modo-biblia";
-import { Paisagem } from "@/components/paisagem";
 
 export const metadata: Metadata = { title: "Bíblia" };
 
@@ -92,8 +91,7 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
 
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white">
-        <Paisagem arte={0} />
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white">
         <Container className="max-w-3xl py-8 sm:py-12">
           <Link href="/estudar" className="text-sm font-semibold text-white/70 hover:text-white">
             ← Estudar
