@@ -2,16 +2,28 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
+import { VOZ_DO_IDIOMA, idiomaDoSite } from "@/lib/idioma-site";
 
 const VELOCIDADES = [0.8, 1, 1.2, 1.4];
 
-/** Melhor voz em português do aparelho: as do Google e as "naturais" falam mais claro e mais alto. */
-function vozPortugues() {
+/** Melhor voz do aparelho no idioma (as do Google e as "naturais" falam mais claro e mais alto). */
+function melhorVoz(lang: string) {
   const vozes = window.speechSynthesis?.getVoices() ?? [];
-  const pt = vozes.filter((v) => v.lang.toLowerCase().startsWith("pt"));
-  const br = pt.filter((v) => /br/i.test(v.lang));
+  const base = lang.split("-")[0].toLowerCase();
+  const doIdioma = vozes.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(base));
+  const exata = doIdioma.filter((v) => v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase());
   const boa = (v: SpeechSynthesisVoice) => /google|natural|online|premium|enhanced|luciana|francisca|thalita/i.test(v.name);
-  return br.find(boa) ?? pt.find(boa) ?? br[0] ?? pt[0];
+  return exata.find(boa) ?? doIdioma.find(boa) ?? exata[0] ?? doIdioma[0];
+}
+
+/** Texto do versículo como está na tela (já traduzido, se a pessoa trocou o idioma), sem o número. */
+function textoNaTela(id: string): string | null {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  const copia = el.cloneNode(true) as HTMLElement;
+  copia.querySelectorAll("button, a, sup").forEach((x) => x.remove());
+  const t = copia.textContent?.replace(/\s+/g, " ").trim();
+  return t || null;
 }
 
 /**
@@ -45,14 +57,18 @@ export function useBibliaFalada(versiculos: [number, string][], titulo: string, 
           setAtual(null);
           return;
         }
-        const [n, texto] = versiculos[i];
-        const abertura = i === 0 && desde === 0 ? `${titulo}. ` : "";
+        const [n, original] = versiculos[i];
+        // Site traduzido: lê o que está na tela, na voz do idioma escolhido
+        const idioma = idiomaDoSite();
+        const lang = VOZ_DO_IDIOMA[idioma] ?? "pt-BR";
+        const texto = idioma === "pt" ? original : (textoNaTela(`${prefixo}${n}`) ?? original);
+        const abertura = i === 0 && desde === 0 && idioma === "pt" ? `${titulo}. ` : "";
         const fala = new SpeechSynthesisUtterance(`${abertura}${texto}`);
-        fala.lang = "pt-BR";
+        fala.lang = lang;
         fala.rate = vel;
         fala.volume = 1;
         fala.pitch = 1;
-        const voz = vozPortugues();
+        const voz = melhorVoz(lang);
         if (voz) fala.voice = voz;
         fala.onstart = () => {
           if (minha !== sessao.current) return;

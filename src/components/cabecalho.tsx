@@ -10,7 +10,7 @@ import { BotaoTema } from "@/components/tema";
 export async function Cabecalho() {
   const usuario = await usuarioAtual();
   return (
-    <header className="sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
+    <header className="letra-fixa sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>

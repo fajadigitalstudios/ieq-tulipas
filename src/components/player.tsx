@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { carregarApi } from "@/components/player-youtube";
 import { Icone } from "@/components/icone";
 import { BotaoCurtir } from "@/components/curtidas";
+import { legendasYoutube } from "@/lib/idioma-site";
 
 export type Midia = {
   titulo: string;
@@ -132,7 +133,7 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, ...legendasYoutube() },
         events: {
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) aoTocar(true);

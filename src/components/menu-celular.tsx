@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { SeletorIdioma } from "@/components/tradutor";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { sair } from "@/lib/acoes/conta";
-import { BotaoTema } from "@/components/tema";
+import { BotaoTema, ControleLetra } from "@/components/tema";
 
 // Cada grupo usa a cor de um quadrante do símbolo
 const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][] }[] = [
@@ -165,6 +165,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
               )}
 
               <BotaoTema comTexto className="mb-2 flex min-h-12 w-full items-center gap-2 rounded-2xl border border-linha px-4 font-semibold" />
+              <ControleLetra className="mb-2 rounded-2xl border border-linha px-4 py-1.5" />
               <details className="group rounded-2xl border border-linha">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">
                   <span className="flex items-center gap-2"><Icone nome="globo" className="h-5 w-5" /> Idioma do site</span>

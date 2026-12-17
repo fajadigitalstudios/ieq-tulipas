@@ -152,7 +152,7 @@ body { top: 0 !important; }
 font[style] { background: transparent !important; box-shadow: none !important; }
 
 /* Texto bíblico: tamanho escolhido pela pessoa (A− / A+) */
-.texto-biblia { font-size: var(--letra-biblia, 18px); line-height: 1.75; }
+.texto-biblia { font-size: calc(var(--letra-biblia, 18px) * var(--escala-letra, 1)); line-height: 1.75; }
 .texto-biblia [data-yv-sdk], .texto-biblia [data-yv-sdk] * { font-size: inherit !important; line-height: inherit; }
 
 /* Pino do mapa da igreja */
@@ -228,4 +228,31 @@ html[data-tema="escuro"] :is(section, header, footer).bg-texto {
   --amarelo-escuro: #8a6300;
   --azul-claro: #e6ecfc;
   --roxo-claro: #efe8fc;
+}
+
+/*
+ * Tamanho da letra (A− / A+): aumenta só os textos (do xs ao 2xl), sem mexer
+ * nos espaços, nas caixas e nos títulos grandes, para nada sair da tela.
+ */
+:root {
+  --escala-letra: 1;
+  --text-xs: calc(0.75rem * var(--escala-letra));
+  --text-sm: calc(0.875rem * var(--escala-letra));
+  --text-base: calc(1rem * var(--escala-letra));
+  --text-lg: calc(1.125rem * var(--escala-letra));
+  --text-xl: calc(1.25rem * var(--escala-letra));
+  --text-2xl: calc(1.5rem * var(--escala-letra));
+}
+body {
+  font-size: calc(1rem * var(--escala-letra));
+}
+/* Barras fixas (topo e menu de baixo) não crescem: têm espaço contado */
+.letra-fixa {
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  font-size: 1rem;
 }

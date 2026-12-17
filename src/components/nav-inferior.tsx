@@ -11,7 +11,7 @@ export function NavInferior() {
   if (caminho.startsWith("/kids")) return null; // A Área Kids tem navegação própria
 
   return (
-    <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Atalhos" className="letra-fixa fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
         {navInferior.map((item) => {
           const ativo = item.href === "/" ? caminho === "/" : caminho.startsWith(item.href);

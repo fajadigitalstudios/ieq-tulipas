@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Selo, type NomeIcone, type Tom } from "@/components/icone";
-import { BotaoTema } from "@/components/tema";
+import { BotaoTema, ControleLetra } from "@/components/tema";
 
 type Atalho = [href: string, icone: NomeIcone, rotulo: string, tom: Tom];
 
@@ -80,7 +80,7 @@ const TODOS: { titulo: string; itens: Atalho[] }[] = [
 function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {
   const [href, icone, rotulo, tom] = a;
   return (
-    <Link href={href} onClick={onClick} className="group flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight sm:text-sm">
+    <Link href={href} onClick={onClick} className="group flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight [overflow-wrap:anywhere] sm:text-sm">
       <Selo nome={icone} tom={tom} className="transition group-hover:-translate-y-0.5 group-active:scale-95 sm:h-16 sm:w-16" />
       {rotulo}
     </Link>
@@ -148,7 +148,11 @@ export function AtalhosInicio() {
                     </ul>
                   </section>
                 ))}
-                <BotaoTema comTexto className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-linha font-semibold" />
+                <section className="space-y-2 border-t border-linha pt-5">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-apagado">Do seu jeito</h3>
+                  <BotaoTema comTexto className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-linha font-semibold" />
+                  <ControleLetra className="rounded-2xl border border-linha px-4 py-1.5" />
+                </section>
               </div>
             </div>
           </div>,

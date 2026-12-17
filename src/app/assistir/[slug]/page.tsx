@@ -8,6 +8,7 @@ import { BotaoTocar } from "@/components/player";
 import { IconePlay } from "@/components/icones";
 import { dataSimples } from "@/lib/tempo";
 import { BibliaRapida } from "@/components/biblia-rapida";
+import { IframeYoutube } from "@/components/iframe-youtube";
 
 export async function generateMetadata({ params }: PageProps<"/assistir/[slug]">) {
   const { slug } = await params;
@@ -42,7 +43,7 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
           </Link>
           {temVideo ? (
             <div className={`-mx-5 overflow-hidden bg-texto sm:mx-0 sm:rounded-2xl ${p.orientacao === "vertical" ? "aspect-[9/16] sm:mx-auto sm:max-w-sm" : "aspect-video"}`}>
-              <iframe src={`https://www.youtube-nocookie.com/embed/${p.midia_id}?rel=0`} title={p.titulo} allow="encrypted-media; picture-in-picture; fullscreen" className="h-full w-full" />
+              <IframeYoutube id={p.midia_id ?? ""} titulo={p.titulo} allow="encrypted-media; picture-in-picture; fullscreen" className="h-full w-full" />
             </div>
           ) : (
             <div className="-mx-5 flex aspect-video items-center justify-center bg-suave text-apagado sm:mx-0 sm:rounded-2xl">Vídeo em breve</div>

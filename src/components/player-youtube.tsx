@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { criarClienteNavegador } from "@/lib/supabase/client";
+import { legendasYoutube } from "@/lib/idioma-site";
 
 export type YTPlayer = { getCurrentTime(): number; getPlayerState(): number; destroy(): void; loadVideoById(id: string): void };
 type YTGlobal = { Player: new (el: HTMLElement, opts: object) => YTPlayer };
@@ -58,7 +59,7 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { start: Math.max(0, Math.floor(inicio) - 2), rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: { start: Math.max(0, Math.floor(inicio) - 2), rel: 0, modestbranding: 1, playsinline: 1, ...legendasYoutube() },
         events: { onStateChange: (e: { data: number }) => e.data === 2 && guardar() },
       });
     });
