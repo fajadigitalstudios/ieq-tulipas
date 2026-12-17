@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AREAS, SENTIMENTOS } from "@/conteudo/sentimentos";
+import { Selo } from "@/components/icone";
 
 /** Duas perguntas: o que você sente e em que área da vida. Depois abre o devocional certo. */
-export function ComoEstou() {
+export function ComoEstou({ deHoje }: { deHoje: Record<string, string> }) {
   const [sentimento, setSentimento] = useState<string | null>(null);
   const [area, setArea] = useState<string | null>(null);
   const escolhido = SENTIMENTOS.find((s) => s.slug === sentimento);
@@ -21,14 +22,12 @@ export function ComoEstou() {
                 type="button"
                 aria-pressed={sentimento === s.slug}
                 onClick={() => setSentimento(s.slug)}
-                className={`flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 px-4 text-left font-semibold transition ${
+                className={`flex min-h-16 w-full flex-col items-start gap-2 rounded-2xl border-2 px-3 py-3 text-left font-semibold leading-tight transition min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3 ${
                   sentimento === s.slug ? "border-texto bg-amarelo text-zinc-900" : "border-linha hover:border-texto"
                 }`}
               >
-                <span className="text-2xl" aria-hidden>
-                  {s.emoji}
-                </span>
-                {s.nome}
+                <Selo nome={s.icone} tom={s.tom} tamanho="sm" />
+                <span className="min-w-0">{s.nome}</span>
               </button>
             </li>
           ))}
@@ -59,7 +58,9 @@ export function ComoEstou() {
           >
             Abrir meu devocional
           </Link>
-          <p className="mt-3 text-center text-sm text-apagado">Para você: “{escolhido.titulo}”</p>
+          <p className="mt-3 text-center text-sm text-apagado">
+            Para você hoje: “{escolhido.titulo}” · {deHoje[escolhido.slug]}
+          </p>
         </section>
       )}
     </div>

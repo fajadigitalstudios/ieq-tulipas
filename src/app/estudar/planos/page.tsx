@@ -8,6 +8,7 @@ import { FileiraPlanos } from "@/components/planos-tema";
 import { Biblioteca } from "@/components/biblioteca-planos";
 import { BIBLIOTECA, CATEGORIAS, planoBiblioteca } from "@/conteudo/biblioteca";
 import { CapaPlano } from "@/components/biblioteca-planos";
+import { BannerAvante } from "@/components/banner-avante";
 import { campanhaDeHoje } from "@/lib/campanhas";
 import { PLANOS, TEMAS, diaDoCalendario, type Tema } from "@/conteudo/devocionais";
 import { hojeIgreja } from "@/lib/devocional";
@@ -24,7 +25,7 @@ const icones: NomeIcone[] = ["cruz", "pomba", "calice", "coroa"];
 function destaqueDoDia(hoje: string, campanha: string | null) {
   const mes = Number(hoje.slice(5, 7));
   const id = campanha ?? (mes === 12 ? "natal" : mes === 3 || mes === 4 ? "pascoa" : mes === 1 ? "biblia-em-365-dias" : "quatro-evangelhos");
-  return planoBiblioteca(id) ?? BIBLIOTECA[0];
+  return planoBiblioteca(id) ?? BIBLIOTECA[1];
 }
 
 function Atalho({ href, icone, nome, cor }: { href: string; icone: NomeIcone; nome: string; cor: string }) {
@@ -65,7 +66,10 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
           <Link href="/estudar/biblia" className="text-sm font-medium text-white/70 hover:text-white">
             ← Bíblia
           </Link>
-          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Planos de leitura</h1>
+          <div className="mt-3">
+            <BannerAvante hoje={dataHoje} />
+          </div>
+          <h1 className="mt-8 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Planos de leitura</h1>
           <p className="mt-1 text-white/70">{usuario ? "Um pouco por dia. Seu progresso fica salvo." : "Um pouco por dia. Entre na conta para salvar o progresso."}</p>
 
           <Link href={`/estudar/planos/b/${destaque.id}`} className="relative mt-5 block overflow-hidden rounded-3xl active:scale-[0.99]">

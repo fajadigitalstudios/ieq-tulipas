@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { alternarFavorito, marcarCor, salvarNota } from "@/lib/acoes/biblia";
+import { alternarFavorito, desmarcarCapitulo, desmarcarVersiculo, marcarCor, salvarNota } from "@/lib/acoes/biblia";
 import { CORES_BIBLIA } from "@/lib/biblia-cores";
 
 type Marcado = Record<number, { nota: string | null; cor?: string | null }>;
@@ -116,8 +116,12 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
 
   const aoClicar = useCallback((e: React.MouseEvent) => {
     const r = raiz.current;
-    if (!r || window.getSelection()?.toString()) return;
-    const n = versiculoNoClique(r, noNoPonto(e.clientX, e.clientY) ?? (e.target as Node));
+    if (!r) return;
+    // Só ignora o toque quando a pessoa está selecionando texto dentro da leitura
+    const s = window.getSelection();
+    if (s && !s.isCollapsed && s.toString().trim() && s.anchorNode && r.contains(s.anchorNode)) return;
+    const no = noNoPonto(e.clientX, e.clientY);
+    const n = versiculoNoClique(r, no && r.contains(no) ? no : (e.target as Node));
     if (!n) return;
     e.preventDefault();
     setAviso(null);
@@ -159,11 +163,65 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
   function pintarCor(cor: string | null) {
     if (!sel) return;
     const n = sel;
+    const antes = marcados;
+    // Muda na tela na hora; se o servidor recusar, volta como estava
+    setMarcados((m) => {
+      const novo = { ...m };
+      if (cor) novo[n] = { nota: m[n]?.nota ?? null, cor };
+      else if (m[n]?.nota) novo[n] = { ...m[n], cor: null };
+      else delete novo[n];
+      return novo;
+    });
+    setAviso(null);
     iniciar(async () => {
       const r = await marcarCor(`${usfm}.${capitulo}.${n}`, versao, cor);
-      if (!r.ok) return setAviso(r.erro);
-      setMarcados((m) => ({ ...m, [n]: { nota: r.nota, cor: r.cor ?? null } }));
-      setAviso(cor ? "Marcado e salvo nos seus versículos." : "Cor removida. O versículo continua salvo.");
+      if (!r.ok) {
+        setMarcados(antes);
+        return setAviso(r.erro);
+      }
+      setMarcados((m) => {
+        const novo = { ...m };
+        if (r.favorito) novo[n] = { nota: r.nota, cor: r.cor ?? null };
+        else delete novo[n];
+        return novo;
+      });
+      setAviso(cor ? "Marcado e salvo nos seus versículos." : r.favorito ? "Cor removida. A anotação continua salva." : "Versículo desmarcado.");
+    });
+  }
+
+  function desmarcar() {
+    if (!sel) return;
+    const n = sel;
+    if (marcados[n]?.nota && !confirm("Este versículo tem uma anotação. Desmarcar apaga a anotação também. Continuar?")) return;
+    const antes = marcados;
+    setMarcados((m) => {
+      const novo = { ...m };
+      delete novo[n];
+      return novo;
+    });
+    iniciar(async () => {
+      const r = await desmarcarVersiculo(`${usfm}.${capitulo}.${n}`);
+      if (!r.ok) {
+        setMarcados(antes);
+        return setAviso(r.erro ?? "Não foi possível desmarcar.");
+      }
+      setAviso("Versículo desmarcado.");
+    });
+  }
+
+  const totalMarcados = Object.keys(marcados).length;
+  function desmarcarTudo() {
+    const comNota = Object.values(marcados).some((m) => m.nota);
+    if (!confirm(`Desmarcar todos os ${totalMarcados} versículos marcados de ${livroNome} ${capitulo}?${comNota ? " As anotações deste capítulo também serão apagadas." : ""}`)) return;
+    const antes = marcados;
+    setMarcados({});
+    iniciar(async () => {
+      const r = await desmarcarCapitulo(usfm, capitulo);
+      if (!r.ok) {
+        setMarcados(antes);
+        return setAviso(r.erro ?? "Não foi possível desmarcar.");
+      }
+      setAviso("Capítulo desmarcado.");
     });
   }
 
@@ -231,27 +289,45 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
                 {logado ? (
                   <>
                     <div className="flex w-full flex-wrap items-center gap-2" role="group" aria-label="Marcar com uma cor">
+                      <button
+                        type="button"
+                        onClick={() => pintarCor(null)}
+                        disabled={!marcado?.cor}
+                        title="Sem cor"
+                        aria-label="Tirar a cor deste versículo"
+                        className="relative size-10 overflow-hidden rounded-full border-2 border-linha bg-fundo disabled:opacity-40"
+                      >
+                        <span aria-hidden className="absolute left-1/2 top-1/2 h-0.5 w-12 -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-vermelho" />
+                      </button>
                       {CORES_BIBLIA.map((c) => (
                         <button
                           key={c.id}
                           type="button"
                           onClick={() => pintarCor(marcado?.cor === c.id ? null : c.id)}
-                          disabled={pendente}
                           title={c.nome}
                           aria-label={`Marcar de ${c.nome.toLowerCase()}`}
                           aria-pressed={marcado?.cor === c.id}
                           style={{ backgroundColor: c.fundo }}
                           className={`size-10 rounded-full border-2 transition disabled:opacity-50 ${marcado?.cor === c.id ? "scale-110 border-texto ring-2 ring-texto/20" : "border-black/10"}`}
                         >
-                          {marcado?.cor === c.id && <span aria-hidden>✓</span>}
+                          {marcado?.cor === c.id && <span aria-hidden className="font-bold text-zinc-900">✓</span>}
                         </button>
                       ))}
-                      {marcado?.cor && (
-                        <button type="button" onClick={() => pintarCor(null)} disabled={pendente} className="text-sm font-semibold text-apagado underline underline-offset-2">
-                          Tirar cor
-                        </button>
-                      )}
                     </div>
+                    {(marcado || totalMarcados > 0) && (
+                      <div className="flex w-full flex-wrap gap-2">
+                        {marcado && (
+                          <button type="button" onClick={desmarcar} className={botao}>
+                            Desmarcar este versículo
+                          </button>
+                        )}
+                        {totalMarcados > 0 && (
+                          <button type="button" onClick={desmarcarTudo} className={botao}>
+                            Desmarcar tudo do capítulo ({totalMarcados})
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <button type="button" onClick={favoritar} disabled={pendente} className={botao} aria-pressed={Boolean(marcado)}>
                       {marcado ? "★ Salvo" : "☆ Salvar"}
                     </button>

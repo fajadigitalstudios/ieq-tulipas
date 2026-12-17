@@ -112,15 +112,17 @@ body {
 /* Bíblia: versículos favoritos e selecionado (CSS Custom Highlight API) */
 ::highlight(versiculo-favorito) {
   background-color: #fef3c7;
+  color: #18181b;
 }
-::highlight(versiculo-cor-amarelo) { background-color: #fde68a; }
-::highlight(versiculo-cor-verde) { background-color: #bbf7d0; }
-::highlight(versiculo-cor-azul) { background-color: #bae6fd; }
-::highlight(versiculo-cor-rosa) { background-color: #fbcfe8; }
-::highlight(versiculo-cor-laranja) { background-color: #fed7aa; }
-::highlight(versiculo-cor-roxo) { background-color: #ddd6fe; }
+::highlight(versiculo-cor-amarelo) { background-color: #fde68a; color: #18181b; }
+::highlight(versiculo-cor-verde) { background-color: #bbf7d0; color: #18181b; }
+::highlight(versiculo-cor-azul) { background-color: #bae6fd; color: #18181b; }
+::highlight(versiculo-cor-rosa) { background-color: #fbcfe8; color: #18181b; }
+::highlight(versiculo-cor-laranja) { background-color: #fed7aa; color: #18181b; }
+::highlight(versiculo-cor-roxo) { background-color: #ddd6fe; color: #18181b; }
 ::highlight(versiculo-selecionado) {
   background-color: #bfdbfe;
+  color: #18181b;
 }
 
 /* Área Kids: animações dos jogos */

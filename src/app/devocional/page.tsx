@@ -3,14 +3,15 @@ import { AvisoDemo, Container } from "@/components/ui";
 import { HojeDevocional } from "@/components/devocional/hoje";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData, diasAnteriores } from "@/lib/devocional-dia";
-import { campanhaDeHoje, temaDoAno } from "@/lib/campanhas";
+import { campanhaDeHoje } from "@/lib/campanhas";
+import { AbasDevocional } from "@/components/devocional/abas";
 import { CartaoCampanha } from "@/components/devocional/campanha";
 
 export const metadata = { title: "Devocional do dia", description: "Frase, passagem, devocional e oração: seu momento diário com Deus." };
 
 export default async function PaginaDevocional() {
   const hoje = hojeIgreja();
-  const [atual, anteriores, campanha, tema] = await Promise.all([devocionalDaData(hoje), diasAnteriores(hoje), campanhaDeHoje(hoje), temaDoAno(hoje)]);
+  const [atual, anteriores, campanha] = await Promise.all([devocionalDaData(hoje), diasAnteriores(hoje), campanhaDeHoje(hoje)]);
 
   return (
     <>
@@ -20,12 +21,7 @@ export default async function PaginaDevocional() {
           <p className="text-sm font-semibold uppercase tracking-widest text-amarelo">Vida com Deus</p>
           <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Devocional do dia</h1>
           <p className="mt-3 max-w-lg text-apagado">Poucos minutos por dia: uma frase, a Palavra, uma reflexão e uma oração. Um novo devocional todo dia à meia-noite.</p>
-          {tema && (
-            <a href={tema.link || undefined} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-amarelo/50 px-4 text-sm font-semibold text-amarelo hover:border-amarelo">
-              Tema {hoje.slice(0, 4)}: {tema.titulo}
-              {tema.versiculo && <span className="font-normal opacity-80">· {tema.versiculo}</span>}
-            </a>
-          )}
+          <AbasDevocional ativa="dia" />
         </Container>
       </header>
       <Container className="max-w-2xl py-8 sm:py-12">
@@ -37,8 +33,8 @@ export default async function PaginaDevocional() {
         />
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           <Link href="/devocional/como-estou" className="rounded-3xl bg-roxo-claro p-5 transition hover:-translate-y-0.5">
-            <strong className="block text-lg">Como você está hoje?</strong>
-            <span className="text-sm text-apagado">Responda duas perguntas e receba um devocional para o que você está sentindo.</span>
+            <strong className="block text-lg">Devocional personalizado</strong>
+            <span className="text-sm text-apagado">Conte como você está e receba um devocional para o que está sentindo. Muda todo dia.</span>
           </Link>
           <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="rounded-3xl bg-suave p-5 transition hover:-translate-y-0.5">
             <strong className="block text-lg">Monte seu devocional</strong>

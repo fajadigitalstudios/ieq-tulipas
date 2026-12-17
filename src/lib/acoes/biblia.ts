@@ -60,12 +60,42 @@ export async function marcarCor(referencia: string, versao: string, cor: string 
 
   const { data: existentes } = await supabase.from("biblia_favoritos").select("id, nota").eq("referencia", referencia).order("criado_em");
   const atual = existentes?.[0];
+  // Tirar a cor de um versículo sem anotação desmarca de vez (não fica o amarelinho de "salvo")
+  if (cor === null && atual && !atual.nota) {
+    const { error } = await supabase.from("biblia_favoritos").delete().eq("referencia", referencia);
+    if (error) return { ok: false, erro: "Não foi possível desmarcar agora." };
+    revalidatePath("/estudar/biblia/favoritos");
+    return { ok: true, favorito: false, nota: null, cor: null };
+  }
+  if (cor === null && !atual) return { ok: true, favorito: false, nota: null, cor: null };
   const { error } = atual
     ? await supabase.from("biblia_favoritos").update({ cor }).eq("referencia", referencia)
     : await supabase.from("biblia_favoritos").insert({ referencia, versao: versao.slice(0, 12), cor });
   if (error) return { ok: false, erro: "Não foi possível marcar agora." };
   revalidatePath("/estudar/biblia/favoritos");
   return { ok: true, favorito: true, nota: atual?.nota ?? null, cor };
+}
+
+/** Desmarca tudo de um versículo: cor, salvo e anotação. */
+export async function desmarcarVersiculo(referencia: string): Promise<{ ok: boolean; erro?: string }> {
+  if (!REF.test(referencia)) return { ok: false, erro: "Versículo inválido." };
+  const { supabase, id } = await usuario();
+  if (!id) return { ok: false, erro: "Entre na sua conta." };
+  const { error } = await supabase.from("biblia_favoritos").delete().eq("referencia", referencia);
+  if (error) return { ok: false, erro: "Não foi possível desmarcar agora." };
+  revalidatePath("/estudar/biblia/favoritos");
+  return { ok: true };
+}
+
+/** Desmarca todos os versículos de um capítulo (só os da própria pessoa: a tabela tem RLS por usuário). */
+export async function desmarcarCapitulo(usfm: string, capitulo: number): Promise<{ ok: boolean; erro?: string }> {
+  if (!/^[1-3A-Z]{3}$/.test(usfm) || !Number.isInteger(capitulo) || capitulo < 1 || capitulo > 150) return { ok: false, erro: "Capítulo inválido." };
+  const { supabase, id } = await usuario();
+  if (!id) return { ok: false, erro: "Entre na sua conta." };
+  const { error } = await supabase.from("biblia_favoritos").delete().eq("user_id", id).like("referencia", `${usfm}.${capitulo}.%`);
+  if (error) return { ok: false, erro: "Não foi possível desmarcar agora." };
+  revalidatePath("/estudar/biblia/favoritos");
+  return { ok: true };
 }
 
 /** Remove um favorito pela página "Meus favoritos". */

@@ -1,3 +1,5 @@
+import type { NomeIcone, Tom } from "@/components/icone";
+
 /**
  * Devocional "Como você está hoje?": a pessoa diz o que sente e em que área da vida,
  * e recebe um devocional completo (frase, passagem, reflexão e oração detalhada) para aquele momento.
@@ -7,7 +9,8 @@
 export type Sentimento = {
   slug: string;
   nome: string;
-  emoji: string;
+  icone: NomeIcone;
+  tom: Tom;
   titulo: string;
   passagem: string;
   chave: string;
@@ -25,7 +28,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "ansioso",
     nome: "Ansioso",
-    emoji: "😟",
+    icone: "ondas",
+    tom: "azul",
     titulo: "Lance sobre Ele a sua ansiedade",
     passagem: "Filipenses 4:4-9",
     chave: "Filipenses 4:6",
@@ -41,7 +45,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "triste",
     nome: "Triste",
-    emoji: "😢",
+    icone: "lua",
+    tom: "roxo",
     titulo: "Perto dos que têm o coração quebrado",
     passagem: "Salmos 34:15-22",
     chave: "Salmos 34:18",
@@ -57,7 +62,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "grato",
     nome: "Grato",
-    emoji: "🙏",
+    icone: "maos",
+    tom: "amarelo",
     titulo: "Bendize, ó minha alma",
     passagem: "Salmos 103:1-13",
     chave: "Salmos 103:2",
@@ -73,7 +79,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "cansado",
     nome: "Cansado",
-    emoji: "😮‍💨",
+    icone: "ampulheta",
+    tom: "azul",
     titulo: "Vinde a mim e eu vos aliviarei",
     passagem: "Mateus 11:25-30",
     chave: "Mateus 11:28",
@@ -89,7 +96,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "com-medo",
     nome: "Com medo",
-    emoji: "😨",
+    icone: "pomba",
+    tom: "azul",
     titulo: "Não temas, porque eu sou contigo",
     passagem: "Isaías 41:8-13",
     chave: "Isaías 41:10",
@@ -105,7 +113,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "sozinho",
     nome: "Sozinho",
-    emoji: "🫂",
+    icone: "pessoas",
+    tom: "roxo",
     titulo: "Nunca te deixarei",
     passagem: "Salmos 139:1-12",
     chave: "Salmos 139:7",
@@ -121,7 +130,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "alegre",
     nome: "Alegre",
-    emoji: "😊",
+    icone: "sorriso",
+    tom: "amarelo",
     titulo: "A alegria do Senhor é a vossa força",
     passagem: "Salmos 16:5-11",
     chave: "Salmos 16:11",
@@ -137,7 +147,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "confuso",
     nome: "Confuso",
-    emoji: "😕",
+    icone: "lampada",
+    tom: "amarelo",
     titulo: "Ele endireitará as tuas veredas",
     passagem: "Provérbios 3:1-8",
     chave: "Provérbios 3:5",
@@ -153,7 +164,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "precisando-de-perdao",
     nome: "Precisando de perdão",
-    emoji: "💔",
+    icone: "cruz",
+    tom: "vermelho",
     titulo: "Fiel e justo para perdoar",
     passagem: "Salmos 51:1-12",
     chave: "1 João 1:9",
@@ -169,7 +181,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "buscando-direcao",
     nome: "Buscando direção",
-    emoji: "🧭",
+    icone: "bussola",
+    tom: "azul",
     titulo: "Eu te instruirei no caminho",
     passagem: "Salmos 32:8-11",
     chave: "Salmos 32:8",
@@ -185,7 +198,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "doente",
     nome: "Doente",
-    emoji: "🤒",
+    icone: "coracao",
+    tom: "vermelho",
     titulo: "Pelas Suas feridas fomos sarados",
     passagem: "Tiago 5:13-16",
     chave: "Isaías 53:5",
@@ -201,7 +215,8 @@ export const SENTIMENTOS: Sentimento[] = [
   {
     slug: "com-raiva",
     nome: "Com raiva",
-    emoji: "😠",
+    icone: "chama",
+    tom: "vermelho",
     titulo: "Irai-vos e não pequeis",
     passagem: "Efésios 4:25-32",
     chave: "Efésios 4:26",
@@ -213,6 +228,74 @@ export const SENTIMENTOS: Sentimento[] = [
     peco: "Acalma o meu coração. Guarda a minha boca. Dá-me sabedoria para tratar a situação do jeito certo e força para perdoar como Tu me perdoaste.",
     promessa: "Tu és o justo juiz. A vingança pertence a Ti, e Tu cuidas da minha causa.",
     entrego: "Entrego a minha raiva e a pessoa envolvida a Ti. Não quero que a amargura cresça em mim.",
+  },
+  {
+    slug: "desanimado",
+    nome: "Desanimado",
+    icone: "recomecar",
+    tom: "azul",
+    titulo: "Não desista: a obra ainda não terminou",
+    passagem: "Gálatas 6:7-10",
+    chave: "Gálatas 6:9",
+    pensamento: "Desânimo não é o fim da estrada. Muitas vezes é ali que Deus renova as forças.",
+    reflexao:
+      "Paulo escreve para pessoas cansadas de fazer o bem sem ver resultado. E ele não diz que o cansaço é mentira, mas lembra uma lei de Deus: quem planta colhe, no tempo certo. A colheita não vem no dia da semente. Entre plantar e colher existe um tempo de espera em que parece que nada acontece. É justamente nesse meio que o desânimo aparece. Não pare de plantar. O que você faz para Deus não se perde, e o tempo dEle chega.",
+    pergunta: "Em que área você está pensando em desistir? O que Deus está te pedindo para continuar plantando?",
+    reconheco: "Senhor, estou desanimado. Tenho me esforçado e não vejo resultado. Às vezes dá vontade de parar.",
+    peco: "Renova o meu ânimo. Coloca de novo um sonho no meu coração e me dá força para continuar fazendo o bem, mesmo quando ninguém vê.",
+    promessa: "Tu prometeste que, no tempo certo, quem não desiste vai colher. Eu creio que a minha semente não está perdida.",
+    entrego: "Entrego o meu cansaço e o tempo da colheita nas Tuas mãos. Eu continuo, porque Tu estás comigo.",
+  },
+  {
+    slug: "sobrecarregado",
+    nome: "Sobrecarregado",
+    icone: "caixa",
+    tom: "roxo",
+    titulo: "Você não precisa carregar tudo",
+    passagem: "Mateus 11:25-30",
+    chave: "Mateus 11:28",
+    pensamento: "Jesus não acrescenta peso na sua vida. Ele troca o fardo pesado pelo jugo suave.",
+    reflexao:
+      "Jesus olha para pessoas cansadas e sobrecarregadas e faz um convite simples: vinde a mim. Ele não pede que você resolva tudo antes de chegar. O jugo era a peça de madeira que unia dois bois para dividir o peso. Jesus está dizendo: caminhe junto comigo, e Eu levo a parte mais pesada. Muitas cargas que carregamos não foram Deus quem colocou: cobranças, comparações, o medo de decepcionar. Hoje é dia de devolver o que não é seu e descansar no que é dEle.",
+    pergunta: "Quais pesos você está carregando que Deus nunca pediu que você carregasse sozinho?",
+    reconheco: "Senhor, estou sobrecarregado. São muitas responsabilidades, muitas pessoas dependendo de mim, e eu sinto que não dou conta.",
+    peco: "Ensina-me a dividir o peso contigo. Mostra o que eu posso deixar, o que posso pedir ajuda e o que é prioridade hoje. Dá-me descanso de verdade.",
+    promessa: "Tu prometeste alívio para os cansados e sobrecarregados. O Teu jugo é suave e o Teu fardo é leve.",
+    entrego: "Entrego agora a lista inteira nas Tuas mãos. Faço hoje o que Tu me deres para fazer, e descanso no resto.",
+  },
+  {
+    slug: "esperancoso",
+    nome: "Esperançoso",
+    icone: "brilho",
+    tom: "amarelo",
+    titulo: "Esperança que não decepciona",
+    passagem: "Romanos 5:1-5",
+    chave: "Romanos 5:5",
+    pensamento: "A esperança cristã não é achar que vai dar certo. É saber em quem você confia.",
+    reflexao:
+      "Paulo mostra um caminho surpreendente: a tribulação produz perseverança, a perseverança produz experiência, e a experiência produz esperança. A esperança que nasce de Deus foi testada e ficou de pé. Por isso ela não decepciona: o amor de Deus já foi derramado no coração pelo Espírito Santo. Se hoje você está esperançoso, alimente isso com a Palavra e com oração. E use essa esperança para animar alguém que está cansado de esperar.",
+    pergunta: "O que você está esperando de Deus? Quem você pode animar hoje com a esperança que recebeu?",
+    reconheco: "Senhor, o meu coração está cheio de esperança. Eu vejo a Tua mão agindo e creio que coisas boas estão a caminho.",
+    peco: "Guarda essa esperança em mim. Que ela não dependa das circunstâncias, mas de quem Tu és. Usa a minha vida para animar outras pessoas.",
+    promessa: "Tu prometeste que a esperança em Ti não decepciona, porque o Teu amor foi derramado no meu coração.",
+    entrego: "Entrego os meus sonhos e o tempo de cada um nas Tuas mãos. Eu espero em Ti com alegria.",
+  },
+  {
+    slug: "em-luto",
+    nome: "Em luto",
+    icone: "vela",
+    tom: "escuro",
+    titulo: "Deus perto de quem perdeu alguém",
+    passagem: "João 11:17-27",
+    chave: "João 11:25",
+    pensamento: "O luto é o preço do amor. E Jesus chora junto, antes de dizer qualquer palavra.",
+    reflexao:
+      "Quando Lázaro morreu, Marta foi encontrar Jesus com a dor e a pergunta: se o Senhor estivesse aqui, meu irmão não teria morrido. Jesus não brigou com a dor dela. Ele ouviu, chorou junto e trouxe uma verdade maior: Eu sou a ressurreição e a vida. A fé não apaga a saudade, mas coloca esperança dentro dela. Você não precisa ter pressa para ficar bem. Pode chorar, pode lembrar, pode perguntar. Deus fica do seu lado em cada fase desse caminho.",
+    pergunta: "Que lembrança você quer agradecer a Deus hoje? Quem pode caminhar com você neste tempo?",
+    reconheco: "Senhor, perdi alguém que eu amo. Dói, sinto saudade e às vezes não sei como seguir.",
+    peco: "Consola o meu coração como só Tu sabes. Dá-me forças para cada dia, pessoas certas ao meu lado e paz para as noites difíceis.",
+    promessa: "Tu és a ressurreição e a vida, e prometeste enxugar toda lágrima. A morte não tem a última palavra.",
+    entrego: "Entrego a minha saudade e as minhas perguntas nas Tuas mãos. Descanso no Teu amor, que é mais forte que a morte.",
   },
 ];
 
@@ -229,13 +312,13 @@ export const sentimentoPorSlug = (slug: string) => SENTIMENTOS.find((s) => s.slu
 export const areaPorSlug = (slug: string | undefined) => AREAS.find((a) => a.slug === slug);
 
 /** Oração detalhada: adoração, sinceridade, pedido, área da vida, promessa e entrega. */
-export function oracaoDoSentimento(s: Sentimento, area?: (typeof AREAS)[number]) {
+export function oracaoDoSentimento(s: Sentimento, area?: (typeof AREAS)[number], hoje?: { referencia: string; palavra: string }) {
   return [
     "**Adoração.** Pai querido, Tu és bom, Tu és fiel e Tu me conheces por inteiro. Eu Te adoro.",
     `**Com sinceridade.** ${s.reconheco}`,
     `**Hoje eu peço.** ${s.peco}`,
     area ? `**Na área de ${area.nome.toLowerCase()}.** ${area.frase}` : "",
-    `**Tua promessa.** ${s.promessa}`,
+    `**Tua promessa.** ${hoje ? `Hoje a Tua Palavra me lembra: ${hoje.palavra} (${hoje.referencia}). ` : ""}${s.promessa}`,
     `**Entrego.** ${s.entrego} Em nome de Jesus, amém.`,
   ]
     .filter(Boolean)

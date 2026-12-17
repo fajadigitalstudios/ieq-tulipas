@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icone } from "@/components/icone";
@@ -43,9 +43,9 @@ async function compartilhar(titulo: string, texto: string, caminho: string) {
 function Topo({ titulo, aoFechar, caminho, textoCompartilhar, escuro }: { titulo: string; aoFechar: () => void; caminho: string; textoCompartilhar: string; escuro?: boolean }) {
   const botao = `grid h-11 w-11 place-items-center rounded-full ${escuro ? "bg-white/15 text-white" : "bg-black/5"}`;
   return (
-    <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))]">
-      <button type="button" onClick={aoFechar} className={botao} aria-label="Fechar">
-        <Icone nome="fechar" className="h-5 w-5" />
+    <div className={`sticky top-0 z-20 flex items-center justify-between gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] ${escuro ? "bg-zinc-950/70 backdrop-blur" : "bg-inherit"}`}>
+      <button type="button" onClick={aoFechar} className="grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-900 shadow-md ring-1 ring-black/10" aria-label="Sair do devocional" title="Sair">
+        <Icone nome="fechar" className="h-6 w-6" />
       </button>
       <p className="min-w-0 flex-1 truncate text-center font-titulo text-xl tracking-wide">{titulo}</p>
       <button type="button" onClick={() => compartilhar(titulo, textoCompartilhar, caminho)} className={botao} aria-label="Compartilhar">
@@ -91,7 +91,20 @@ export function FluxoDevocional({
   const [tamanho, setTamanho] = useState(0);
   const [pedirLembrete, setPedirLembrete] = useState(false);
   const caminho = `/devocional/${dev.slug}`;
-  const fechar = () => router.push("/devocional");
+  // Sair volta para a página de onde a pessoa veio (ou para o Devocional, se abriu direto pelo link)
+  const fechar = useCallback(() => {
+    window.speechSynthesis?.cancel();
+    if (window.history.length > 1 && document.referrer.startsWith(location.origin)) router.back();
+    else router.push("/devocional");
+  }, [router]);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fechar();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [fechar]);
 
   // Trava a rolagem da página de trás enquanto o devocional está aberto
   useEffect(() => {
@@ -262,8 +275,8 @@ function Comemoracao({
   return (
     <div className="flex min-h-full flex-col bg-amarelo-claro text-texto">
       <div className="flex justify-end px-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <Link href="/devocional" className="grid h-11 w-11 place-items-center rounded-full bg-black/5" aria-label="Fechar">
-          <Icone nome="fechar" className="h-5 w-5" />
+        <Link href="/devocional" className="grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-900 shadow-md ring-1 ring-black/10" aria-label="Sair do devocional">
+          <Icone nome="fechar" className="h-6 w-6" />
         </Link>
       </div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-6 text-center">
@@ -320,6 +333,9 @@ function Comemoracao({
 function FimExtra({ titulo }: { titulo: string }) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center bg-amarelo-claro px-6 text-center text-texto">
+      <Link href="/devocional/como-estou" className="fixed left-4 top-[max(0.75rem,env(safe-area-inset-top))] grid h-12 w-12 place-items-center rounded-full bg-white text-zinc-900 shadow-md ring-1 ring-black/10" aria-label="Sair do devocional">
+        <Icone nome="fechar" className="h-6 w-6" />
+      </Link>
       <Icone nome="pomba" className="h-16 w-16 text-amarelo-escuro" />
       <h1 className="mt-4 font-titulo text-5xl leading-none tracking-wide">Amém!</h1>
       <p className="mt-3 max-w-sm text-lg">Deus ouviu a sua oração. {titulo}: leve essa palavra com você hoje.</p>
