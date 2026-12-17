@@ -3,6 +3,7 @@ import { AvisoDemo, Container } from "@/components/ui";
 import { HojeDevocional } from "@/components/devocional/hoje";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData, diasAnteriores } from "@/lib/devocional-dia";
+import { Paisagem } from "@/components/paisagem";
 
 export const metadata = { title: "Devocional do dia", description: "Frase, passagem, devocional e oração: seu momento diário com Deus." };
 
@@ -13,7 +14,8 @@ export default async function PaginaDevocional() {
   return (
     <>
       <AvisoDemo mostrar={!!atual?.demo} texto="Devocionais de exemplo, aguardando validação da igreja." />
-      <header className="secao-escura">
+      <header className="relative isolate overflow-hidden secao-escura">
+        <Paisagem arte={3} />
         <Container className="max-w-2xl py-8 sm:py-12">
           <p className="text-sm font-semibold uppercase tracking-widest text-amarelo">Vida com Deus</p>
           <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Devocional do dia</h1>
