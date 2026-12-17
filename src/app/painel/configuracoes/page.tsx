@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { exigirEditor } from "@/lib/painel";
 import { configuracao, type ConfigIgreja, type ConfigPix, type Horario } from "@/lib/dados";
-import { salvarHorarios, salvarIgreja, salvarPix } from "@/lib/acoes/configuracoes";
+import { salvarCalendarioIgreja, salvarHorarios, salvarIgreja, salvarPix } from "@/lib/acoes/configuracoes";
+import { calendarioIgreja } from "@/lib/campanhas";
 import { Container, Subtitulo, botaoForm, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { diasSemana } from "@/config/igreja";
@@ -44,6 +45,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/painel
     configuracao<Horario[]>("horarios"),
     configuracao<ConfigPix>("pix"),
   ]);
+  const cal = await calendarioIgreja();
   const horarios = [...(hs ?? []), ...Array.from({ length: 3 }, () => ({ dia: NaN, hora: "", nome: "" }))];
 
   return (
@@ -124,6 +126,34 @@ export default async function Configuracoes({ searchParams }: PageProps<"/painel
             <Demo marcado={pDemo} />
             <button className={botaoForm}>Salvar Pix</button>
           </fieldset>
+        </form>
+      </Caixa>
+      <Caixa id="calendario_igreja" titulo="Campanhas e tema do ano">
+        <p className="mb-4 text-sm text-apagado">Durante a campanha, a leitura dela aparece como o devocional do dia. Confira as datas na agenda oficial (quadrangular.com.br/Agenda) antes de publicar. Deixe em branco o que ainda não foi divulgado.</p>
+        <form action={salvarCalendarioIgreja} className="space-y-6">
+          {cal.campanhas.map((c) => (
+            <fieldset key={c.id} className="space-y-3 rounded-2xl border border-linha p-4">
+              <legend className="px-1 font-bold">
+                {c.titulo} {c.edicao}
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                <Entrada nome={`${c.id}:inicio`} rotulo="Início" valor={c.inicio} tipo="date" />
+                <Entrada nome={`${c.id}:fim`} rotulo="Fim" valor={c.fim} tipo="date" />
+              </div>
+              <Entrada nome={`${c.id}:material`} rotulo="Link do material oficial" valor={c.material} tipo="url" />
+            </fieldset>
+          ))}
+          {(["2026", "2027", "2028"] as const).map((a) => (
+            <fieldset key={a} className="space-y-3 rounded-2xl border border-linha p-4">
+              <legend className="px-1 font-bold">Tema de {a}</legend>
+              <Entrada nome={`tema:${a}:titulo`} rotulo="Tema" valor={cal.temas[a]?.titulo} ajuda={a === "2028" ? "Preencha quando a Quadrangular divulgar o tema de 2028." : undefined} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Entrada nome={`tema:${a}:versiculo`} rotulo="Versículo" valor={cal.temas[a]?.versiculo} />
+                <Entrada nome={`tema:${a}:link`} rotulo="Link oficial" valor={cal.temas[a]?.link} tipo="url" />
+              </div>
+            </fieldset>
+          ))}
+          <button className={botaoForm}>Salvar campanhas e temas</button>
         </form>
       </Caixa>
     </Container>

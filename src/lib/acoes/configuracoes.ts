@@ -61,3 +61,20 @@ export async function salvarPix(f: FormData) {
   if (ativo && (!chave || !recebedor)) redirect("/painel/configuracoes?erro=" + encodeURIComponent("Para ativar o Pix, preencha recebedor e chave.") + "#pix");
   await gravar("pix", { ativo, recebedor, chave, cidade: t(f, "cidade", 80), copia_e_cola: t(f, "copia_e_cola", 600) }, f.get("demo") === "on");
 }
+
+/** Campanhas nacionais (datas de início e fim) e temas anuais da Quadrangular. */
+export async function salvarCalendarioIgreja(f: FormData) {
+  await exigirEditor();
+  const { CAMPANHAS_PADRAO } = await import("@/conteudo/campanhas");
+  const data = (k: string) => {
+    const v = t(f, k, 10);
+    return v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+  };
+  const campanhas = CAMPANHAS_PADRAO.map((c) => ({ ...c, inicio: data(`${c.id}:inicio`), fim: data(`${c.id}:fim`), material: t(f, `${c.id}:material`, 300) ?? c.material }));
+  const ruim = campanhas.find((c) => (c.inicio && !c.fim) || (!c.inicio && c.fim) || (c.inicio && c.fim && c.fim < c.inicio));
+  if (ruim) redirect("/painel/configuracoes?erro=" + encodeURIComponent(`Confira as datas de ${ruim.titulo} ${ruim.edicao}: preencha início e fim, com o fim depois do início.`) + "#calendario_igreja");
+  const temas = Object.fromEntries(
+    ["2026", "2027", "2028"].map((a) => [a, { titulo: t(f, `tema:${a}:titulo`, 120) ?? "", versiculo: t(f, `tema:${a}:versiculo`, 60) ?? "", link: t(f, `tema:${a}:link`, 300) ?? "" }]),
+  );
+  await gravar("calendario_igreja", { campanhas, temas }, false);
+}

@@ -45,7 +45,7 @@ export async function marcarPassoDevocional(data: string, passo: string): Promis
   return { ok: !error };
 }
 
-const SLUG = /^[a-z0-9-]{1,80}$/;
+const SLUG = /^(b:)?[a-z0-9-]{1,80}$/;
 
 /** Dias lidos de cada plano por tema (slug → dias). */
 export async function meusPlanosLidos(): Promise<{ logado: boolean; lidos: Record<string, number[]> }> {
@@ -59,7 +59,7 @@ export async function meusPlanosLidos(): Promise<{ logado: boolean; lidos: Recor
 
 /** Marca (ou desmarca) um dia de um plano por tema como lido. */
 export async function marcarDiaPlano(slug: string, dia: number, lido: boolean): Promise<{ ok: boolean }> {
-  if (!SLUG.test(slug) || !Number.isInteger(dia) || dia < 1 || dia > 60) return { ok: false };
+  if (!SLUG.test(slug) || !Number.isInteger(dia) || dia < 1 || dia > 366) return { ok: false };
   const { db, id } = await conta();
   if (!id) return { ok: false };
   const { error } = lido

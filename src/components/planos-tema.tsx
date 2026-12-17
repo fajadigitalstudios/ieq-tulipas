@@ -45,9 +45,10 @@ export function FileiraPlanos({ planos }: { planos: PlanoResumo[] }) {
 }
 
 /** Lista dos dias de um plano com o que já foi lido, e o botão de marcar o dia aberto. */
-export function DiasPlano({ slug, total, aberto }: { slug: string; total: number; aberto: number }) {
+export function DiasPlano({ slug, total, aberto, href, chave }: { slug: string; total: number; aberto: number; href?: string; chave?: string }) {
   const prog = useProgressoPlanos();
-  const lidos = prog.lidos[slug] ?? [];
+  const lidos = prog.lidos[chave ?? slug] ?? [];
+  const base = href ?? `/estudar/planos/tema/${slug}`;
   return (
     <ol className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
       {Array.from({ length: total }, (_, i) => i + 1).map((n) => {
@@ -55,8 +56,9 @@ export function DiasPlano({ slug, total, aberto }: { slug: string; total: number
         return (
           <li key={n}>
             <Link
-              href={`/estudar/planos/tema/${slug}?dia=${n}`}
+              href={`${base}?dia=${n}`}
               scroll={false}
+              ref={n === aberto ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
               className={`grid h-12 w-12 place-items-center rounded-full border-2 text-sm font-bold ${
                 n === aberto ? "border-texto bg-texto text-fundo" : lido ? "border-amarelo bg-amarelo-claro text-amarelo-escuro" : "border-linha"
               }`}
@@ -71,26 +73,28 @@ export function DiasPlano({ slug, total, aberto }: { slug: string; total: number
   );
 }
 
-export function MarcarDia({ slug, dia, total }: { slug: string; dia: number; total: number }) {
+export function MarcarDia({ slug, dia, total, href, chave }: { slug: string; dia: number; total: number; href?: string; chave?: string }) {
   const prog = useProgressoPlanos();
-  const lido = (prog.lidos[slug] ?? []).includes(dia);
+  const k = chave ?? slug;
+  const base = href ?? `/estudar/planos/tema/${slug}`;
+  const lido = (prog.lidos[k] ?? []).includes(dia);
   return (
     <div className="space-y-3">
       <button
         type="button"
-        onClick={() => prog.marcar(slug, dia, !lido)}
+        onClick={() => prog.marcar(k, dia, !lido)}
         className={`flex min-h-14 w-full items-center justify-center rounded-full font-semibold ${lido ? "border-2 border-amarelo bg-amarelo-claro text-amarelo-escuro" : "bg-texto text-fundo"}`}
       >
         {lido ? "✓ Dia lido (tocar para desmarcar)" : "Marcar dia como lido"}
       </button>
       {lido && dia < total && (
-        <Link href={`/estudar/planos/tema/${slug}?dia=${dia + 1}`} className="flex min-h-12 items-center justify-center rounded-full border-2 border-texto font-semibold">
+        <Link href={`${base}?dia=${dia + 1}`} className="flex min-h-12 items-center justify-center rounded-full border-2 border-texto font-semibold">
           Ir para o dia {dia + 1} →
         </Link>
       )}
       {!prog.logado && prog.pronto && (
         <p className="text-center text-sm text-apagado">
-          <Link href={`/entrar?voltar=/estudar/planos/tema/${slug}`} className="font-semibold underline underline-offset-4">
+          <Link href={`/entrar?voltar=${encodeURIComponent(base)}`} className="font-semibold underline underline-offset-4">
             Entre na sua conta
           </Link>{" "}
           para guardar o progresso em qualquer celular.

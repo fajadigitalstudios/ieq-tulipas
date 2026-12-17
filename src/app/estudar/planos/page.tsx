@@ -5,6 +5,8 @@ import { usuarioAtual } from "@/lib/auth";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { FileiraPlanos } from "@/components/planos-tema";
+import { Biblioteca } from "@/components/biblioteca-planos";
+import { BIBLIOTECA, CATEGORIAS } from "@/conteudo/biblioteca";
 import { PLANOS, TEMAS, diaDoCalendario, type Tema } from "@/conteudo/devocionais";
 import { hojeIgreja } from "@/lib/devocional";
 
@@ -56,6 +58,11 @@ export default async function Planos() {
             </span>
           </Link>
         )}
+        <Biblioteca planos={BIBLIOTECA.map((p) => ({ id: p.id, title: p.title, category: p.category, description: p.description, durationDays: p.durationDays, cover: p.cover, coverAlt: p.coverAlt, busca: [p.id.replace(/-/g, " "), ...new Set(p.days.map((d) => d.title))].join(" ").slice(0, 600) }))} categorias={CATEGORIAS} />
+        <div>
+          <h2 className="font-titulo text-4xl tracking-wide sm:text-5xl">Planos do devocional</h2>
+          <p className="text-apagado">As séries que o devocional diário segue, com reflexão e oração em cada dia.</p>
+        </div>
         {porTema.map(({ tema, planos: lista }) => (
           <section key={tema}>
             <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{TEMAS[tema].nome}</h2>
