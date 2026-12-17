@@ -32,7 +32,18 @@ function Passo({ n, titulo, feito, id }: { n: number; titulo: string; feito?: bo
  * Montador de devocional: perguntas simples → Bíblia sempre aberta (tocar no versículo já adiciona)
  * → anotação em cada um → aplicação e oração. Salva na conta e gera PDF pela página de impressão.
  */
-export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial?: Partial<Devocional>; livros: LivroOpcao[] }) {
+export function EditorDevocional({
+  id,
+  inicial,
+  livros,
+  sugeridos,
+}: {
+  id?: string;
+  inicial?: Partial<Devocional>;
+  livros: LivroOpcao[];
+  /** Versículos recomendados para o tema escolhido (tocar adiciona). */
+  sugeridos?: { ref: string; texto: string }[];
+}) {
   const [d, setD] = useState<Devocional>({ ...vazio, ...inicial, versiculos: inicial?.versiculos ?? [] });
   const [livro, setLivro] = useState("salmos");
   const [cap, setCap] = useState(23);
@@ -161,6 +172,29 @@ export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial
       <section className="rounded-3xl border border-linha p-4 sm:p-6">
         <Passo n={2} titulo="Escolha os versículos" feito={d.versiculos.length > 0} />
         <p className="mt-2 text-sm text-apagado">Toque no versículo e ele já entra no seu devocional. Tocou errado? Toque de novo para tirar.</p>
+        {!!sugeridos?.length && (
+          <div className="mt-4 rounded-2xl bg-amarelo-claro p-3">
+            <p className="text-sm font-bold">Versículos recomendados para o seu tema</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {sugeridos.map((s) => {
+                const ja = d.versiculos.some((v) => v.ref === s.ref);
+                return (
+                  <li key={s.ref}>
+                    <button
+                      type="button"
+                      aria-pressed={ja}
+                      onClick={() => setD((x) => (ja ? { ...x, versiculos: x.versiculos.filter((v) => v.ref !== s.ref) } : { ...x, versiculos: [...x.versiculos, { ref: s.ref, texto: s.texto, nota: "" }] }))}
+                      className={`min-h-9 rounded-full border px-3 text-sm font-semibold ${ja ? "border-texto bg-texto text-fundo" : "border-linha bg-fundo"}`}
+                    >
+                      {ja ? "✓ " : "+ "}
+                      {s.ref}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         <div className="mt-4 grid grid-cols-[1fr_auto] items-end gap-2">
           <label className="text-sm font-semibold">
             Livro

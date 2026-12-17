@@ -11,8 +11,21 @@ const modelos: Record<string, { rotulo: string; dica: string }> = {
 };
 
 /** Formulário de devocional/esboço. Funciona sem JavaScript. */
-export function EditorDocumento({ doc, tipo, modelo, pregacaoId }: { doc?: { id: string; titulo: string; conteudo: unknown; modelo: string | null }; tipo: "devocional" | "esboco"; modelo: string; pregacaoId?: string }) {
-  const c = (doc?.conteudo ?? {}) as Conteudo;
+export function EditorDocumento({
+  doc,
+  tipo,
+  modelo,
+  pregacaoId,
+  inicial,
+}: {
+  doc?: { id: string; titulo: string; conteudo: unknown; modelo: string | null };
+  tipo: "devocional" | "esboco";
+  modelo: string;
+  pregacaoId?: string;
+  /** Base pronta (ex.: vinda de "Montar por tema"). */
+  inicial?: { titulo: string; conteudo: Conteudo };
+}) {
+  const c = (doc?.conteudo ?? inicial?.conteudo ?? {}) as Conteudo;
   const m = doc?.modelo ?? modelo;
   return (
     <div>
@@ -22,7 +35,7 @@ export function EditorDocumento({ doc, tipo, modelo, pregacaoId }: { doc?: { id:
         {pregacaoId && <input type="hidden" name="pregacao_id" value={pregacaoId} />}
         <label className="block font-semibold">
           Título
-          <input name="titulo" defaultValue={doc?.titulo ?? ""} className={`${campo} mt-1`} placeholder={tipo === "esboco" ? "Ex.: Nova criação" : "Ex.: Devocional de hoje"} maxLength={160} />
+          <input name="titulo" defaultValue={doc?.titulo ?? inicial?.titulo ?? ""} className={`${campo} mt-1`} placeholder={tipo === "esboco" ? "Ex.: Nova criação" : "Ex.: Devocional de hoje"} maxLength={160} />
         </label>
         {tipo === "esboco" && (
           <fieldset>
@@ -52,7 +65,7 @@ export function EditorDocumento({ doc, tipo, modelo, pregacaoId }: { doc?: { id:
         )}
         <label className="block font-semibold">
           {tipo === "esboco" ? "Desenvolvimento" : "O que Deus falou comigo"}
-          <textarea name="texto" rows={10} defaultValue={c.texto ?? ""} className={`${campo} mt-1`} />
+          <textarea name="texto" rows={inicial ? 18 : 10} defaultValue={c.texto ?? ""} className={`${campo} mt-1`} />
         </label>
         <label className="block font-semibold">
           Aplicação

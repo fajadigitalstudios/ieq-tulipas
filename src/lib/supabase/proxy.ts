@@ -33,7 +33,7 @@ export async function atualizarSessao(request: NextRequest) {
   if (!logado && ROTAS_PRIVADAS.some((r) => caminho === r || caminho.startsWith(r + "/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
-    url.search = `?voltar=${encodeURIComponent(caminho)}`;
+    url.search = `?voltar=${encodeURIComponent(caminho + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 
