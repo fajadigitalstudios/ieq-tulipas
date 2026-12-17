@@ -8,7 +8,7 @@ import { semanaDe, sequenciaAtual, tulipa } from "@/lib/sequencia";
 import { useProgressoDevocional } from "@/components/devocional/progresso";
 import { TulipaCrescendo } from "@/components/devocional/tulipa";
 import { LembreteDevocional } from "@/components/devocional/lembrete";
-import { Capa, CartaoPensamento } from "@/components/devocional/cartao";
+import { CartaoPensamento } from "@/components/devocional/cartao";
 import type { DevocionalDia, ResumoDia } from "@/lib/devocional-dia";
 
 type Atual = Pick<DevocionalDia, "data" | "slug" | "titulo" | "passagem" | "frase" | "frase_autor" | "pensamento" | "arte" | "plano">;
@@ -64,16 +64,18 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
       {/* Devocional de hoje */}
       {atual ? (
         <section>
-          <Capa arte={atual.plano?.arte ?? atual.arte} className="flex min-h-56 flex-col justify-end rounded-3xl p-5 sm:min-h-64 sm:p-7">
-            {atual.plano && (
-              <Link href={`/estudar/planos/tema/${atual.plano.slug}`} className="mb-auto self-start rounded-full bg-black/25 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">
-                {atual.plano.titulo} · dia {atual.plano.dia} de {atual.plano.total}
-              </Link>
-            )}
-            <p className="mt-6 text-sm font-semibold uppercase tracking-widest opacity-85">Devocional de hoje</p>
-            <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide drop-shadow sm:text-5xl">{atual.titulo}</h2>
-            <p className="mt-2 text-sm font-semibold opacity-90">{atual.passagem}</p>
-          </Capa>
+          {atual.plano && (
+            <Link href={`/estudar/planos/tema/${atual.plano.slug}`} className="mb-3 inline-block rounded-full bg-amarelo-claro px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-amarelo-escuro">
+              {atual.plano.titulo} · dia {atual.plano.dia} de {atual.plano.total}
+            </Link>
+          )}
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-widest text-apagado">Devocional de hoje</p>
+              <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{atual.titulo}</h2>
+            </div>
+            <p className="shrink-0 text-sm text-apagado">{atual.passagem}</p>
+          </div>
           <ul className="mt-4 space-y-2.5">
             {PASSOS.map((p) => {
               const feito = feitosHoje.includes(p.id);

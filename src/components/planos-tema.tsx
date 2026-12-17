@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Capa } from "@/components/devocional/cartao";
+import { Icone, type NomeIcone } from "@/components/icone";
+
+// Mesmas cores e ícones da lista de planos (os quatro quadrantes)
+const CORES = ["bg-vermelho-claro text-vermelho", "bg-amarelo-claro text-amarelo-escuro", "bg-azul-claro text-azul", "bg-roxo-claro text-roxo"];
+const ICONES: NomeIcone[] = ["cruz", "pomba", "calice", "coroa"];
 import { useProgressoPlanos } from "@/components/devocional/progresso-planos";
 
 export type PlanoResumo = { slug: string; titulo: string; descricao: string; dias: number; arte: number };
@@ -10,22 +14,28 @@ export type PlanoResumo = { slug: string; titulo: string; descricao: string; dia
 export function FileiraPlanos({ planos }: { planos: PlanoResumo[] }) {
   const prog = useProgressoPlanos();
   return (
-    <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
-      {planos.map((p) => {
+    <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {planos.map((p, i) => {
         const lidos = Math.min(prog.lidos[p.slug]?.length ?? 0, p.dias);
         return (
-          <li key={p.slug} className="w-60 shrink-0 snap-start sm:w-auto">
-            <Link href={`/estudar/planos/tema/${p.slug}`} className="group block">
-              <Capa arte={p.arte} className="flex aspect-[4/5] flex-col justify-end rounded-2xl p-4 transition group-hover:-translate-y-1">
-                <span className="self-start rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white backdrop-blur">{p.dias} dias</span>
-                <span className="mt-2 font-titulo text-3xl leading-none tracking-wide drop-shadow">{p.titulo}</span>
+          <li key={p.slug}>
+            <Link href={`/estudar/planos/tema/${p.slug}`} className="flex h-full gap-4 rounded-2xl border border-linha p-4 transition hover:border-texto">
+              <span className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${CORES[i % CORES.length]}`}>
+                <Icone nome={ICONES[i % ICONES.length]} className="h-6 w-6" />
+                <span className="mt-0.5 text-[10px] font-bold uppercase">{p.dias} dias</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold leading-snug">{p.titulo}</span>
+                <span className="mt-0.5 line-clamp-2 block text-sm text-apagado">{p.descricao}</span>
                 {lidos > 0 && (
-                  <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-white/40">
-                    <span className="block h-full rounded-full bg-amarelo" style={{ width: `${Math.round((lidos / p.dias) * 100)}%` }} />
+                  <span className="mt-2 block">
+                    <span className="block h-2 overflow-hidden rounded-full bg-suave">
+                      <span className="block h-full rounded-full bg-amarelo" style={{ width: `${Math.round((lidos / p.dias) * 100)}%` }} />
+                    </span>
+                    <span className="mt-1 block text-xs font-semibold text-amarelo-escuro">{lidos === p.dias ? "✓ Concluído" : `${lidos} de ${p.dias} dias lidos`}</span>
                   </span>
                 )}
-              </Capa>
-              <span className="mt-2 line-clamp-2 block text-sm text-apagado">{lidos === p.dias ? "✓ Concluído · " : lidos ? `${lidos} de ${p.dias} lidos · ` : ""}{p.descricao}</span>
+              </span>
             </Link>
           </li>
         );

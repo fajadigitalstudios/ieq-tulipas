@@ -11,7 +11,6 @@ import { hojeLocal, useProgressoDevocional } from "@/components/devocional/progr
 import { TulipaCrescendo } from "@/components/devocional/tulipa";
 import { CHAVE_LEMBRETE, LembreteDevocional } from "@/components/devocional/lembrete";
 import { useVoz } from "@/components/devocional/voz";
-import { urlArte } from "@/lib/artes";
 
 export type DevocionalFluxo = {
   /** Data do devocional ("AAAA-MM-DD"); o progresso é guardado por ela. */
@@ -215,9 +214,9 @@ export function FluxoDevocional({
 
       {etapa === "oracao" && (
         <div className="relative flex min-h-full flex-col bg-zinc-950 text-white">
-          {dev.capa_url || dev.arte != null ? (
+          {dev.capa_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={dev.capa_url ?? urlArte(dev.arte!)} alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
+            <img src={dev.capa_url} alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
           ) : (
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.55),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(242,183,5,0.25),transparent_55%)]" aria-hidden />
           )}

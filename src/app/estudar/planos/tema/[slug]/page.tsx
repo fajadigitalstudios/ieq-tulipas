@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
-import { Capa } from "@/components/devocional/cartao";
 import { DiasPlano, MarcarDia } from "@/components/planos-tema";
 import { TextoFalado } from "@/components/biblia-falada";
 import { lerTrecho } from "@/lib/devocional";
@@ -30,18 +29,18 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
   return (
     <>
       <AvisoDemo mostrar texto="Plano de exemplo, aguardando validação da igreja." />
-      <Capa arte={plano.arte} className="min-h-72">
-        <Container className="flex min-h-72 max-w-3xl flex-col justify-end py-8">
-          <Link href="/estudar/planos" className="mb-auto self-start rounded-full bg-black/25 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur">
+      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
+        <Container className="max-w-3xl py-8 sm:py-12">
+          <Link href="/estudar/planos" className="text-sm font-medium text-white/70 hover:text-white">
             ← Planos de leitura
           </Link>
-          <p className="mt-6 text-sm font-bold uppercase tracking-widest opacity-85">
+          <p className="mt-4 text-sm font-bold uppercase tracking-widest text-amarelo">
             {TEMAS[plano.tema].nome} · {plano.dias.length} dias
           </p>
-          <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide drop-shadow sm:text-7xl">{plano.titulo}</h1>
-          <p className="mt-2 max-w-xl font-medium opacity-90">{plano.descricao}</p>
+          <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{plano.titulo}</h1>
+          <p className="mt-2 max-w-xl text-white/80">{plano.descricao}</p>
         </Container>
-      </Capa>
+      </header>
       <Container className="max-w-3xl py-6 sm:py-10">
         <DiasPlano slug={plano.slug} total={plano.dias.length} aberto={n} />
 
