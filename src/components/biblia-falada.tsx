@@ -126,14 +126,15 @@ export function TextoFalado({ versiculos, titulo }: { versiculos: [number, strin
       <div className="sticky top-16 z-10 flex justify-start py-2">
         <ControlesFalados c={c} className="shadow-sm" />
       </div>
-      <div className="mt-2 text-lg leading-relaxed">
+      {/* Como na Bíblia: um versículo por linha, com o número na frente */}
+      <div className="texto-biblia mt-2 space-y-1">
         {versiculos.map(([n, t]) => (
-          <span key={n} id={`vf-${n}`} className={`rounded transition-colors ${c.atual === n ? "bg-amarelo-claro" : ""}`}>
-            <button type="button" onClick={() => c.lerDoVersiculo(n)} className="mr-1 align-super text-xs font-bold text-amarelo-escuro" aria-label={`Ouvir a partir do versículo ${n}`}>
+          <p key={n} id={`vf-${n}`} className={`scroll-mt-32 rounded-lg px-2 py-1 transition-colors ${c.atual === n ? "bg-amarelo-claro" : ""}`}>
+            <button type="button" onClick={() => c.lerDoVersiculo(n)} className="mr-2 align-super text-xs font-bold text-apagado hover:text-texto" aria-label={`Ouvir a partir do versículo ${n}`}>
               {n}
             </button>
-            {t}{" "}
-          </span>
+            {t}
+          </p>
         ))}
       </div>
     </div>

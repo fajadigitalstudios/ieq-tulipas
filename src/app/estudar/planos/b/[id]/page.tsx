@@ -1,8 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
+import { Icone } from "@/components/icone";
 import { DiasPlano, MarcarDia } from "@/components/planos-tema";
-import { CapaPlano, ComecarPlano, ListaDias } from "@/components/biblioteca-planos";
+import { ComecarPlano, ListaDias } from "@/components/biblioteca-planos";
 import { TextoFalado } from "@/components/biblia-falada";
 import { BIBLIOTECA, chaveProgresso, expandirReferencia, planoBiblioteca } from "@/conteudo/biblioteca";
 import { lerCapitulo, livroPorSlug } from "@/lib/biblia";
@@ -17,6 +19,14 @@ export async function generateMetadata({ params }: PageProps<"/estudar/planos/b/
   return { title: p ? `${p.title} · Plano de leitura` : "Plano de leitura", description: p?.description };
 }
 
+function Voltar({ href, rotulo, claro }: { href: string; rotulo: string; claro?: boolean }) {
+  return (
+    <Link href={href} aria-label={rotulo} className={`grid h-11 w-11 place-items-center rounded-full text-xl backdrop-blur ${claro ? "bg-black/45 text-white" : "bg-suave"}`}>
+      ←
+    </Link>
+  );
+}
+
 export default async function PlanoBiblioteca({ params, searchParams }: PageProps<"/estudar/planos/b/[id]">) {
   const { id } = await params;
   const plano = planoBiblioteca(id);
@@ -24,34 +34,44 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
   const sp = await searchParams;
   const total = plano.days.length;
   const base = `/estudar/planos/b/${plano.id}`;
-  const resumo = { id: plano.id, title: plano.title, category: plano.category, description: plano.description, durationDays: plano.durationDays, cover: plano.cover, coverAlt: plano.coverAlt };
 
   // Visão geral do plano
   if (!sp.dia) {
+    const livros = new Set(plano.days.flatMap((d) => d.references.flatMap((r) => expandirReferencia(r).map((t) => t.livro))));
     return (
-      <div className="bg-zinc-950 text-white">
-        <Container className="max-w-3xl py-6 sm:py-10">
-          <Link href="/estudar/planos" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Planos de leitura
-          </Link>
-          <div className="mt-4">
-            <CapaPlano p={resumo} prioridade />
+      <div className="mx-auto max-w-3xl">
+        <div className="relative sm:mt-6 sm:px-4">
+          <span className="relative block aspect-[3/2] overflow-hidden bg-zinc-900 sm:rounded-3xl">
+            <Image src={plano.cover} alt={`${plano.title}, ${plano.durationDays} dias. ${plano.coverAlt}`} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+          </span>
+          <div className="absolute left-3 top-3 sm:left-7">
+            <Voltar href="/estudar/planos" rotulo="Voltar aos planos" claro />
           </div>
-          <p className="mt-5 text-sm font-bold uppercase tracking-widest text-amarelo">
-            {plano.category} · {plano.durationDays} dias
-          </p>
-          <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{plano.title}</h1>
-          <p className="mt-3 text-lg text-white/85">{plano.description}</p>
-          <p className="mt-2 text-sm text-white/60">Leitura diária de poucos minutos. Marque cada dia como lido e continue de onde parou.</p>
-          <div className="mt-6 [&_.text-apagado]:text-white/70">
+        </div>
+        <div className="px-4 pt-5">
+          <p className="text-xs font-bold uppercase tracking-widest text-amarelo-escuro">{plano.category}</p>
+          <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{plano.title}</h1>
+          <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
+            <li className="rounded-2xl bg-suave p-3">
+              <strong className="block text-xl">{plano.durationDays}</strong>
+              <span className="text-xs text-apagado">dias</span>
+            </li>
+            <li className="rounded-2xl bg-suave p-3">
+              <strong className="block text-xl">{livros.size}</strong>
+              <span className="text-xs text-apagado">{livros.size === 1 ? "livro" : "livros"}</span>
+            </li>
+            <li className="rounded-2xl bg-suave p-3">
+              <strong className="block text-xl">~{Math.max(5, Math.round((plano.days.reduce((n, d) => n + d.references.flatMap(expandirReferencia).length, 0) / total) * 6))}</strong>
+              <span className="text-xs text-apagado">min por dia</span>
+            </li>
+          </ul>
+          <p className="mt-4 text-lg leading-relaxed">{plano.description}</p>
+          <div className="sticky bottom-20 z-10 -mx-4 mt-5 bg-fundo/95 px-4 py-3 backdrop-blur md:bottom-4">
             <ComecarPlano id={plano.id} total={total} />
           </div>
-        </Container>
-        <div className="bg-fundo text-texto">
-          <Container className="max-w-3xl py-8">
-            <h2 className="mb-3 font-titulo text-3xl tracking-wide">Dias do plano</h2>
-            <ListaDias id={plano.id} dias={plano.days.map((d) => ({ day: d.day, title: d.title, refs: d.references.join(" · ") }))} />
-          </Container>
+          <h2 className="mb-3 mt-6 text-xl font-bold">Dias do plano</h2>
+          <ListaDias id={plano.id} dias={plano.days.map((d) => ({ day: d.day, title: d.title, refs: d.references.join(" · ") }))} />
+          <div className="h-10" />
         </div>
       </div>
     );
@@ -70,32 +90,38 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
 
   return (
     <>
-      <header className="bg-zinc-950 text-white">
-        <Container className="max-w-3xl py-6 sm:py-8">
-          <Link href={base} className="text-sm font-medium text-white/70 hover:text-white">
-            ← {plano.title}
-          </Link>
-          <p className="mt-3 text-sm font-bold uppercase tracking-widest text-amarelo">
-            Dia {n} de {total}
-          </p>
-          <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{dia.title}</h1>
-          <p className="mt-2 text-white/80">{dia.references.join(" · ")}</p>
+      <div className="sticky top-16 z-20 border-b border-linha bg-fundo/95 backdrop-blur">
+        <Container className="flex max-w-3xl items-center gap-3 py-2">
+          <Voltar href={base} rotulo={`Voltar para ${plano.title}`} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">{plano.title}</p>
+            <p className="text-xs text-apagado">
+              Dia {n} de {total}
+            </p>
+          </div>
         </Container>
-      </header>
-      <Container className="max-w-3xl py-6 sm:py-10">
+        <div className="h-1 bg-suave">
+          <div className="h-full bg-amarelo" style={{ width: `${Math.round((n / total) * 100)}%` }} />
+        </div>
+      </div>
+      <Container className="max-w-3xl py-5 sm:py-8">
         <DiasPlano slug={plano.id} chave={chaveProgresso(plano.id)} href={base} total={total} aberto={n} />
-        <div className="mt-6 space-y-6">
+        <h1 className="mt-5 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dia.title}</h1>
+        <p className="mt-1 text-apagado">{dia.references.join(" · ")}</p>
+        <div className="mt-6 space-y-10">
           {textos.map(({ t, versiculos }) => (
-            <section key={t.rotulo} className="rounded-3xl border border-linha p-5 sm:p-7">
-              <h2 className="font-titulo text-3xl tracking-wide">{t.rotulo}</h2>
+            <section key={t.rotulo}>
+              <div className="flex items-baseline justify-between gap-3 border-b border-linha pb-2">
+                <h2 className="font-titulo text-3xl tracking-wide">{t.rotulo}</h2>
+                <Link href={`/estudar/biblia/${t.slug}/${t.capitulo}`} className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold text-apagado hover:text-texto">
+                  <Icone nome="biblia" className="h-4 w-4" /> Abrir
+                </Link>
+              </div>
               {versiculos.length ? <TextoFalado versiculos={versiculos} titulo={t.rotulo} /> : <p className="mt-2 text-apagado">Abra a Bíblia em {t.rotulo}.</p>}
-              <Link href={`/estudar/biblia/${t.slug}/${t.capitulo}`} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-                Abrir {t.livro} {t.capitulo} na Bíblia →
-              </Link>
             </section>
           ))}
         </div>
-        <div className="mt-8">
+        <div className="mt-10 rounded-3xl bg-suave p-4">
           <MarcarDia slug={plano.id} chave={chaveProgresso(plano.id)} href={base} dia={n} total={total} />
         </div>
       </Container>

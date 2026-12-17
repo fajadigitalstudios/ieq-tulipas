@@ -56,11 +56,30 @@ function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => voi
   );
 }
 
-/** Biblioteca dos 45 planos: busca, filtros por categoria e duração, e os planos em andamento. */
-export function Biblioteca({ planos, categorias }: { planos: ResumoBiblioteca[]; categorias: string[] }) {
+/** Fileira deslizante de capas (como nos aplicativos de leitura). */
+function Fileira({ planos, lidosDe }: { planos: ResumoBiblioteca[]; lidosDe: (id: string) => number }) {
+  return (
+    <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none]">
+      {planos.map((p) => {
+        const n = lidosDe(p.id);
+        return (
+          <li key={p.id} className="w-[78%] max-w-xs shrink-0 snap-start sm:w-72">
+            <Link href={`/estudar/planos/b/${p.id}`} className="block active:scale-[0.98]">
+              <CapaPlano p={p} />
+              {n > 0 ? <Progresso lidos={Math.min(n, p.durationDays)} total={p.durationDays} /> : <span className="mt-1.5 line-clamp-1 block text-sm text-apagado">{p.description}</span>}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Biblioteca dos planos: busca, filtros, continuar lendo e fileiras por categoria. */
+export function Biblioteca({ planos, categorias, categoriaInicial }: { planos: ResumoBiblioteca[]; categorias: string[]; categoriaInicial?: string }) {
   const prog = useProgressoPlanos();
   const [busca, setBusca] = useState("");
-  const [cat, setCat] = useState<string | null>(null);
+  const [cat, setCat] = useState<string | null>(categoriaInicial && categorias.includes(categoriaInicial) ? categoriaInicial : null);
   const [dur, setDur] = useState<string | null>(null);
   const lidosDe = (id: string) => prog.lidos[`b:${id}`]?.length ?? 0;
 
@@ -76,18 +95,17 @@ export function Biblioteca({ planos, categorias }: { planos: ResumoBiblioteca[];
       (p) => (!cat || p.category === cat) && (!d || d.ok(p.durationDays)) && (!q || semAcento(`${p.title} ${p.description} ${p.category} ${p.busca ?? ""}`).includes(q)),
     );
   }, [planos, busca, cat, dur]);
-
-  const grupos = cat || busca || dur ? [{ nome: cat ?? "Resultados", planos: lista }] : categorias.map((c) => ({ nome: c, planos: lista.filter((p) => p.category === c) }));
+  const filtrando = !!(cat || busca.trim() || dur);
 
   return (
-    <div>
+    <div id="biblioteca" className="scroll-mt-20">
       {emAndamento.length > 0 && (
-        <section className="mb-10">
-          <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Continuar lendo</h2>
-          <ul className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+        <section id="continuar" className="mb-8 scroll-mt-20">
+          <h2 className="mb-3 text-xl font-bold">Continuar lendo</h2>
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
             {emAndamento.map((p) => (
-              <li key={p.id} className="w-64 shrink-0 snap-start">
-                <Link href={`/estudar/planos/b/${p.id}?dia=${proximoDia(prog.lidos[`b:${p.id}`] ?? [], p.durationDays)}`} className="block">
+              <li key={p.id} className="w-[78%] max-w-xs shrink-0 snap-start sm:w-72">
+                <Link href={`/estudar/planos/b/${p.id}?dia=${proximoDia(prog.lidos[`b:${p.id}`] ?? [], p.durationDays)}`} className="block active:scale-[0.98]">
                   <CapaPlano p={p} />
                   <Progresso lidos={lidosDe(p.id)} total={p.durationDays} />
                 </Link>
@@ -97,59 +115,67 @@ export function Biblioteca({ planos, categorias }: { planos: ResumoBiblioteca[];
         </section>
       )}
 
-      <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Biblioteca de planos</h2>
-      <p className="text-apagado">{planos.length} planos para ler a Bíblia um pouco por dia.</p>
-
-      <div className="sticky top-16 z-10 -mx-4 mt-4 space-y-2 bg-fundo/95 px-4 py-3 backdrop-blur">
-        <label className="flex min-h-12 items-center gap-2 rounded-full border border-linha bg-fundo px-4 focus-within:border-texto">
+      <div className="sticky top-16 z-10 -mx-4 space-y-2 bg-fundo/95 px-4 py-3 backdrop-blur">
+        <label className="flex min-h-12 items-center gap-2 rounded-2xl bg-suave px-4 focus-within:ring-2 focus-within:ring-texto">
           <Icone nome="lupa" className="h-5 w-5 shrink-0 text-apagado" />
           <span className="sr-only">Buscar plano</span>
-          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar: Salmos, ansiedade, Davi…" className="w-full bg-transparent py-2 outline-none" type="search" />
+          <input id="busca" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar plano: Salmos, ansiedade, Davi…" className="w-full bg-transparent py-2 outline-none" type="search" />
         </label>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Categoria">
-          <Chip ativo={!cat} onClick={() => setCat(null)}>
-            Todas
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" role="group" aria-label="Filtros">
+          <Chip ativo={!filtrando} onClick={() => (setCat(null), setDur(null), setBusca(""))}>
+            Todos
           </Chip>
+          {DURACOES.map((d) => (
+            <Chip key={d.id} ativo={dur === d.id} onClick={() => setDur(dur === d.id ? null : d.id)}>
+              {d.nome}
+            </Chip>
+          ))}
           {categorias.map((c) => (
             <Chip key={c} ativo={cat === c} onClick={() => setCat(cat === c ? null : c)}>
               {c}
             </Chip>
           ))}
         </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Duração">
-          {DURACOES.map((d) => (
-            <Chip key={d.id} ativo={dur === d.id} onClick={() => setDur(dur === d.id ? null : d.id)}>
-              {d.nome}
-            </Chip>
-          ))}
+      </div>
+
+      {filtrando ? (
+        <section className="mt-4">
+          <h2 className="text-xl font-bold">
+            {cat ?? "Resultados"} <span className="font-normal text-apagado">· {lista.length}</span>
+          </h2>
+          {!lista.length && <p className="mt-4 rounded-2xl bg-suave p-5 text-center text-apagado">Nenhum plano encontrado. Tente outra palavra ou tire um filtro.</p>}
+          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {lista.map((p) => {
+              const n = lidosDe(p.id);
+              return (
+                <li key={p.id}>
+                  <Link href={`/estudar/planos/b/${p.id}`} className="block active:scale-[0.98]">
+                    <CapaPlano p={p} />
+                    {n > 0 ? <Progresso lidos={Math.min(n, p.durationDays)} total={p.durationDays} /> : <span className="mt-1.5 line-clamp-2 block text-sm text-apagado">{p.description}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : (
+        <div className="mt-4 space-y-8">
+          {categorias.map((c) => {
+            const doGrupo = planos.filter((p) => p.category === c);
+            return (
+              <section key={c}>
+                <div className="mb-3 flex items-end justify-between gap-3">
+                  <h2 className="text-xl font-bold">{c}</h2>
+                  <button type="button" onClick={() => (setCat(c), document.getElementById("biblioteca")?.scrollIntoView({ behavior: "smooth" }))} className="min-h-10 shrink-0 px-1 text-sm font-semibold text-amarelo-escuro">
+                    Ver todos ({doGrupo.length})
+                  </button>
+                </div>
+                <Fileira planos={doGrupo} lidosDe={lidosDe} />
+              </section>
+            );
+          })}
         </div>
-      </div>
-
-      {!lista.length && <p className="mt-6 rounded-2xl bg-suave p-5 text-center text-apagado">Nenhum plano encontrado. Tente outra palavra ou tire um filtro.</p>}
-
-      <div className="mt-4 space-y-10">
-        {grupos
-          .filter((g) => g.planos.length)
-          .map((g) => (
-            <section key={g.nome}>
-              <h3 className="font-titulo text-2xl tracking-wide">{g.nome}</h3>
-              <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {g.planos.map((p) => {
-                  const n = lidosDe(p.id);
-                  return (
-                    <li key={p.id}>
-                      <Link href={`/estudar/planos/b/${p.id}`} className="block rounded-2xl transition hover:-translate-y-0.5">
-                        <CapaPlano p={p} />
-                        <span className="mt-2 line-clamp-2 block text-sm text-apagado">{p.description}</span>
-                        {n > 0 && <Progresso lidos={Math.min(n, p.durationDays)} total={p.durationDays} />}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-      </div>
+      )}
     </div>
   );
 }
