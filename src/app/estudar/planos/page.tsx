@@ -4,6 +4,11 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { FileiraPlanos } from "@/components/planos-tema";
+import { PLANOS, TEMAS, diaDoCalendario, type Tema } from "@/conteudo/devocionais";
+import { hojeIgreja } from "@/lib/devocional";
+
+const ORDEM_TEMAS: Tema[] = ["novos", "quadrangular", "historias", "profecias", "vida"];
 
 export const metadata: Metadata = { title: "Planos de leitura" };
 
@@ -18,6 +23,11 @@ export default async function Planos() {
     supabase.from("planos_leitura").select("id, slug, titulo, descricao, dias, livro, demo").order("ordem"),
     usuario ? supabase.from("plano_progresso").select("plano_id").eq("user_id", usuario.id) : Promise.resolve({ data: [] as { plano_id: string }[] }),
   ]);
+  const hoje = diaDoCalendario(hojeIgreja());
+  const porTema = ORDEM_TEMAS.map((tema) => ({
+    tema,
+    planos: PLANOS.filter((p) => p.tema === tema).map((p) => ({ slug: p.slug, titulo: p.titulo, descricao: p.descricao, dias: p.dias.length, arte: p.arte })),
+  }));
   const lidos = new Map<string, number>();
   for (const f of feitos ?? []) lidos.set(f.plano_id, (lidos.get(f.plano_id) ?? 0) + 1);
 
@@ -33,8 +43,28 @@ export default async function Planos() {
           <p className="mt-2 max-w-xl text-white/80">Um pouco por dia. {usuario ? "Seu progresso fica salvo." : "Entre na sua conta para salvar o progresso."}</p>
         </Container>
       </header>
-      <Container className="py-6 sm:py-10">
-        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <Container className="space-y-10 py-6 sm:py-10">
+        {hoje && (
+          <Link href={`/estudar/planos/tema/${hoje.plano.slug}?dia=${hoje.dia.n}`} className="flex items-center gap-4 rounded-3xl bg-amarelo p-5 text-zinc-900 transition hover:-translate-y-0.5">
+            <Icone nome="livro" className="h-10 w-10 shrink-0" />
+            <span className="min-w-0">
+              <span className="block text-xs font-bold uppercase tracking-widest">Leitura de hoje · a mesma do devocional</span>
+              <span className="block font-titulo text-3xl leading-none tracking-wide">{hoje.plano.titulo}</span>
+              <span className="text-sm">
+                Dia {hoje.dia.n} de {hoje.plano.dias.length}: {hoje.dia.passagem}
+              </span>
+            </span>
+          </Link>
+        )}
+        {porTema.map(({ tema, planos: lista }) => (
+          <section key={tema}>
+            <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{TEMAS[tema].nome}</h2>
+            <p className="mb-4 text-apagado">{TEMAS[tema].resumo}</p>
+            <FileiraPlanos planos={lista} />
+          </section>
+        ))}
+        {!!planos?.length && <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Mais planos</h2>}
+        <ul className="-mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {planos?.map((p, i) => {
             const feito = Math.min(lidos.get(p.id) ?? 0, p.dias);
             const pct = p.dias ? Math.round((feito / p.dias) * 100) : 0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { salvarDevocional, type Devocional } from "@/lib/acoes/estudo";
 import { versiculosDoCapitulo } from "@/lib/acoes/biblia";
 import { botaoForm, campo } from "@/components/ui";
@@ -8,8 +8,6 @@ import { botaoForm, campo } from "@/components/ui";
 type LivroOpcao = { slug: string; nome: string; caps: number };
 
 const vazio: Devocional = { tema: "", base: "", introducao: "", versiculos: [], aplicacao: "", oracao: "", publico: "eu" };
-
-const IDEIAS = ["A coragem de Davi", "O amor que não desiste", "Fé no meio da tempestade", "Perdão que liberta", "Deus é meu pastor", "Nova criatura em Cristo"];
 
 /** Cabeçalho de cada passo, com número (vira ✓ quando o passo está feito). */
 function Passo({ n, titulo, feito, id }: { n: number; titulo: string; feito?: boolean; id?: string }) {
@@ -31,8 +29,8 @@ function Passo({ n, titulo, feito, id }: { n: number; titulo: string; feito?: bo
 }
 
 /**
- * Montador de devocional: tema → versículos escolhidos na Bíblia → anotação em cada um
- * → aplicação e oração. Salva na conta e gera PDF pela página de impressão.
+ * Montador de devocional: perguntas simples → Bíblia sempre aberta (tocar no versículo já adiciona)
+ * → anotação em cada um → aplicação e oração. Salva na conta e gera PDF pela página de impressão.
  */
 export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial?: Partial<Devocional>; livros: LivroOpcao[] }) {
   const [d, setD] = useState<Devocional>({ ...vazio, ...inicial, versiculos: inicial?.versiculos ?? [] });
@@ -40,37 +38,82 @@ export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial
   const [cap, setCap] = useState(23);
   const [versos, setVersos] = useState<[number, string][] | null>(null);
   const [nomeLivro, setNomeLivro] = useState("");
-  const [marcados, setMarcados] = useState<number[]>([]);
+  const [grade, setGrade] = useState(false);
   const [carregando, iniciar] = useTransition();
   const atual = livros.find((l) => l.slug === livro);
   const muda = <K extends keyof Devocional>(k: K, v: Devocional[K]) => setD((s) => ({ ...s, [k]: v }));
 
-  const abrir = () =>
+  const carregar = useCallback((slug: string, n: number) => {
+    setLivro(slug);
+    setCap(n);
+    setGrade(false);
     iniciar(async () => {
-      const r = await versiculosDoCapitulo(livro, cap);
+      const r = await versiculosDoCapitulo(slug, n);
       setVersos(r?.versos ?? []);
       setNomeLivro(r?.livro ?? "");
-      setMarcados([]);
     });
+  }, []);
 
-  const adicionar = () => {
-    if (!versos || !marcados.length) return;
-    const lista = [...marcados].sort((a, b) => a - b);
-    // Agrupa versículos seguidos numa referência só (ex.: Salmos 23:1-3)
-    const grupos: number[][] = [];
-    for (const n of lista) {
-      const g = grupos.at(-1);
-      if (g && n === g.at(-1)! + 1) g.push(n);
-      else grupos.push([n]);
-    }
-    const novos = grupos.map((g) => ({
-      ref: `${nomeLivro} ${cap}:${g[0]}${g.length > 1 ? `-${g.at(-1)}` : ""}`,
-      texto: g.map((n) => versos.find((v) => v[0] === n)?.[1] ?? "").join(" "),
-      nota: "",
-    }));
-    setD((s) => ({ ...s, versiculos: [...s.versiculos, ...novos] }));
-    setMarcados([]);
-  };
+  // A Bíblia já abre num capítulo, sem precisar apertar nada
+  const abriu = useRef(false);
+  useEffect(() => {
+    if (abriu.current) return;
+    abriu.current = true;
+    iniciar(async () => {
+      const r = await versiculosDoCapitulo("salmos", 23);
+      setVersos(r?.versos ?? []);
+      setNomeLivro(r?.livro ?? "");
+    });
+  }, []);
+
+  const prefixo = `${nomeLivro} ${cap}:`;
+  /** Versículos deste capítulo que já estão no devocional. */
+  const usados = new Set<number>();
+  for (const v of d.versiculos) {
+    if (!v.ref.startsWith(prefixo)) continue;
+    const [a, b] = v.ref.slice(prefixo.length).split("-").map(Number);
+    for (let n = a; n <= (b || a); n++) usados.add(n);
+  }
+
+  /** Tocar no versículo: adiciona na hora (junta com o anterior se for seguido); tocar de novo tira. */
+  const tocar = (n: number, texto: string) =>
+    setD((s) => {
+      const lista = [...s.versiculos];
+      const i = lista.findIndex((v) => {
+        if (!v.ref.startsWith(prefixo)) return false;
+        const [a, b] = v.ref.slice(prefixo.length).split("-").map(Number);
+        return n >= a && n <= (b || a);
+      });
+      if (i >= 0) {
+        // Tira só o versículo tocado (se era um trecho, sobra o resto)
+        const [a, b] = lista[i].ref.slice(prefixo.length).split("-").map(Number);
+        const fim = b || a;
+        const resto = [];
+        for (let k = a; k <= fim; k++) if (k !== n) resto.push(k);
+        const blocos: number[][] = [];
+        for (const k of resto) {
+          const g = blocos.at(-1);
+          if (g && k === g.at(-1)! + 1) g.push(k);
+          else blocos.push([k]);
+        }
+        const novos = blocos.map((g, j) => ({
+          ref: `${prefixo}${g[0]}${g.length > 1 ? `-${g.at(-1)}` : ""}`,
+          texto: g.map((k) => versos?.find((v) => v[0] === k)?.[1] ?? "").join(" "),
+          nota: j === 0 ? lista[i].nota : "",
+        }));
+        lista.splice(i, 1, ...novos);
+        return { ...s, versiculos: lista };
+      }
+      const ultimo = lista.at(-1);
+      if (ultimo?.ref.startsWith(prefixo)) {
+        const [a, b] = ultimo.ref.slice(prefixo.length).split("-").map(Number);
+        if (n === (b || a) + 1) {
+          lista[lista.length - 1] = { ...ultimo, ref: `${prefixo}${a}-${n}`, texto: `${ultimo.texto} ${texto}` };
+          return { ...s, versiculos: lista };
+        }
+      }
+      return { ...s, versiculos: [...lista, { ref: `${prefixo}${n}`, texto, nota: "" }] };
+    });
 
   const mover = (i: number, dir: -1 | 1) =>
     setD((s) => {
@@ -86,18 +129,11 @@ export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial
       {id && <input type="hidden" name="id" value={id} />}
       <input type="hidden" name="dados" value={JSON.stringify(d)} />
 
-      {/* 1. Tema */}
+      {/* 1. Perguntas */}
       <section className="-mx-5 bg-suave p-5 sm:mx-0 sm:rounded-3xl sm:p-6">
-        <Passo n={1} titulo="Qual é o tema?" feito={!!d.tema.trim()} id="tema" />
-        <input id="tema" value={d.tema} onChange={(e) => muda("tema", e.target.value)} required maxLength={160} className={`${campo} mt-4 text-lg`} placeholder="Ex.: A coragem de Davi" />
-        <p className="mt-3 text-xs font-semibold text-apagado">Ideias: toque para usar</p>
-        <div className="-mx-5 mt-1.5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-          {IDEIAS.map((t) => (
-            <button key={t} type="button" onClick={() => muda("tema", t)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm ${d.tema === t ? "border-texto bg-texto text-fundo" : "border-linha bg-fundo"}`}>
-              {t}
-            </button>
-          ))}
-        </div>
+        <Passo n={1} titulo="O que você quer dizer?" feito={!!d.tema.trim()} id="tema" />
+        <p className="mt-2 text-sm text-apagado">Escreva com suas palavras, numa frase. Esse vai ser o título.</p>
+        <input id="tema" value={d.tema} onChange={(e) => muda("tema", e.target.value)} required maxLength={160} className={`${campo} mt-3 text-lg`} placeholder="Ex.: Deus cuida de mim mesmo quando tenho medo" />
         <fieldset className="mt-5">
           <legend className="font-semibold">Para quem é este devocional?</legend>
           <div className="mt-2 grid gap-2 sm:flex sm:flex-wrap">
@@ -116,18 +152,19 @@ export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial
           </div>
         </fieldset>
         <label className="mt-4 block font-semibold">
-          Introdução (opcional)
-          <textarea value={d.introducao} onChange={(e) => muda("introducao", e.target.value)} rows={3} className={`${campo} mt-1`} placeholder="Como você vai abrir o assunto?" />
+          Por que esse assunto está no seu coração? (opcional)
+          <textarea value={d.introducao} onChange={(e) => muda("introducao", e.target.value)} rows={3} className={`${campo} mt-1`} placeholder="Conte o que aconteceu ou o que você sentiu. Isso vira a introdução." />
         </label>
       </section>
 
-      {/* 2. Versículos */}
+      {/* 2. Versículos: Bíblia sempre aberta */}
       <section className="rounded-3xl border border-linha p-4 sm:p-6">
         <Passo n={2} titulo="Escolha os versículos" feito={d.versiculos.length > 0} />
-        <div className="mt-4 grid grid-cols-[1fr_6rem] items-end gap-2 sm:flex sm:flex-wrap">
-          <label className="text-sm font-semibold sm:grow">
+        <p className="mt-2 text-sm text-apagado">Toque no versículo e ele já entra no seu devocional. Tocou errado? Toque de novo para tirar.</p>
+        <div className="mt-4 grid grid-cols-[1fr_auto] items-end gap-2">
+          <label className="text-sm font-semibold">
             Livro
-            <select value={livro} onChange={(e) => { setLivro(e.target.value); setCap(1); }} className={`${campo} mt-1`}>
+            <select value={livro} onChange={(e) => carregar(e.target.value, 1)} className={`${campo} mt-1`}>
               {livros.map((l) => (
                 <option key={l.slug} value={l.slug}>
                   {l.nome}
@@ -135,45 +172,59 @@ export function EditorDevocional({ id, inicial, livros }: { id?: string; inicial
               ))}
             </select>
           </label>
-          <label className="text-sm font-semibold sm:w-28">
-            Capítulo
-            <input type="number" inputMode="numeric" min={1} max={atual?.caps ?? 150} value={cap} onChange={(e) => setCap(Math.max(1, Math.min(atual?.caps ?? 150, Number(e.target.value) || 1)))} className={`${campo} mt-1`} />
-          </label>
-          <button type="button" onClick={abrir} className="col-span-2 min-h-12 rounded-full bg-texto px-5 font-semibold text-fundo">
-            {carregando ? "Abrindo..." : "Abrir capítulo"}
+          <button type="button" onClick={() => setGrade((g) => !g)} aria-expanded={grade} className="min-h-12 rounded-xl border border-linha bg-fundo px-4 font-semibold">
+            Capítulo {cap} ▾
           </button>
         </div>
-
-        {versos && (
-          <div className="mt-4">
-            <p className="mb-2 text-sm text-apagado">Toque nos versículos que você quer usar e depois em “Adicionar”.</p>
-            <div className="relative overflow-hidden rounded-2xl bg-suave">
-              <ol className="max-h-96 space-y-1 overflow-y-auto overscroll-contain p-2 pb-20 sm:p-3 sm:pb-20">
-                {versos.map(([n, t]) => {
-                  const on = marcados.includes(n);
-                  return (
-                    <li key={n}>
-                      <button type="button" aria-pressed={on} onClick={() => setMarcados((m) => (on ? m.filter((x) => x !== n) : [...m, n]))} className={`flex w-full gap-2 rounded-xl p-2.5 text-left transition ${on ? "bg-amarelo font-semibold" : "hover:bg-fundo"}`}>
-                        <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs ${on ? "border-texto bg-texto text-fundo" : "border-zinc-400 bg-fundo"}`} aria-hidden>
-                          {on ? "✓" : ""}
-                        </span>
-                        <span>
-                          <sup className="mr-1 font-bold">{n}</sup>
-                          {t}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-suave via-suave to-transparent p-3 pt-8">
-                <button type="button" disabled={!marcados.length} onClick={adicionar} className="min-h-12 w-full rounded-full bg-texto px-5 font-semibold text-fundo shadow-lg disabled:opacity-40">
-                  {marcados.length ? `+ Adicionar ${marcados.length} ${marcados.length === 1 ? "versículo" : "versículos"}` : "Toque nos versículos acima"}
-                </button>
-              </div>
-            </div>
+        {grade && (
+          <div className="mt-2 grid max-h-64 grid-cols-6 gap-1.5 overflow-y-auto rounded-2xl bg-suave p-2 sm:grid-cols-10" role="listbox" aria-label="Capítulos">
+            {Array.from({ length: atual?.caps ?? 1 }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="option"
+                aria-selected={n === cap}
+                onClick={() => carregar(livro, n)}
+                className={`aspect-square rounded-xl text-sm font-bold ${n === cap ? "bg-texto text-fundo" : "bg-fundo hover:bg-amarelo-claro"}`}
+              >
+                {n}
+              </button>
+            ))}
           </div>
         )}
+
+        <div className="relative mt-3 overflow-hidden rounded-2xl bg-suave">
+          <p className="border-b border-linha px-4 py-2 text-sm font-bold">
+            {nomeLivro || atual?.nome} {cap}
+            {carregando && <span className="ml-2 font-normal text-apagado">abrindo...</span>}
+          </p>
+          <ol className={`max-h-[28rem] space-y-1 overflow-y-auto overscroll-contain p-2 sm:p-3 ${carregando ? "opacity-50" : ""}`}>
+            {versos?.map(([n, t]) => {
+              const on = usados.has(n);
+              return (
+                <li key={n}>
+                  <button type="button" aria-pressed={on} onClick={() => tocar(n, t)} className={`flex w-full gap-2 rounded-xl p-2.5 text-left transition ${on ? "bg-amarelo font-semibold" : "hover:bg-fundo"}`}>
+                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs ${on ? "border-texto bg-texto text-fundo" : "border-zinc-400 bg-fundo"}`} aria-hidden>
+                      {on ? "✓" : "+"}
+                    </span>
+                    <span>
+                      <sup className="mr-1 font-bold">{n}</sup>
+                      {t}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" disabled={cap <= 1} onClick={() => carregar(livro, cap - 1)} className="min-h-11 rounded-full border border-linha font-semibold disabled:opacity-40">
+            ← Capítulo {cap - 1 || ""}
+          </button>
+          <button type="button" disabled={cap >= (atual?.caps ?? 1)} onClick={() => carregar(livro, cap + 1)} className="min-h-11 rounded-full border border-linha font-semibold disabled:opacity-40">
+            Capítulo {cap + 1} →
+          </button>
+        </div>
       </section>
 
       {/* 3. Anotações */}

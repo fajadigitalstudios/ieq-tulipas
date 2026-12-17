@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { marcarPassoDevocional, meuProgressoDevocional, type ProgressoDevocional } from "@/lib/acoes/devocional";
 
-const CHAVE = "devocional-progresso";
+const CHAVE = "devocional-progresso-v2";
 
 /** Hoje no fuso da igreja, "AAAA-MM-DD". */
 export const hojeLocal = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -36,10 +36,10 @@ export function useProgressoDevocional() {
     };
   }, []);
 
-  const marcar = useCallback((devocionalId: string, passo: string) => {
+  const marcar = useCallback((data: string, passo: string) => {
     setP((atual) => {
-      const feitos = atual.passos[devocionalId] ?? [];
-      const passos = feitos.includes(passo) ? atual.passos : { ...atual.passos, [devocionalId]: [...feitos, passo] };
+      const feitos = atual.passos[data] ?? [];
+      const passos = feitos.includes(passo) ? atual.passos : { ...atual.passos, [data]: [...feitos, passo] };
       const hoje = hojeLocal();
       const dias = passo === "oracao" && !atual.dias.includes(hoje) ? [...atual.dias, hoje] : atual.dias;
       const novo = { ...atual, passos, dias };
@@ -50,7 +50,7 @@ export function useProgressoDevocional() {
       }
       return novo;
     });
-    void marcarPassoDevocional(devocionalId, passo).catch(() => null);
+    void marcarPassoDevocional(data, passo).catch(() => null);
   }, []);
 
   return { ...p, marcar };

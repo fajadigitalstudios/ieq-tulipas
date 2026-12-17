@@ -11,10 +11,15 @@ import { hojeLocal, useProgressoDevocional } from "@/components/devocional/progr
 import { TulipaCrescendo } from "@/components/devocional/tulipa";
 import { CHAVE_LEMBRETE, LembreteDevocional } from "@/components/devocional/lembrete";
 import { useVoz } from "@/components/devocional/voz";
+import { urlArte } from "@/lib/artes";
 
 export type DevocionalFluxo = {
-  id: string;
+  /** Data do devocional ("AAAA-MM-DD"); o progresso é guardado por ela. */
+  data: string;
   slug: string;
+  pensamento?: string | null;
+  /** Número da arte de fundo (paisagem ilustrada). */
+  arte?: number;
   titulo: string;
   frase: string;
   frase_autor: string | null;
@@ -66,7 +71,20 @@ function BotaoOuvir({ texto, escuro }: { texto: string; escuro?: boolean }) {
 }
 
 /** Devocional em tela cheia: frase → passagem (um versículo por tela) → devocional → oração → comemoração. */
-export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { dev: DevocionalFluxo; versiculos: [number, string][]; tituloPassagem: string; inicial: Passo }) {
+export function FluxoDevocional({
+  dev,
+  versiculos,
+  tituloPassagem,
+  inicial,
+  semProgresso = false,
+}: {
+  dev: DevocionalFluxo;
+  versiculos: [number, string][];
+  tituloPassagem: string;
+  inicial: Passo;
+  /** Devocional extra (ex.: "Como você está?"): não conta na sequência do dia. */
+  semProgresso?: boolean;
+}) {
   const router = useRouter();
   const prog = useProgressoDevocional();
   const [etapa, setEtapa] = useState<Etapa>(inicial);
@@ -86,7 +104,7 @@ export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { 
   }, []);
 
   const concluir = (passo: Passo) => {
-    prog.marcar(dev.id, passo);
+    if (!semProgresso) prog.marcar(dev.data, passo);
     const i = PASSOS.findIndex((p) => p.id === passo);
     const proximo = PASSOS[i + 1]?.id;
     window.speechSynthesis?.cancel();
@@ -98,7 +116,7 @@ export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { 
       try {
         jaTem = !!localStorage.getItem(CHAVE_LEMBRETE);
       } catch {}
-      setPedirLembrete(!jaTem);
+      setPedirLembrete(!jaTem && !semProgresso);
       setEtapa("fim");
     }
     document.getElementById("fluxo-devocional")?.scrollTo({ top: 0 });
@@ -120,6 +138,7 @@ export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { 
             <Icone nome="aspas" className="h-12 w-12 opacity-80" />
             <p className="mt-4 font-titulo text-4xl leading-tight tracking-wide sm:text-6xl">{dev.frase}</p>
             {dev.frase_autor && <p className="mt-4 font-semibold opacity-75">— {dev.frase_autor}</p>}
+            {dev.pensamento && <p className="mt-6 max-w-xl text-xl font-medium leading-snug">{dev.pensamento}</p>}
             <p className="mt-6 text-sm font-semibold uppercase tracking-widest opacity-70">{dev.titulo}</p>
           </div>
           <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -196,9 +215,9 @@ export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { 
 
       {etapa === "oracao" && (
         <div className="relative flex min-h-full flex-col bg-zinc-950 text-white">
-          {dev.capa_url ? (
+          {dev.capa_url || dev.arte != null ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={dev.capa_url} alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
+            <img src={dev.capa_url ?? urlArte(dev.arte!)} alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
           ) : (
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.55),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(242,183,5,0.25),transparent_55%)]" aria-hidden />
           )}
@@ -220,7 +239,8 @@ export function FluxoDevocional({ dev, versiculos, tituloPassagem, inicial }: { 
         </div>
       )}
 
-      {etapa === "fim" && <Comemoracao dev={dev} prog={prog} pedirLembrete={pedirLembrete} aoLembrar={() => setPedirLembrete(false)} />}
+      {etapa === "fim" && semProgresso && <FimExtra titulo={dev.titulo} />}
+      {etapa === "fim" && !semProgresso && <Comemoracao dev={dev} prog={prog} pedirLembrete={pedirLembrete} aoLembrar={() => setPedirLembrete(false)} />}
     </div>
   );
 }
@@ -292,6 +312,27 @@ function Comemoracao({
         )}
         <Link href="/devocional" className="flex min-h-14 items-center justify-center rounded-full bg-texto font-semibold text-fundo">
           Voltar para Hoje
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function FimExtra({ titulo }: { titulo: string }) {
+  return (
+    <div className="flex min-h-full flex-col items-center justify-center bg-amarelo-claro px-6 text-center text-texto">
+      <Icone nome="pomba" className="h-16 w-16 text-amarelo-escuro" />
+      <h1 className="mt-4 font-titulo text-5xl leading-none tracking-wide">Amém!</h1>
+      <p className="mt-3 max-w-sm text-lg">Deus ouviu a sua oração. {titulo}: leve essa palavra com você hoje.</p>
+      <div className="mt-8 grid w-full max-w-sm gap-2">
+        <Link href="/devocional" className="flex min-h-14 items-center justify-center rounded-full bg-texto font-semibold text-fundo">
+          Fazer o devocional de hoje
+        </Link>
+        <Link href="/oracoes" className="flex min-h-12 items-center justify-center rounded-full border-2 border-texto font-semibold">
+          Pedir oração à igreja
+        </Link>
+        <Link href="/devocional/como-estou" className="py-2 text-sm font-semibold text-apagado underline underline-offset-4">
+          Responder de novo
         </Link>
       </div>
     </div>

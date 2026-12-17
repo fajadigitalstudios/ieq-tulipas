@@ -18,6 +18,7 @@ import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist, tex
 import { TocarPlaylist } from "@/components/clique-playlist";
 import { GruposAbas } from "@/components/grupos-abas";
 import { hojeIgreja } from "@/lib/devocional";
+import { devocionalDaData } from "@/lib/devocional-dia";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
@@ -53,7 +54,7 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, { data: devocionalHoje }] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
@@ -63,7 +64,7 @@ export default async function Inicio() {
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
-    supabase.from("devocionais").select("slug, titulo, frase, passagem").eq("status", "publicado").eq("data", hojeIgreja()).maybeSingle(),
+    devocionalDaData(hojeIgreja()),
   ]);
   // Mais clicada em destaque; as outras ficam na fileira para escolher
   const listas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));

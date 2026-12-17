@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { LeitorBiblia } from "@/components/leitor-biblia";
+import { OuvirCapitulo } from "@/components/biblia-falada";
 import { versiculosYouVersion } from "@/lib/biblia-formato";
 import { LembrarLeitura, TamanhoLetra } from "@/components/biblia-extras";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -120,6 +121,9 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         {livro.nome} {capitulo}
       </h1>
       <p className="mt-1 text-sm text-apagado">Capítulo {capitulo} de {totalCapitulos(livro)}</p>
+      <div className="sticky top-[7.5rem] z-20 mt-3">
+        <OuvirCapitulo key={`${livro.slug}-${capitulo}-${siglaMostrada}`} titulo={`${livro.nome}, capítulo ${capitulo}`} />
+      </div>
       {falhou && (
         <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm">A {sigla} não carregou agora. Mostrando a {VERSAO_LIVRE.nome}.</p>
       )}

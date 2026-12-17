@@ -397,6 +397,18 @@ export type Database = {
         }
         Relationships: []
       }
+      devocional_feito: {
+        Row: { criado_em: string; data: string; dia: string; passo: string; user_id: string }
+        Insert: { criado_em?: string; data: string; dia?: string; passo: string; user_id?: string }
+        Update: { criado_em?: string; data?: string; dia?: string; passo?: string; user_id?: string }
+        Relationships: []
+      }
+      plano_tema_lido: {
+        Row: { concluido_em: string; dia: number; plano_slug: string; user_id: string }
+        Insert: { concluido_em?: string; dia: number; plano_slug: string; user_id?: string }
+        Update: { concluido_em?: string; dia?: number; plano_slug?: string; user_id?: string }
+        Relationships: []
+      }
       cursos: {
         Row: {
           atualizado_em: string

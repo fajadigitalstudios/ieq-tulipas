@@ -2,25 +2,26 @@ import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { FluxoDevocional } from "@/components/devocional/fluxo";
 import { ehPasso, hojeIgreja, lerTrecho } from "@/lib/devocional";
+import { devocionalPorSlug } from "@/lib/devocional-dia";
+
+async function carregar(slug: string) {
+  const supabase = await criarClienteServidor();
+  // Dias futuros ficam guardados até chegar a data (a equipe consegue ver antes)
+  const dev = await devocionalPorSlug(slug, async () => !!(await supabase.rpc("e_equipe")).data, hojeIgreja());
+  return { supabase, dev };
+}
 
 export async function generateMetadata({ params }: PageProps<"/devocional/[slug]">) {
   const { slug } = await params;
-  const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("devocionais").select("titulo, frase").eq("slug", slug).maybeSingle();
-  return { title: data ? `${data.titulo} · Devocional` : "Devocional", description: data?.frase };
+  const { dev } = await carregar(slug);
+  return { title: dev ? `${dev.titulo} · Devocional` : "Devocional", description: dev?.pensamento ?? dev?.frase };
 }
 
 export default async function PaginaDevocionalDia({ params, searchParams }: PageProps<"/devocional/[slug]">) {
   const { slug } = await params;
   const sp = await searchParams;
-  const supabase = await criarClienteServidor();
-  const { data: d } = await supabase
-    .from("devocionais")
-    .select("id, slug, titulo, data, frase, frase_autor, passagem, texto, oracao, capa_url, pregacao_id, status")
-    .eq("slug", slug)
-    .maybeSingle();
-  // Dias futuros ficam guardados até chegar a data (a equipe consegue ver antes)
-  if (!d || (d.status === "publicado" && d.data > hojeIgreja() && !(await supabase.rpc("e_equipe")).data)) notFound();
+  const { supabase, dev: d } = await carregar(slug);
+  if (!d) notFound();
 
   const [trecho, pregacao] = await Promise.all([
     lerTrecho(d.passagem),

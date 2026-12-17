@@ -32,6 +32,7 @@ export function Markdown({ texto, className = "" }: { texto: string | null | und
               if (l.startsWith("### ")) return <h3 key={j}>{inline(l.slice(4))}</h3>;
               if (l.startsWith("## ")) return <h2 key={j}>{inline(l.slice(3))}</h2>;
               if (l.startsWith("- ")) return <ul key={j}><li>{inline(l.slice(2))}</li></ul>;
+              if (l.startsWith("> ")) return <blockquote key={j} className="my-4 rounded-2xl bg-suave px-4 py-3">{inline(l.slice(2))}</blockquote>;
               return l.trim() ? <p key={j}>{inline(l)}</p> : null;
             })}
           </Fragment>

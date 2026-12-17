@@ -8,16 +8,18 @@ import { semanaDe, sequenciaAtual, tulipa } from "@/lib/sequencia";
 import { useProgressoDevocional } from "@/components/devocional/progresso";
 import { TulipaCrescendo } from "@/components/devocional/tulipa";
 import { LembreteDevocional } from "@/components/devocional/lembrete";
+import { Capa, CartaoPensamento } from "@/components/devocional/cartao";
+import type { DevocionalDia, ResumoDia } from "@/lib/devocional-dia";
 
-type Item = { id: string; slug: string; titulo: string; data: string; passagem: string };
+type Atual = Pick<DevocionalDia, "data" | "slug" | "titulo" | "passagem" | "frase" | "frase_autor" | "pensamento" | "arte" | "plano">;
 const LETRAS = ["S", "T", "Q", "Q", "S", "S", "D"];
 
 /** Tela "Hoje": semana, sequência, os 4 passos do dia e os devocionais anteriores. */
-export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atual: Item | null; anteriores: Item[] }) {
+export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atual: Atual | null; anteriores: ResumoDia[] }) {
   const prog = useProgressoDevocional();
   const [lembrete, setLembrete] = useState(false);
   const semana = semanaDe(hoje);
-  const feitosHoje = atual ? (prog.passos[atual.id] ?? []) : [];
+  const feitosHoje = atual ? (prog.passos[atual.data] ?? []) : [];
   const seq = sequenciaAtual(prog.dias, hoje);
   const { estagio } = tulipa(prog.dias.length);
   const proximo = PASSOS.find((p) => !feitosHoje.includes(p.id))?.id ?? "frase";
@@ -62,13 +64,16 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
       {/* Devocional de hoje */}
       {atual ? (
         <section>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-apagado">Devocional de hoje</p>
-              <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{atual.titulo}</h2>
-            </div>
-            <p className="shrink-0 text-sm text-apagado">{atual.passagem}</p>
-          </div>
+          <Capa arte={atual.plano?.arte ?? atual.arte} className="flex min-h-56 flex-col justify-end rounded-3xl p-5 sm:min-h-64 sm:p-7">
+            {atual.plano && (
+              <Link href={`/estudar/planos/tema/${atual.plano.slug}`} className="mb-auto self-start rounded-full bg-black/25 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-white backdrop-blur">
+                {atual.plano.titulo} · dia {atual.plano.dia} de {atual.plano.total}
+              </Link>
+            )}
+            <p className="mt-6 text-sm font-semibold uppercase tracking-widest opacity-85">Devocional de hoje</p>
+            <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide drop-shadow sm:text-5xl">{atual.titulo}</h2>
+            <p className="mt-2 text-sm font-semibold opacity-90">{atual.passagem}</p>
+          </Capa>
           <ul className="mt-4 space-y-2.5">
             {PASSOS.map((p) => {
               const feito = feitosHoje.includes(p.id);
@@ -112,15 +117,23 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
         <p className="rounded-3xl bg-suave p-6 text-center text-apagado">O devocional de hoje ainda não foi publicado. Volte mais tarde!</p>
       )}
 
+      {atual && (
+        <section>
+          <h2 className="font-titulo text-3xl tracking-wide">Pensamento do dia</h2>
+          <p className="mb-3 text-sm text-apagado">Compartilhe com quem você ama.</p>
+          <CartaoPensamento arte={atual.arte} versiculo={atual.frase} referencia={atual.frase_autor ?? atual.passagem} pensamento={atual.pensamento} />
+        </section>
+      )}
+
       {/* Anteriores */}
       {!!anteriores.length && (
         <section>
           <h2 className="font-titulo text-3xl tracking-wide">Dias anteriores</h2>
           <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
             {anteriores.map((d) => {
-              const feitos = prog.passos[d.id]?.length ?? 0;
+              const feitos = prog.passos[d.data]?.length ?? 0;
               return (
-                <li key={d.id}>
+                <li key={d.data}>
                   <Link href={`/devocional/${d.slug}`} className="flex items-center gap-3 p-4 hover:bg-suave">
                     <span className="w-14 shrink-0 text-sm text-apagado">
                       {Number(d.data.slice(8))}/{d.data.slice(5, 7)}
