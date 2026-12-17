@@ -17,11 +17,12 @@ import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist, textoSobre } from "@/lib/playlists";
 import { TocarPlaylist } from "@/components/clique-playlist";
 import { GruposAbas } from "@/components/grupos-abas";
+import { hojeIgreja } from "@/lib/devocional";
 
 // Cada atalho usa o tom do quadrante da sua área (ver components/icone.tsx)
 const atalhos: [string, NomeIcone, string, Tom][] = [
   ["/oracoes", "pomba", "Orar", "escuro"],
-  ["/estudar/meus-documentos/novo?tipo=devocional", "livro", "Devocional", "ouro"],
+  ["/devocional", "livro", "Devocional", "ouro"],
   ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
   ["/assistir", "tela", "Assistir", "amarelo"],
   ["/estudar/faculdade", "capelo", "Cursos", "azul"],
@@ -52,7 +53,7 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, { data: devocionalHoje }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
@@ -62,6 +63,7 @@ export default async function Inicio() {
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
+    supabase.from("devocionais").select("slug, titulo, frase, passagem").eq("status", "publicado").eq("data", hojeIgreja()).maybeSingle(),
   ]);
   // Mais clicada em destaque; as outras ficam na fileira para escolher
   const listas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));
@@ -365,11 +367,23 @@ export default async function Inicio() {
                 <span className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-zinc-900">Entrar no quarto →</span>
               </span>
             </Link>
-            <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="col-span-2 flex flex-col rounded-3xl bg-amarelo p-5 text-zinc-900 transition hover:-translate-y-1 sm:p-7">
-              <Icone nome="livro" className="h-10 w-10 sm:h-12 sm:w-12" />
-              <p className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Monte seu devocional</p>
-              <p className="mt-2 max-w-xl text-sm sm:text-base">Escolha um tema, separe os versículos, escreva suas anotações e salve em PDF.</p>
-              <span className="mt-4 font-semibold underline underline-offset-4">Começar agora →</span>
+            <Link href="/devocional" className="col-span-2 flex flex-col rounded-3xl bg-amarelo p-5 text-zinc-900 transition hover:-translate-y-1 sm:p-7">
+              <span className="flex items-center justify-between gap-3">
+                <Icone nome="livro" className="h-10 w-10 sm:h-12 sm:w-12" />
+                <span className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amarelo">Devocional do dia</span>
+              </span>
+              <p className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">{devocionalHoje?.titulo ?? "Seu momento com Deus"}</p>
+              <p className="mt-2 max-w-xl text-sm sm:text-base">
+                {devocionalHoje ? `“${devocionalHoje.frase}” · ${devocionalHoje.passagem}` : "Frase, passagem, devocional e oração: poucos minutos por dia."}
+              </p>
+              <span className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+                {["Frase", "Passagem", "Devocional", "Oração"].map((p, i) => (
+                  <span key={p} className="rounded-full bg-white/60 px-3 py-1">
+                    {i + 1}. {p}
+                  </span>
+                ))}
+              </span>
+              <span className="mt-4 font-semibold underline underline-offset-4">Fazer o devocional de hoje →</span>
             </Link>
             <Link href="/testemunhos" className="flex flex-col rounded-3xl bg-suave p-4 transition hover:-translate-y-1 sm:p-7">
               <Icone nome="aspas" className="h-9 w-9 text-vermelho sm:h-12 sm:w-12" />

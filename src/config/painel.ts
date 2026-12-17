@@ -279,6 +279,33 @@ export const entidades: Entidade[] = [
 
   // ---------- Assistir
   {
+    slug: "devocionais",
+    tabela: "devocionais",
+    nome: "Devocional do dia",
+    singular: "devocional",
+    grupo: "Assistir",
+    descricao: "Um devocional por dia: frase, passagem, reflexão e oração. Aparece em /devocional na data escolhida.",
+    titulo: "titulo",
+    subtitulo: "data",
+    ordem: { coluna: "data", asc: false },
+    verNoSite: (r) => `/devocional/${r.slug}`,
+    campos: [
+      { nome: "data", rotulo: "Dia", tipo: "data", obrigatorio: true, ajuda: "Só um devocional por dia. Ele aparece como “Devocional de hoje” nessa data." },
+      { nome: "titulo", rotulo: "Tema", tipo: "texto", obrigatorio: true },
+      slug,
+      { nome: "frase", rotulo: "Frase do dia", tipo: "textoLongo", obrigatorio: true, ajuda: "Curta, para abrir o devocional (até 400 letras)." },
+      { nome: "frase_autor", rotulo: "Autor da frase (opcional)", tipo: "texto" },
+      { nome: "passagem", rotulo: "Passagem bíblica", tipo: "texto", obrigatorio: true, ajuda: "Ex.: Salmos 23:1-6. Cada versículo vira uma tela. Ideal: até 10 versículos." },
+      { nome: "texto", rotulo: "Devocional", tipo: "textoLongo", obrigatorio: true },
+      { nome: "oracao", rotulo: "Oração", tipo: "textoLongo", obrigatorio: true },
+      { nome: "capa_url", rotulo: "Foto de fundo da oração (opcional)", tipo: "imagem" },
+      { nome: "pregacao_id", rotulo: "Pregação ligada (opcional)", tipo: "relacao", relacao: rel("pregacoes", "id, titulo", undefined, "data"), ajuda: "Para os devocionais da semana seguirem a mensagem de domingo." },
+      status,
+      publicarEm,
+      demo,
+    ],
+  },
+  {
     slug: "pregacoes",
     tabela: "pregacoes",
     nome: "Pregações",

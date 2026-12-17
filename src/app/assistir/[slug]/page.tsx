@@ -7,6 +7,7 @@ import { BotaoCompartilhar } from "@/components/compartilhar";
 import { BotaoTocar } from "@/components/player";
 import { IconePlay } from "@/components/icones";
 import { dataSimples } from "@/lib/tempo";
+import { BibliaRapida } from "@/components/biblia-rapida";
 
 export async function generateMetadata({ params }: PageProps<"/assistir/[slug]">) {
   const { slug } = await params;
@@ -22,10 +23,11 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
   const supabase = await criarClienteServidor();
   const { data: p } = await supabase.from("pregacoes").select("*").eq("slug", slug).maybeSingle();
   if (!p) notFound();
-  const [{ data: refs }, { data: perguntas }, { data: quiz }] = await Promise.all([
+  const [{ data: refs }, { data: perguntas }, { data: quiz }, { data: devocional }] = await Promise.all([
     supabase.from("pregacao_referencias").select("*").eq("pregacao_id", p.id).order("ordem"),
     supabase.from("pregacao_perguntas").select("*").eq("pregacao_id", p.id).order("ordem"),
     supabase.from("quizzes").select("id").eq("pregacao_id", p.id).maybeSingle(),
+    supabase.from("devocionais").select("slug, titulo").eq("pregacao_id", p.id).eq("status", "publicado").order("data").limit(1).maybeSingle(),
   ]);
 
   const temVideo = p.midia_provedor === "youtube" && p.midia_id;
@@ -59,6 +61,11 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
             <BotaoCompartilhar titulo={p.titulo} caminho={`/assistir/${p.slug}`} />
           </div>
 
+          <BibliaRapida
+            principal={p.passagem_principal}
+            refs={(refs ?? []).map((r) => ({ id: r.id, referencia: r.referencia, frase: r.frase, minuto: r.minuto_seg != null ? mmss(r.minuto_seg) : null }))}
+          />
+
           {p.resumo && <Markdown texto={p.resumo} className="mt-6 sm:mt-8" />}
 
           {!!p.pontos?.length && (
@@ -75,22 +82,6 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
             </section>
           )}
 
-          {!!refs?.length && (
-            <section className="mt-8">
-              <h2 className="font-titulo text-3xl tracking-wide">Referências bíblicas</h2>
-              <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
-                {refs.map((r) => (
-                  <li key={r.id} className="flex gap-4 p-4">
-                    {r.minuto_seg != null && <span className="w-12 shrink-0 font-mono text-sm text-apagado">{mmss(r.minuto_seg)}</span>}
-                    <span>
-                      <strong>{r.referencia}</strong>
-                      {r.frase && <span className="block text-apagado">{r.frase}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </div>
 
         <aside className="space-y-4">
@@ -109,6 +100,11 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
               <Link href={`/estudar/meus-documentos/novo?tipo=esboco&modelo=pregacao&pregacao=${p.id}`} className="rounded-full bg-texto px-5 py-3 text-center text-sm font-semibold text-fundo">
                 Montar meu esboço
               </Link>
+              {devocional && (
+                <Link href={`/devocional/${devocional.slug}`} className="rounded-full bg-amarelo px-5 py-3 text-center text-sm font-semibold text-zinc-900">
+                  Devocional da semana: {devocional.titulo}
+                </Link>
+              )}
               {quiz && (
                 <Link href={`/estudar/quiz/${quiz.id}`} className="rounded-full border border-texto px-5 py-3 text-center text-sm font-semibold">
                   Quiz da semana

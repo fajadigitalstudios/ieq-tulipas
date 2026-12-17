@@ -96,6 +96,12 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
   const { atual, fila, indice, tocando, proxima, anterior, alternar, fechar, irPara } = usePlayer();
   const [mini, setMini] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
+  // Outras telas (ex.: a Bíblia rápida) pedem para o player encolher sem parar o som
+  useEffect(() => {
+    const encolher = () => setMini(true);
+    window.addEventListener("player:minimizar", encolher);
+    return () => window.removeEventListener("player:minimizar", encolher);
+  }, []);
   const noKids = usePathname().startsWith("/kids");
 
   // Guarda as funções mais novas para os avisos do YouTube e do celular

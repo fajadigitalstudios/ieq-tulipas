@@ -316,6 +316,87 @@ export type Database = {
         }
         Relationships: []
       }
+      devocionais: {
+        Row: {
+          atualizado_em: string
+          capa_url: string | null
+          criado_em: string
+          data: string
+          demo: boolean
+          frase: string
+          frase_autor: string | null
+          id: string
+          oracao: string
+          passagem: string
+          pregacao_id: string | null
+          publicar_em: string | null
+          slug: string
+          status: Database["public"]["Enums"]["status_publicacao"]
+          texto: string
+          titulo: string
+        }
+        Insert: {
+          atualizado_em?: string
+          capa_url?: string | null
+          criado_em?: string
+          data: string
+          demo?: boolean
+          frase: string
+          frase_autor?: string | null
+          id?: string
+          oracao: string
+          passagem: string
+          pregacao_id?: string | null
+          publicar_em?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          texto: string
+          titulo: string
+        }
+        Update: {
+          atualizado_em?: string
+          capa_url?: string | null
+          criado_em?: string
+          data?: string
+          demo?: boolean
+          frase?: string
+          frase_autor?: string | null
+          id?: string
+          oracao?: string
+          passagem?: string
+          pregacao_id?: string | null
+          publicar_em?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["status_publicacao"]
+          texto?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      devocional_progresso: {
+        Row: {
+          criado_em: string
+          devocional_id: string
+          dia: string
+          passo: string
+          user_id: string
+        }
+        Insert: {
+          criado_em?: string
+          devocional_id: string
+          dia: string
+          passo: string
+          user_id?: string
+        }
+        Update: {
+          criado_em?: string
+          devocional_id?: string
+          dia?: string
+          passo?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cursos: {
         Row: {
           atualizado_em: string

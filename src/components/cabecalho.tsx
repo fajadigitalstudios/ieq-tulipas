@@ -11,10 +11,10 @@ export async function Cabecalho() {
   return (
     <header className="sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
       <div className="faixa-quadrantes h-1" />
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
-          <Image src={igreja.marca.oficial} alt="" width={1000} height={383} className="h-8 w-auto sm:h-9" priority />
-          <span className="notranslate whitespace-nowrap font-titulo text-2xl leading-none tracking-wide" translate="no">{igreja.sigla}</span>
+          <Image src={igreja.marca.oficial} alt="" width={1000} height={383} className="h-7 w-auto min-[400px]:h-8 sm:h-9" priority />
+          <span className="notranslate whitespace-nowrap font-titulo text-xl leading-none min-[400px]:text-2xl tracking-wide" translate="no">{igreja.sigla}</span>
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-5 md:flex lg:gap-6">
           {navTopo.map((i) => (
@@ -23,7 +23,7 @@ export async function Cabecalho() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-[400px]:gap-2">
           <SeletorIdioma compacto />
           {usuario?.eEquipe && (
             <Link href="/painel" className="hidden rounded-full border border-linha px-4 py-2 text-sm font-semibold sm:inline-block">
@@ -33,7 +33,7 @@ export async function Cabecalho() {
           {usuario ? (
             <MenuConta nome={usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "Você"} eEquipe={usuario.eEquipe} />
           ) : (
-            <Link href="/entrar" className="flex h-10 items-center rounded-full bg-texto px-4 text-sm font-semibold text-fundo">
+            <Link href="/entrar" className="flex h-10 items-center rounded-full bg-texto px-3 text-sm min-[400px]:px-4 font-semibold text-fundo">
               Entrar
             </Link>
           )}
