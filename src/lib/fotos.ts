@@ -1,8 +1,9 @@
+import { codigoYoutube } from "@/lib/youtube";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 /** Uma foto do feed, venha do site, de uma pasta do Google Drive ou do Instagram da igreja. */
 export type FotoFeed = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null; link?: string | null };
-export type AlbumFeed = { slug: string; titulo: string; data: string | null; descricao: string | null; capa: string | null; albumUrl: string | null; origem: "site" | "instagram"; demo: boolean; fotos: FotoFeed[] };
+export type AlbumFeed = { slug: string; titulo: string; data: string | null; descricao: string | null; capa: string | null; albumUrl: string | null; /** Código do vídeo do YouTube de apresentação. */ video: string | null; origem: "site" | "instagram"; demo: boolean; fotos: FotoFeed[] };
 
 /** Tira o id da pasta de um link do Drive (drive.google.com/drive/folders/ID?usp=...). */
 export function idPastaDrive(url: string | null | undefined) {
@@ -53,7 +54,7 @@ export async function lerFeedFotos(): Promise<AlbumFeed[]> {
   const supabase = await criarClienteServidor();
   const { data } = await supabase
     .from("galerias")
-    .select("slug, titulo, descricao, data, capa_url, album_url, drive_pasta_url, demo, galeria_fotos(id, url, largura, altura, legenda, ordem)")
+    .select("slug, titulo, descricao, data, capa_url, album_url, drive_pasta_url, video_url, demo, galeria_fotos(id, url, largura, altura, legenda, ordem)")
     .eq("status", "publicado")
     .order("data", { ascending: false, nullsFirst: false })
     .order("ordem", { referencedTable: "galeria_fotos" })
@@ -64,12 +65,12 @@ export async function lerFeedFotos(): Promise<AlbumFeed[]> {
       (data ?? []).map(async (a): Promise<AlbumFeed> => {
         const drive = await fotosDoDrive(a.drive_pasta_url);
         const fotos = [...a.galeria_fotos.map((f) => ({ id: f.id, url: f.url, largura: f.largura, altura: f.altura, legenda: f.legenda })), ...drive];
-        return { slug: a.slug, titulo: a.titulo, data: a.data, descricao: a.descricao, capa: a.capa_url ?? fotos[0]?.url ?? null, albumUrl: a.album_url, origem: "site", demo: a.demo, fotos };
+        return { slug: a.slug, titulo: a.titulo, data: a.data, descricao: a.descricao, capa: a.capa_url ?? fotos[0]?.url ?? null, albumUrl: a.album_url, video: a.video_url ? codigoYoutube(a.video_url) : null, origem: "site", demo: a.demo, fotos };
       }),
     ),
     fotosDoInstagram(),
   ]);
-  const lista = albuns.filter((a) => a.fotos.length);
-  if (insta.length) lista.unshift({ slug: "instagram", titulo: "Instagram", data: null, descricao: "Direto do Instagram da igreja", capa: insta[0].url, albumUrl: null, origem: "instagram", demo: false, fotos: insta });
+  const lista = albuns.filter((a) => a.fotos.length || a.video);
+  if (insta.length) lista.unshift({ slug: "instagram", titulo: "Instagram", data: null, descricao: "Direto do Instagram da igreja", capa: insta[0].url, albumUrl: null, video: null, origem: "instagram", demo: false, fotos: insta });
   return lista;
 }

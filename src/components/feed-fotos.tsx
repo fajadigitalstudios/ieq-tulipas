@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
+import { IframeYoutube } from "@/components/iframe-youtube";
 import type { AlbumFeed, FotoFeed } from "@/lib/fotos";
 
 const POR_VEZ = 9;
@@ -31,6 +32,28 @@ function Avatar({ capa, ativo, tamanho = "h-16 w-16" }: { capa: string | null; a
 }
 
 /** Um post: cabeçalho do álbum, a foto (passa para o lado quando o álbum tem várias) e a legenda. */
+/** Vídeo de apresentação do álbum: mostra a capa e só carrega o player ao tocar. */
+function VideoAlbum({ id, titulo }: { id: string; titulo: string }) {
+  const [tocar, setTocar] = useState(false);
+  return (
+    <div className="relative aspect-video w-full bg-black">
+      {tocar ? (
+        <IframeYoutube id={id} titulo={titulo} extra="&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" className="absolute inset-0 h-full w-full" />
+      ) : (
+        <button type="button" onClick={() => setTocar(true)} className="group absolute inset-0" aria-label={`Assistir ao vídeo: ${titulo}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover opacity-90" />
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-black/70 text-white transition group-hover:scale-110">
+              <Icone nome="play" className="h-8 w-8" />
+            </span>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; inicio: number }) {
   const [i, setI] = useState(0);
   const trilho = useRef<HTMLDivElement>(null);
@@ -53,6 +76,8 @@ function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; i
         </div>
         {fotos.length > 1 && <span className="rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">{i + 1}/{fotos.length}</span>}
       </header>
+      {album.video && inicio === 0 && <VideoAlbum id={album.video} titulo={album.titulo} />}
+      {!!fotos.length && (
       <div
         ref={trilho}
         onScroll={(e) => {
@@ -68,6 +93,7 @@ function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; i
           </div>
         ))}
       </div>
+      )}
       {fotos.length > 1 && (
         <div className="mt-2 flex justify-center gap-1" aria-hidden>
           {fotos.map((f, n) => (
@@ -79,16 +105,16 @@ function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; i
         <button type="button" onClick={compartilhar} aria-label="Compartilhar" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
           <Icone nome="compartilhar" className="h-6 w-6" />
         </button>
-        <a href={atual.url} download target="_blank" rel="noopener noreferrer" aria-label="Abrir a foto em tamanho grande" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
+        {atual && <a href={atual.url} download target="_blank" rel="noopener noreferrer" aria-label="Abrir a foto em tamanho grande" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
           <Icone nome="baixar" className="h-6 w-6" />
-        </a>
+        </a>}
         <Link href={href} className="ml-auto text-sm font-semibold underline-offset-4 hover:underline">
           {album.origem === "instagram" ? "Ver no Instagram" : "Ver álbum"}
         </Link>
       </div>
-      {(atual.legenda || album.descricao) && (
+      {(atual?.legenda || album.descricao) && (
         <p className="line-clamp-3 px-3 pt-1 text-sm">
-          <strong>{album.titulo}</strong> {atual.legenda ?? album.descricao}
+          <strong>{album.titulo}</strong> {atual?.legenda ?? album.descricao}
         </p>
       )}
     </article>
@@ -114,7 +140,7 @@ export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: 
   );
   // Cada álbum vira posts de até 10 fotos (carrossel)
   const posts = useMemo(
-    () => visiveis.flatMap((a) => Array.from({ length: Math.ceil(a.fotos.length / 10) }, (_, n) => ({ album: a, inicio: n * 10, fotos: a.fotos.slice(n * 10, n * 10 + 10) }))),
+    () => visiveis.flatMap((a) => Array.from({ length: Math.ceil(a.fotos.length / 10) }, (_, n) => ({ album: a, inicio: n * 10, fotos: a.fotos.slice(n * 10, n * 10 + 10) })).concat(!a.fotos.length && a.video ? [{ album: a, inicio: 0, fotos: [] }] : [])),
     [visiveis],
   );
   const grade = useMemo(() => visiveis.flatMap((a) => a.fotos.map((f) => ({ f, a }))), [visiveis]);
@@ -144,7 +170,7 @@ export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: 
             <input autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar álbum, culto, evento…" className="min-h-11 flex-1 bg-transparent outline-none" />
           </label>
         ) : (
-          <h1 className="flex-1 font-titulo text-3xl tracking-wide">Fotos</h1>
+          <h1 className="flex-1 font-titulo text-3xl tracking-wide">Fotos e vídeos</h1>
         )}
         <button type="button" onClick={() => { setBuscando((b) => !b); setBusca(""); }} aria-label={buscando ? "Fechar busca" : "Buscar"} className="grid h-11 w-11 place-items-center rounded-full hover:bg-suave">
           <Icone nome={buscando ? "fechar" : "lupa"} className="h-6 w-6" />

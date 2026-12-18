@@ -1,3 +1,5 @@
+import { codigoYoutube } from "@/lib/youtube";
+import { IframeYoutube } from "@/components/iframe-youtube";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +15,7 @@ const lerAlbum = cache(async (slug: string) => {
   const supabase = await criarClienteServidor();
   const { data } = await supabase
     .from("galerias")
-    .select("id, slug, titulo, descricao, data, capa_url, album_url, demo, eventos(slug, titulo), drive_pasta_url, galeria_fotos(id, url, largura, altura, legenda, ordem)")
+    .select("id, slug, titulo, descricao, data, capa_url, album_url, video_url, demo, eventos(slug, titulo), drive_pasta_url, galeria_fotos(id, url, largura, altura, legenda, ordem)")
     .eq("slug", slug)
     .order("ordem", { referencedTable: "galeria_fotos" })
     .maybeSingle();
@@ -22,7 +24,7 @@ const lerAlbum = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/fotos/[slug]">): Promise<Metadata> {
   const a = await lerAlbum((await params).slug);
-  if (!a) return { title: "Fotos" };
+  if (!a) return { title: "Fotos e vídeos" };
   const capa = a.capa_url ?? a.galeria_fotos[0]?.url;
   return { title: a.titulo, description: a.descricao ?? `Fotos: ${a.titulo}`, openGraph: capa ? { images: [capa] } : undefined };
 }
@@ -38,7 +40,7 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
       <header className="bg-zinc-950 text-white">
         <Container className="py-6 sm:py-10">
           <Link href="/fotos" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Todas as fotos
+            ← Fotos e vídeos
           </Link>
           <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{a.titulo}</h1>
           <p className="mt-2 text-sm text-white/70">
@@ -53,6 +55,13 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
         </Container>
       </header>
 
+      {a.video_url && codigoYoutube(a.video_url) && (
+        <Container className="pt-0 sm:pt-6">
+          <div className="relative aspect-video overflow-hidden bg-black sm:rounded-2xl">
+            <IframeYoutube id={codigoYoutube(a.video_url)!} titulo={a.titulo} allow="encrypted-media; picture-in-picture; fullscreen" className="absolute inset-0 h-full w-full" />
+          </div>
+        </Container>
+      )}
       <div className="sm:py-6">
         <Container className="px-0 sm:px-5">
           {fotos.length ? <VisorFotos fotos={fotos} titulo={a.titulo} /> : <p className="p-8 text-center text-apagado">As fotos deste álbum chegam em breve.</p>}

@@ -15,7 +15,7 @@ const NO_SITE: [string, NomeIcone, string][] = [
   ["/agenda", "calendario", "Agenda da semana"],
   ["/estudar/trilhas", "capelo", "Trilhas de estudo"],
   ["/assistir", "tela", "Mensagens"],
-  ["/fotos", "camera", "Fotos da igreja"],
+  ["/fotos", "camera", "Fotos e vídeos"],
   ["/oracoes", "pomba", "Pedidos de oração"],
 ];
 

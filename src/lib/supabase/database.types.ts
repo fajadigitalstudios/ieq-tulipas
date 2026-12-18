@@ -759,6 +759,7 @@ export type Database = {
       }
       galerias: {
         Row: {
+          video_url: string | null
           album_url: string | null
           capa_url: string | null
           criado_em: string
@@ -774,6 +775,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          video_url?: string | null
           album_url?: string | null
           capa_url?: string | null
           criado_em?: string
@@ -788,6 +790,7 @@ export type Database = {
           titulo: string
         }
         Update: {
+          video_url?: string | null
           album_url?: string | null
           capa_url?: string | null
           criado_em?: string
@@ -2618,6 +2621,19 @@ export type Database = {
           referencia: string
         }[]
       }
+      ranking_jogo: {
+        Args: { p_jogo: string; p_limite?: number }
+        Returns: { nome: string; pontos: number; quando: string }[]
+      }
+      salvar_recorde: { Args: { p_jogo: string; p_nome: string; p_pontos: number }; Returns: undefined }
+      gs_criar: { Args: { p_titulo: string; p_total: number }; Returns: Json }
+      gs_entrar: { Args: { p_codigo: string; p_nome: string }; Returns: Json }
+      gs_estado: { Args: { p_jogador: string; p_sala: string; p_token: string }; Returns: Json }
+      gs_responder: { Args: { p_jogador: string; p_opcao: number; p_sala: string; p_token: string }; Returns: undefined }
+      gs_perguntar: { Args: { p_enunciado: string; p_opcoes: Json; p_sala: string; p_segundos: number }; Returns: undefined }
+      gs_revelar: { Args: { p_correta: number; p_referencia: string; p_sala: string }; Returns: undefined }
+      gs_mudar: { Args: { p_estado: string; p_sala: string }; Returns: undefined }
+      gs_painel: { Args: { p_sala: string }; Returns: Json }
       membros_do_grupo: {
         Args: { p_grupo: string }
         Returns: { funcao: string; nome: string; user_id: string }[]

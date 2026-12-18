@@ -20,7 +20,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
     ...se(u.eBlog, ["/painel/blog", "editar", "Blog"]),
     ...se(u.eEditor, ["/painel/conteudo", "lista", "Conteúdo do site"]),
     ...se(!u.eEditor && u.eProfessor, ["/painel/conteudo/cursos", "capelo", "Trilhas"]),
-    ...se(!u.eEditor && u.eSecretaria, ["/painel/conteudo/galerias", "camera", "Fotos"]),
+    ...se(!u.eEditor && u.eSecretaria, ["/painel/conteudo/galerias", "camera", "Fotos e vídeos"]),
     ...se(u.eAdmin || u.papeis.includes("moderador"), ["/painel/moderacao", "check", "Aprovar pedidos"]),
     ...se(u.eEditor || u.eLider, ["/painel/interessados", "ola", "Interessados"]),
     ["/painel/material", "documento", "Material de apoio"],
