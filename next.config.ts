@@ -8,7 +8,13 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
   // O FLAME virou o Grupo Missionário de Jovens.
   async redirects() {
-    return [{ source: "/igreja/grupos/flame", destination: "/igreja/grupos/gm-jovens", permanent: false }];
+    return [
+      { source: "/igreja/grupos/flame", destination: "/igreja/grupos/gm-jovens", permanent: false },
+      // A Faculdade virou Trilhas: os endereços antigos continuam funcionando
+      { source: "/estudar/faculdade", destination: "/estudar/trilhas", permanent: true },
+      { source: "/estudar/faculdade/escola/:slug", destination: "/estudar/trilhas/ministerios/:slug", permanent: true },
+      { source: "/estudar/faculdade/:caminho*", destination: "/estudar/trilhas/curso/:caminho*", permanent: true },
+    ];
   },
   images: {
     remotePatterns: [

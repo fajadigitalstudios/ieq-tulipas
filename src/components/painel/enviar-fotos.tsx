@@ -51,7 +51,7 @@ export function EnviarFotos({ galeriaId, jaTem, limite }: { galeriaId: string; j
         <span className="text-3xl" aria-hidden>
                   </span>
         <span className="font-semibold">{estado ? `Enviando ${estado.feitas} de ${estado.total}…` : restam ? "Escolher fotos" : "Álbum cheio"}</span>
-        <span className="text-xs text-apagado">{restam ? `Pode escolher várias de uma vez (cabem mais ${restam}). Elas ficam leves sozinhas.` : "Tire alguma foto para colocar outra."}</span>
+        <span className="text-xs text-apagado">{restam ? `Pode escolher várias de uma vez (cabem mais ${restam}). Tamanho ideal: 1600 px no lado maior. Elas ficam leves sozinhas.` : "Tire alguma foto para colocar outra."}</span>
         <input ref={entrada} type="file" multiple accept="image/*" className="sr-only" disabled={!!estado || !restam} onChange={(e) => enviar(e.currentTarget.files)} />
       </label>
       {estado && (

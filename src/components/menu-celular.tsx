@@ -25,7 +25,7 @@ const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][
     titulo: "Aprender e se divertir",
     cor: "text-azul",
     itens: [
-      ["/estudar/faculdade", "capelo", "Cursos"],
+      ["/estudar/trilhas", "capelo", "Trilhas"],
       ["/estudar/jogos", "controle", "Jogos"],
       ["/assistir", "tela", "Mensagens"],
       ["/assistir/louvores", "musica", "Playlists"],

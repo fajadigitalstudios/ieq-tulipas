@@ -17,7 +17,7 @@ const PRINCIPAIS: Atalho[] = [
   ["/assistir", "tela", "Mensagens", "azul"],
   ["/assistir/louvores", "musica", "Louvores", "roxo"],
   ["/oracoes", "pomba", "Orar", "escuro"],
-  ["/estudar/faculdade", "capelo", "Cursos", "azul"],
+  ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
   ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
   ["/agenda", "calendario", "Agenda", "amarelo"],
   ["/estudar/jogos", "controle", "Jogos", "azul"],
@@ -50,7 +50,7 @@ const TODOS: { titulo: string; itens: Atalho[] }[] = [
   {
     titulo: "Estudar e brincar",
     itens: [
-      ["/estudar/faculdade", "capelo", "Cursos", "azul"],
+      ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
       ["/estudar/jogos", "controle", "Jogos", "azul"],
       ["/kids", "tulipa", "Kids", "roxo"],
     ],

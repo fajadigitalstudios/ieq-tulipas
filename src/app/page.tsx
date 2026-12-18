@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AREAS_TRILHA } from "@/lib/trilhas";
 import Link from "next/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
@@ -389,25 +390,44 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Cursos livres */}
-      {!!cursosLivres?.length && (
-        <section className="secao-escura py-8 sm:py-12">
-          <Container>
-            <Cabeca etiqueta="Estudar" titulo="Cursos grátis com certificado" href="/estudar/faculdade" />
-            <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-              {cursosLivres.map((c) => (
-                <li key={c.slug} className="w-40 shrink-0 snap-start sm:w-auto">
-                  <Link href={`/estudar/faculdade/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-4 transition hover:-translate-y-1 sm:p-5">
-                    <Selo nome={iconeCurso[c.categoria_comunidade ?? ""] ?? "capelo"} tom="azul" tamanho="sm" />
-                    <span className="mt-2 font-bold leading-tight">{c.titulo}</span>
-                    <span className="mt-auto pt-2 text-sm text-apagado">{Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60))}h · grátis</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
-      )}
+      {/* Trilhas de formação: as 4 áreas em destaque, na ordem do caminho */}
+      <section className="secao-escura py-8 sm:py-12">
+        <Container>
+          <Cabeca etiqueta="Formação grátis e com certificado" titulo="Trilhas IEQ Tulipas" href="/estudar/trilhas" rotulo="Ver trilhas" />
+          <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {AREAS_TRILHA.map((a) => (
+              <li key={a.id}>
+                <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${a.cor} p-4 text-white transition hover:-translate-y-1 sm:min-h-52 sm:p-5`}>
+                  <span className="pointer-events-none absolute -bottom-4 -right-4 opacity-15" aria-hidden>
+                    <Icone nome={a.icone} className="h-28 w-28" />
+                  </span>
+                  <Selo nome={a.icone} tom={a.tom} tamanho="sm" />
+                  <span className="mt-3 text-[11px] font-bold uppercase tracking-widest text-white/70">Trilha {a.passo} · {a.tipo}</span>
+                  <span className="mt-1 font-titulo text-2xl leading-none tracking-wide sm:text-3xl">{a.nome}</span>
+                  <span className="mt-2 hidden text-sm text-white/80 sm:block">{a.texto}</span>
+                  <span className="mt-auto pt-3 text-sm font-semibold underline-offset-4 group-hover:underline">Entrar →</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+          {!!cursosLivres?.length && (
+            <>
+              <p className="mt-8 text-sm font-bold uppercase tracking-widest text-apagado">Comece agora</p>
+              <ul className="-mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+                {cursosLivres.map((c) => (
+                  <li key={c.slug} className="w-40 shrink-0 snap-start sm:w-auto">
+                    <Link href={`/estudar/trilhas/curso/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-4 transition hover:-translate-y-1 sm:p-5">
+                      <Selo nome={iconeCurso[c.categoria_comunidade ?? ""] ?? "capelo"} tom="azul" tamanho="sm" />
+                      <span className="mt-2 font-bold leading-tight">{c.titulo}</span>
+                      <span className="mt-auto pt-2 text-sm text-apagado">{Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60))}h · grátis</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Container>
+      </section>
 
       {/* Visita */}
       <section id="visita" className="scroll-mt-20 py-8 sm:py-12">
@@ -468,18 +488,18 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Cursos para a comunidade: cada área leva para a Faculdade */}
+      {/* Cursos para a comunidade: cada área leva para as Trilhas */}
       <Secao className="bg-texto">
         <div className="overflow-hidden rounded-3xl bg-texto py-2 text-fundo sm:p-6">
-          <Link href="/estudar/faculdade#comunidade" className="group block">
-            <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Faculdade IEQ Tulipas · grátis e com certificado</p>
-            <p className="mt-2 font-titulo text-4xl leading-none tracking-wide group-hover:underline sm:text-6xl">Cursos para a comunidade</p>
+          <Link href="/estudar/trilhas/cidadania" className="group block">
+            <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Trilha 4 · Espaço Cidadania · grátis e com certificado</p>
+            <p className="mt-2 font-titulo text-4xl leading-none tracking-wide group-hover:underline sm:text-6xl">Espaço Cidadania</p>
             <p className="mt-2 max-w-xl text-zinc-300">Aberto a todos: estude no seu ritmo, faça a prova e receba o certificado.</p>
           </Link>
           <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {AREAS_COMUNIDADE.map((a) => (
               <li key={a.id}>
-                <a href={`/estudar/faculdade#${a.id}`} className="flex h-full items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/20 sm:p-4">
+                <a href={`/estudar/trilhas/cidadania/${a.id}`} className="flex h-full items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/20 sm:p-4">
                   <Icone nome={a.icone} className="h-6 w-6 shrink-0 text-amarelo" />
                   <span className="text-sm font-semibold leading-tight sm:text-base">{a.titulo}</span>
                 </a>
@@ -487,11 +507,11 @@ export default async function Inicio() {
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/estudar/faculdade#comunidade" className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-5 font-semibold text-texto">
+            <Link href="/estudar/trilhas/cidadania" className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-5 font-semibold text-texto">
               Ver todos os cursos →
             </Link>
             {destaque && (
-              <Link href={`/estudar/faculdade/${destaque.slug}`} className="text-sm text-zinc-300 underline underline-offset-4 hover:text-fundo">
+              <Link href={`/estudar/trilhas/curso/${destaque.slug}`} className="text-sm text-zinc-300 underline underline-offset-4 hover:text-fundo">
                 Em destaque: {destaque.titulo}
               </Link>
             )}

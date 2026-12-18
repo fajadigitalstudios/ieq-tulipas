@@ -27,7 +27,7 @@ export default async function MeusCursos() {
         {!matriculas?.length ? (
           <div className="space-y-4">
             <Vazio>Você ainda não começou nenhum curso.</Vazio>
-            <Botao href="/estudar/faculdade">Ver a Faculdade</Botao>
+            <Botao href="/estudar/trilhas">Ver as Trilhas</Botao>
           </div>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
@@ -37,7 +37,7 @@ export default async function MeusCursos() {
               if (!m.cursos) return null;
               return (
                 <li key={m.curso_id} className="flex flex-col gap-2">
-                  <CartaoCurso c={m.cursos} progresso={m.concluido_em ? 100 : total ? Math.round((f / total) * 100) : 0} />
+                  <CartaoCurso c={{ ...m.cursos, aulas: undefined }} progresso={m.concluido_em ? 100 : total ? Math.round((f / total) * 100) : 0} />
                   <p className="px-1 text-xs font-semibold text-apagado">
                     {m.concluido_em ? "✓ Concluído" : `${f} de ${total} aulas`}
                     {certs.get(m.curso_id) && " · Certificado"}

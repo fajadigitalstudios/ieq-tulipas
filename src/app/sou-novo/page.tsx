@@ -99,7 +99,7 @@ export default async function SouNovo() {
           <ul className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-4 sm:p-5">
             {(
               [
-                ["/estudar/faculdade/primeiros-passos", "capelo", "Curso Primeiros passos"],
+                ["/estudar/trilhas/primeiros-passos", "capelo", "Trilha Primeiros Passos"],
                 ["/igreja/doutrina", "cruz", "O que cremos"],
                 ["/igreja/grupos", "pessoas", "Grupos"],
                 ["/assistir", "tela", "Mensagens"],

@@ -45,7 +45,7 @@ export default async function PainelGrupos() {
       <Subtitulo>{u.eEditor ? "Grupos e ministérios" : "Meus grupos"}</Subtitulo>
       {u.eEditor && (
         <p className="mt-2 max-w-2xl text-apagado">
-          Toque no nome para abrir a página do líder. Use as chaves para mostrar ou esconder o grupo e a escola dele na Faculdade (por exemplo, quando o grupo está sem líder).
+          Toque no nome para abrir a página do líder. Use as chaves para mostrar ou esconder o grupo e a trilha dele nas Trilhas (por exemplo, quando o grupo está sem líder).
         </p>
       )}
       {!grupos?.length && <Vazio>Nenhum grupo.</Vazio>}

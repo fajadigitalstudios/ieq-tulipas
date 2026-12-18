@@ -24,8 +24,8 @@ export function mensagemDaPagina(caminho: string, tituloPagina: string, padrao?:
   if (c.startsWith("/igreja/empresarios")) return `${OLA}. Quero saber sobre o Guia de empresários da comunidade.`;
   if (/^\/igreja\/grupos\/[^/]+/.test(c)) return `${OLA}. Quero participar ${/^(grupo|minist)/i.test(titulo) ? `do ${titulo.charAt(0).toLowerCase()}${titulo.slice(1)}` : `do grupo ${titulo}`}. Como faço?`;
   if (c.startsWith("/igreja/grupos")) return `${OLA}. Quero participar de um grupo ou ministério. Pode me ajudar a escolher?`;
-  if (/^\/estudar\/faculdade\/[^/]+/.test(c)) return `${OLA}. Tenho interesse no curso ${titulo}. Pode me passar mais informações?`;
-  if (c.startsWith("/estudar/faculdade")) return `${OLA}. Tenho interesse nos cursos da Faculdade IEQ Tulipas.`;
+  if (/^\/estudar\/trilhas\/curso\/[^/]+/.test(c)) return `${OLA}. Tenho interesse no curso ${titulo}. Pode me passar mais informações?`;
+  if (c.startsWith("/estudar/trilhas")) return `${OLA}. Tenho interesse nas Trilhas de cursos da IEQ Tulipas.`;
   if (c.startsWith("/oracoes")) return `${OLA}. Gostaria de um pedido de oração.`;
   if (c.startsWith("/agenda")) return `${OLA}. Tenho uma dúvida sobre a agenda da igreja.`;
   if (c.startsWith("/contribua")) return `${OLA}. Tenho uma dúvida sobre como contribuir.`;

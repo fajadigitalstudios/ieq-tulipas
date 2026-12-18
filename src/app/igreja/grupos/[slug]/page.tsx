@@ -276,8 +276,8 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </li>
                 ))}
               </ul>
-              <Link href={`/estudar/faculdade/escola/${escola.slug}`} className="mt-3 inline-block text-sm font-semibold underline">
-                Ver a escola na Faculdade
+              <Link href={`/estudar/trilhas/ministerios/${escola.slug}`} className="mt-3 inline-block text-sm font-semibold underline">
+                Ver a trilha deste ministério
               </Link>
             </Bloco>
           )}

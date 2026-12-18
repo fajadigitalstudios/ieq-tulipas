@@ -132,7 +132,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                   const d = quando ? partesData(quando) : null;
                   return (
                     <li key={i.id}>
-                      <Link href={ev ? `/agenda/${ev.slug}` : `/estudar/faculdade/${tu?.cursos?.slug}`} className="flex items-center gap-3 rounded-2xl border border-linha p-3 hover:border-texto">
+                      <Link href={ev ? `/agenda/${ev.slug}` : `/estudar/trilhas/curso/${tu?.cursos?.slug}`} className="flex items-center gap-3 rounded-2xl border border-linha p-3 hover:border-texto">
                         <span className="flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-linha text-center">
                           {d ? (
                             <>

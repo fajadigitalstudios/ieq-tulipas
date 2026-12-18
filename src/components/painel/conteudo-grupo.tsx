@@ -78,7 +78,7 @@ export function ConteudoGrupo({ grupoId }: { grupoId: string }) {
               Escolha as fotos (até 12 de cada vez)
               <input type="file" name="arquivos" accept="image/*" multiple required className={`${campo} mt-1`} />
             </label>
-            <p className="text-xs text-apagado">As fotos são diminuídas no seu aparelho antes de enviar, para o site ficar rápido.</p>
+            <p className="text-xs text-apagado">Tamanho ideal: 1600 px no lado maior (deitada ou em pé). As fotos são diminuídas no seu aparelho antes de enviar, para o site ficar rápido.</p>
           </>
         )}
 

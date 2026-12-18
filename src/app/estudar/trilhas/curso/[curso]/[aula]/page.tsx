@@ -9,7 +9,7 @@ import { Markdown } from "@/components/markdown";
 import { PlayerYoutube } from "@/components/player-youtube";
 import { CreditoCanal } from "@/components/credito-canal";
 
-export default async function Aula({ params }: PageProps<"/estudar/faculdade/[curso]/[aula]">) {
+export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso/[curso]/[aula]">) {
   const { curso: cursoSlug, aula: aulaSlug } = await params;
   const supabase = await criarClienteServidor();
   const { data: curso } = await supabase.from("cursos").select("id, slug, titulo, fonte_nome, fonte_url").eq("slug", cursoSlug).maybeSingle();
@@ -38,7 +38,7 @@ export default async function Aula({ params }: PageProps<"/estudar/faculdade/[cu
     ? await supabase.from("progresso_aulas").select("aula_id", { count: "exact", head: true }).eq("curso_id", curso.id).eq("user_id", usuario.id).eq("concluida", true)
     : { count: 0 };
   const pct = Math.round(((concluidas ?? 0) / ordenadas.length) * 100);
-  const base = `/estudar/faculdade/${curso.slug}`;
+  const base = `/estudar/trilhas/curso/${curso.slug}`;
   const depois = proxima ? `${base}/${proxima.slug}` : temProva ? `${base}/prova` : base;
 
   const acoes = (

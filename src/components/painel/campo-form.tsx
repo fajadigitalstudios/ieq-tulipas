@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Icone } from "@/components/icone";
 import type { Campo } from "@/config/painel";
 import { campo as estiloCampo } from "@/components/ui";
 import { isoParaLocal, type Registro } from "@/lib/painel";
@@ -79,6 +80,14 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
     return (
       <div className="rounded-xl border border-linha p-4">
         {rotulo}
+        {c.tamanho && (
+          <p className="mb-3 flex items-start gap-2 rounded-lg bg-amarelo-claro px-3 py-2 text-sm text-zinc-900">
+            <Icone nome="imagem" className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <strong>Tamanho ideal:</strong> {c.tamanho}. JPG ou PNG, até 10 MB.
+            </span>
+          </p>
+        )}
         {valor && (
           <Image src={valor} alt="" width={160} height={160} unoptimized className="mb-3 h-32 w-auto rounded-lg border border-linha object-contain" />
         )}

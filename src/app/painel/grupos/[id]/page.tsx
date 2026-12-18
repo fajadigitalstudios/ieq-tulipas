@@ -38,7 +38,7 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
     { href: `/painel/conteudo/grupos/${g.id}`, icone: "editar", titulo: "Dados do grupo", texto: "Texto, foto de capa, dia, horário, Instagram" },
     { href: `/painel/conteudo/eventos?f=${encodeURIComponent(`grupo_id:${g.id}`)}`, icone: "calendario", titulo: "Agenda do grupo", texto: `${eventos ?? 0} evento(s) pela frente` },
     ...(escola
-      ? [{ href: `/painel/conteudo/cursos?f=${encodeURIComponent(`trilha_id:${escola.id}`)}`, icone: "capelo" as NomeIcone, titulo: "Escola na Faculdade", texto: `${cursos ?? 0} curso(s)` }]
+      ? [{ href: `/painel/conteudo/cursos?f=${encodeURIComponent(`trilha_id:${escola.id}`)}`, icone: "capelo" as NomeIcone, titulo: "Trilha do ministério", texto: `${cursos ?? 0} curso(s)` }]
       : []),
     { href: "/painel/interessados", icone: "ola", titulo: "Interessados", texto: "Quem quer participar" },
   ];

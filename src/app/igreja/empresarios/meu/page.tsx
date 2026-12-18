@@ -123,6 +123,7 @@ export default async function MeuNegocio({ searchParams }: PageProps<"/igreja/em
           </label>
           <div className="text-sm font-semibold">
             Logo ou foto {e?.logo_url && <span className="font-normal text-apagado">(deixe em branco para manter a atual)</span>}
+            <span className="mt-1 block text-xs font-normal text-apagado">Tamanho ideal: 600 × 600 px, quadrada.</span>
             <EntradaFoto nome="logo" />
           </div>
           <label className="flex items-start gap-3 rounded-2xl bg-fundo p-3 text-sm">

@@ -8,14 +8,14 @@ import { Quiz } from "@/components/quiz";
 
 export const metadata = { title: "Prova final" };
 
-export default async function Prova({ params, searchParams }: PageProps<"/estudar/faculdade/[curso]/prova">) {
+export default async function Prova({ params, searchParams }: PageProps<"/estudar/trilhas/curso/[curso]/prova">) {
   const [{ curso: slug }, sp] = await Promise.all([params, searchParams]);
   const usuario = await usuarioAtual();
-  if (!usuario) redirect(`/entrar?voltar=/estudar/faculdade/${slug}/prova`);
+  if (!usuario) redirect(`/entrar?voltar=/estudar/trilhas/curso/${slug}/prova`);
   const supabase = await criarClienteServidor();
   const { data: c } = await supabase.from("cursos").select("id, slug, titulo, nota_minima").eq("slug", slug).maybeSingle();
   if (!c) notFound();
-  const base = `/estudar/faculdade/${c.slug}`;
+  const base = `/estudar/trilhas/curso/${c.slug}`;
 
   const [{ data: quiz }, { count: total }, { count: feitas }, { data: cert }] = await Promise.all([
     supabase.from("quizzes").select("id, titulo, descricao").eq("curso_id", c.id).maybeSingle(),

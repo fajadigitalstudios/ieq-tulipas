@@ -9,7 +9,7 @@ import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 export const metadata: Metadata = { title: "Estudar" };
 
 const AREAS: [string, NomeIcone, string, string, Tom][] = [
-  ["/estudar/faculdade", "capelo", "Cursos", "Com prova e certificado", "azul"],
+  ["/estudar/trilhas", "capelo", "Trilhas", "Com prova e certificado", "azul"],
   ["/estudar/biblia", "biblia", "Bíblia", "Leia e marque versículos", "vermelho"],
   ["/estudar/planos", "folha", "Planos de leitura", "Um pouco por dia", "amarelo"],
   ["/estudar/meus-documentos", "livro", "Devocionais", "Seus textos e esboços", "amarelo"],
@@ -100,7 +100,7 @@ export default async function Estudar() {
                 <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Cursos livres</h2>
                 <p className="text-sm text-apagado">Grátis, com prova no final e certificado.</p>
               </div>
-              <Link href="/estudar/faculdade" className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">
+              <Link href="/estudar/trilhas" className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">
                 Ver todos →
               </Link>
             </div>

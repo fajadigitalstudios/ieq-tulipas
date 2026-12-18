@@ -1,6 +1,6 @@
 import type { NomeIcone } from "@/components/icone";
 
-/** Áreas dos cursos para a comunidade (cada uma vira um subtítulo na Faculdade e um link no rodapé). */
+/** Áreas dos cursos para a comunidade (cada uma vira um subgrupo do Espaço Cidadania e um link no rodapé). */
 export const AREAS_COMUNIDADE: { id: string; titulo: string; texto: string; icone: NomeIcone; categorias: string[] }[] = [
   { id: "saude", titulo: "Saúde", texto: "Primeiros socorros e cuidado com a vida", icone: "coracao", categorias: ["saude"] },
   { id: "linguas", titulo: "Línguas", texto: "Inglês, francês e outros idiomas", icone: "globo", categorias: ["ingles", "frances", "idiomas"] },
