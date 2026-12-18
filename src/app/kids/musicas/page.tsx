@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Músicas · Área Kids" };
 
 export default async function MusicasKids({ searchParams }: PageProps<"/kids/musicas">) {
   const { cat } = await searchParams;
-  const categorias = await categoriasKids();
+  const { musicas: categorias } = await categoriasKids();
   const inicial = typeof cat === "string" ? cat : undefined;
   return (
     <div className="min-h-dvh bg-gradient-to-b from-vermelho via-roxo to-azul pb-44 text-white">

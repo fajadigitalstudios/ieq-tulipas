@@ -8,18 +8,20 @@ const COISAS: [string, string][] = [
   ["🐑", "a ovelha"], ["🐟", "o peixe"], ["🦁", "o leão"], ["🕊️", "a pomba"], ["🐪", "o camelo"], ["⛵", "o barco"],
   ["🍇", "as uvas"], ["🐋", "a baleia"], ["🌟", "a estrela"], ["🍞", "o pão"], ["🐍", "a cobra"], ["🌈", "o arco-íris"],
 ];
-const TOTAL = 5;
+/** Quantas sombras para escolher em cada rodada. */
+const OPCOES = [3, 3, 3, 4, 4, 4, 6, 6, 6];
+const TOTAL = OPCOES.length;
 const DE: Record<string, string> = { a: "da", o: "do", as: "das", os: "dos" };
 const comArtigo = (t: string) => { const [art, ...resto] = t.split(" "); return `${DE[art] ?? "de"} ${resto.join(" ")}`; };
 
-function rodada() {
-  const [alvo, ...outros] = embaralhar(COISAS);
-  return { alvo, opcoes: embaralhar([alvo, ...outros.slice(0, 2)]) };
+function rodada(n: number, antes?: string) {
+  const [alvo, ...outros] = embaralhar(COISAS.filter((c) => c[0] !== antes));
+  return { alvo, opcoes: embaralhar([alvo, ...outros.slice(0, (OPCOES[n] ?? 3) - 1)]) };
 }
 
 function Sombras({ onReiniciar }: PropsJogo) {
   const [n, setN] = useState(0);
-  const [r, setR] = useState(rodada);
+  const [r, setR] = useState(() => rodada(0));
   const [errado, setErrado] = useState<string | null>(null);
 
   function escolher(emoji: string) {
@@ -27,7 +29,7 @@ function Sombras({ onReiniciar }: PropsJogo) {
       comemorar();
       setTimeout(() => {
         setN((x) => x + 1);
-        setR(rodada());
+        setR(rodada(n + 1, r.alvo[0]));
       }, 700);
     } else {
       som.erro();
@@ -49,7 +51,7 @@ function Sombras({ onReiniciar }: PropsJogo) {
         <div className="flex h-36 w-36 items-center justify-center rounded-full bg-amber-50 text-8xl kids-aparecer" key={r.alvo[0] + n}>
           {r.alvo[0]}
         </div>
-        <div className="grid w-full grid-cols-3 gap-3">
+        <div className={`grid w-full gap-3 ${r.opcoes.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
           {r.opcoes.map(([emoji]) => (
             <button
               key={emoji}
@@ -70,12 +72,18 @@ function Sombras({ onReiniciar }: PropsJogo) {
 
 export function Progresso({ feitos, total }: { feitos: number; total: number }) {
   return (
-    <div className="flex gap-2" aria-label={`${feitos} de ${total}`}>
+    <div className={`flex flex-wrap justify-center ${total > 6 ? "gap-1 text-2xl" : "gap-2 text-3xl"}`} aria-label={`${feitos} de ${total}`}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`text-3xl ${i < feitos ? "" : "opacity-20 grayscale"}`}>⭐</span>
+        <span key={i} className={`${i < feitos ? "" : "opacity-20 grayscale"}`}>⭐</span>
       ))}
     </div>
   );
 }
+
+export const Fase = ({ atual, total }: { atual: number; total: number }) => (
+  <p className="mt-4 text-center text-lg font-bold text-apagado">
+    Fase {atual + 1} de {total}
+  </p>
+);
 
 export default comRodadas(Sombras);

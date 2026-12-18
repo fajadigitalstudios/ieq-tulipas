@@ -16,8 +16,9 @@ const icones: Record<string, NomeIcone> = { historia: "biblia", video: "tela", m
 /** Área Kids: sem cadastro de criança, sem anúncios, sem links para fora. */
 export default async function Kids() {
   const supabase = await criarClienteServidor();
-  const [{ data: itens }, categorias] = await Promise.all([supabase.from("kids_conteudos").select("*").eq("demo", false).order("ordem"), categoriasKids()]);
+  const [{ data: itens }, { musicas: categorias, desenhos }] = await Promise.all([supabase.from("kids_conteudos").select("*").eq("demo", false).order("ordem"), categoriasKids()]);
   const totalMusicas = categorias.reduce((n, c) => n + c.itens.length, 0);
+  const totalDesenhos = desenhos.reduce((n, c) => n + c.itens.length, 0);
 
   return (
     <div className="min-h-dvh bg-gradient-to-b from-azul to-roxo pb-44 text-white">
@@ -32,26 +33,36 @@ export default async function Kids() {
       <div className="mx-auto max-w-4xl px-5">
         <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Oi! O que vamos fazer hoje?</h1>
 
-        {/* As duas portas grandes: dá para a criança tocar sem ler */}
+        {/* As quatro portas grandes: dá para a criança tocar sem ler */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4">
           <Link href="/kids/musicas" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-vermelho p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
-            <Icone nome="tela" className="h-16 w-16 sm:h-20 sm:w-20" />
+            <Icone nome="musica" className="h-16 w-16 sm:h-20 sm:w-20" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Músicas</span>
             <span className="mt-1 text-sm font-semibold opacity-90">{totalMusicas} para cantar</span>
+          </Link>
+          <Link href="/kids/desenhos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-azul p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
+            <Icone nome="tela" className="h-16 w-16 sm:h-20 sm:w-20" />
+            <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Desenhos</span>
+            <span className="mt-1 text-sm font-semibold opacity-90">{totalDesenhos} para assistir</span>
           </Link>
           <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-texto shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <Icone nome="controle" className="h-16 w-16 sm:h-20 sm:w-20" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Jogos</span>
             <span className="mt-1 text-sm font-semibold opacity-80">{JOGOS_KIDS.length} para brincar</span>
           </Link>
+          <Link href="/kids/jogos/pintar" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-roxo p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
+            <Icone nome="lapis" className="h-16 w-16 sm:h-20 sm:w-20" />
+            <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Pintar</span>
+            <span className="mt-1 text-sm font-semibold opacity-90">e desenhar</span>
+          </Link>
         </div>
 
         <section className="mt-8">
-          <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="musica" className="h-7 w-7 text-amarelo" /> Que música você quer?</h2>
+          <h2 className="flex items-center gap-2 font-titulo text-3xl tracking-wide"><Icone nome="musica" className="h-7 w-7 text-amarelo" /> O que você quer ver?</h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
-            {categorias.map((c) => (
+            {[...desenhos, ...categorias].map((c) => (
               <li key={c.slug} className="shrink-0">
-                <Link href={`/kids/musicas?cat=${c.slug}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
+                <Link href={`/kids/${desenhos.includes(c) ? "desenhos" : "musicas"}?cat=${c.slug}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
                   <Icone nome={c.icone} className="h-10 w-10" />
                   <span className="text-sm font-bold leading-tight">{c.nome}</span>
                 </Link>

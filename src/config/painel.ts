@@ -442,7 +442,7 @@ export const entidades: Entidade[] = [
     titulo: "titulo",
     subtitulo: "area",
     ordem: { coluna: "ordem", asc: true },
-    verNoSite: (r) => (r.area === "kids" ? "/kids/musicas" : r.slug ? `/assistir/playlists/${r.slug}` : "/assistir/louvores"),
+    verNoSite: (r) => (r.area === "kids" ? (r.icone === "tela" ? "/kids/desenhos" : "/kids/musicas") : r.slug ? `/assistir/playlists/${r.slug}` : "/assistir/louvores"),
     campos: [
       { nome: "titulo", rotulo: "Nome da playlist", tipo: "texto", obrigatorio: true },
       {
@@ -454,7 +454,7 @@ export const entidades: Entidade[] = [
         opcoes: [
           ["louvor", "Louvor (Assistir → Playlists)"],
           ["videos", "Vídeos (Assistir → Playlists)"],
-          ["kids", "Área Kids (botões de música)"],
+          ["kids", "Área Kids (Músicas e Desenhos)"],
         ],
       },
       { nome: "capa_url", rotulo: "Foto de capa (o rosto da playlist)", tipo: "imagem", tamanho: "1000 × 1000 px, quadrada", ajuda: "Quadrada fica melhor. Sem foto, usa a miniatura do primeiro vídeo." },
@@ -481,6 +481,7 @@ export const entidades: Entidade[] = [
         opcoes: [
           ["", "—"],
           ["musica", "Nota musical"],
+          ["tela", "TV (vai para Desenhos)"],
           ["biblia", "Bíblia"],
           ["danca", "Dança"],
           ["letras", "Letras (aprender)"],

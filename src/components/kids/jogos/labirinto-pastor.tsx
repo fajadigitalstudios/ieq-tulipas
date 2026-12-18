@@ -1,56 +1,79 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MoldeJogo, falar, som, comemorar } from "../kit";
+import { MoldeJogo, embaralhar, falar, som, comemorar } from "../kit";
 import { comRodadas, type PropsJogo } from "./rodadas";
+import { Fase } from "./sombras";
 
-/** # parede · . caminho · O ovelha · C curral */
-const MAPAS = [
-  ["O..##", "##.##", "##...", "####.", "####C"],
-  ["O.#..", "#.#.#", "#...#", "###.#", "C...#"],
-  ["O...#", "###.#", "C#..#", ".##.#", "....#"],
-];
+/** Tamanho e estrelas de cada fase. O caminho é sorteado: nunca é o mesmo. */
+const FASES = [{ t: 5, e: 0 }, { t: 5, e: 1 }, { t: 7, e: 0 }, { t: 7, e: 1 }, { t: 7, e: 2 }, { t: 9, e: 1 }, { t: 9, e: 2 }, { t: 9, e: 3 }];
+type Mapa = { livre: Set<string>; t: number; chegada: string; estrelas: string[] };
+const INICIO = { x: 0, y: 0 };
+const VOLTAS = [[0, 2], [0, -2], [2, 0], [-2, 0]];
 
-function acharPos(mapa: string[], ch: string) {
-  for (let y = 0; y < mapa.length; y++) {
-    const x = mapa[y].indexOf(ch);
-    if (x >= 0) return { x, y };
-  }
-  return { x: 0, y: 0 };
+/** Cava o labirinto a partir da ovelha; o curral fica no canto mais longe e as estrelas, nos becos. */
+function criar(fase: number): Mapa {
+  const { t, e } = FASES[fase];
+  const livre = new Set(["0,0"]);
+  const dist: Record<string, number> = { "0,0": 0 };
+  const becos: string[] = [];
+  const cavar = (x: number, y: number) => {
+    let saidas = 0;
+    for (const [dx, dy] of embaralhar(VOLTAS)) {
+      const [a, b] = [x + dx, y + dy];
+      const casa = `${a},${b}`;
+      if (a < 0 || b < 0 || a >= t || b >= t || livre.has(casa)) continue;
+      saidas++;
+      livre.add(`${x + dx / 2},${y + dy / 2}`).add(casa);
+      dist[casa] = dist[`${x},${y}`] + 1;
+      cavar(a, b);
+    }
+    if (!saidas) becos.push(`${x},${y}`);
+  };
+  cavar(0, 0);
+  becos.sort((a, b) => dist[b] - dist[a]);
+  const [chegada, ...resto] = becos;
+  const casas = embaralhar(Object.keys(dist).filter((c) => c !== "0,0" && !becos.includes(c)));
+  return { livre, t, chegada, estrelas: [...resto, ...casas].slice(0, e) };
 }
 
 function Labirinto({ onReiniciar }: PropsJogo) {
   const [nivel, setNivel] = useState(0);
-  const mapa = MAPAS[Math.min(nivel, MAPAS.length - 1)];
-  const [pos, setPos] = useState(() => acharPos(MAPAS[0], "O"));
+  const [mapa, setMapa] = useState(() => criar(0));
+  const [pos, setPos] = useState(INICIO);
   const [caminho, setCaminho] = useState<string[]>([]);
-  const chegada = acharPos(mapa, "C");
-  const venceu = nivel >= MAPAS.length;
+  const venceu = nivel >= FASES.length;
+  const pegou = (c: string) => caminho.includes(c) || c === `${pos.x},${pos.y}`;
+  const faltam = mapa.estrelas.filter((c) => !pegou(c)).length;
+  const aberto = faltam === 0;
 
   const mover = useCallback(
     (dx: number, dy: number) => {
-      if (venceu) return;
+      if (venceu || `${pos.x},${pos.y}` === mapa.chegada) return;
       const x = pos.x + dx;
       const y = pos.y + dy;
-      if (y < 0 || y >= mapa.length || x < 0 || x >= mapa[0].length || mapa[y][x] === "#") {
+      const casa = `${x},${y}`;
+      if (!mapa.livre.has(casa) || (casa === mapa.chegada && !aberto)) {
         som.erro();
         return;
       }
-      som.toque();
+      if (mapa.estrelas.includes(casa) && !caminho.includes(casa)) som.acerto();
+      else som.toque();
       setCaminho((c) => [...c, `${pos.x},${pos.y}`]);
       setPos({ x, y });
-      if (x === chegada.x && y === chegada.y) {
+      if (casa === mapa.chegada) {
         comemorar();
         falar("A ovelhinha chegou em casa!");
         setTimeout(() => {
           const prox = nivel + 1;
           setNivel(prox);
-          if (prox < MAPAS.length) setPos(acharPos(MAPAS[prox], "O"));
+          if (prox < FASES.length) setMapa(criar(prox));
+          setPos(INICIO);
           setCaminho([]);
         }, 1500);
       }
     },
-    [pos, mapa, chegada.x, chegada.y, nivel, venceu],
+    [pos, mapa, caminho, aberto, nivel, venceu],
   );
 
   useEffect(() => {
@@ -82,25 +105,28 @@ function Labirinto({ onReiniciar }: PropsJogo) {
     >
       {!venceu && (
         <>
-          <div className="mx-auto grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${mapa[0].length}, 1fr)` }}>
-            {mapa.flatMap((linha, y) =>
-              [...linha].map((ch, x) => {
-                const aqui = pos.x === x && pos.y === y;
-                const pegada = caminho.includes(`${x},${y}`);
-                return (
-                  <button
-                    key={`${x},${y}`}
-                    type="button"
-                    onClick={() => tocarCasa(x, y)}
-                    aria-label={ch === "#" ? "Pedra" : aqui ? "Ovelha" : ch === "C" ? "Curral" : "Caminho"}
-                    className={`flex aspect-square items-center justify-center rounded-xl text-4xl ${ch === "#" ? "bg-stone-400" : pegada ? "bg-amber-200" : "bg-green-200"}`}
-                  >
-                    {aqui ? "🐑" : ch === "C" ? "🏡" : ch === "#" ? "🪨" : pegada ? "·" : ""}
-                  </button>
-                );
-              }),
-            )}
+          <div className={`mx-auto grid max-w-sm ${mapa.t > 7 ? "gap-0.5" : "gap-1"}`} style={{ gridTemplateColumns: `repeat(${mapa.t}, 1fr)` }}>
+            {Array.from({ length: mapa.t * mapa.t }, (_, i) => {
+              const [x, y] = [i % mapa.t, Math.floor(i / mapa.t)];
+              const casa = `${x},${y}`;
+              const livre = mapa.livre.has(casa);
+              const aqui = pos.x === x && pos.y === y;
+              const fim = casa === mapa.chegada;
+              const estrela = mapa.estrelas.includes(casa) && !pegou(casa);
+              return (
+                <button
+                  key={casa}
+                  type="button"
+                  onClick={() => tocarCasa(x, y)}
+                  aria-label={aqui ? "Ovelha" : fim ? "Curral" : estrela ? "Estrela" : livre ? "Caminho" : "Pedra"}
+                  className={`flex aspect-square items-center justify-center rounded-lg leading-none ${mapa.t > 7 ? "text-2xl" : mapa.t > 5 ? "text-3xl" : "text-4xl"} ${!livre ? "bg-stone-400" : caminho.includes(casa) ? "bg-amber-200" : "bg-green-200"}`}
+                >
+                  {aqui ? "🐑" : fim ? (aberto ? "🏡" : "🔒") : estrela ? "⭐" : livre ? "" : "🪨"}
+                </button>
+              );
+            })}
           </div>
+          {mapa.estrelas.length > 0 && <p className="mt-2 text-center text-lg font-bold">{aberto ? "O curral abriu! 🏡" : `Pegue ${faltam > 1 ? "as estrelas" : "a estrela"} para abrir o curral ⭐`}</p>}
           <div className="mt-4 grid justify-center gap-2" style={{ gridTemplateColumns: "repeat(3, 4rem)" }}>
             <span />
             <button type="button" className={seta} onClick={() => mover(0, -1)} aria-label="Cima">⬆️</button>
@@ -109,7 +135,7 @@ function Labirinto({ onReiniciar }: PropsJogo) {
             <button type="button" className={seta} onClick={() => mover(0, 1)} aria-label="Baixo">⬇️</button>
             <button type="button" className={seta} onClick={() => mover(1, 0)} aria-label="Direita">➡️</button>
           </div>
-          <p className="mt-3 text-center font-semibold text-apagado">Caminho {nivel + 1} de {MAPAS.length}</p>
+          <Fase atual={nivel} total={FASES.length} />
         </>
       )}
     </MoldeJogo>

@@ -5,14 +5,18 @@ import { MoldeJogo, botaoKids, falar, som, sortear, comemorar } from "../kit";
 import { comRodadas, type PropsJogo } from "./rodadas";
 import { Progresso } from "./sombras";
 
-const TOTAL = 3;
+/** Tamanho do campo em cada rodada (3 = 3×3 arbustos). */
+const LADOS = [3, 3, 4, 4, 5];
+const TOTAL = LADOS.length;
+const esconder = (n: number) => Math.floor(Math.random() * (LADOS[n] ?? 3) ** 2);
 const SURPRESAS = ["🦋", "🐞", "🌼", "🐦", "🐇", "🍄"];
 
 function OvelhaPerdida({ onReiniciar }: PropsJogo) {
   const [n, setN] = useState(0);
-  const [lugar, setLugar] = useState(() => Math.floor(Math.random() * 9));
+  const [lugar, setLugar] = useState(() => esconder(0));
   const [abertos, setAbertos] = useState<Record<number, string>>({});
   const achou = lugar in abertos;
+  const lado = LADOS[n] ?? 5;
 
   function procurar(i: number) {
     if (achou || i in abertos) return;
@@ -23,10 +27,12 @@ function OvelhaPerdida({ onReiniciar }: PropsJogo) {
       setTimeout(() => {
         setN((x) => x + 1);
         setAbertos({});
-        setLugar(Math.floor(Math.random() * 9));
+        setLugar(esconder(n + 1));
       }, 1800);
     } else {
-      setAbertos((a) => ({ ...a, [i]: sortear(SURPRESAS) }));
+      // Pegadas: a ovelhinha está num arbusto vizinho.
+      const perto = Math.max(Math.abs((i % lado) - (lugar % lado)), Math.abs(Math.floor(i / lado) - Math.floor(lugar / lado))) === 1;
+      setAbertos((a) => ({ ...a, [i]: perto ? "🐾" : sortear(SURPRESAS) }));
       som.toque();
     }
   }
@@ -40,20 +46,21 @@ function OvelhaPerdida({ onReiniciar }: PropsJogo) {
       mensagemVitoria="Jesus cuida de cada um de nós!"
       onReiniciar={onReiniciar}
     >
-      <div className="grid grid-cols-3 gap-3 rounded-3xl bg-green-100 p-3">
-        {Array.from({ length: 9 }, (_, i) => (
+      <div className="grid gap-2 rounded-3xl bg-green-100 p-3 sm:gap-3" style={{ gridTemplateColumns: `repeat(${lado}, 1fr)` }}>
+        {Array.from({ length: lado * lado }, (_, i) => (
           <button
             key={`${n}-${i}`}
             type="button"
             onClick={() => procurar(i)}
             aria-label={i in abertos ? "Aberto" : "Arbusto"}
-            className={`${botaoKids} aspect-square bg-green-300 text-6xl sm:text-7xl`}
+            className={`${botaoKids} aspect-square bg-green-300 ${lado === 3 ? "text-6xl" : lado === 4 ? "text-4xl" : "text-3xl"} sm:text-6xl`}
           >
             <span className={i in abertos ? "kids-aparecer" : ""}>{abertos[i] ?? "🌳"}</span>
           </button>
         ))}
       </div>
-      <div className="mt-4 flex justify-center">
+      <p className="mt-3 text-center text-lg font-bold">🐾 A ovelhinha está perto!</p>
+      <div className="mt-2 flex justify-center">
         <Progresso feitos={n} total={TOTAL} />
       </div>
     </MoldeJogo>

@@ -5,12 +5,14 @@ import { MoldeJogo, botaoKids, embaralhar, falar, som, comemorar } from "../kit"
 import { comRodadas, type PropsJogo } from "./rodadas";
 import { Progresso } from "./sombras";
 
-const GRUPOS: [string, string][] = [["🐑", "🐐"], ["🐟", "🐠"], ["🍎", "🍐"], ["⭐", "🌙"], ["🕊️", "🐦"], ["🍞", "🥐"], ["🐪", "🐫"], ["🌳", "🌴"], ["🦁", "🐯"]];
-const TOTAL = 6;
+const GRUPOS: [string, string][] = [["🐑", "🐐"], ["🐟", "🐠"], ["🍎", "🍐"], ["⭐", "🌙"], ["🕊️", "🐦"], ["🍞", "🥐"], ["🐪", "🐫"], ["🌳", "🌴"], ["🦁", "🐯"], ["🌻", "🌼"], ["🍊", "🍋"], ["🐰", "🐹"], ["🐶", "🐺"], ["⛵", "🚤"], ["💛", "🧡"], ["🙂", "😉"], ["🍇", "🫐"]];
+/** Quantas figuras em cada rodada. */
+const TAMANHOS = [4, 4, 6, 6, 9, 9, 12, 12, 16, 16];
+const TOTAL = TAMANHOS.length;
 
 function nova(n: number) {
   const [igual, dif] = embaralhar(embaralhar(GRUPOS)[0]);
-  const qtd = n < 2 ? 4 : n < 4 ? 6 : 9;
+  const qtd = TAMANHOS[n] ?? 4;
   const pos = Math.floor(Math.random() * qtd);
   return { itens: Array.from({ length: qtd }, (_, i) => (i === pos ? dif : igual)), pos };
 }
@@ -37,9 +39,9 @@ function QualDiferente({ onReiniciar }: PropsJogo) {
 
   return (
     <MoldeJogo titulo="Qual é o Diferente?" instrucao="Todos são iguais, menos um! Toque no que é diferente." chaveInstrucao={n} venceu={n >= TOTAL} mensagemVitoria="Que olhos espertos!" onReiniciar={onReiniciar}>
-      <div className={`grid gap-3 ${r.itens.length === 4 ? "grid-cols-2" : "grid-cols-3"}`} key={n}>
+      <div className={`grid gap-3 ${r.itens.length === 4 ? "grid-cols-2" : r.itens.length > 9 ? "grid-cols-4" : "grid-cols-3"}`} key={n}>
         {r.itens.map((e, i) => (
-          <button key={i} type="button" onClick={() => escolher(i)} className={`${botaoKids} kids-aparecer aspect-square bg-amber-50 text-6xl sm:text-7xl ${errado === i ? "kids-tremer" : ""}`}>
+          <button key={i} type="button" onClick={() => escolher(i)} className={`${botaoKids} kids-aparecer aspect-square bg-amber-50 ${r.itens.length > 9 ? "text-4xl" : "text-6xl"} sm:text-7xl ${errado === i ? "kids-tremer" : ""}`}>
             {e}
           </button>
         ))}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { MoldeJogo, embaralhar, falar, som, comemorar } from "../kit";
 import { comRodadas, type PropsJogo } from "./rodadas";
+import { DESENHOS, PINTADOS, svgDe } from "./desenhos-pintar";
 
 /** Desenho da Arca de Noé (feito aqui mesmo, sem imagem de fora). */
 const CENA = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
@@ -21,8 +22,17 @@ const CENA = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
 <text x="108" y="182" font-size="22">🕊️</text>
 <path d="M0 250 Q25 238 50 250 T100 250 T150 250 T200 250 T250 250 T300 250" stroke="#bfdbfe" stroke-width="5" fill="none"/>
 </svg>`;
-const FUNDO = `url("data:image/svg+xml,${encodeURIComponent(CENA)}")`;
-const TAMANHOS = [2, 3];
+const fundo = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+const ARCA = fundo(CENA);
+const cena = (slug: string) => fundo(svgDe(DESENHOS.find((d) => d.slug === slug)!, PINTADOS[slug]));
+const FASES = [
+  { lado: 2, fundo: ARCA },
+  { lado: 2, fundo: cena("jonas") },
+  { lado: 3, fundo: cena("ovelha") },
+  { lado: 3, fundo: ARCA },
+  { lado: 3, fundo: cena("belem") },
+  { lado: 4, fundo: cena("leao") },
+];
 
 function misturar(lado: number) {
   const base = Array.from({ length: lado * lado }, (_, i) => i);
@@ -33,23 +43,24 @@ function misturar(lado: number) {
 
 function QuebraCabeca({ onReiniciar }: PropsJogo) {
   const [nivel, setNivel] = useState(0);
-  const lado = TAMANHOS[Math.min(nivel, TAMANHOS.length - 1)];
-  const [pecas, setPecas] = useState(() => misturar(TAMANHOS[0]));
+  const { lado, fundo: FUNDO } = FASES[Math.min(nivel, FASES.length - 1)];
+  const arca = FUNDO === ARCA;
+  const [pecas, setPecas] = useState(() => misturar(FASES[0].lado));
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const montado = pecas.every((v, i) => v === i);
-  const venceu = nivel >= TAMANHOS.length;
+  const venceu = nivel >= FASES.length;
 
   useEffect(() => {
     if (!montado || venceu) return;
     comemorar();
-    falar("Você montou a arca de Noé!");
+    falar(arca ? "Você montou a arca de Noé!" : "Muito bem!");
     const t = setTimeout(() => {
       const prox = nivel + 1;
       setNivel(prox);
-      if (prox < TAMANHOS.length) setPecas(misturar(TAMANHOS[prox]));
+      if (prox < FASES.length) setPecas(misturar(FASES[prox].lado));
     }, 1800);
     return () => clearTimeout(t);
-  }, [montado, venceu, nivel]);
+  }, [montado, venceu, nivel, arca]);
 
   function tocar(i: number) {
     if (montado) return;
@@ -70,19 +81,18 @@ function QuebraCabeca({ onReiniciar }: PropsJogo) {
 
   return (
     <MoldeJogo
-      titulo="Quebra-cabeça da Arca"
-      instrucao="Toque numa peça e depois em outra para trocar de lugar. Monte a arca de Noé!"
+      titulo="Quebra-cabeça"
+      instrucao={arca ? "Toque numa peça e depois em outra para trocar de lugar. Monte a arca de Noé!" : "Toque numa peça e depois em outra para trocar de lugar."}
       chaveInstrucao={nivel}
       venceu={venceu}
-      mensagemVitoria="Deus cuidou de Noé e dos animais!"
-      onReiniciar={onReiniciar}
+            onReiniciar={onReiniciar}
     >
       {!venceu && (
         <>
           <div className="mx-auto grid aspect-square w-full max-w-sm gap-1 rounded-2xl bg-stone-200 p-1" style={{ gridTemplateColumns: `repeat(${lado}, 1fr)` }}>
             {pecas.map((peca, i) => (
               <button
-                key={`${lado}-${i}`}
+                key={`${nivel}-${i}`}
                 type="button"
                 onClick={() => tocar(i)}
                 aria-label={`Peça ${i + 1}`}
@@ -98,7 +108,7 @@ function QuebraCabeca({ onReiniciar }: PropsJogo) {
           <div className="mt-4 flex items-center justify-center gap-3">
             <span className="font-semibold text-apagado">Modelo:</span>
             <span className="h-20 w-20 rounded-lg" style={{ backgroundImage: FUNDO, backgroundSize: "cover" }} aria-hidden="true" />
-            <span className="font-semibold text-apagado">· Fase {nivel + 1} de {TAMANHOS.length}</span>
+            <span className="font-semibold text-apagado">· Fase {nivel + 1} de {FASES.length}</span>
           </div>
         </>
       )}

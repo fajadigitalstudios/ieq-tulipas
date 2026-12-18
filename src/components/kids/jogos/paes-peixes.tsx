@@ -7,13 +7,19 @@ import { Progresso } from "./sombras";
 
 const ITENS: [string, string][] = [["🐟", "peixes"], ["🍞", "pães"], ["🧺", "cestos"]];
 const NOMES = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
-const TOTAL = 5;
+const TOTAL = 9;
 
 function nova(nivel: number) {
-  const max = nivel < 2 ? 5 : 8;
-  const qtd = 1 + Math.floor(Math.random() * max);
+  const [min, max] = nivel < 2 ? [1, 5] : nivel < 5 ? [3, 8] : nivel < 7 ? [3, 7] : [5, 10];
+  const qtd = min + Math.floor(Math.random() * (max - min + 1));
+  const item = sortear(ITENS);
+  // Da sexta rodada em diante vêm coisas misturadas: só vale contar o que foi pedido.
+  const outros = ITENS.filter((x) => x !== item);
+  const mistura = nivel < 5 ? [] : Array.from({ length: nivel < 7 ? 3 : 5 }, (_, i) => outros[i % 2]);
+  let conta = 0;
+  const mesa = embaralhar([...Array<[string, string]>(qtd).fill(item), ...mistura]).map((x) => ({ emoji: x[0], numero: x === item ? ++conta : 0 }));
   const erradas = embaralhar([...Array(10)].map((_, i) => i + 1).filter((x) => x !== qtd && Math.abs(x - qtd) <= 3)).slice(0, 2);
-  return { item: sortear(ITENS), qtd, opcoes: embaralhar([qtd, ...erradas]) };
+  return { item, mesa, qtd, opcoes: embaralhar([qtd, ...erradas]) };
 }
 
 function PaesPeixes({ onReiniciar }: PropsJogo) {
@@ -48,9 +54,9 @@ function PaesPeixes({ onReiniciar }: PropsJogo) {
     >
       <div className="flex flex-col items-center gap-6">
         <div className="flex min-h-40 w-full flex-wrap items-center justify-center gap-3 rounded-3xl bg-sky-50 p-4" key={n}>
-          {Array.from({ length: r.qtd }, (_, i) => (
-            <button key={i} type="button" onClick={() => falar(NOMES[i + 1])} className="kids-aparecer text-6xl" style={{ animationDelay: `${i * 80}ms` }} aria-label={NOMES[i + 1]}>
-              {r.item[0]}
+          {r.mesa.map((x, i) => (
+            <button key={i} type="button" onClick={() => (x.numero ? falar(NOMES[x.numero]) : som.erro())} className={`kids-aparecer ${r.mesa.length > 8 ? "text-5xl" : "text-6xl"}`} style={{ animationDelay: `${i * 80}ms` }} aria-label={x.numero ? NOMES[x.numero] : "Outra coisa"}>
+              {x.emoji}
             </button>
           ))}
         </div>

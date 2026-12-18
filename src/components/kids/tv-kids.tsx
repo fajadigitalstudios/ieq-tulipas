@@ -6,22 +6,23 @@ import { Icone, type NomeIcone } from "@/components/icone";
 
 export type CategoriaKids = { slug: string; nome: string; icone: NomeIcone; cor: string; itens: (Midia & { seg: number | null })[] };
 
-const tempo = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+const dois = (n: number) => String(n).padStart(2, "0");
+const tempo = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}:${dois(Math.floor((s % 3600) / 60))}:${dois(s % 60)}` : `${Math.floor(s / 60)}:${dois(s % 60)}`);
 
 /**
  * TV de músicas no estilo YouTube Kids: categorias grandes e capas grandes.
  * Tocar abre o player do site, que segue para a próxima sozinho e pode ficar minimizado.
  */
-export function TvKids({ categorias, inicial = "todas" }: { categorias: CategoriaKids[]; inicial?: string }) {
+export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vazio = "Ainda não tem músicas aqui." }: { categorias: CategoriaKids[]; inicial?: string; todasNome?: string; vazio?: string }) {
   const [cat, setCat] = useState(categorias.some((c) => c.slug === inicial) ? inicial : "todas");
   const { tocarLista, atual } = usePlayer();
   const todas = categorias.flatMap((c) => c.itens);
   const lista = cat === "todas" ? todas : (categorias.find((c) => c.slug === cat)?.itens ?? []);
-  const abas = [{ slug: "todas", nome: "Todas", icone: "estrela" as NomeIcone, cor: "bg-amarelo text-texto" }, ...categorias];
+  const abas = [{ slug: "todas", nome: todasNome, icone: "estrela" as NomeIcone, cor: "bg-amarelo text-texto" }, ...categorias];
 
   return (
     <div>
-      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]" role="tablist" aria-label="Escolha o tipo de música">
+      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]" role="tablist" aria-label="Escolha o que assistir">
         {abas.map((c) => (
           <button
             key={c.slug}
@@ -39,7 +40,7 @@ export function TvKids({ categorias, inicial = "todas" }: { categorias: Categori
 
       {lista.length > 1 && (
         <button onClick={() => tocarLista(lista, 0)} className="mt-3 inline-flex min-h-14 items-center gap-2 rounded-full bg-white px-6 text-lg font-bold text-roxo shadow-lg active:scale-95">
-          <Icone nome="play" className="h-6 w-6" /> Tocar todas
+          <Icone nome="play" className="h-6 w-6" /> Tocar {todasNome.toLowerCase()}
         </button>
       )}
 
@@ -65,7 +66,7 @@ export function TvKids({ categorias, inicial = "todas" }: { categorias: Categori
           </li>
         ))}
       </ul>
-      {!lista.length && <p className="mt-6 rounded-3xl bg-white/15 p-5 text-lg font-semibold">Ainda não tem músicas aqui.</p>}
+      {!lista.length && <p className="mt-6 rounded-3xl bg-white/15 p-5 text-lg font-semibold">{vazio}</p>}
     </div>
   );
 }

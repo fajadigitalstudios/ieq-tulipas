@@ -7,6 +7,7 @@
 const CHEIO = 'fill="currentColor" stroke="none"';
 
 export const desenhos = {
+  camiseta: `<path d="M8.5 3.5L2.5 7l2 4.5L7 10.5v10h10v-10l2.5 1 2-4.5-6-3.5a3.5 3.5 0 0 1-7 0z"/>`,
   // Símbolos da marca
   cruz: `<path d="M12 2.5v19M5.5 8h13"/>`,
   pomba: `<path d="M3.5 4.5c.6 5.2 3.4 8.3 8.5 8.8L8.2 16l4.3 2.2 1.8-3.1h1.2a3.8 3.8 0 0 0 3.8-3.8V8.6l2.2-1.4-2.3-1a2.6 2.6 0 0 0-4.6 1.4v1.5C12.4 6.4 8.6 5.6 3.5 4.5z"/>`,

@@ -16,6 +16,7 @@ function atualizar(playlistId: string, slug?: string | null) {
   if (slug) revalidatePath(`/assistir/playlists/${slug}`);
   revalidatePath("/kids");
   revalidatePath("/kids/musicas");
+  revalidatePath("/kids/desenhos");
   revalidatePath(`/painel/conteudo/playlists/${playlistId}`);
 }
 

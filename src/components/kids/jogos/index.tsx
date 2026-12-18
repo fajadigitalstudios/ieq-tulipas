@@ -9,9 +9,13 @@ import OvelhaPerdida from "./ovelha-perdida";
 import PaesPeixes from "./paes-peixes";
 import QualDiferente from "./qual-diferente";
 import QuebraCabeca from "./quebra-cabeca";
+import Pintar from "./pintar";
 import Sombras from "./sombras";
+import Vestir from "./vestir";
 
 const JOGOS: Record<string, () => React.ReactNode> = {
+  pintar: Pintar,
+  vestir: Vestir,
   "cores-do-arco-iris": ArcoIris,
   "ovelha-perdida": OvelhaPerdida,
   "memoria-da-arca": MemoriaArca,
