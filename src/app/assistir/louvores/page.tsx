@@ -63,7 +63,7 @@ function Prateleira({ titulo, lista }: { titulo: string; lista: Playlist[] }) {
 }
 
 export default async function Playlists() {
-  const todas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));
+  const todas = maisClicadas((await playlistsDa("louvor")).filter((p) => p.playlist_itens.length));
   const destaque = todas[0] ?? null;
   const curadoria = todas.filter((p) => p.curador);
   const outras = todas.filter((p) => !p.curador);

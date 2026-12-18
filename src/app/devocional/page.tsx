@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AvisoDemo, Container } from "@/components/ui";
 import { HojeDevocional } from "@/components/devocional/hoje";
 import { hojeIgreja } from "@/lib/devocional";
@@ -31,16 +30,6 @@ export default async function PaginaDevocional() {
           atual={atual && { data: atual.data, slug: atual.slug, titulo: atual.titulo, passagem: atual.passagem, frase: atual.frase, frase_autor: atual.frase_autor, pensamento: atual.pensamento, arte: atual.arte, plano: atual.plano }}
           anteriores={anteriores}
         />
-        <div className="mt-10 grid gap-3 sm:grid-cols-2">
-          <Link href="/devocional/como-estou" className="rounded-3xl bg-roxo-claro p-5 transition hover:-translate-y-0.5">
-            <strong className="block text-lg">Devocional personalizado</strong>
-            <span className="text-sm text-apagado">Conte como você está e receba um devocional para o que está sentindo. Muda todo dia.</span>
-          </Link>
-          <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="rounded-3xl bg-suave p-5 transition hover:-translate-y-0.5">
-            <strong className="block text-lg">Monte seu devocional</strong>
-            <span className="text-sm text-apagado">Escolha versículos com a Bíblia aberta e escreva o seu estudo.</span>
-          </Link>
-        </div>
       </Container>
     </>
   );

@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icone } from "@/components/icone";
+import type { AlbumFeed, FotoFeed } from "@/lib/fotos";
+
+const POR_VEZ = 9;
+
+function dataCurta(d: string | null) {
+  if (!d) return "";
+  return new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/** Proporção do post: igual ao Instagram, entre 4:5 (em pé) e 1.91:1 (deitada). */
+function proporcao(f: FotoFeed) {
+  if (!f.largura || !f.altura) return "4 / 5";
+  const r = Math.min(1.91, Math.max(0.8, f.largura / f.altura));
+  return String(r);
+}
+
+function Avatar({ capa, ativo, tamanho = "h-16 w-16" }: { capa: string | null; ativo?: boolean; tamanho?: string }) {
+  return (
+    <span className={`grid ${tamanho} shrink-0 place-items-center rounded-full p-[3px] ${ativo ? "bg-gradient-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
+      <span className="block h-full w-full overflow-hidden rounded-full border-2 border-fundo bg-suave">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {capa ? <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
+      </span>
+    </span>
+  );
+}
+
+/** Um post: cabeçalho do álbum, a foto (passa para o lado quando o álbum tem várias) e a legenda. */
+function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; inicio: number }) {
+  const [i, setI] = useState(0);
+  const trilho = useRef<HTMLDivElement>(null);
+  const atual = fotos[i];
+  const href = album.origem === "instagram" ? atual.link ?? "#" : `/fotos/${album.slug}`;
+
+  async function compartilhar() {
+    const url = album.origem === "instagram" ? atual.link ?? location.href : `${location.origin}/fotos/${album.slug}`;
+    if (navigator.share) await navigator.share({ title: album.titulo, url }).catch(() => {});
+    else await navigator.clipboard?.writeText(url);
+  }
+
+  return (
+    <article className="border-b border-linha pb-4 sm:rounded-2xl sm:border sm:pb-3">
+      <header className="flex items-center gap-3 px-3 py-2.5">
+        <Avatar capa={album.capa} tamanho="h-9 w-9" ativo />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold">{album.titulo}</p>
+          <p className="truncate text-xs text-apagado">{album.origem === "instagram" ? "Instagram" : dataCurta(album.data) || "IEQ Tulipas"}</p>
+        </div>
+        {fotos.length > 1 && <span className="rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">{i + 1}/{fotos.length}</span>}
+      </header>
+      <div
+        ref={trilho}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setI(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+        className="flex snap-x snap-mandatory overflow-x-auto bg-black [scrollbar-width:none]"
+      >
+        {fotos.map((f, n) => (
+          <div key={f.id} className="relative w-full shrink-0 snap-center" style={{ aspectRatio: proporcao(fotos[0]) }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={f.url} alt={f.legenda ?? `${album.titulo}, foto ${inicio + n + 1}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        ))}
+      </div>
+      {fotos.length > 1 && (
+        <div className="mt-2 flex justify-center gap-1" aria-hidden>
+          {fotos.map((f, n) => (
+            <span key={f.id} className={`h-1.5 w-1.5 rounded-full ${n === i ? "bg-azul" : "bg-linha"}`} />
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-4 px-3 pt-2">
+        <button type="button" onClick={compartilhar} aria-label="Compartilhar" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
+          <Icone nome="compartilhar" className="h-6 w-6" />
+        </button>
+        <a href={atual.url} download target="_blank" rel="noopener noreferrer" aria-label="Abrir a foto em tamanho grande" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
+          <Icone nome="baixar" className="h-6 w-6" />
+        </a>
+        <Link href={href} className="ml-auto text-sm font-semibold underline-offset-4 hover:underline">
+          {album.origem === "instagram" ? "Ver no Instagram" : "Ver álbum"}
+        </Link>
+      </div>
+      {(atual.legenda || album.descricao) && (
+        <p className="line-clamp-3 px-3 pt-1 text-sm">
+          <strong>{album.titulo}</strong> {atual.legenda ?? album.descricao}
+        </p>
+      )}
+    </article>
+  );
+}
+
+/**
+ * Fotos no jeito do Instagram: álbuns como "destaques" redondos no alto, busca,
+ * e o feed rolando para baixo (cada álbum vira posts com até 10 fotos para passar de lado).
+ */
+export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: string }) {
+  const [escolhido, setEscolhido] = useState<string | null>(inicial ?? null);
+  const [busca, setBusca] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [modo, setModo] = useState<"feed" | "grade">("feed");
+  const [qtd, setQtd] = useState(POR_VEZ);
+  const fim = useRef<HTMLDivElement>(null);
+
+  const termo = busca.trim().toLowerCase();
+  const visiveis = useMemo(
+    () => albuns.filter((a) => (!escolhido || a.slug === escolhido) && (!termo || `${a.titulo} ${a.descricao ?? ""} ${a.fotos.map((f) => f.legenda ?? "").join(" ")}`.toLowerCase().includes(termo))),
+    [albuns, escolhido, termo],
+  );
+  // Cada álbum vira posts de até 10 fotos (carrossel)
+  const posts = useMemo(
+    () => visiveis.flatMap((a) => Array.from({ length: Math.ceil(a.fotos.length / 10) }, (_, n) => ({ album: a, inicio: n * 10, fotos: a.fotos.slice(n * 10, n * 10 + 10) }))),
+    [visiveis],
+  );
+  const grade = useMemo(() => visiveis.flatMap((a) => a.fotos.map((f) => ({ f, a }))), [visiveis]);
+
+  useEffect(() => {
+    const el = fim.current;
+    if (!el) return;
+    const obs = new IntersectionObserver((e) => e[0].isIntersecting && setQtd((q) => q + POR_VEZ), { rootMargin: "800px" });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const escolher = (slug: string | null) => {
+    setEscolhido(slug);
+    setQtd(POR_VEZ);
+    history.replaceState(null, "", slug ? `/fotos?album=${slug}` : "/fotos");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <div className="mx-auto max-w-xl">
+      {/* Barra do alto: título, busca e modo */}
+      <div className="sticky top-14 z-20 flex items-center gap-2 border-b border-linha bg-fundo/95 px-3 py-2 backdrop-blur sm:top-16">
+        {buscando ? (
+          <label className="flex flex-1 items-center gap-2 rounded-xl bg-suave px-3">
+            <Icone nome="lupa" className="h-5 w-5 text-apagado" />
+            <input autoFocus value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar álbum, culto, evento…" className="min-h-11 flex-1 bg-transparent outline-none" />
+          </label>
+        ) : (
+          <h1 className="flex-1 font-titulo text-3xl tracking-wide">Fotos</h1>
+        )}
+        <button type="button" onClick={() => { setBuscando((b) => !b); setBusca(""); }} aria-label={buscando ? "Fechar busca" : "Buscar"} className="grid h-11 w-11 place-items-center rounded-full hover:bg-suave">
+          <Icone nome={buscando ? "fechar" : "lupa"} className="h-6 w-6" />
+        </button>
+        <button type="button" onClick={() => setModo((m) => (m === "feed" ? "grade" : "feed"))} aria-label={modo === "feed" ? "Ver em grade" : "Ver em lista"} className="grid h-11 w-11 place-items-center rounded-full hover:bg-suave">
+          <Icone nome={modo === "feed" ? "imagem" : "lista"} className="h-6 w-6" />
+        </button>
+      </div>
+
+      {/* Destaques: cada álbum é uma bolinha */}
+      <ul className="flex gap-3 overflow-x-auto px-3 py-4 [scrollbar-width:none]">
+        <li className="shrink-0">
+          <button type="button" onClick={() => escolher(null)} className="flex w-[4.5rem] flex-col items-center gap-1">
+            <span className={`grid h-16 w-16 place-items-center rounded-full p-[3px] ${!escolhido ? "bg-gradient-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
+              <span className="grid h-full w-full place-items-center rounded-full border-2 border-fundo bg-texto text-amarelo">
+                <Icone nome="camera" className="h-6 w-6" />
+              </span>
+            </span>
+            <span className={`w-full truncate text-center text-xs ${!escolhido ? "font-bold" : ""}`}>Todos</span>
+          </button>
+        </li>
+        {albuns.map((a) => (
+          <li key={a.slug} className="shrink-0">
+            <button type="button" onClick={() => escolher(a.slug)} className="flex w-[4.5rem] flex-col items-center gap-1">
+              <Avatar capa={a.capa} ativo={escolhido === a.slug} />
+              <span className={`w-full truncate text-center text-xs ${escolhido === a.slug ? "font-bold" : ""}`}>{a.titulo}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {!posts.length && <p className="px-6 py-16 text-center text-apagado">{termo ? `Nada encontrado para “${busca}”.` : "Os primeiros álbuns chegam em breve."}</p>}
+
+      {modo === "feed" ? (
+        <div className="space-y-4 sm:space-y-6">
+          {posts.slice(0, qtd).map((p) => (
+            <Post key={`${p.album.slug}-${p.inicio}`} album={p.album} fotos={p.fotos} inicio={p.inicio} />
+          ))}
+        </div>
+      ) : (
+        <ul className="grid grid-cols-3 gap-0.5">
+          {grade.slice(0, qtd * 4).map(({ f, a }) => (
+            <li key={f.id} className="relative aspect-square bg-suave">
+              <button type="button" onClick={() => { escolher(a.slug); setModo("feed"); }} className="absolute inset-0" aria-label={`Abrir ${a.titulo}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div ref={fim} className="h-10" />
+    </div>
+  );
+}

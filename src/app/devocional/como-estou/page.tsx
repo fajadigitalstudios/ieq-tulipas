@@ -7,7 +7,7 @@ import { palavraDoDia } from "@/conteudo/palavras-sentimento";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Devocional personalizado · Como você está hoje?", description: "Responda duas perguntas e receba um devocional para o que você está sentindo." };
+export const metadata = { title: "Devocional · O que estou sentindo", description: "Responda duas perguntas e receba um devocional para o que você está sentindo." };
 
 export default function PaginaComoEstou() {
   const hoje = hojeIgreja();
@@ -17,10 +17,10 @@ export default function PaginaComoEstou() {
       <AvisoDemo mostrar texto="Devocionais de exemplo, aguardando validação da igreja." />
       <header className="secao-escura">
         <Container className="max-w-2xl py-8 sm:py-12">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amarelo">Devocional personalizado</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-amarelo">Devocional · O que estou sentindo</p>
           <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Como você está hoje?</h1>
           <p className="mt-3 max-w-lg text-apagado">Conte para Deus como está o seu coração. Vamos montar um devocional para este momento, com uma palavra nova a cada dia.</p>
-          <AbasDevocional ativa="personalizado" />
+          <AbasDevocional ativa="sentindo" />
         </Container>
       </header>
       <Container className="max-w-2xl py-8 sm:py-12">

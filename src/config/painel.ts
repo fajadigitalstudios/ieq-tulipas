@@ -398,6 +398,7 @@ export const entidades: Entidade[] = [
       { nome: "data", rotulo: "Data", tipo: "data" },
       { nome: "evento_id", rotulo: "Evento da agenda (opcional)", tipo: "relacao", relacao: rel("eventos", "id, titulo, inicio", (r) => `${String(r.titulo)} · ${String(r.inicio ?? "").slice(0, 10).split("-").reverse().join("/")}`, "inicio") },
       { nome: "descricao", rotulo: "Texto curto", tipo: "textoLongo" },
+      { nome: "drive_pasta_url", rotulo: "Pasta do Google Drive (fotos entram sozinhas)", tipo: "texto", ajuda: "Cole o link de uma pasta do Drive compartilhada como “Qualquer pessoa com o link”. As fotos dela aparecem no álbum, sem precisar enviar uma por uma." },
       { nome: "album_url", rotulo: "Link do álbum completo", tipo: "texto", ajuda: "Google Fotos, Instagram ou Drive com todas as fotos. Aparece como “Ver todas as fotos”." },
       { nome: "capa_url", rotulo: "Capa", tipo: "imagem", tamanho: "1200 × 900 px, deitada (4:3)", ajuda: "Se deixar vazio, usa a primeira foto do álbum." },
       status,

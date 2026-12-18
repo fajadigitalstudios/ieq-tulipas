@@ -752,6 +752,7 @@ export type Database = {
           criado_em: string
           data: string | null
           demo: boolean
+          drive_pasta_url: string | null
           descricao: string | null
           evento_id: string | null
           id: string
@@ -766,6 +767,7 @@ export type Database = {
           criado_em?: string
           data?: string | null
           demo?: boolean
+          drive_pasta_url?: string | null
           descricao?: string | null
           evento_id?: string | null
           id?: string
@@ -779,6 +781,7 @@ export type Database = {
           criado_em?: string
           data?: string | null
           demo?: boolean
+          drive_pasta_url?: string | null
           descricao?: string | null
           evento_id?: string | null
           id?: string

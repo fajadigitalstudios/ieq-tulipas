@@ -1,17 +1,31 @@
 import Link from "next/link";
-import { Icone } from "@/components/icone";
+import { Icone, type NomeIcone } from "@/components/icone";
 
-/** Duas formas de fazer o devocional: o do dia (igual para toda a igreja) e o personalizado (Como estou). */
-export function AbasDevocional({ ativa }: { ativa: "dia" | "personalizado" }) {
-  const aba = (on: boolean) => `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition sm:text-base ${on ? "bg-amarelo text-zinc-900" : "text-apagado hover:text-texto"}`;
+export type AbaDevocional = "dia" | "sentindo" | "palavra";
+
+const ABAS: [AbaDevocional, string, NomeIcone, string][] = [
+  ["dia", "/devocional", "calendario", "Do dia"],
+  ["sentindo", "/devocional/como-estou", "coracao", "O que estou sentindo"],
+  ["palavra", "/estudar/meus-documentos/novo?tipo=devocional", "editar", "Monte sua palavra"],
+];
+
+/** As três formas de fazer o devocional: o do dia (igual para toda a igreja), pelo que a pessoa sente e escrevendo a própria palavra. */
+export function AbasDevocional({ ativa }: { ativa: AbaDevocional }) {
   return (
-    <nav aria-label="Tipo de devocional" className="mt-5 flex gap-1 rounded-full border border-linha p-1">
-      <Link href="/devocional" aria-current={ativa === "dia" ? "page" : undefined} className={aba(ativa === "dia")}>
-        <Icone nome="calendario" className="h-5 w-5" /> Do dia
-      </Link>
-      <Link href="/devocional/como-estou" aria-current={ativa === "personalizado" ? "page" : undefined} className={aba(ativa === "personalizado")}>
-        <Icone nome="coracao" className="h-5 w-5" /> Personalizado
-      </Link>
+    <nav aria-label="Tipo de devocional" className="mt-5 grid grid-cols-3 gap-1 rounded-3xl border border-linha p-1">
+      {ABAS.map(([id, href, icone, rotulo]) => {
+        const on = id === ativa;
+        return (
+          <Link
+            key={id}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1.5 py-2 text-center text-xs font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:text-sm ${on ? "bg-amarelo text-zinc-900" : "text-apagado hover:bg-white/5 hover:text-texto"}`}
+          >
+            <Icone nome={icone} className="h-5 w-5 shrink-0" /> {rotulo}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

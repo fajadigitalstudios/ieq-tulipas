@@ -123,7 +123,7 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
         <section>
           <h2 className="font-titulo text-3xl tracking-wide">Pensamento do dia</h2>
           <p className="mb-3 text-sm text-apagado">Compartilhe com quem você ama.</p>
-          <CartaoPensamento arte={atual.arte} versiculo={atual.frase} referencia={atual.frase_autor ?? atual.passagem} pensamento={atual.pensamento} />
+          <CartaoPensamento data={atual.data} versiculo={atual.frase} referencia={atual.frase_autor ?? atual.passagem} pensamento={atual.pensamento} />
         </section>
       )}
 

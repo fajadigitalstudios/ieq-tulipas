@@ -5,7 +5,7 @@ import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { proximoCulto, agruparHorarios } from "@/lib/horarios";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { AvisoDemo, Botao, Container, Secao } from "@/components/ui";
+import { AvisoDemo, Botao, Container } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
@@ -14,7 +14,6 @@ import { Icone, Selo, type NomeIcone } from "@/components/icone";
 import { MapaChegada } from "@/components/mapa-chegada";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
-import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist, textoSobre } from "@/lib/playlists";
 import { TocarPlaylist } from "@/components/clique-playlist";
 import { GruposAbas } from "@/components/grupos-abas";
@@ -45,12 +44,12 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: destaque }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, , { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").order("data", { ascending: false }).limit(4),
-    supabase.from("cursos").select("slug, titulo, subtitulo").eq("destaque_home", true).limit(1).maybeSingle(),
+    null,
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
@@ -58,7 +57,7 @@ export default async function Inicio() {
     devocionalDaData(hojeIgreja()),
   ]);
   // Mais clicada em destaque; as outras ficam na fileira para escolher
-  const listas = maisClicadas((await playlistsDa("louvor", "videos")).filter((p) => p.playlist_itens.length));
+  const listas = maisClicadas((await playlistsDa("louvor")).filter((p) => p.playlist_itens.length));
   const playlistTopo = listas[0];
   const outrasPlaylists = listas.slice(1);
   const missionarios = (grupos ?? []).filter((g) => g.tipo === "grupo_missionario");
@@ -134,8 +133,8 @@ export default async function Inicio() {
         </Container>
       </nav>
 
-      {/* Mensagens */}
-      {!!pregacoes?.length && (
+      {/* Mensagens: só aparece quando já tem um bom número para escolher */}
+      {(pregacoes?.length ?? 0) >= 3 && pregacoes && (
         <section className="secao-escura py-8 sm:py-12">
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
@@ -200,6 +199,7 @@ export default async function Inicio() {
             </div>
 
             {/* As outras playlists, para escolher */}
+            {outrasPlaylists.length > 0 && (
             <ul className="-mx-5 mt-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-6">
               {outrasPlaylists.map((p) => (
                 <li key={p.slug} className="w-36 shrink-0 snap-start sm:w-auto">
@@ -216,10 +216,11 @@ export default async function Inicio() {
               <li className="w-36 shrink-0 snap-start sm:w-auto">
                 <Link href="/assistir/louvores" className="flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-linha p-3 text-center text-sm font-semibold text-apagado transition hover:border-texto hover:text-texto">
                   <Icone nome="musica" className="h-8 w-8 text-amarelo-escuro" />
-                  {outrasPlaylists.length ? "Ver todas as playlists" : "Mais playlists em breve"}
+                  Ver todas as playlists
                 </Link>
               </li>
             </ul>
+            )}
           </Container>
         </section>
       )}
@@ -331,9 +332,11 @@ export default async function Inicio() {
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.3),transparent_65%)]" aria-hidden />
               <span className="relative flex items-center justify-between">
                 <Icone nome="pomba" className="h-10 w-10 text-amarelo sm:h-12 sm:w-12" />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amarelo px-3 py-1 text-sm font-semibold text-texto">
-                  <Icone nome="chama" className="h-4 w-4" /> {orandoAgora} orando agora
-                </span>
+                {orandoAgora > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amarelo px-3 py-1 text-sm font-semibold text-texto">
+                    <Icone nome="chama" className="h-4 w-4" /> {orandoAgora} orando agora
+                  </span>
+                )}
               </span>
               <p className="relative mt-2 font-titulo text-4xl leading-none tracking-wide sm:mt-3 sm:text-5xl">Quarto de Guerra</p>
               <p className="relative mt-2 text-white/80">Peça oração e ore pelos pedidos da igreja.</p>
@@ -487,37 +490,6 @@ export default async function Inicio() {
           )}
         </Container>
       </section>
-
-      {/* Cursos para a comunidade: cada área leva para as Trilhas */}
-      <Secao className="bg-texto">
-        <div className="overflow-hidden rounded-3xl bg-texto py-2 text-fundo sm:p-6">
-          <Link href="/estudar/trilhas/cidadania" className="group block">
-            <p className="text-xs font-bold uppercase tracking-widest text-amarelo">Trilha 4 · Espaço Cidadania · grátis e com certificado</p>
-            <p className="mt-2 font-titulo text-4xl leading-none tracking-wide group-hover:underline sm:text-6xl">Espaço Cidadania</p>
-            <p className="mt-2 max-w-xl text-zinc-300">Aberto a todos: estude no seu ritmo, faça a prova e receba o certificado.</p>
-          </Link>
-          <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-            {AREAS_COMUNIDADE.map((a) => (
-              <li key={a.id}>
-                <a href={`/estudar/trilhas/cidadania/${a.id}`} className="flex h-full items-center gap-3 rounded-2xl bg-white/10 p-3 transition hover:bg-white/20 sm:p-4">
-                  <Icone nome={a.icone} className="h-6 w-6 shrink-0 text-amarelo" />
-                  <span className="text-sm font-semibold leading-tight sm:text-base">{a.titulo}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/estudar/trilhas/cidadania" className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-5 font-semibold text-texto">
-              Ver todos os cursos →
-            </Link>
-            {destaque && (
-              <Link href={`/estudar/trilhas/curso/${destaque.slug}`} className="text-sm text-zinc-300 underline underline-offset-4 hover:text-fundo">
-                Em destaque: {destaque.titulo}
-              </Link>
-            )}
-          </div>
-        </div>
-      </Secao>
 
       {/* Contribua com a obra: fechamento da página */}
       <section className="pt-8 sm:pt-12">

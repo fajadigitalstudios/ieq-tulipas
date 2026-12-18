@@ -40,22 +40,29 @@ function carregarImagem(src: string) {
   });
 }
 
+/** Fotos reais (Unsplash, uso livre) em 1080×1350, uma por dia, em rodízio. */
+export const TOTAL_FOTOS_DIA = 54;
+export function fotoDoDia(data: string) {
+  const dias = Math.floor(Date.parse(`${data}T12:00:00Z`) / 86400000);
+  return `/fotos-dia/${String(((dias * 23) % TOTAL_FOTOS_DIA + TOTAL_FOTOS_DIA) % TOTAL_FOTOS_DIA).padStart(2, "0")}.jpg`;
+}
+
 /** Desenha o cartão 1080×1350 (formato de post) e devolve um PNG. */
-async function gerarPng(arte: number, versiculo: string, referencia: string, pensamento: string | null) {
+async function gerarPng(foto: string, versiculo: string, referencia: string, pensamento: string | null) {
   const L = 1080;
   const A = 1350;
   const canvas = document.createElement("canvas");
   canvas.width = L;
   canvas.height = A;
   const ctx = canvas.getContext("2d")!;
-  const img = await carregarImagem(urlArte(arte));
-  // A arte é 4:5, igual ao cartão
+  const img = await carregarImagem(foto);
+  // A foto já é 4:5, igual ao cartão
   ctx.drawImage(img, 0, 0, L, A);
-  const claro = tintaArte(arte) === "claro";
+  const claro = true;
   const grad = ctx.createLinearGradient(0, 0, 0, A);
-  grad.addColorStop(0, claro ? "rgba(0,0,0,0.45)" : "rgba(255,255,255,0.55)");
-  grad.addColorStop(0.65, claro ? "rgba(0,0,0,0.15)" : "rgba(255,255,255,0.2)");
-  grad.addColorStop(1, claro ? "rgba(0,0,0,0.55)" : "rgba(255,255,255,0.6)");
+  grad.addColorStop(0, "rgba(0,0,0,0.55)");
+  grad.addColorStop(0.5, "rgba(0,0,0,0.3)");
+  grad.addColorStop(1, "rgba(0,0,0,0.75)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, L, A);
 
@@ -69,31 +76,32 @@ async function gerarPng(arte: number, versiculo: string, referencia: string, pen
   ctx.shadowBlur = 12;
 
   // Versículo: diminui a letra até caber
-  let tam = 78;
+  let tam = 92;
   let linhas: string[] = [];
   do {
     ctx.font = `${tam}px ${titulo}`;
     linhas = quebrar(ctx, `“${versiculo}”`, L - 160);
     tam -= 4;
-  } while (linhas.length * tam * 1.15 > 620 && tam > 36);
+  } while (linhas.length * tam * 1.15 > 640 && tam > 40);
   const alturaLinha = (tam + 4) * 1.15;
-  let y = 250;
+  let y = 230;
   for (const l of linhas) {
     ctx.fillText(l, L / 2, y);
     y += alturaLinha;
   }
-  ctx.font = `600 38px ${corpo}`;
+  ctx.font = `600 42px ${corpo}`;
   ctx.fillText(referencia, L / 2, y + 30);
 
   if (pensamento) {
-    ctx.font = `36px ${corpo}`;
-    let yp = A - 260 - (quebrar(ctx, pensamento, L - 220).length - 1) * 48;
-    for (const l of quebrar(ctx, pensamento, L - 220)) {
+    ctx.font = `500 44px ${corpo}`;
+    const lp = quebrar(ctx, pensamento, L - 180);
+    let yp = A - 250 - (lp.length - 1) * 58;
+    for (const l of lp) {
       ctx.fillText(l, L / 2, yp);
-      yp += 48;
+      yp += 58;
     }
   }
-  ctx.font = `700 30px ${corpo}`;
+  ctx.font = `700 34px ${corpo}`;
   ctx.globalAlpha = 0.85;
   ctx.fillText("IEQ Tulipas · Devocional do dia", L / 2, A - 80);
 
@@ -101,13 +109,14 @@ async function gerarPng(arte: number, versiculo: string, referencia: string, pen
 }
 
 /** Cartão "Pensamento do dia": versículo + o que ele quer dizer, sobre uma paisagem. Dá para compartilhar como imagem. */
-export function CartaoPensamento({ arte, versiculo, referencia, pensamento }: { arte: number; versiculo: string; referencia: string; pensamento: string | null }) {
+export function CartaoPensamento({ data, versiculo, referencia, pensamento }: { data: string; versiculo: string; referencia: string; pensamento: string | null }) {
+  const foto = fotoDoDia(data);
   const [estado, setEstado] = useState<"" | "gerando" | "baixado">("");
 
   async function compartilhar() {
     setEstado("gerando");
     try {
-      const png = await gerarPng(arte, versiculo, referencia, pensamento);
+      const png = await gerarPng(foto, versiculo, referencia, pensamento);
       const arquivo = new File([png], "pensamento-do-dia.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [arquivo] })) {
         await navigator.share({ files: [arquivo], title: "Pensamento do dia", text: `${versiculo} (${referencia})` });
@@ -127,15 +136,21 @@ export function CartaoPensamento({ arte, versiculo, referencia, pensamento }: { 
   }
 
   return (
-    <div>
-      <Capa arte={arte} className="flex aspect-[4/5] flex-col justify-between rounded-3xl p-6 sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest opacity-80">Pensamento do dia</p>
+    <div className="mx-auto max-w-sm">
+      <div className="relative isolate flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-3xl p-6 text-center text-white shadow-xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={foto} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/30 to-black/75" />
+        <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">Pensamento do dia</p>
         <div>
-          <p className="font-titulo text-3xl leading-tight tracking-wide drop-shadow sm:text-4xl">“{versiculo}”</p>
-          <p className="mt-3 font-semibold opacity-90">{referencia}</p>
+          <p className="font-titulo text-[1.9rem] leading-[1.1] tracking-wide drop-shadow-lg">“{versiculo}”</p>
+          <p className="mt-2 text-base font-semibold opacity-95">{referencia}</p>
         </div>
-        {pensamento ? <p className="text-lg font-medium leading-snug drop-shadow">{pensamento}</p> : <span />}
-      </Capa>
+        <div>
+          {pensamento && <p className="text-lg font-medium leading-snug drop-shadow-lg">{pensamento}</p>}
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest opacity-80">IEQ Tulipas · Devocional do dia</p>
+        </div>
+      </div>
       <button
         type="button"
         onClick={compartilhar}

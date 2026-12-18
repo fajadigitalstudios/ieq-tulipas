@@ -21,7 +21,7 @@ const PRINCIPAIS: Atalho[] = [
   ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
   ["/agenda", "calendario", "Agenda", "amarelo"],
   ["/estudar/jogos", "controle", "Jogos", "azul"],
-  ["/devocional/como-estou", "sorriso", "Como estou", "roxo"],
+  ["/fotos", "camera", "Fotos da igreja", "roxo"],
   ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
   ["/testemunhos", "aspas", "Testemunhos", "vermelho"],
   ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
@@ -32,7 +32,6 @@ const TODOS: { titulo: string; itens: Atalho[] }[] = [
     titulo: "Vida com Deus",
     itens: [
       ["/devocional", "livro", "Devocional", "ouro"],
-      ["/devocional/como-estou", "sorriso", "Como estou hoje", "roxo"],
       ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
       ["/estudar/planos", "marcador", "Planos de leitura", "amarelo"],
       ["/oracoes", "pomba", "Orar", "escuro"],
