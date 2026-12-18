@@ -578,7 +578,7 @@ export const entidades: Entidade[] = [
         nome: "categoria_comunidade",
         rotulo: "Área (cursos para a comunidade)",
         tipo: "selecao",
-        opcoes: [["", "—"], ["ingles", "Inglês"], ["informatica", "Informática"], ["inclusao_digital", "Inclusão digital"], ["photoshop", "Photoshop"], ["criatividade", "Criatividade"], ["trabalho", "Trabalho"], ["cidadania", "Cidadania"], ["vida_pratica", "Vida prática"]],
+        opcoes: [["", "—"], ["ingles", "Inglês"], ["informatica", "Informática"], ["inclusao_digital", "Inclusão digital"], ["photoshop", "Photoshop"], ["criatividade", "Criatividade"], ["trabalho", "Trabalho"], ["cidadania", "Cidadania"], ["vida_pratica", "Vida prática"], ["saude", "Saúde"], ["frances", "Francês"], ["idiomas", "Idiomas"], ["financas", "Finanças"]],
       },
       { nome: "carga_horaria_min", rotulo: "Carga horária (minutos)", tipo: "numero" },
       { nome: "instrutor_nome", rotulo: "Instrutor", tipo: "texto" },
