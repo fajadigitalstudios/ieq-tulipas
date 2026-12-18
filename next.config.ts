@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // O FLAME virou o Grupo Missionário de Jovens.
   async redirects() {
     return [
+      // Grupos missionários ganharam trilha própria, separada dos ministérios
+      { source: "/estudar/trilhas/ministerios/:slug(gm-[a-z]+|mulheres-gmm|casais)", destination: "/estudar/trilhas/grupos/:slug", permanent: false },
       { source: "/igreja/grupos/flame", destination: "/igreja/grupos/gm-jovens", permanent: false },
       // A Faculdade virou Trilhas: os endereços antigos continuam funcionando
       { source: "/estudar/faculdade", destination: "/estudar/trilhas", permanent: true },
@@ -25,7 +27,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
+        loaders: ["./scripts/css-sem-camadas.cjs", "@tailwindcss/turbopack"],
         as: "*.css",
       },
     },

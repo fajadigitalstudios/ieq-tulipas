@@ -114,7 +114,7 @@ export default async function Contato() {
       slug="contato"
       antes={blocos}
       topo={(p) => (
-        <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/40 text-white">
+        <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-roxo/40 text-white">
           <Container className="max-w-3xl py-8 sm:py-14">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Contato</p>
             <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{p.titulo}</h1>

@@ -5,7 +5,7 @@ import { Icone, Selo } from "@/components/icone";
 import { FileiraCursos } from "@/components/cartao-curso";
 import { montarTrilhas } from "@/lib/trilhas";
 
-export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas para cada fase da caminhada: Primeiros Passos, Escola da Palavra, Servir com Propósito e Espaço Cidadania." };
+export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas para cada fase da caminhada: Primeiros Passos, Escola da Palavra, Grupos Missionários, Servir com Propósito e Espaço Cidadania." };
 
 export default async function Trilhas() {
   const areas = await montarTrilhas();
@@ -39,10 +39,10 @@ export default async function Trilhas() {
       <Container className="py-8 sm:py-12">
         <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Escolha a sua trilha</h2>
         <p className="mt-1 text-apagado">Siga na ordem ou comece por onde o seu coração mandar.</p>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+        <ol className="mt-6 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
           {areas.map((a) => (
             <li key={a.id}>
-              <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${a.cor} p-5 text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl sm:p-6`}>
+              <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full flex-col overflow-hidden rounded-3xl bg-linear-to-br ${a.cor} p-5 text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl sm:p-6`}>
                 <span className="pointer-events-none absolute -right-6 -top-6 opacity-15" aria-hidden>
                   <Icone nome={a.icone} className="h-40 w-40" />
                 </span>
@@ -58,7 +58,7 @@ export default async function Trilhas() {
                 <span className="mt-3 block max-w-md text-white/85">{a.texto}</span>
                 <span className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm font-semibold">
                   <span className="text-white/75">
-                    {a.subgrupos.length} {a.id === "ministerios" ? "ministérios" : "temas"} · {a.total ? `${a.total} curso${a.total > 1 ? "s" : ""}` : "cursos em breve"}
+                    {a.subgrupos.length} {a.id === "ministerios" ? "ministérios" : a.id === "grupos" ? "grupos" : "temas"} · {a.total ? `${a.total} curso${a.total > 1 ? "s" : ""}` : "cursos em breve"}
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-zinc-900 group-hover:bg-amarelo">
                     Entrar <Icone nome="seta" className="h-4 w-4" />

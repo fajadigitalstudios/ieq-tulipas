@@ -144,7 +144,7 @@ export default function Memoria() {
               className="relative aspect-[3/4] transition-transform duration-300 [transform-style:preserve-3d]"
               style={{ transform: visivel ? "rotateY(180deg)" : "none" }}
             >
-              <span className="absolute inset-0 grid place-items-center rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950 ring-2 ring-white/20 [backface-visibility:hidden]">
+              <span className="absolute inset-0 grid place-items-center rounded-xl bg-linear-to-br from-zinc-800 to-zinc-950 ring-2 ring-white/20 [backface-visibility:hidden]">
                 <Icone nome="cruz" className="h-7 w-7 text-amarelo/70" />
               </span>
               <span className={`absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl ${cor} p-1 text-white ring-2 ring-white [backface-visibility:hidden] [transform:rotateY(180deg)] ${achadas.has(nome) ? "opacity-60" : ""}`}>

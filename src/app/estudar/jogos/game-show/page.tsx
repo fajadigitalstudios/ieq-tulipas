@@ -17,7 +17,7 @@ export default async function GameShow({ searchParams }: PageProps<"/estudar/jog
   const { c } = await searchParams;
   const u = await usuarioAtual();
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-zinc-950 via-violet-950 to-zinc-950 pb-16 text-white">
+    <div className="min-h-dvh bg-linear-to-b from-zinc-950 via-violet-950 to-zinc-950 pb-16 text-white">
       <Container className="py-6 sm:py-10">
         <Link href="/estudar/jogos" className="text-sm font-semibold text-white/70 underline underline-offset-4">
           ← Todos os jogos

@@ -19,7 +19,7 @@ export type CursoResumo = {
 
 function Capa({ c, icone, progresso, pequena }: { c: CursoResumo; icone: ReturnType<typeof iconeDe>; progresso?: number; pequena?: boolean }) {
   return (
-    <div className={`relative aspect-video overflow-hidden rounded-xl bg-gradient-to-br ${corCurso(c.slug)}`}>
+    <div className={`relative aspect-video overflow-hidden rounded-xl bg-linear-to-br ${corCurso(c.slug)}`}>
       {c.capa_url ? (
         <Image src={c.capa_url} alt="" fill sizes={pequena ? "160px" : "(max-width: 640px) 70vw, 300px"} className="object-cover transition duration-300 group-hover:scale-105" />
       ) : (

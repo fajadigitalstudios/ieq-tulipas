@@ -16,8 +16,13 @@ import { estadoEvento, hora, partesData, rotuloDia, rotuloEstado } from "@/lib/t
 export async function generateMetadata({ params }: PageProps<"/agenda/[slug]">) {
   const { slug } = await params;
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("eventos").select("titulo").eq("slug", slug).maybeSingle();
-  return { title: data?.titulo ?? "Evento" };
+  const { data } = await supabase.from("eventos").select("titulo, descricao, arte_url, imagem_url").eq("slug", slug).maybeSingle();
+  const imagem = data?.arte_url ?? data?.imagem_url;
+  return {
+    title: data?.titulo ?? "Evento",
+    ...(data?.descricao && { description: data.descricao.slice(0, 160) }),
+    ...(imagem && { openGraph: { title: data?.titulo, images: [imagem] } }),
+  };
 }
 
 const msgInscricao: Record<string, [string, "ok" | "erro" | "info"]> = {
@@ -49,7 +54,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   return (
     <>
       <AvisoDemo mostrar={e.demo} />
-      <header className="relative overflow-hidden bg-gradient-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
+      <header className="relative overflow-hidden bg-linear-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
         {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
         <Container className="relative py-6 sm:py-12">
           <Link href="/agenda" className="text-sm font-semibold text-white/80 hover:text-white">
@@ -77,6 +82,16 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
       </header>
       <Container className="grid gap-6 py-6 sm:gap-10 sm:py-10 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">
+          {e.arte_url && (
+            <a href={e.arte_url} target="_blank" rel="noopener noreferrer" aria-label="Abrir a arte em tamanho grande" className="mb-6 block">
+              <Image src={e.arte_url} alt={`Arte de divulgação: ${e.titulo}`} width={1080} height={1350} priority sizes="(max-width: 640px) 100vw, 512px" className="mx-auto h-auto w-full max-w-lg rounded-3xl" />
+            </a>
+          )}
+          {e.arte_url && e.descricao && (
+            <div className="mb-6 text-lg">
+              <Markdown texto={e.descricao} />
+            </div>
+          )}
           <ul className="mb-6 divide-y divide-linha rounded-2xl border border-linha">
             <li className="flex items-center gap-3 p-4">
               <Icone nome="calendario" className="h-6 w-6 text-roxo" />
@@ -113,7 +128,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
               </li>
             )}
           </ul>
-          <Markdown texto={e.descricao} />
+          {!e.arte_url && <Markdown texto={e.descricao} />}
           <div className="mt-6 flex flex-wrap gap-3">
             {est === "ao_vivo" && e.ao_vivo_url && <Botao href={e.ao_vivo_url} externo>Assistir ao vivo</Botao>}
             {est === "disponivel" && e.gravacao_url && <Botao href={e.gravacao_url} externo>Assistir gravação</Botao>}

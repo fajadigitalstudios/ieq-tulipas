@@ -20,7 +20,7 @@ export function BannerAvante({ hoje }: { hoje: string }) {
   const dia = diaDoAno(hoje);
   const leitura = plano.days[dia - 1];
   return (
-    <section aria-label="Avante e Sem Parar" className="overflow-hidden rounded-3xl bg-gradient-to-b from-[#2c3fd1] via-[#3b2fb8] to-[#5b2bb5] text-white shadow-lg">
+    <section aria-label="Avante e Sem Parar" className="overflow-hidden rounded-3xl bg-linear-to-b from-[#2c3fd1] via-[#3b2fb8] to-[#5b2bb5] text-white shadow-lg">
       <Link href={`/estudar/planos/b/${ID_AVANTE}`} className="relative block">
         <Image src="/planos/capas/avante-e-sem-parar.jpg" alt="Avante e Sem Parar: pessoa subindo uma montanha nevada sob um céu azul e roxo" width={900} height={600} priority sizes="(min-width: 1024px) 1000px, 100vw" className="aspect-[3/2] w-full object-cover" />
         <span className="absolute bottom-3 left-3 rounded-full bg-amarelo px-3 py-1 text-xs font-bold uppercase tracking-widest text-zinc-900">Plano de leitura da igreja</span>

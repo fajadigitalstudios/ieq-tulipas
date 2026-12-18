@@ -13,6 +13,7 @@ const iconeDe = (url: string | null): NomeIcone => (url?.match(/youtu/) ? "play"
 const PRONTOS: { href: string; icone: NomeIcone; titulo: string; texto: string }[] = [
   { href: "/downloads/projeto-de-vida", icone: "bussola", titulo: "Projeto de vida", texto: "Preencha seus sonhos e metas com Deus em 8 áreas da vida e salve em PDF." },
   { href: "/estudar/planos", icone: "marcador", titulo: "Planos de leitura da Bíblia", texto: "Escolha um plano e acompanhe no celular." },
+  { href: "/kids/professor", icone: "lapis", titulo: "Kids: aulas e desenhos para imprimir", texto: "Aulas prontas, desenhos para pintar e atividades para as crianças." },
 ];
 
 export default async function Downloads() {
@@ -23,7 +24,7 @@ export default async function Downloads() {
 
   return (
     <>
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-zinc-800 text-white">
+      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-zinc-800 text-white">
         <Container className="py-10 sm:py-14">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Para você</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Downloads</h1>

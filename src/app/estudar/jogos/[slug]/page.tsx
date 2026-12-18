@@ -21,7 +21,7 @@ export default async function PaginaJogo({ params }: PageProps<"/estudar/jogos/[
   const j = JOGOS_ADULTOS.find((x) => x.slug === slug);
   if (!j) notFound();
   return (
-    <div className={`min-h-dvh bg-gradient-to-b ${j.cor} pb-16 text-white`}>
+    <div className={`min-h-dvh bg-linear-to-b ${j.cor} pb-16 text-white`}>
       <Container className="py-5 sm:py-6">
         <Link href="/estudar/jogos" className="text-sm font-semibold text-white/80 underline underline-offset-4">
           ← Todos os jogos

@@ -109,8 +109,8 @@ function Provador({ missao, corpo, setCorpo, aoTerminar, voltar, proxima }: Prop
   return (
     <div className="text-zinc-900">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <button onClick={voltar} aria-label="Escolher outro" className="h-12 w-12 shrink-0 rounded-full bg-stone-100 text-2xl font-bold text-zinc-800">
-          ←
+        <button onClick={voltar} className="min-h-12 shrink-0 rounded-full bg-amarelo px-5 font-bold text-zinc-900">
+          Outra
         </button>
         <span className="text-center text-lg font-bold">{missao.nome}</span>
         <button onClick={() => void guardarFoto()} aria-label="Guardar a foto" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-azul text-white">
@@ -118,7 +118,7 @@ function Provador({ missao, corpo, setCorpo, aoTerminar, voltar, proxima }: Prop
         </button>
       </div>
 
-      <div className={`relative flex gap-2 rounded-3xl bg-gradient-to-b p-2 ${missao.fundo}`}>
+      <div className={`relative flex gap-2 rounded-3xl bg-linear-to-b p-2 ${missao.fundo}`}>
         <div className={`h-80 flex-1 sm:h-96 ${pronta ? "kids-pular" : ""}`}>
           <Crianca id="crianca-kids" corpo={corpo} veste={veste} feliz={pronta} />
         </div>
@@ -259,7 +259,7 @@ function Vestir({ onReiniciar }: PropsJogo) {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[...MISSOES, LIVRE].map((m) => (
             <li key={m.id}>
-              <button onClick={() => setMissao(m)} className={`relative w-full rounded-3xl bg-gradient-to-b p-2 font-bold text-zinc-900 shadow-md transition active:scale-95 ${m.fundo}`}>
+              <button onClick={() => setMissao(m)} className={`relative w-full rounded-3xl bg-linear-to-b p-2 font-bold text-zinc-900 shadow-md transition active:scale-95 ${m.fundo}`}>
                 <span className="block h-36">
                   <Crianca corpo={corpo} veste={modelo(m)} />
                 </span>

@@ -94,7 +94,7 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
 
   return (
     <>
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white">
+      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-amber-950 text-white">
         <Container className="max-w-3xl py-8 sm:py-12">
           <Link href="/estudar" className="text-sm font-semibold text-white/70 hover:text-white">
             ← Estudar

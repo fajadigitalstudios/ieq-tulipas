@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Game Show · Jogar", robots: { index
 
 export default function Jogar() {
   return (
-    <div className="bg-gradient-to-b from-violet-950 to-zinc-950 text-white">
+    <div className="bg-linear-to-b from-violet-950 to-zinc-950 text-white">
       <SoNoNavegador>
         <TelaJogador />
       </SoNoNavegador>

@@ -3,8 +3,9 @@ import { AREAS_TRILHA } from "@/lib/trilhas";
 import Link from "next/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
-import { proximoCulto, agruparHorarios } from "@/lib/horarios";
+import { proximoCulto, agruparHorarios, eventoDoCulto } from "@/lib/horarios";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { noAr } from "@/lib/mensagens";
 import { AvisoDemo, Botao, Container } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { Miniatura } from "@/components/miniatura-mensagem";
@@ -50,7 +51,7 @@ export default async function Inicio() {
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
-    supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").order("data", { ascending: false }).limit(4),
+    supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").or(noAr()).not("midia_url", "is", null).order("data", { ascending: false }).limit(4),
     supabase.from("noticias").select(COLUNAS_RESUMO).eq("status", "publicado").order("destaque", { ascending: false }).order("publicado_em", { ascending: false }).limit(4),
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
@@ -67,6 +68,7 @@ export default async function Inicio() {
   const orandoAgora = (pedidos ?? []).reduce((n, p) => n + p.orando, 0);
 
   const proximo = proximoCulto(horarios);
+  const cultoNaAgenda = eventoDoCulto(eventos, proximo);
   const grade = agruparHorarios(horarios);
   const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
 
@@ -98,7 +100,7 @@ export default async function Inicio() {
 
           <div className="pb-8 md:col-start-1 md:row-start-2 md:pb-16">
             {proximo && (
-              <a href="#visita" className="mt-4 flex items-center gap-4 rounded-2xl bg-amarelo p-4 text-texto transition hover:-translate-y-0.5 sm:max-w-md md:mt-6">
+              <a href={cultoNaAgenda ? `/agenda/${cultoNaAgenda.slug}` : "#visita"} className="mt-4 flex items-center gap-4 rounded-2xl bg-amarelo p-4 text-texto transition hover:-translate-y-0.5 sm:max-w-md md:mt-6">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-texto text-amarelo" aria-hidden>
                   <Icone nome="igreja" className="h-6 w-6" />
                 </span>
@@ -135,22 +137,22 @@ export default async function Inicio() {
         </Container>
       </nav>
 
-      {/* Mensagens: só aparece quando já tem um bom número para escolher */}
-      {(pregacoes?.length ?? 0) >= 3 && pregacoes && (
+      {/* Mensagens: só as que têm vídeo. Com uma só, ela aparece grande */}
+      {!!pregacoes?.length && (
         <section className="faixa py-8 sm:py-12">
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo-escuro">Assistir</p>
-                <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Últimas mensagens</h2>
+                <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{pregacoes.length > 1 ? "Últimas mensagens" : "Última mensagem"}</h2>
               </div>
               <Link href="/assistir" className="shrink-0 rounded-full border border-linha px-3 py-1.5 text-sm font-semibold hover:border-texto">
                 Todas →
               </Link>
             </div>
-            <ul className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            <ul className={pregacoes.length > 1 ? "-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4" : "max-w-2xl"}>
               {pregacoes.map((p) => (
-                <li key={p.slug} className="w-64 shrink-0 snap-start sm:w-auto">
+                <li key={p.slug} className={pregacoes.length > 1 ? "w-64 shrink-0 snap-start sm:w-auto" : ""}>
                   <Link href={`/assistir/${p.slug}`} className="group block">
                     <Miniatura p={p} />
                     <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{p.titulo}</span>
@@ -235,7 +237,7 @@ export default async function Inicio() {
             <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Conheça a nossa igreja</h2>
           </div>
           <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <Link href="/igreja/pastores" className="group relative flex flex-col overflow-hidden sm:flex-row sm:items-end rounded-3xl bg-gradient-to-br from-amarelo-escuro/50 via-zinc-900 to-black ring-1 ring-white/10">
+            <Link href="/igreja/pastores" className="group relative flex flex-col overflow-hidden sm:flex-row sm:items-end rounded-3xl bg-linear-to-br from-amarelo-escuro/50 via-zinc-900 to-black ring-1 ring-white/10">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(242,183,5,0.45),transparent_60%)]" aria-hidden />
               <div className="relative z-10 flex-1 p-5 pb-0 sm:self-center sm:p-8">
                 <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Nossos pastores</p>
@@ -395,14 +397,14 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Trilhas de formação: as 4 áreas em destaque, na ordem do caminho */}
+      {/* Trilhas de formação: as áreas em destaque, na ordem do caminho */}
       <section className="faixa py-8 sm:py-12">
         <Container>
           <Cabeca etiqueta="Formação grátis e com certificado" titulo="Trilhas IEQ Tulipas" href="/estudar/trilhas" rotulo="Ver trilhas" />
-          <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5 [&>li:last-child]:col-span-2 lg:[&>li:last-child]:col-span-1">
             {AREAS_TRILHA.map((a) => (
               <li key={a.id}>
-                <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl bg-gradient-to-br ${a.cor} p-4 text-white transition hover:-translate-y-1 sm:min-h-52 sm:p-5`}>
+                <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl bg-linear-to-br ${a.cor} p-4 text-white transition hover:-translate-y-1 sm:min-h-52 sm:p-5`}>
                   <span className="pointer-events-none absolute -bottom-4 -right-4 opacity-15" aria-hidden>
                     <Icone nome={a.icone} className="h-28 w-28" />
                   </span>

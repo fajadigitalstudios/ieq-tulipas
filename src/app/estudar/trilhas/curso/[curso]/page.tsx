@@ -51,7 +51,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
   const aprender = ((modulos?.length ?? 0) > 1 ? (modulos ?? []).map((m) => m.titulo) : todas.map((a) => tituloAula(a.titulo))).slice(0, 8);
   const icone = ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "capelo";
   const capa = (
-    <div className={`relative aspect-video overflow-hidden bg-gradient-to-br ${corCurso(c.slug)}`}>
+    <div className={`relative aspect-video overflow-hidden bg-linear-to-br ${corCurso(c.slug)}`}>
       {c.capa_url ? (
         <Image src={c.capa_url} alt="" fill priority sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
       ) : (
@@ -67,7 +67,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
     <>
       <AvisoDemo mostrar={c.demo} />
       {/* Abertura no estilo landing: grande, escura, com os temas do curso */}
-      <header className={`relative overflow-hidden bg-gradient-to-br ${onde?.area.cor ?? "from-roxo to-zinc-950"} text-white`}>
+      <header className={`relative overflow-hidden bg-linear-to-br ${onde?.area.cor ?? "from-roxo to-zinc-950"} text-white`}>
         <span className="pointer-events-none absolute -right-16 -top-10 opacity-10" aria-hidden>
           <Icone nome={onde?.sub.icone ?? icone} className="h-80 w-80" />
         </span>

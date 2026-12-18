@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { capaYoutube, usePlayer, type Midia } from "@/components/player";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { IconeKids } from "./icone-kids";
 
 export type CategoriaKids = { slug: string; nome: string; icone: NomeIcone; cor: string; itens: (Midia & { seg: number | null })[] };
 
@@ -32,7 +33,7 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
             onClick={() => setCat(c.slug)}
             className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold shadow-lg transition active:scale-95 ${c.cor} ${cat === c.slug ? "ring-4 ring-white" : "ring-2 ring-white/50"}`}
           >
-            <Icone nome={c.icone} className="h-10 w-10" />
+            <IconeKids nome={c.icone} lista={c.slug} className="h-14 w-14" />
             <span className="text-sm">{c.nome}</span>
           </button>
         ))}
@@ -46,12 +47,12 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
 
       <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {lista.map((m, i) => (
-          <li key={`${i}-${m.id}`}>
+          <li key={`${i}-${m.id}`} className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
             <button onClick={() => tocarLista(lista, i)} className="group w-full text-left transition active:scale-95">
               <span className="relative block overflow-hidden rounded-3xl border-4 border-white/80 shadow-lg">
                 {m.id && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={capaYoutube(m.id)} alt="" loading="lazy" className="aspect-video w-full object-cover transition group-hover:scale-105" />
+                  <img src={capaYoutube(m.id)} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover transition group-hover:scale-105" />
                 )}
                 {m.seg ? <span className="absolute bottom-2 right-2 rounded-lg bg-black/75 px-1.5 text-xs font-bold">{tempo(m.seg)}</span> : null}
                 {atual?.id === m.id && (

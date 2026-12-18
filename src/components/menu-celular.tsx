@@ -83,7 +83,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
         }}
         aria-label="Abrir menu"
         aria-expanded={aberto}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-linha md:hidden"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-linha lg:hidden"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -91,7 +91,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
       </button>
       {aberto &&
         createPortal(
-          <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-fundo md:hidden">
+          <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 flex flex-col bg-fundo lg:hidden">
             <div className="faixa-quadrantes h-1" />
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
               <span className="font-titulo text-3xl tracking-wide">Menu</span>
@@ -147,11 +147,11 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
 
               <Link href="/kids" onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-roxo-claro p-4 font-semibold">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-roxo text-fundo" aria-hidden>
-                  <Icone nome="tulipa" className="h-6 w-6" />
+                  <Icone nome="crianca" className="h-7 w-7" />
                 </span>
                 <span className="flex-1">
                   Área Kids
-                  <span className="block text-sm font-normal text-apagado">Músicas e jogos para as crianças</span>
+                  <span className="block text-sm font-normal text-apagado">Desenhos, músicas e jogos</span>
                 </span>
                 <span className="text-2xl" aria-hidden>
                   ›

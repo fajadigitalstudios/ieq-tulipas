@@ -22,7 +22,7 @@ function proporcao(f: FotoFeed) {
 
 function Avatar({ capa, ativo, tamanho = "h-16 w-16" }: { capa: string | null; ativo?: boolean; tamanho?: string }) {
   return (
-    <span className={`grid ${tamanho} shrink-0 place-items-center rounded-full p-[3px] ${ativo ? "bg-gradient-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
+    <span className={`grid ${tamanho} shrink-0 place-items-center rounded-full p-[3px] ${ativo ? "bg-linear-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
       <span className="block h-full w-full overflow-hidden rounded-full border-2 border-fundo bg-suave">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {capa ? <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
@@ -184,7 +184,7 @@ export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: 
       <ul className="flex gap-3 overflow-x-auto px-3 py-4 [scrollbar-width:none]">
         <li className="shrink-0">
           <button type="button" onClick={() => escolher(null)} className="flex w-[4.5rem] flex-col items-center gap-1">
-            <span className={`grid h-16 w-16 place-items-center rounded-full p-[3px] ${!escolhido ? "bg-gradient-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
+            <span className={`grid h-16 w-16 place-items-center rounded-full p-[3px] ${!escolhido ? "bg-linear-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
               <span className="grid h-full w-full place-items-center rounded-full border-2 border-fundo bg-texto text-amarelo">
                 <Icone nome="camera" className="h-6 w-6" />
               </span>

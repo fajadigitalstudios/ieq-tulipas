@@ -17,7 +17,7 @@ export default async function PaginaJogoKids({ params }: PageProps<"/kids/jogos/
   const { slug } = await params;
   if (!JOGOS_KIDS.some((j) => j.slug === slug)) notFound();
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-azul to-roxo pb-12 text-white">
+    <div className="min-h-dvh bg-linear-to-b from-azul to-roxo pb-12 text-white">
       <JogoKids slug={slug} />
     </div>
   );

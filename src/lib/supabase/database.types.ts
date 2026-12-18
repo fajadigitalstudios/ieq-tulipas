@@ -417,6 +417,7 @@ export type Database = {
       }
       cursos: {
         Row: {
+          para_quem: string
           atualizado_em: string
           capa_url: string | null
           carga_horaria_min: number | null
@@ -446,6 +447,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          para_quem?: string
           atualizado_em?: string
           capa_url?: string | null
           carga_horaria_min?: number | null
@@ -474,6 +476,7 @@ export type Database = {
           trilha_id?: string | null
         }
         Update: {
+          para_quem?: string
           atualizado_em?: string
           capa_url?: string | null
           carga_horaria_min?: number | null
@@ -627,6 +630,7 @@ export type Database = {
           grupos_visiveis: string[]
           visibilidade: string
           ao_vivo_url: string | null
+          arte_url: string | null
           atualizado_em: string
           aguardando_aprovacao: boolean
           aprovado_por: string | null
@@ -655,6 +659,7 @@ export type Database = {
           grupos_visiveis?: string[]
           visibilidade?: string
           ao_vivo_url?: string | null
+          arte_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
           aprovado_por?: string | null
@@ -682,6 +687,7 @@ export type Database = {
           grupos_visiveis?: string[]
           visibilidade?: string
           ao_vivo_url?: string | null
+          arte_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
           aprovado_por?: string | null
@@ -759,6 +765,7 @@ export type Database = {
       }
       galerias: {
         Row: {
+          grupo_id: string | null
           video_url: string | null
           album_url: string | null
           capa_url: string | null
@@ -775,6 +782,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          grupo_id?: string | null
           video_url?: string | null
           album_url?: string | null
           capa_url?: string | null
@@ -790,6 +798,7 @@ export type Database = {
           titulo: string
         }
         Update: {
+          grupo_id?: string | null
           video_url?: string | null
           album_url?: string | null
           capa_url?: string | null
@@ -973,6 +982,9 @@ export type Database = {
       }
       grupo_lideres: {
         Row: {
+          papel: string
+          bio: string | null
+          instagram: string | null
           autorizado: boolean
           foto_url: string | null
           funcao: string | null
@@ -984,6 +996,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          papel?: string
+          bio?: string | null
+          instagram?: string | null
           autorizado?: boolean
           foto_url?: string | null
           funcao?: string | null
@@ -994,6 +1009,9 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          papel?: string
+          bio?: string | null
+          instagram?: string | null
           autorizado?: boolean
           foto_url?: string | null
           funcao?: string | null

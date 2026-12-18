@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Playlists", description: "Playlists 
 function Capa({ p, className = "" }: { p: Playlist; className?: string }) {
   const capa = capaPlaylist(p);
   return (
-    <span className={`relative block aspect-square overflow-hidden rounded-md bg-gradient-to-br from-zinc-800 to-vermelho/60 shadow-[0_8px_24px_rgba(0,0,0,.5)] ${className}`}>
+    <span className={`relative block aspect-square overflow-hidden rounded-md bg-linear-to-br from-zinc-800 to-vermelho/60 shadow-[0_8px_24px_rgba(0,0,0,.5)] ${className}`}>
       {capa ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={capa} alt="" loading="lazy" className="h-full w-full object-cover" />

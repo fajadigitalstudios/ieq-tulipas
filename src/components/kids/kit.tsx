@@ -239,10 +239,7 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
   return (
     <div className="mx-auto max-w-3xl px-4">
       <div className="flex items-center justify-between gap-2 py-3">
-        <Link href="/kids/jogos" className={botao} aria-label="Voltar para os jogos">
-          ← <span className="hidden sm:inline">Jogos</span>
-        </Link>
-        <h1 className="text-center font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{titulo}</h1>
+        <h1 className="font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{titulo}</h1>
         <span className="flex gap-2">
           <button type="button" onClick={() => falar(instrucao)} className={botao} aria-label="Ouvir instrução">
             <Icone nome="som" className="h-6 w-6" />
@@ -252,7 +249,7 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
           </button>
         </span>
       </div>
-      <p className="mb-4 rounded-3xl bg-white/15 px-4 py-3 text-center text-xl font-semibold">{instrucao}</p>
+      <p className="mb-3 rounded-3xl bg-white/15 px-4 py-2 text-center text-lg sm:text-xl font-semibold">{instrucao}</p>
       <div className="relative rounded-[2rem] bg-white p-4 text-texto shadow-2xl sm:p-6">
         {children}
         {venceu && (
@@ -262,8 +259,8 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
             <button type="button" onClick={onReiniciar} className="mt-6 h-16 rounded-full bg-azul px-8 text-2xl font-bold text-white shadow-lg">
               Jogar de novo
             </button>
-            <Link href="/kids/jogos" className="mt-3 text-lg font-semibold text-apagado underline">
-              Escolher outro jogo
+            <Link href="/kids/jogos" className="mt-3 flex h-16 items-center rounded-full bg-amarelo px-8 text-2xl font-bold text-zinc-900 shadow-lg">
+              Outro jogo
             </Link>
           </div>
         )}

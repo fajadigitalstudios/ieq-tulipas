@@ -49,7 +49,7 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
 
   return (
     <>
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/40 text-white">
+      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-azul/40 text-white">
         <Container className="flex items-center justify-between gap-4 py-8 sm:py-14">
           <div>
             <Link href="/igreja" className="text-sm font-semibold text-white/60">

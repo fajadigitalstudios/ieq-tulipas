@@ -28,7 +28,7 @@ export function JanelaBoasVindas({ nome }: { nome: string }) {
       <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-fundo text-texto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="relative h-40 bg-texto sm:h-48">
           <Image src="/pastor/casal-pastoral.webp" alt="Pr. Markinhos e Pra. Milena" fill sizes="448px" className="object-cover object-top opacity-80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-texto via-texto/30 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-texto via-texto/30 to-transparent" />
           <SeloComunidade tamanho={78} className="absolute right-4 top-4 text-amarelo drop-shadow" />
           <p className="absolute bottom-3 left-5 text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Bem-vindo à família</p>
         </div>

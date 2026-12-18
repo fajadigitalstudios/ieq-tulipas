@@ -29,7 +29,7 @@ export default async function Jogos() {
           <p className="mt-2 max-w-xl text-white/80">Fliperama, perguntas e desafios. Jogue, entre no ranking e chame a turma para o Game Show.</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link href="/estudar/jogos/game-show" className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-amarelo to-orange-500 p-5 text-zinc-900 shadow-xl transition hover:-translate-y-1 sm:p-6">
+            <Link href="/estudar/jogos/game-show" className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-amarelo to-orange-500 p-5 text-zinc-900 shadow-xl transition hover:-translate-y-1 sm:p-6">
               <span className="text-xs font-black uppercase tracking-[0.25em]">Ao vivo, em grupo</span>
               <span className="mt-1 block font-titulo text-5xl leading-none tracking-wide">Game Show</span>
               <span className="mt-2 block max-w-sm text-sm font-semibold">Pergunta no telão, cada um responde pelo celular. Para célula, culto de jovens e família.</span>
@@ -38,7 +38,7 @@ export default async function Jogos() {
               </span>
               <Icone nome="trofeu" className="absolute -bottom-4 -right-4 h-36 w-36 opacity-20 transition group-hover:rotate-6" />
             </Link>
-            <Link href="/estudar/jogos/show-do-milhao" className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 to-violet-950 p-5 shadow-xl ring-1 ring-white/15 transition hover:-translate-y-1 sm:p-6">
+            <Link href="/estudar/jogos/show-do-milhao" className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-indigo-700 to-violet-950 p-5 shadow-xl ring-1 ring-white/15 transition hover:-translate-y-1 sm:p-6">
               <span className="text-xs font-black uppercase tracking-[0.25em] text-amarelo">Novo</span>
               <span className="mt-1 block font-titulo text-5xl leading-none tracking-wide">Show do Milhão Bíblico</span>
               <span className="mt-2 block max-w-sm text-sm text-white/80">16 perguntas, ajudas e o prêmio máximo esperando por você.</span>
@@ -68,7 +68,7 @@ export default async function Jogos() {
                 const l = lider.get(j.chave);
                 return (
                   <li key={j.slug}>
-                    <Link href={`/estudar/jogos/${j.slug}`} className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-gradient-to-br ${j.cor} p-4 text-white shadow-md transition hover:-translate-y-1 sm:rounded-3xl sm:p-5`}>
+                    <Link href={`/estudar/jogos/${j.slug}`} className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-linear-to-br ${j.cor} p-4 text-white shadow-md transition hover:-translate-y-1 sm:rounded-3xl sm:p-5`}>
                       <Icone nome={j.icone} className="absolute -right-3 -top-3 h-24 w-24 opacity-15 transition group-hover:scale-110" />
                       <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/15">
                         <Icone nome={j.icone} className="h-6 w-6" />

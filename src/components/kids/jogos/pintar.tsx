@@ -151,8 +151,8 @@ function Mesa({ desenho, voltar }: { desenho: Desenho; voltar: () => void }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <button onClick={voltar} aria-label="Escolher outro" className="h-12 w-12 shrink-0 rounded-full bg-stone-100 text-2xl font-bold text-zinc-800">
-          ←
+        <button onClick={voltar} className="min-h-12 shrink-0 rounded-full bg-amarelo px-5 font-bold text-zinc-900">
+          Outro
         </button>
         <span className="truncate text-center text-lg font-bold">{desenho.nome}</span>
         <button onClick={pronto} className="flex min-h-12 items-center gap-1 rounded-full bg-emerald-600 px-4 font-bold text-white">

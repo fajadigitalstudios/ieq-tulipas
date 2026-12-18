@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -31,6 +32,14 @@ export default async function Material({ searchParams }: PageProps<"/painel/mate
         {sp.ok && <Aviso tipo="ok">Material adicionado.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
+
+      <Link href="/kids/professor" className="mt-6 flex items-center gap-3 rounded-2xl bg-amarelo p-4 text-zinc-900">
+        <Icone nome="lapis" className="h-7 w-7" />
+        <span>
+          <strong className="block">Professor do Kids</strong>
+          <span className="text-sm">Aulas prontas, desenhos e atividades para imprimir.</span>
+        </span>
+      </Link>
 
       {u.eEditor && (
         <details className="mt-6 rounded-2xl border border-linha p-4 open:pb-5">

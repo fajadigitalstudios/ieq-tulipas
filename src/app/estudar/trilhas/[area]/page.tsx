@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui";
 import { Icone, Selo } from "@/components/icone";
 import { FileiraCursos } from "@/components/cartao-curso";
-import { areaTrilha, montarTrilhas } from "@/lib/trilhas";
+import { AREAS_TRILHA, areaTrilha, montarTrilhas } from "@/lib/trilhas";
 
 export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/[area]">) {
   const { area } = await params;
@@ -17,11 +17,11 @@ export default async function AreaTrilha({ params }: PageProps<"/estudar/trilhas
   const area = (await montarTrilhas()).find((a) => a.id === id);
   if (!area) notFound();
   const comCursos = area.subgrupos.filter((s) => s.cursos.length);
-  const rotuloSub = area.id === "ministerios" ? "ministério" : "tema";
+  const rotuloSub = area.id === "ministerios" ? "ministério" : area.id === "grupos" ? "grupo" : "tema";
 
   return (
     <>
-      <header className={`bg-gradient-to-br ${area.cor} text-white`}>
+      <header className={`bg-linear-to-br ${area.cor} text-white`}>
         <Container className="relative overflow-hidden py-8 sm:py-14">
           <span className="pointer-events-none absolute -right-8 top-2 opacity-10" aria-hidden>
             <Icone nome={area.icone} className="h-56 w-56" />
@@ -29,7 +29,7 @@ export default async function AreaTrilha({ params }: PageProps<"/estudar/trilhas
           <nav className="text-sm font-semibold text-white/75" aria-label="Caminho">
             <Link href="/estudar/trilhas" className="hover:text-white">Trilhas</Link> <span aria-hidden>›</span> <span className="text-white">{area.nome}</span>
           </nav>
-          <p className="mt-5 text-xs font-bold uppercase tracking-widest text-amarelo">Trilha {area.passo} de 4 · {area.tipo}</p>
+          <p className="mt-5 text-xs font-bold uppercase tracking-widest text-amarelo">Trilha {area.passo} de {AREAS_TRILHA.length} · {area.tipo}</p>
           <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{area.nome}</h1>
           <p className="mt-3 max-w-xl text-white/85 sm:text-lg">{area.texto}</p>
           <p className="mt-4 text-sm font-semibold text-white/75">
@@ -39,7 +39,7 @@ export default async function AreaTrilha({ params }: PageProps<"/estudar/trilhas
       </header>
 
       <Container className="py-8 sm:py-12">
-        <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{area.id === "ministerios" ? "Escolha o seu ministério" : "Escolha um tema"}</h2>
+        <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{area.id === "ministerios" ? "Escolha onde quer servir" : area.id === "grupos" ? "Escolha o seu grupo" : "Escolha um tema"}</h2>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {area.subgrupos.map((s) => (
             <li key={s.id}>

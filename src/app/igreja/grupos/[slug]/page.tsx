@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { noAr } from "@/lib/mensagens";
 import { usuarioAtual } from "@/lib/auth";
 import { demonstrarInteresse } from "@/lib/acoes/participacao";
 import { AvisoDemo, Botao, Container, botaoForm, campo } from "@/components/ui";
@@ -15,9 +16,10 @@ import { CartaoCurso } from "@/components/cartao-curso";
 import { BotaoTocar, capaYoutube, type Midia } from "@/components/player";
 import { diasSemana } from "@/config/igreja";
 import { horasAtras } from "@/lib/tempo";
-import { configuracao, linkWhatsapp, type ConfigIgreja } from "@/lib/dados";
+import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
+import { eventoDoCulto, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
-import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo } from "@/lib/grupos";
+import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo, type COR_GRUPO } from "@/lib/grupos";
 
 export async function generateMetadata({ params }: PageProps<"/igreja/grupos/[slug]">) {
   const { slug } = await params;
@@ -35,18 +37,62 @@ function Bloco({ titulo, children, id }: { titulo: string; children: React.React
   );
 }
 
+type Cor = (typeof COR_GRUPO)["roxo"];
+type Pessoa = { id: string; nome: string; funcao: string | null; foto_url: string | null };
+
+function Rosto({ p, cor, className }: { p: Pessoa; cor: Cor; className: string }) {
+  return p.foto_url ? (
+    <Image src={p.foto_url} alt="" width={224} height={224} className={`${className} shrink-0 rounded-full object-cover`} />
+  ) : (
+    <span className={`${className} flex shrink-0 items-center justify-center rounded-full ${cor.claro} ${cor.texto}`}>
+      <Icone nome="usuario" className="h-2/5 w-2/5" />
+    </span>
+  );
+}
+
+function Pessoas({ lista, cor }: { lista: Pessoa[]; cor: Cor }) {
+  return (
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-4">
+      {lista.map((p) => (
+        <li key={p.id} className="flex flex-col items-center text-center">
+          <Rosto p={p} cor={cor} className="h-20 w-20" />
+          <strong className="mt-2 leading-tight">{p.nome}</strong>
+          {p.funcao && <span className="text-sm text-apagado">{p.funcao}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Parte ainda sem conteúdo: avisa a visita e dá o atalho para quem cuida preencher. */
+function EmBreve({ texto, editar }: { texto: string; editar: string | null }) {
+  return (
+    <p className="rounded-2xl bg-suave p-4 text-apagado">
+      {texto}
+      {editar && (
+        <Link href={editar} className="mt-2 block font-semibold text-texto underline underline-offset-4">
+          Preencher no painel
+        </Link>
+      )}
+    </p>
+  );
+}
+
 export default async function Grupo({ params, searchParams }: PageProps<"/igreja/grupos/[slug]">) {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const supabase = await criarClienteServidor();
   const { data: g } = await supabase.from("grupos").select("*").eq("slug", slug).maybeSingle();
   if (!g) notFound();
 
-  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, usuario] = await Promise.all([
-    supabase.from("grupo_lideres").select("nome, funcao, foto_url").eq("grupo_id", g.id).eq("autorizado", true).order("ordem"),
+  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, { data: albuns }, { valor: horarios }, daIgreja, usuario] = await Promise.all([
+    supabase.from("grupo_lideres").select("id, nome, funcao, foto_url, papel, bio, instagram").eq("grupo_id", g.id).eq("autorizado", true).order("ordem"),
     supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).eq("status", "publicado").order("criado_em", { ascending: false }).limit(150),
     supabase.from("eventos").select("*").neq("visibilidade", "interno").eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
-    supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").eq("grupo_id", g.id).order("data", { ascending: false }).limit(4),
-    supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem)").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
+    supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").or(noAr()).not("midia_url", "is", null).eq("grupo_id", g.id).order("data", { ascending: false }).limit(4),
+    supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem, para_quem)").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
+    supabase.from("galerias").select("slug, titulo, data, capa_url, primeira:galeria_fotos(url, ordem)").eq("grupo_id", g.id).eq("status", "publicado").order("data", { ascending: false }).order("ordem", { referencedTable: "primeira" }).limit(1, { referencedTable: "primeira" }).limit(6),
+    configuracao<Horario[]>("horarios"),
+    proximosEventos(8, "culto"),
     usuarioAtual(),
   ]);
 
@@ -56,18 +102,32 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const posts = de("instagram").slice(0, 6);
   const materiais = de("material");
   const devocionais = de("devocional").slice(0, 6);
-  const cursos = (escola?.cursos ?? []).sort((a, b) => a.ordem - b.ordem);
+  // Cursos de professor e de líder ficam só nas Trilhas
+  const cursos = (escola?.cursos ?? []).filter((c) => c.para_quem !== "lideres").sort((a, b) => a.ordem - b.ordem);
   const cor = corDoGrupo(g);
   const { valor: cfgIgreja } = await configuracao<ConfigIgreja>("igreja");
   const email = linkEmail(cfgIgreja?.email, `/igreja/grupos/${g.slug}`, g.nome, `Quero participar · ${g.nome}`);
   const whats = linkWhatsapp(cfgIgreja?.whatsapp, mensagemDaPagina(`/igreja/grupos/${g.slug}`, g.nome));
   const ehLider = !!usuario && (usuario.eEditor || usuario.gruposLiderados.includes(g.id));
 
+  const pessoas = lideres ?? [];
+  const chefes = pessoas.filter((l) => l.papel === "lider");
+  const subdiretoria = pessoas.filter((l) => l.papel === "subdiretoria");
+  const membros = pessoas.filter((l) => l.papel === "membro");
+  // O culto do próprio grupo vale mais; sem ele, o próximo culto da igreja
+  const semanal = proximoCulto(horarios);
+  const culto = eventos?.find((e) => e.tipo === "culto") ?? eventoDoCulto(daIgreja, semanal);
+  const editar = usuario?.eEditor ? `/painel/conteudo/grupos/${g.id}` : null;
+
   const menu = (
     [
-      [!!eventos?.length, "agenda", "Agenda"],
+      [true, "sobre", "Sobre"],
+      [true, "lider", "Líder"],
+      [true, "culto", "Próximo culto"],
+      [true, "agenda", "Agenda"],
+      [true, "fotos", "Fotos"],
+      [true, "membros", "Membros"],
       [!!pregacoes?.length || !!videos.length, "videos", "Vídeos"],
-      [!!fotos.length, "fotos", "Fotos"],
       [!!devocionais.length, "devocionais", "Devocionais"],
       [!!materiais.length, "materiais", "Materiais"],
       [!!cursos.length, "cursos", "Cursos"],
@@ -141,9 +201,8 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               </span>
             </Link>
           )}
-          {(g.historia || !!g.atividades?.length) && (
-            <section>
-              <Markdown texto={g.historia} />
+          <Bloco titulo="Sobre o grupo" id="sobre">
+              <Markdown texto={g.historia ?? g.proposito ?? "A descrição deste grupo chega em breve."} />
               {!!g.atividades?.length && (
                 <>
                   <h2 className="mt-6 font-titulo text-3xl tracking-wide">O que fazemos</h2>
@@ -154,11 +213,69 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </ul>
                 </>
               )}
-            </section>
-          )}
+          </Bloco>
 
+          <Bloco titulo={chefes.length > 1 ? "Líderes" : "Líder do grupo"} id="lider">
+            {chefes.length ? (
+              <ul className="space-y-4">
+                {chefes.map((l) => (
+                  <li key={l.id} className="flex flex-col gap-4 rounded-3xl bg-suave p-5 sm:flex-row sm:items-center">
+                    <Rosto p={l} cor={cor} className="h-28 w-28" />
+                    <div className="min-w-0">
+                      <p className="text-2xl font-bold leading-tight">{l.nome}</p>
+                      <p className="text-apagado">{l.funcao ?? "Líder"}</p>
+                      <Markdown texto={l.bio} className="mt-2" />
+                      {l.instagram && (
+                        <a href={l.instagram} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4">
+                          <Icone nome="instagram" className="h-4 w-4" /> Instagram
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmBreve texto="O perfil do líder chega em breve." editar={editar} />
+            )}
+            {!!subdiretoria.length && (
+              <>
+                <h3 className="mb-3 mt-6 font-titulo text-2xl tracking-wide">Subdiretoria</h3>
+                <Pessoas lista={subdiretoria} cor={cor} />
+              </>
+            )}
+          </Bloco>
+
+          <Bloco titulo="Próximo culto" id="culto">
+            {culto ? (
+              <ItemEvento e={culto} />
+            ) : semanal ? (
+              <Link href="/igreja" className="flex items-center gap-4 rounded-2xl border border-linha p-4 transition hover:border-texto">
+                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${cor.claro} ${cor.texto}`}>
+                  <Icone nome="igreja" className="h-6 w-6" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block">{semanal.nome}</strong>
+                  <span className="text-sm text-apagado">
+                    {semanal.quando} · {semanal.hora.replace(":", "h")} · toda a igreja
+                  </span>
+                </span>
+                <span aria-hidden>›</span>
+              </Link>
+            ) : (
+              <EmBreve texto="O próximo culto aparece aqui." editar={null} />
+            )}
+          </Bloco>
+
+          {!eventos?.length && (
+            <Bloco titulo="Próximas agendas" id="agenda">
+              <EmBreve texto="Nenhum encontro marcado por enquanto." editar={null} />
+              <Link href="/agenda" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+                Ver a agenda da igreja
+              </Link>
+            </Bloco>
+          )}
           {!!eventos?.length && (
-            <Bloco titulo="Próximos encontros" id="agenda">
+            <Bloco titulo="Próximas agendas" id="agenda">
               <ul className="space-y-2">
                 {eventos.map((e) => (
                   <li key={e.id}>
@@ -211,8 +328,23 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             </Bloco>
           )}
 
-          {!!fotos.length && (
-            <Bloco titulo="Fotos" id="fotos">
+          <Bloco titulo="Galeria de fotos" id="fotos">
+            {!!albuns?.length && (
+              <ul className="mb-4 grid gap-3 sm:grid-cols-2">
+                {albuns.map((a) => {
+                  const capa = a.capa_url ?? a.primeira[0]?.url;
+                  return (
+                    <li key={a.slug}>
+                      <Link href={`/fotos/${a.slug}`} className="relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-zinc-900 p-4 text-white">
+                        {capa && <Image src={capa} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-75" />}
+                        <span className="relative font-bold drop-shadow">{a.titulo}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {!!fotos.length && (
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {fotos.map((f) => (
                   <li key={f.id}>
@@ -222,8 +354,19 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </li>
                 ))}
               </ul>
-            </Bloco>
-          )}
+            )}
+            {!fotos.length && !albuns?.length && <EmBreve texto="As fotos deste grupo chegam em breve." editar={ehLider ? `/painel/grupos/${g.id}` : null} />}
+            <Link href="/fotos" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+              Ver todas as fotos e vídeos da igreja
+            </Link>
+          </Bloco>
+
+          <Bloco titulo="Quem faz parte" id="membros">
+            {membros.length ? <Pessoas lista={membros} cor={cor} /> : <EmBreve texto="Os membros aparecem aqui com a autorização de cada um." editar={editar} />}
+            <a href="#participar" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+              Quero fazer parte
+            </a>
+          </Bloco>
 
           {!!posts.length && (
             <Bloco titulo="No Instagram">
@@ -276,31 +419,9 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </li>
                 ))}
               </ul>
-              <Link href={`/estudar/trilhas/ministerios/${escola.slug}`} className="mt-3 inline-block text-sm font-semibold underline">
-                Ver a trilha deste ministério
+              <Link href={g.tipo === "igreja" ? "/estudar/trilhas/primeiros-passos" : `/estudar/trilhas/${g.tipo === "ministerio" ? "ministerios" : "grupos"}/${escola.slug.replace(/^escola-/, "")}`} className="mt-3 inline-block text-sm font-semibold underline">
+                Ver todos os cursos
               </Link>
-            </Bloco>
-          )}
-
-          {!!lideres?.length && (
-            <Bloco titulo="Liderança">
-              <ul className="grid gap-3 sm:grid-cols-2">
-                {lideres.map((l) => (
-                  <li key={l.nome} className="flex items-center gap-3 rounded-2xl border border-linha p-3">
-                    {l.foto_url ? (
-                      <Image src={l.foto_url} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
-                    ) : (
-                      <span className={`flex h-14 w-14 items-center justify-center rounded-full ${cor.claro} ${cor.texto}`}>
-                        <Icone nome="usuario" className="h-6 w-6" />
-                      </span>
-                    )}
-                    <span>
-                      <strong>{l.nome}</strong>
-                      {l.funcao && <span className="block text-sm text-apagado">{l.funcao}</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
             </Bloco>
           )}
         </div>

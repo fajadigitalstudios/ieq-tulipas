@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { igreja } from "@/config/igreja";
+import { Icone, type NomeIcone } from "@/components/icone";
+import { usePlayer } from "@/components/player";
+import { SaidaKids } from "@/components/saida-kids";
+import { IconeKids } from "./icone-kids";
+
+const LUGARES: [string, NomeIcone, string][] = [
+  ["/kids/desenhos", "tela", "Desenhos"],
+  ["/kids/musicas", "musica", "Músicas"],
+  ["/kids/jogos", "controle", "Jogos"],
+  ["/kids/jogos/pintar", "lapis", "Pintar"],
+  ["/kids/jogos/vestir", "camiseta", "Vestir"],
+];
+
+/** Barra sempre à vista: de qualquer tela do Kids, um toque leva a qualquer outra. */
+export function BarraKids() {
+  const caminho = usePathname();
+  const { fechar } = usePlayer();
+
+  // Ao entrar e ao sair da Área Kids, o que estava tocando para.
+  useEffect(() => {
+    fechar();
+    return fechar;
+  }, [fechar]);
+
+  if (caminho.startsWith("/kids/professor")) return null;
+  const aqui = LUGARES.filter(([h]) => caminho.startsWith(h)).sort((a, b) => b[0].length - a[0].length)[0]?.[0];
+  const voltar = caminho.startsWith("/kids/jogos/") ? "/kids/jogos" : "/kids";
+
+  return (
+    <nav aria-label="Área Kids" className="sticky top-0 z-40 bg-roxo text-white shadow-lg">
+      <div className="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5 sm:gap-3 sm:px-4">
+        {caminho === "/kids" ? (
+          <span className="grid h-14 w-12 shrink-0 place-items-center sm:w-14">
+            <Image src={igreja.marca.tulipaBranco} alt="Tulipas Kids" width={25} height={40} className="h-10 w-auto" />
+          </span>
+        ) : (
+          <Link href={voltar} prefetch aria-label="Voltar" className="grid h-14 w-12 shrink-0 place-items-center rounded-2xl bg-amarelo text-zinc-900 shadow-md transition active:scale-90 sm:w-16">
+            <Icone nome="seta" className="h-8 w-8 rotate-180" />
+          </Link>
+        )}
+        <ul className="flex min-w-0 flex-1 justify-around">
+          {LUGARES.map(([href, icone, nome]) => (
+            <li key={href} className="min-w-0 flex-1">
+              <Link
+                href={href}
+                prefetch
+                aria-current={aqui === href ? "page" : undefined}
+                className={`flex h-14 flex-col items-center justify-center rounded-2xl text-[10px] font-bold leading-none transition active:scale-90 sm:text-sm ${aqui === href ? "bg-white text-zinc-900" : ""}`}
+              >
+                <IconeKids nome={icone} className="mb-1 h-8 w-8" />
+                {nome}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <SaidaKids cadeado />
+      </div>
+    </nav>
+  );
+}

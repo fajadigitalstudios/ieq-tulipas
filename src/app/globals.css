@@ -139,6 +139,43 @@ body {
   from { transform: scale(0.3); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+/* Navegadores antigos (tablets e celulares que não atualizam): o que eles não conhecem ganha um plano B */
+@supports not (height: 100dvh) {
+  .min-h-dvh { min-height: 100vh; }
+  .h-dvh { height: 100vh; }
+  .h-\[85dvh\] { height: 85vh; }
+  .h-\[calc\(100dvh-4rem-4rem\)\] { height: calc(100vh - 8rem); }
+}
+@supports not (color: color-mix(in lab, red, red)) {
+  .bg-amarelo\/10, .bg-amarelo\/15, .bg-amarelo-claro\/40, .bg-amarelo-claro\/60 { background-color: var(--amarelo-claro); }
+  .bg-texto\/15 { background-color: rgb(120 120 120 / 0.2); }
+  .bg-fundo\/10 { background-color: rgb(255 255 255 / 0.12); }
+}
+@supports not (translate: 0) {
+  [class*="translate-"] { transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)); }
+  .rotate-90 { transform: rotate(90deg); }
+  .-rotate-90 { transform: rotate(-90deg); }
+  .rotate-180 { transform: rotate(180deg); }
+}
+
+/* Folhas A4 do professor do Kids */
+.folha { width: 100%; max-width: 210mm; margin-inline: auto; background: #fff; color: #18181b; padding: 10mm; }
+@page { margin: 10mm; }
+@media print {
+  .folha { max-width: none; padding: 0; break-after: page; }
+  .folha:last-child { break-after: auto; }
+  .so-tela { display: none !important; }
+}
+
+/* Ícone colorido do Kids: contorno branco de adesivo e balancinho */
+/* Sem filter: sombra em muitos ícones trava tablet fraco. O contorno é o próprio desenho, mais grosso, por baixo. */
+.kids-contorno * { stroke: #fff !important; stroke-width: 9px !important; }
+@keyframes kids-balancar {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg) translateY(-4px); }
+}
+.kids-balancar { animation: kids-balancar 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kids-balancar { animation: none; } }
 .kids-pular { animation: kids-pular 0.9s ease-in-out infinite; }
 .kids-tremer { animation: kids-tremer 0.3s ease-in-out 2; }
 .kids-aparecer { animation: kids-aparecer 0.35s ease-out both; }

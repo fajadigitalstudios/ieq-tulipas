@@ -73,7 +73,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   return (
     <>
-      <header className="bg-gradient-to-br from-zinc-950 to-zinc-800 text-white">
+      <header className="bg-linear-to-br from-zinc-950 to-zinc-800 text-white">
         <Container className="py-6 sm:py-10">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Painel da equipe</p>
           <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">Olá, {usuario?.perfil?.nome?.split(" ")[0] ?? "equipe"}</h1>

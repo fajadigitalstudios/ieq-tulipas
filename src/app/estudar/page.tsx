@@ -51,7 +51,7 @@ export default async function Estudar() {
 
   return (
     <>
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-azul/45 text-white">
+      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-azul/45 text-white">
         <Container className="py-8 sm:py-14">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Estudar</p>
           <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Cresça no seu ritmo</h1>

@@ -43,7 +43,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
       </div>
 
       {/* No celular a foto “flutua”: o corte da cintura some num degradê */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-texto to-transparent md:h-[12%]" aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-texto to-transparent md:h-[12%]" aria-hidden />
 
       {/* Nome do pastor */}
       <div className="absolute bottom-4 left-0 z-10 rounded-2xl bg-texto/85 px-4 py-2.5 shadow-lg ring-1 ring-white/10 backdrop-blur sm:bottom-6">

@@ -53,7 +53,7 @@ function EstrelasAbraao({ onReiniciar }: PropsJogo) {
       mensagemVitoria={`Você contou ${NOMES[estrelas.length]} estrelas!`}
       onReiniciar={onReiniciar}
     >
-      <div className="relative h-80 overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-950 to-indigo-700">
+      <div className="relative h-80 overflow-hidden rounded-3xl bg-linear-to-b from-indigo-950 to-indigo-700">
         <span className="absolute bottom-2 left-3 text-5xl" aria-hidden="true">⛺</span>
         <span className="absolute bottom-2 right-4 text-5xl" aria-hidden="true">🧔</span>
         {estrelas.map((p, i) => {

@@ -5,10 +5,10 @@ import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 /**
  * Trilhas de formação da igreja, na ordem do caminho de quem chega:
- * 1 Primeiros Passos → 2 Escola da Palavra → 3 Servir com Propósito → 4 Espaço Cidadania.
+ * 1 Primeiros Passos → 2 Escola da Palavra → 3 Grupos (quem participa) → 4 Servir com Propósito (ministérios, professores e líderes) → 5 Espaço Cidadania.
  * Cada área tem subgrupos (ex.: cada ministério) e cada subgrupo tem os seus cursos.
  */
-export type IdArea = "primeiros-passos" | "escola-da-palavra" | "ministerios" | "cidadania";
+export type IdArea = "primeiros-passos" | "escola-da-palavra" | "grupos" | "ministerios" | "cidadania";
 
 export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: string; texto: string; icone: NomeIcone; tom: Tom; cor: string; trilhas?: string[] }[] = [
   {
@@ -34,18 +34,28 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     trilhas: ["temas-biblicos", "escola-ensino-biblico"],
   },
   {
-    id: "ministerios",
+    id: "grupos",
     passo: 3,
+    nome: "Grupos Missionários",
+    tipo: "Para quem participa",
+    texto: "Cursos para quem participa dos grupos: crianças, juniores, adolescentes, jovens, mulheres, homens e casais.",
+    icone: "pessoas",
+    tom: "amarelo",
+    cor: "from-amarelo-escuro to-zinc-950",
+  },
+  {
+    id: "ministerios",
+    passo: 4,
     nome: "Servir com Propósito",
-    tipo: "Ministérios",
-    texto: "Encontre o seu lugar no Reino: cada ministério tem a sua trilha de formação.",
+    tipo: "Ministérios e liderança",
+    texto: "Para quem quer servir, ensinar ou liderar: cada ministério tem a sua trilha de capacitação.",
     icone: "maos",
     tom: "azul",
     cor: "from-azul to-zinc-950",
   },
   {
     id: "cidadania",
-    passo: 4,
+    passo: 5,
     nome: "Espaço Cidadania",
     tipo: "Para toda a comunidade",
     texto: "Cursos grátis para a vida: saúde, línguas, trabalho, dinheiro e tecnologia.",
@@ -70,6 +80,7 @@ export type CursoTrilha = {
   ordem: number;
   destaque_home: boolean;
   aulas: number;
+  para_quem: string;
 };
 
 export type Subgrupo = {
@@ -85,6 +96,9 @@ export type Subgrupo = {
 
 export type AreaMontada = (typeof AREAS_TRILHA)[number] & { subgrupos: Subgrupo[]; total: number };
 
+/** Trilha geral de liderança (e o subgrupo que junta tudo para professores e líderes). */
+const LIDERANCA = "grupos-e-ministerios";
+
 const PADRAO = { claro: "bg-suave", textoCor: "text-texto" };
 const TOM_CLASSES: Record<Tom, { claro: string; textoCor: string }> = {
   vermelho: { claro: "bg-vermelho-claro", textoCor: "text-vermelho" },
@@ -97,12 +111,12 @@ const TOM_CLASSES: Record<Tom, { claro: string; textoCor: string }> = {
 };
 export const classesDoTom = (t: Tom) => TOM_CLASSES[t] ?? PADRAO;
 
-/** Lê as trilhas publicadas e monta as 4 áreas com subgrupos e cursos. */
+/** Lê as trilhas publicadas e monta as áreas com subgrupos e cursos. */
 export async function montarTrilhas(): Promise<AreaMontada[]> {
   const supabase = await criarClienteServidor();
   const { data } = await supabase
     .from("trilhas")
-    .select("id, slug, titulo, descricao, categoria, grupo_id, ordem, grupos(slug, nome, cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, instrutor_nome, carga_horaria_min, ordem, destaque_home, modulos(aulas(id)))")
+    .select("id, slug, titulo, descricao, categoria, grupo_id, ordem, grupos(slug, nome, tipo, cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, instrutor_nome, carga_horaria_min, ordem, destaque_home, para_quem, modulos(aulas(id)))")
     .order("ordem");
   const trilhas = (data ?? []).map((t) => ({
     ...t,
@@ -119,6 +133,7 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
           carga_horaria_min: c.carga_horaria_min,
           ordem: c.ordem,
           destaque_home: !!c.destaque_home,
+          para_quem: c.para_quem,
           aulas: (c.modulos ?? []).reduce((n, m) => n + (m.aulas?.length ?? 0), 0),
         }),
       )
@@ -136,7 +151,8 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
       icone: g ? iconeDoGrupo(g) : area.icone,
       claro: cor?.claro ?? classesDoTom(area.tom).claro,
       textoCor: cor?.texto ?? classesDoTom(area.tom).textoCor,
-      cursos: t.cursos,
+      // O que é de professor ou líder fica só em "Professores e líderes"
+      cursos: t.cursos.filter((c) => c.para_quem !== "lideres"),
     };
   };
 
@@ -153,8 +169,19 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
         cursos: cursos.filter((c) => areaDoCurso(c.categoria_comunidade).id === a.id),
       }));
     } else if (area.id === "ministerios") {
-      // Todos os ministérios e grupos com escola, mais a trilha geral de liderança
-      subgrupos = trilhas.filter((t) => t.categoria === "grupos" && !usadas.has(t.slug)).map((t) => subDaTrilha(t, area));
+      // Só capacitação: os ministérios e, juntos num lugar só, os cursos de professores e líderes
+      const escolas = trilhas.filter((t) => t.categoria === "grupos" && !usadas.has(t.slug) && t.slug !== LIDERANCA);
+      const lideranca: Subgrupo = {
+        id: LIDERANCA,
+        titulo: "Professores e líderes",
+        texto: "Para quem quer ensinar, cuidar de pessoas ou liderar um grupo da igreja.",
+        icone: "capelo",
+        ...classesDoTom("vermelho"),
+        cursos: trilhas.filter((t) => t.categoria === "grupos").flatMap((t) => t.cursos.filter((c) => c.para_quem === "lideres")),
+      };
+      subgrupos = [lideranca, ...escolas.filter((t) => t.grupos?.tipo === "ministerio").map((t) => subDaTrilha(t, area))];
+    } else if (area.id === "grupos") {
+      subgrupos = trilhas.filter((t) => t.grupos?.tipo === "grupo_missionario").map((t) => subDaTrilha(t, area));
     } else {
       subgrupos = (area.trilhas ?? []).map((s) => trilhas.find((t) => t.slug === s)).filter((t) => t !== undefined).map((t) => subDaTrilha(t, area));
     }

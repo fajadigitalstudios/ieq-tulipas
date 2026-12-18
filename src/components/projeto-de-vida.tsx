@@ -56,7 +56,7 @@ export function ProjetoDeVida() {
       <div className="sem-imprimir mb-4">
         <Link href="/downloads" className="text-sm font-semibold text-apagado">← Downloads</Link>
       </div>
-      <div className="rounded-3xl bg-gradient-to-br from-amarelo-claro to-fundo p-6 print:p-0">
+      <div className="rounded-3xl bg-linear-to-br from-amarelo-claro to-fundo p-6 print:p-0">
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-apagado">IEQ Tulipas</p>
         <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide">Meu projeto de vida</h1>
         <p className="mt-2 text-apagado print:text-zinc-700">“Consagre ao Senhor tudo o que você faz, e os seus planos serão bem-sucedidos.” Provérbios 16:3</p>

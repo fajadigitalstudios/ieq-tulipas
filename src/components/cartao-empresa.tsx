@@ -47,7 +47,7 @@ export function CartaoEmpresa({ e }: { e: Empresa }) {
           </a>
         )}
         {insta && (
-          <a href={insta} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${e.nome}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-to-tr from-amarelo via-vermelho to-roxo px-4 text-sm font-semibold text-white">
+          <a href={insta} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${e.nome}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-linear-to-tr from-amarelo via-vermelho to-roxo px-4 text-sm font-semibold text-white">
             <Icone nome="instagram" className="h-4 w-4" /> Instagram
           </a>
         )}

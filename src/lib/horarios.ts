@@ -27,6 +27,17 @@ export function proximoCulto(horarios: Horario[] | null, agora = new Date()) {
   return { ...h, quando, aoVivo: distancia <= 0 };
 }
 
+/** O evento da agenda que corresponde ao próximo culto da grade (mesmo dia e hora, nos próximos 7 dias). */
+export function eventoDoCulto<E extends { tipo: string; inicio: string }>(eventos: E[], proximo: Horario | null, agora = new Date()) {
+  return eventos.find((e) => {
+    const ini = new Date(e.inicio);
+    if (!proximo || e.tipo !== "culto" || ini.getTime() - agora.getTime() > 7 * 86400_000) return false;
+    const { dia, minutos } = agoraNoFuso(ini);
+    const [h, m] = proximo.hora.split(":").map(Number);
+    return dia === proximo.dia && minutos === h * 60 + m;
+  });
+}
+
 export function agruparHorarios(horarios: Horario[] | null) {
   const mapa = new Map<number, Horario[]>();
   for (const h of horarios ?? []) mapa.set(h.dia, [...(mapa.get(h.dia) ?? []), h]);

@@ -105,6 +105,14 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
   }, []);
   const noKids = usePathname().startsWith("/kids");
 
+  // No Kids o vídeo abre em tela cheia. O botão voltar do aparelho fecha o vídeo em vez de sair da tela.
+  useEffect(() => {
+    if (!noKids) return;
+    if (!window.history.state?.videoKids) window.history.pushState({ videoKids: true }, "");
+    window.addEventListener("popstate", fechar);
+    return () => window.removeEventListener("popstate", fechar);
+  }, [noKids, fechar]);
+
   // Guarda as funções mais novas para os avisos do YouTube e do celular
   const controles = useRef({ alternar, proxima, anterior });
   useEffect(() => {
@@ -182,15 +190,30 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
   const base = noKids ? "bottom-3" : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4";
   const botao = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10 active:scale-95";
 
+  const botaoKids = "grid h-16 w-16 shrink-0 place-items-center rounded-full shadow-lg active:scale-90";
+
   return (
     <div
       role="region"
       aria-label="Player"
-      className={`fixed inset-x-2 z-50 overflow-hidden rounded-2xl bg-texto text-fundo shadow-2xl ring-1 ring-white/10 md:left-auto md:right-4 md:w-[26rem] ${base}`}
+      className={noKids ? "fixed inset-0 z-50 overflow-y-auto bg-zinc-950 text-white" : `fixed inset-x-2 z-50 overflow-hidden rounded-2xl bg-texto text-fundo shadow-2xl ring-1 ring-white/10 md:left-auto md:right-4 md:w-[26rem] ${base}`}
     >
+      {noKids && (
+        <div className="flex items-center gap-3 p-2">
+          <button onClick={() => window.history.back()} aria-label="Voltar" className={`${botaoKids} bg-amarelo text-zinc-900`}>
+            <Icone nome="seta" className="h-9 w-9 rotate-180" />
+          </button>
+          <p className="line-clamp-2 min-w-0 flex-1 text-lg font-bold leading-tight">{atual.titulo}</p>
+          {temFila && (
+            <button onClick={proxima} aria-label="Próximo" className={`${botaoKids} bg-azul`}>
+              <Icone nome="proximo" className="h-8 w-8" />
+            </button>
+          )}
+        </div>
+      )}
       <div className={mini ? "flex items-center gap-2 p-2" : ""}>
         {/* A caixa do vídeo é sempre a mesma: só muda de tamanho, para a música não recomeçar */}
-        <div className={`${mini ? "w-24 shrink-0 rounded-lg" : "w-full"} relative aspect-video overflow-hidden bg-black ${videoId || spotify ? "" : "hidden"}`}>
+        <div className={`${noKids ? "mx-auto w-full max-w-[calc((100vh-6rem)*16/9)]" : mini ? "w-24 shrink-0 rounded-lg" : "w-full"} relative aspect-video overflow-hidden bg-black ${videoId || spotify ? "" : "hidden"}`}>
           <div ref={caixa} className={`absolute inset-0 [&_iframe]:h-full [&_iframe]:w-full ${videoId ? "" : "hidden"}`} />
           {spotify && <iframe src={spotify} title={atual.titulo} allow="autoplay; encrypted-media" className="absolute inset-0 h-full w-full" />}
         </div>
@@ -198,7 +221,7 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
           <audio ref={audio} src={audioSrc} autoPlay onPlay={() => aoTocar(true)} onPause={() => aoTocar(false)} onEnded={() => controles.current.proxima()} className="hidden" />
         )}
 
-        <div className={`flex min-w-0 flex-1 items-center gap-1 ${mini ? "" : "px-3 pt-3"}`}>
+        <div className={`min-w-0 flex-1 items-center gap-1 ${noKids ? "hidden" : "flex"} ${mini ? "" : "px-3 pt-3"}`}>
           {audioSrc && capa && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={capa} alt="" className="mr-2 h-12 w-12 shrink-0 rounded-lg object-cover" />
@@ -238,9 +261,9 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
         </div>
       </div>
 
-      {!mini && (
+      {(!mini || noKids) && (
         <>
-          {!spotify && (
+          {!spotify && !noKids && (
             <div className="flex items-center justify-center gap-4 px-3 pb-2 pt-1">
               {temFila && (
                 <button onClick={anterior} aria-label="Anterior" className={botao}>
@@ -257,7 +280,20 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
               )}
             </div>
           )}
-          {!!seguintes.length && (
+          {noKids && temFila && (
+            <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-3 p-3 sm:grid-cols-4">
+              {seguintes.map((i) => (
+                <li key={i}>
+                  <button onClick={() => irPara(i)} className="w-full text-left text-sm font-bold leading-tight active:scale-95">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={capaDe(fila[i]) ?? ""} alt="" className="mb-1 aspect-video w-full rounded-2xl object-cover" />
+                    {fila[i].titulo}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {!noKids && !!seguintes.length && (
             <div className="border-t border-white/10 px-3 py-2">
               <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">A seguir</p>
               <ul className="mt-1">

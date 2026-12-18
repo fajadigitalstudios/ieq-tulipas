@@ -9,7 +9,7 @@ const capa = (p: Capa) => p.capa_url ?? (p.midia_provedor === "youtube" && p.mid
 export function Miniatura({ p, grande = false }: { p: Capa; grande?: boolean }) {
   const src = capa(p);
   return (
-    <span className="relative block aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-zinc-800 to-zinc-950">
+    <span className="relative block aspect-video overflow-hidden rounded-xl bg-linear-to-br from-zinc-800 to-zinc-950">
       {src ? (
         <Image src={src} alt="" fill sizes={grande ? "(max-width: 768px) 100vw, 700px" : "(max-width: 640px) 70vw, 300px"} className="object-cover" />
       ) : (

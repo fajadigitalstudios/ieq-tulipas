@@ -11,7 +11,7 @@ export function Capa({ arte, className = "", children }: { arte: number; classNa
     <div className={`relative isolate overflow-hidden ${claro ? "text-white" : "text-zinc-900"} ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={urlArte(arte)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-      <div className={`absolute inset-0 -z-10 ${claro ? "bg-gradient-to-t from-black/55 via-black/10 to-black/20" : "bg-gradient-to-t from-white/60 via-white/10 to-white/30"}`} />
+      <div className={`absolute inset-0 -z-10 ${claro ? "bg-linear-to-t from-black/55 via-black/10 to-black/20" : "bg-linear-to-t from-white/60 via-white/10 to-white/30"}`} />
       {children}
     </div>
   );
@@ -140,7 +140,7 @@ export function CartaoPensamento({ data, versiculo, referencia, pensamento }: { 
       <div className="relative isolate flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-3xl p-6 text-center text-white shadow-xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={foto} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/30 to-black/75" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/55 via-black/30 to-black/75" />
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">Pensamento do dia</p>
         <div>
           <p className="font-titulo text-[1.9rem] leading-[1.1] tracking-wide drop-shadow-lg">“{versiculo}”</p>

@@ -71,7 +71,7 @@ export default async function Pastores() {
                   href={p.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-tr from-amarelo via-vermelho to-roxo px-4 py-2 font-semibold text-white transition hover:opacity-90"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-linear-to-tr from-amarelo via-vermelho to-roxo px-4 py-2 font-semibold text-white transition hover:opacity-90"
                 >
                   <Icone nome="instagram" className="h-5 w-5" />@{p.instagram.replace(/\/+$/, "").split("/").pop()}
                 </a>

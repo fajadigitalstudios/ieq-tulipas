@@ -35,7 +35,7 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
   return (
     <>
       <AvisoDemo mostrar texto="Plano de exemplo, aguardando validação da igreja." />
-      <header className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
+      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
         <Container className="max-w-3xl py-8 sm:py-12">
           <Link href="/estudar/planos" className="text-sm font-medium text-white/70 hover:text-white">
             ← Planos de leitura

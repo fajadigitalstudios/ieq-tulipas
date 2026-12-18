@@ -1,10 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Selo } from "@/components/ui";
 import { tipoEvento } from "@/lib/eventos";
 import { Icone } from "@/components/icone";
 import { estadoEvento, hora, partesData, rotuloEstado } from "@/lib/tempo";
 
-type EventoLista = { slug: string; titulo: string; tipo: string; inicio: string; fim: string | null; local: string | null; vagas: number | null; gravacao_url?: string | null };
+type EventoLista = { slug: string; titulo: string; tipo: string; inicio: string; fim: string | null; local: string | null; vagas: number | null; gravacao_url?: string | null; arte_url?: string | null };
 
 /** Linha de evento com o "calendarinho" (dia e mês) à esquerda. */
 export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: boolean }) {
@@ -36,6 +37,11 @@ export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: bo
           {e.vagas != null && ` · ${e.vagas} vagas`}
         </span>
       </span>
+      {e.arte_url && (
+        <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-suave">
+          <Image src={e.arte_url} alt="" fill sizes="64px" className="object-cover" />
+        </span>
+      )}
       <span className="text-apagado" aria-hidden>
         ›
       </span>
