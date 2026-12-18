@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      avisos: {
+        Row: { criado_em: string; evento_id: string | null; id: string; link: string | null; lido_em: string | null; texto: string | null; titulo: string; user_id: string }
+        Insert: { criado_em?: string; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo: string; user_id: string }
+        Update: { criado_em?: string; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo?: string; user_id?: string }
+        Relationships: []
+      }
       auditoria: {
         Row: {
           acao: string
@@ -618,6 +624,8 @@ export type Database = {
       }
       eventos: {
         Row: {
+          grupos_visiveis: string[]
+          visibilidade: string
           ao_vivo_url: string | null
           atualizado_em: string
           aguardando_aprovacao: boolean
@@ -644,6 +652,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          grupos_visiveis?: string[]
+          visibilidade?: string
           ao_vivo_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
@@ -669,6 +679,8 @@ export type Database = {
           vagas?: number | null
         }
         Update: {
+          grupos_visiveis?: string[]
+          visibilidade?: string
           ao_vivo_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
@@ -1039,6 +1051,8 @@ export type Database = {
       }
       grupo_midias: {
         Row: {
+          aprovado_por: string | null
+          status: string
           criado_em: string
           criado_por: string | null
           grupo_id: string
@@ -1050,6 +1064,8 @@ export type Database = {
           url: string | null
         }
         Insert: {
+          aprovado_por?: string | null
+          status?: string
           criado_em?: string
           criado_por?: string | null
           grupo_id: string
@@ -1061,6 +1077,8 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          aprovado_por?: string | null
+          status?: string
           criado_em?: string
           criado_por?: string | null
           grupo_id?: string
@@ -1352,6 +1370,12 @@ export type Database = {
           tipo?: string
           titulo?: string
         }
+        Relationships: []
+      }
+      materiais_apoio: {
+        Row: { atualizado_em: string; criado_em: string; criado_por: string | null; descricao: string | null; id: string; ordem: number; publico: string[]; titulo: string; url: string | null }
+        Insert: { atualizado_em?: string; criado_em?: string; criado_por?: string | null; descricao?: string | null; id?: string; ordem?: number; publico?: string[]; titulo: string; url?: string | null }
+        Update: { atualizado_em?: string; criado_em?: string; criado_por?: string | null; descricao?: string | null; id?: string; ordem?: number; publico?: string[]; titulo?: string; url?: string | null }
         Relationships: []
       }
       matriculas: {
@@ -2546,6 +2570,7 @@ export type Database = {
           criado_em: string
           email: string
           id: string
+          colabora: Json
           lidera: Json
           nome: string
           papeis: Database["public"]["Enums"]["papel"][]
@@ -2586,6 +2611,14 @@ export type Database = {
           pergunta_id: string
           referencia: string
         }[]
+      }
+      membros_do_grupo: {
+        Args: { p_grupo: string }
+        Returns: { funcao: string; nome: string; user_id: string }[]
+      }
+      definir_colaborador: {
+        Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
+        Returns: undefined
       }
       definir_lider: {
         Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }

@@ -14,6 +14,8 @@ function valorInicial(c: Campo, r: Registro | null): string {
       return Array.isArray(v) ? v.join("\n") : String(v);
     case "tags":
       return Array.isArray(v) ? v.join(", ") : String(v);
+    case "relacaoMulti":
+      return Array.isArray(v) ? v.join(",") : String(v);
     case "dataHora":
       return r ? isoParaLocal(v) : "";
     case "opcaoCerta":
@@ -45,6 +47,23 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
           {ajuda}
         </span>
       </label>
+    );
+  }
+
+  if (c.tipo === "relacaoMulti") {
+    const marcados = new Set(valor.split(",").filter(Boolean));
+    return (
+      <fieldset className="block">
+        <legend>{rotulo}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(opcoes ?? []).map(([v, r]) => (
+            <label key={v} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-linha px-3 text-sm has-[:checked]:border-texto has-[:checked]:bg-texto has-[:checked]:text-fundo">
+              <input type="checkbox" name={c.nome} value={v} defaultChecked={marcados.has(v)} className="h-4 w-4" /> {r}
+            </label>
+          ))}
+        </div>
+        {ajuda}
+      </fieldset>
     );
   }
 

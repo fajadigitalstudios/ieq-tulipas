@@ -32,12 +32,13 @@ function Chave({ tabela, id, visivel, rotulo }: { tabela: "grupos" | "trilhas"; 
 
 export default async function PainelGrupos() {
   const u = await usuarioAtual();
-  if (!u || !(u.eEditor || u.eLider)) redirect("/painel?sem_permissao=1");
-  if (!u.eEditor && u.gruposLiderados.length === 1) redirect(`/painel/grupos/${u.gruposLiderados[0]}`);
+  if (!u || !(u.eEditor || u.eLider || u.eColaborador)) redirect("/painel?sem_permissao=1");
+  const meus = [...u.gruposLiderados, ...u.gruposColaborados];
+  if (!u.eEditor && meus.length === 1) redirect(`/painel/grupos/${meus[0]}`);
 
   const db = await criarClienteServidor();
   let q = db.from("grupos").select("id, slug, nome, tipo, status, cor, icone, trilhas(id, status, categoria)").order("ordem");
-  if (!u.eEditor) q = q.in("id", u.gruposLiderados);
+  if (!u.eEditor) q = q.in("id", meus);
   const { data: grupos } = await q;
 
   return (

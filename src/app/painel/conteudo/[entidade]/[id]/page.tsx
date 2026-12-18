@@ -44,7 +44,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   // Líder: o evento tem que ser de um grupo dele (campo obrigatório e só com os grupos dele).
   const campos = acesso.campos.filter((c) => novo || !c.soAoCriar).map((c) => (restrito && c.nome === restrito.coluna && c.tipo === "relacao" ? { ...c, obrigatorio: true } : c));
   const opcoes = Object.fromEntries(
-    await Promise.all(campos.filter((c) => c.tipo === "relacao").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
+    await Promise.all(campos.filter((c) => c.tipo === "relacao" || c.tipo === "relacaoMulti").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
   );
   const linkSite = registro && !novo && e.verNoSite ? e.verNoSite(registro) : null;
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";

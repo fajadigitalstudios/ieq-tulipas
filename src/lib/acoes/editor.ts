@@ -33,6 +33,8 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       return linhas(v);
     case "tags":
       return v.split(",").map((t) => t.trim()).filter(Boolean);
+    case "relacaoMulti":
+      return f.getAll(c.nome).map(String).filter(Boolean);
     case "dataHora":
       return localParaIso(v);
     case "data":

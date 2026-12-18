@@ -33,6 +33,7 @@ export function MenuConta({ nome, eEquipe }: { nome: string; eEquipe?: boolean }
 
   const itens: [string, NomeIcone, string][] = [
     ["/perfil", "usuario", "Meu perfil"],
+    ["/avisos", "sino", "Meus avisos"],
     ["/perfil/musicas", "musica", "Minhas músicas"],
     ["/estudar/biblia/favoritos", "marcador", "Meus versículos"],
     ["/estudar/meus-documentos", "documento", "Meus textos"],

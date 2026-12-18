@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
+import { alterarColaborador, alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import Link from "next/link";
@@ -13,13 +13,14 @@ export const metadata: Metadata = { title: "Pessoas e acessos" };
 const principais = [
   ["admin", "Super admin", "Edita o site inteiro, dá e tira acessos, vê o histórico."],
   ["secretaria", "Secretaria", "Cuida da agenda: marca, muda e apaga os eventos da igreja."],
+  ["instrutor", "Professor", "Cuida das Trilhas: cria cursos, aulas e provas, e vê o material de apoio dos professores."],
 ] as const;
 /** Papéis antigos: só aparecem em quem já tem, para poder tirar. */
-const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", instrutor: "Instrutor", lider: "Líder (antigo)" };
+const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", lider: "Líder (antigo)" };
 
 type Lidera = { id: string; nome: string }[];
 
-const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", ...antigos };
+const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", instrutor: "Professor", ...antigos };
 const quando = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Linha do tempo: quando cada acesso entrou ou saiu, e quem fez. */
@@ -82,7 +83,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
       <p className="mt-2 rounded-xl border-l-4 border-amarelo bg-amarelo-claro p-3 text-sm">
         Os acessos se somam: a mesma pessoa pode ser líder de um grupo e secretaria ao mesmo tempo. Tirar um acesso só tira aquele poder. A conta de membro continua igual, com cursos, planos, anotações, documentos e inscrições. A pessoa também continua no grupo, agora como integrante.
       </p>
-      <ul className="mt-4 grid gap-2 text-sm text-apagado sm:grid-cols-3">
+      <ul className="mt-4 grid gap-2 text-sm text-apagado sm:grid-cols-2 lg:grid-cols-3">
         {principais.map(([, r, d]) => (
           <li key={r} className="rounded-xl bg-suave p-3">
             <strong className="block text-texto">{r}</strong>
@@ -92,6 +93,10 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
         <li className="rounded-xl bg-suave p-3">
           <strong className="block text-texto">Líder de grupo</strong>
           Edita só o próprio grupo e os eventos dele, e vê os interessados.
+        </li>
+        <li className="rounded-xl bg-suave p-3">
+          <strong className="block text-texto">Colaborador de grupo</strong>
+          Envia fotos, vídeos e materiais para a página do grupo. Só aparece depois que o líder (ou o super admin) aprova.
         </li>
       </ul>
       <div className="mt-4 space-y-2">
@@ -109,6 +114,8 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
           const idsLidera = new Set(lidera.map((g) => g.id));
           const livres = (grupos ?? []).filter((g) => !idsLidera.has(g.id));
           const extras = (p.papeis ?? []).filter((x) => x in antigos);
+          const colabora = (Array.isArray(p.colabora) ? p.colabora : []) as Lidera;
+          const livresColab = (grupos ?? []).filter((g) => !idsLidera.has(g.id) && !colabora.some((c) => c.id === g.id));
           return (
             <div key={p.id} className="rounded-2xl border border-linha p-4">
               <p className="font-semibold">
@@ -156,6 +163,38 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                       ))}
                     </select>
                     <button className="whitespace-nowrap rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear líder</button>
+                  </form>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold">Colaborador de:</span>
+                {!colabora.length && <span className="text-apagado">nenhum grupo</span>}
+                {colabora.map((g) => (
+                  <form key={g.id} action={alterarColaborador}>
+                    <input type="hidden" name="alvo" value={p.id} />
+                    <input type="hidden" name="grupo" value={g.id} />
+                    <input type="hidden" name="conceder" value="0" />
+                    <input type="hidden" name="q" value={q} />
+                    <button title={`Tirar colaboração em ${g.nome}`} className="rounded-full border border-roxo bg-roxo-claro px-3 py-1.5 font-semibold text-roxo">
+                      {g.nome} ✕
+                    </button>
+                  </form>
+                ))}
+                {!!livresColab.length && (
+                  <form action={alterarColaborador} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="alvo" value={p.id} />
+                    <input type="hidden" name="conceder" value="1" />
+                    <input type="hidden" name="q" value={q} />
+                    <select name="grupo" aria-label="Grupo para colaborar" defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
+                      <option value="">Escolher grupo…</option>
+                      {livresColab.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.nome}
+                        </option>
+                      ))}
+                    </select>
+                    <button className="whitespace-nowrap rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear colaborador</button>
                   </form>
                 )}
               </div>

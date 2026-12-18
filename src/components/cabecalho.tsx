@@ -6,9 +6,17 @@ import { SeletorIdioma } from "@/components/tradutor";
 import { MenuCelular } from "@/components/menu-celular";
 import { MenuConta } from "@/components/menu-conta";
 import { BotaoTema } from "@/components/tema";
+import { Icone } from "@/components/icone";
+import { criarClienteServidor } from "@/lib/supabase/server";
 
 export async function Cabecalho() {
   const usuario = await usuarioAtual();
+  let avisos = 0;
+  if (usuario) {
+    const db = await criarClienteServidor();
+    const { count } = await db.from("avisos").select("id", { count: "exact", head: true }).is("lido_em", null);
+    avisos = count ?? 0;
+  }
   return (
     <header className="letra-fixa sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
       <div className="faixa-quadrantes h-1" />
@@ -30,6 +38,12 @@ export async function Cabecalho() {
           {usuario?.eEquipe && (
             <Link href="/painel" className="hidden rounded-full border border-linha px-4 py-2 text-sm font-semibold sm:inline-block">
               Painel
+            </Link>
+          )}
+          {usuario && avisos > 0 && (
+            <Link href="/avisos" aria-label={`${avisos} aviso(s) novo(s)`} className="relative grid h-10 w-10 place-items-center rounded-full border border-linha">
+              <Icone nome="sino" className="h-5 w-5" />
+              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-vermelho px-1 text-[11px] font-bold text-white">{avisos > 9 ? "9+" : avisos}</span>
             </Link>
           )}
           {usuario ? (

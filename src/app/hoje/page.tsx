@@ -13,7 +13,7 @@ export default async function Hoje() {
   const hojeSP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const inicioDia = new Date(`${hojeSP}T00:00:00-03:00`);
   const fimDia = new Date(inicioDia.getTime() + 86_400_000);
-  const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
+  const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").eq("visibilidade", "publico").gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
 
   return (
     <PaginaCms slug="hoje">

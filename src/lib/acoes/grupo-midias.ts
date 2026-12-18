@@ -6,19 +6,21 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { codigoYoutube, dadosDoVideo } from "@/lib/youtube";
 import { embedInstagram } from "@/lib/grupos";
 
-export type ResultadoConteudo = { ok: number; erros: string[] } | null;
+export type ResultadoConteudo = { ok: number; erros: string[]; pendente?: boolean } | null;
 
 const MAX_ARQUIVO = 10 * 1024 * 1024;
 const TIPOS_MATERIAL = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
-/** Só o editor ou quem lidera este grupo. */
-async function exigirCuidador(grupoId: string) {
+/** Editor, líder do grupo ou colaborador (o que o colaborador manda fica esperando aprovação). */
+async function exigirCuidador(grupoId: string, aceitaColaborador = false) {
   const u = await usuarioAtual();
-  if (!u || !(u.eEditor || u.gruposLiderados.includes(grupoId))) throw new Error("Sua conta não cuida deste grupo.");
+  const cuida = !!u && (u.eEditor || u.gruposLiderados.includes(grupoId));
+  const colabora = !!u && aceitaColaborador && u.gruposColaborados.includes(grupoId);
+  if (!u || !(cuida || colabora)) throw new Error("Sua conta não cuida deste grupo.");
   const db = await criarClienteServidor();
   const { data: g } = await db.from("grupos").select("id, slug").eq("id", grupoId).maybeSingle();
   if (!g) throw new Error("Grupo não encontrado.");
-  return { db, g };
+  return { db, g, u, pendente: !cuida };
 }
 
 function atualizar(g: { id: string; slug: string }) {
@@ -38,7 +40,7 @@ export async function adicionarConteudo(_: ResultadoConteudo, formData: FormData
   try {
     const grupoId = String(formData.get("grupo_id") ?? "");
     const tipo = String(formData.get("tipo") ?? "");
-    const { db, g } = await exigirCuidador(grupoId);
+    const { db, g, u, pendente } = await exigirCuidador(grupoId, true);
     const titulo = String(formData.get("titulo") ?? "").trim().slice(0, 200) || null;
     const erros: string[] = [];
     const linhas: { grupo_id: string; tipo: string; titulo: string | null; url: string | null; texto?: string | null }[] = [];
@@ -94,19 +96,29 @@ export async function adicionarConteudo(_: ResultadoConteudo, formData: FormData
     }
 
     if (!linhas.length) return { ok: 0, erros: erros.length ? erros : ["Nada para adicionar."] };
-    const { error } = await db.from("grupo_midias").insert(linhas);
+    const { error } = await db.from("grupo_midias").insert(linhas.map((l) => ({ ...l, criado_por: u.id, status: pendente ? "pendente" : "publicado" })));
     if (error) return { ok: 0, erros: [error.message] };
     atualizar(g);
-    return { ok: linhas.length, erros };
+    return { ok: linhas.length, erros, pendente };
   } catch (e) {
     return { ok: 0, erros: [(e as Error).message] };
   }
 }
 
+/** Líder (ou super admin) aprova ou recusa o que o colaborador mandou. */
+export async function decidirConteudo(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const grupoId = String(formData.get("grupo_id") ?? "");
+  const aprovar = formData.get("aprovar") === "1";
+  const { db, g, u } = await exigirCuidador(grupoId);
+  await db.from("grupo_midias").update({ status: aprovar ? "publicado" : "recusado", aprovado_por: u.id }).eq("id", id).eq("grupo_id", g.id);
+  atualizar(g);
+}
+
 export async function tirarConteudo(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const grupoId = String(formData.get("grupo_id") ?? "");
-  const { db, g } = await exigirCuidador(grupoId);
+  const { db, g } = await exigirCuidador(grupoId, true);
   await db.from("grupo_midias").delete().eq("id", id).eq("grupo_id", g.id);
   atualizar(g);
 }

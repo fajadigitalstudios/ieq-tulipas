@@ -1,0 +1,10 @@
+/** Quem pode ver cada material de apoio. */
+export const PUBLICOS_MATERIAL: [id: string, nome: string][] = [
+  ["equipe", "Toda a equipe"],
+  ["secretaria", "Secretaria"],
+  ["professor", "Professores"],
+  ["lider", "Líderes de grupo"],
+  ["colaborador", "Colaboradores de grupo"],
+  ["admin", "Só super admin"],
+];
+export const nomePublico = (id: string) => PUBLICOS_MATERIAL.find(([p]) => p === id)?.[1] ?? id;

@@ -22,6 +22,12 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     supabase.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada"),
     supabase.from("empresas").select("id", { count: "exact", head: true }).eq("status", "pendente"),
   ]);
+  // Conteúdo que colaboradores mandaram e espera o líder (ou o super admin)
+  const cuidados = usuario?.eEditor ? null : usuario?.gruposLiderados ?? [];
+  let qPend = supabase.from("grupo_midias").select("grupo_id").eq("status", "pendente");
+  if (cuidados) qPend = qPend.in("grupo_id", cuidados.length ? cuidados : ["00000000-0000-0000-0000-000000000000"]);
+  const { data: pendGrupos } = usuario?.eEditor || usuario?.eLider ? await qPend : { data: [] };
+  const grupoPend = pendGrupos?.[0]?.grupo_id;
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   const agenda = editor || !!usuario?.eSecretaria || !!usuario?.eLider;
@@ -30,6 +36,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     usuario?.eAdmin && "Super admin",
     usuario?.papeis.includes("secretaria") && !usuario?.eAdmin && "Secretaria",
     usuario?.eLider && `Líder de ${usuario.gruposLiderados.length > 1 ? `${usuario.gruposLiderados.length} grupos` : "grupo"}`,
+    usuario?.papeis.includes("instrutor") && "Professor",
+    usuario?.eColaborador && "Colaborador de grupo",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -38,6 +46,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const atencao: Bloco[] = [
     ...(usuario?.eAdmin || usuario?.eSecretaria ? [{ href: "/painel/mensagens", emoji: "envelope", titulo: "Linha privada", texto: "Mensagens e pedidos", cor: "bg-amarelo-claro border-amarelo/30", numero: conversasNovas ?? 0, alerta: (conversasNovas ?? 0) > 0 }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/calendario", emoji: "calendario", titulo: "Agenda para aprovar", texto: "Marcada pela secretaria", cor: "bg-amarelo-claro border-amarelo/30", numero: agendaPendente ?? 0, alerta: (agendaPendente ?? 0) > 0 }] : []),
+    ...(pendGrupos?.length ? [{ href: grupoPend ? `/painel/grupos/${grupoPend}` : "/painel/grupos", emoji: "pessoas", titulo: "Grupos para aprovar", texto: "Enviado por colaboradores", cor: "bg-roxo-claro border-roxo/20", numero: pendGrupos.length, alerta: true }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", emoji: "check", titulo: "Para aprovar", texto: "Orações e testemunhos", cor: "bg-vermelho-claro border-vermelho/20", numero: pendentes, alerta: pendentes > 0 }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", emoji: "ola", titulo: "Interessados", texto: "Querem entrar num grupo", cor: "bg-roxo-claro border-roxo/20", numero: interesses ?? 0, alerta: (interesses ?? 0) > 0 }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos", emoji: "calendario", titulo: "Eventos futuros", texto: editor || usuario?.eSecretaria ? "Cultos e eventos" : "Dos seus grupos", cor: "bg-azul-claro border-azul/20", numero: eventos ?? 0 }] : []),
@@ -50,6 +59,9 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: "Grupos", texto: "Página de cada grupo, mostrar ou esconder", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", emoji: "igreja", titulo: "Dados da igreja", texto: "Endereço, WhatsApp, redes, horários e Pix", cor: "bg-suave" }] : []),
     ...(!editor && usuario?.eLider ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: usuario.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo", texto: "Fotos, vídeos, materiais, agenda e cursos", cor: "bg-roxo-claro" }] : []),
+    ...(!editor && usuario?.eColaborador ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: usuario.gruposColaborados.length > 1 ? "Grupos que ajudo" : "Grupo que ajudo", texto: "Mandar fotos, vídeos e materiais para aprovação", cor: "bg-roxo-claro" }] : []),
+    ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", emoji: "capelo", titulo: "Trilhas e cursos", texto: "Criar cursos, aulas e provas", cor: "bg-azul-claro" }] : []),
+    { href: "/painel/material", emoji: "documento", titulo: "Material de apoio", texto: "Guias, modelos e treinamentos da sua função", cor: "bg-amarelo-claro" },
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", emoji: "tela", titulo: "Nova mensagem", texto: "Publicar a pregação do culto", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/qr", emoji: "celular", titulo: "QR Code do culto", texto: "Página Hoje, conteúdo trocado aqui", cor: "bg-azul-claro" }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", emoji: "usuario", titulo: "Pessoas e acessos", texto: "Admins, secretaria e líderes", cor: "bg-suave" }] : []),

@@ -37,6 +37,10 @@ export async function marcarEvento(formData: FormData) {
   const descricao = String(formData.get("descricao") ?? "").trim().slice(0, 4000) || null;
   const repetir = String(formData.get("repetir") ?? "nao");
   const ate = String(formData.get("ate") ?? "") || null;
+  const vis = String(formData.get("visibilidade") ?? "publico");
+  const visibilidade = ["publico", "grupos", "interno"].includes(vis) ? vis : "publico";
+  const gruposVisiveis = visibilidade === "grupos" ? formData.getAll("grupos_visiveis").map(String).filter((g) => /^[0-9a-f-]{36}$/.test(g)) : [];
+  if (visibilidade === "grupos" && !gruposVisiveis.length) redirect(`/painel/calendario?mes=${dia.slice(0, 7)}&dia=${dia}&erro=${encodeURIComponent("Marque pelo menos um grupo que vai ver.")}`);
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}$/.test(hora) || !titulo) {
     redirect(`${volta}&erro=${encodeURIComponent("Preencha o nome e o horário.")}`);
@@ -54,6 +58,8 @@ export async function marcarEvento(formData: FormData) {
     fim: horaFim ? localParaIso(`${d}T${horaFim}`) : null,
     local,
     descricao,
+    visibilidade,
+    grupos_visiveis: gruposVisiveis,
     status: "publicado" as const,
   }));
 

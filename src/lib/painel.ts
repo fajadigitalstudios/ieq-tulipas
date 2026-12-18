@@ -46,7 +46,7 @@ async function idsDoLider(u: Usuario, slug: string): Promise<string[]> {
 export function escopoDe(u: Usuario, e: Entidade): Escopo | null {
   if (e.somenteAdmin) return u.eAdmin ? "tudo" : null;
   if (u.eEditor) return "tudo";
-  if (e.slug.includes("quiz") && u.papeis.includes("instrutor")) return "tudo";
+  if ((e.slug.includes("quiz") || ["trilhas", "cursos", "modulos", "aulas"].includes(e.slug)) && u.eProfessor) return "tudo";
   if ((e.slug === "eventos" || e.slug === "galerias") && u.eSecretaria) return "tudo";
   if (COLUNA_GRUPO[e.slug] && u.eLider) return "meusGrupos";
   return null;

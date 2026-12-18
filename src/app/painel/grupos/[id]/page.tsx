@@ -4,7 +4,8 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { tirarConteudo } from "@/lib/acoes/grupo-midias";
+import { decidirConteudo, tirarConteudo } from "@/lib/acoes/grupo-midias";
+import { alterarColaborador } from "@/lib/acoes/pessoas";
 import { ConteudoGrupo } from "@/components/painel/conteudo-grupo";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 import { Container, Vazio } from "@/components/ui";
@@ -20,20 +21,28 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
   const { id } = await params;
   const u = await usuarioAtual();
   if (!u) redirect(`/entrar?voltar=/painel/grupos/${id}`);
-  if (!(u.eEditor || u.gruposLiderados.includes(id))) redirect("/painel?sem_permissao=1");
+  const cuida = u.eEditor || u.gruposLiderados.includes(id);
+  const colaborador = !cuida && u.gruposColaborados.includes(id);
+  if (!cuida && !colaborador) redirect("/painel?sem_permissao=1");
 
   const db = await criarClienteServidor();
   const { data: g } = await db.from("grupos").select("id, slug, nome, status, cor, icone, trilhas(id, categoria)").eq("id", id).maybeSingle();
   if (!g) notFound();
   const escola = g.trilhas.find((t) => t.categoria === "grupos");
-  const [{ data: itens }, { count: eventos }, { count: cursos }] = await Promise.all([
-    db.from("grupo_midias").select("id, tipo, titulo, url, criado_em").eq("grupo_id", id).order("criado_em", { ascending: false }).limit(120),
+  const [{ data: todos }, { count: eventos }, { count: cursos }, { data: membros }] = await Promise.all([
+    db.from("grupo_midias").select("id, tipo, titulo, url, criado_em, status, criado_por").eq("grupo_id", id).neq("status", "recusado").order("criado_em", { ascending: false }).limit(150),
     db.from("eventos").select("id", { count: "exact", head: true }).eq("grupo_id", id).gte("inicio", new Date().toISOString()),
     escola ? db.from("cursos").select("id", { count: "exact", head: true }).eq("trilha_id", escola.id) : Promise.resolve({ count: 0 }),
+    cuida ? db.rpc("membros_do_grupo", { p_grupo: id }) : Promise.resolve({ data: [] }),
   ]);
+  const itens = (todos ?? []).filter((i) => i.status === "publicado");
+  // O colaborador vê só o que ele mesmo mandou e ainda espera aprovação
+  const pendentes = (todos ?? []).filter((i) => i.status === "pendente" && (cuida || i.criado_por === u.id));
   const cor = corDoGrupo(g);
 
-  const atalhos: { href: string; icone: NomeIcone; titulo: string; texto: string }[] = [
+  const atalhos: { href: string; icone: NomeIcone; titulo: string; texto: string }[] = colaborador
+    ? [{ href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: "Como as pessoas veem" }, { href: "/painel/material", icone: "documento", titulo: "Material de apoio", texto: "Para colaboradores" }]
+    : [
     { href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: g.status === "publicado" ? "Como as pessoas veem" : "Escondido no momento" },
     { href: `/painel/conteudo/grupos/${g.id}`, icone: "editar", titulo: "Dados do grupo", texto: "Texto, foto de capa, dia, horário, Instagram" },
     { href: `/painel/conteudo/eventos?f=${encodeURIComponent(`grupo_id:${g.id}`)}`, icone: "calendario", titulo: "Agenda do grupo", texto: `${eventos ?? 0} evento(s) pela frente` },
@@ -53,7 +62,7 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
           <Icone nome={iconeDoGrupo(g)} className="h-7 w-7" />
         </span>
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-apagado">Página do líder</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-apagado">{colaborador ? "Você colabora com este grupo" : "Página do líder"}</p>
           <h1 className="font-titulo text-4xl leading-none tracking-wide">{g.nome}</h1>
         </div>
       </div>
@@ -70,8 +79,91 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
         ))}
       </ul>
 
-      <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">Adicionar na página do grupo</h2>
+      <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">{colaborador ? "Mandar para a página do grupo" : "Adicionar na página do grupo"}</h2>
+      {colaborador && <p className="mb-3 rounded-xl border-l-4 border-roxo bg-roxo-claro p-3 text-sm text-zinc-900">O que você mandar fica esperando o líder do grupo (ou o super admin) aprovar. Depois de aprovado, aparece no site.</p>}
       <ConteudoGrupo grupoId={g.id} />
+
+      {!!pendentes.length && (
+        <>
+          <h2 className="mt-10 mb-3 flex items-center gap-2 font-titulo text-3xl tracking-wide">
+            <span className="h-3 w-3 animate-pulse rounded-full bg-vermelho" aria-hidden /> {cuida ? "Para aprovar" : "Esperando aprovação"} ({pendentes.length})
+          </h2>
+          <ul className="divide-y divide-linha rounded-2xl border-2 border-amarelo">
+            {pendentes.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3 p-3">
+                {i.tipo === "foto" && i.url ? (
+                  <Image src={i.url} alt="" width={64} height={48} className="h-12 w-16 shrink-0 rounded-lg object-cover" />
+                ) : (
+                  <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-suave">
+                    <Icone nome={i.tipo === "youtube" ? "play" : i.tipo === "instagram" ? "instagram" : "documento"} className="h-5 w-5" />
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-bold uppercase tracking-widest text-apagado">{NOMES[i.tipo] ?? i.tipo}</span>
+                  {i.url && /^https?:/.test(i.url) ? (
+                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 block text-sm font-semibold underline underline-offset-2">{i.titulo || i.url}</a>
+                  ) : (
+                    <span className="line-clamp-2 block text-sm font-semibold">{i.titulo || i.url}</span>
+                  )}
+                </span>
+                {cuida ? (
+                  <span className="flex gap-2">
+                    <form action={decidirConteudo}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="grupo_id" value={g.id} />
+                      <input type="hidden" name="aprovar" value="1" />
+                      <button className="min-h-10 rounded-full bg-texto px-4 text-sm font-semibold text-fundo">Aprovar</button>
+                    </form>
+                    <form action={decidirConteudo}>
+                      <input type="hidden" name="id" value={i.id} />
+                      <input type="hidden" name="grupo_id" value={g.id} />
+                      <input type="hidden" name="aprovar" value="0" />
+                      <button className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold">Recusar</button>
+                    </form>
+                  </span>
+                ) : (
+                  <form action={tirarConteudo}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <input type="hidden" name="grupo_id" value={g.id} />
+                    <button className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold">Desistir</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {cuida && (
+        <>
+          <h2 className="mt-10 mb-1 font-titulo text-3xl tracking-wide">Colaboradores</h2>
+          <p className="mb-3 text-sm text-apagado">Integrantes que ajudam a alimentar a página. Eles mandam fotos, vídeos e materiais, e você aprova antes de aparecer.</p>
+          {!membros?.length ? (
+            <Vazio>Ainda não há integrantes com conta ligados a este grupo.</Vazio>
+          ) : (
+            <ul className="flex flex-wrap gap-2">
+              {membros.map((m) => {
+                const nome = m.nome;
+                const eColab = m.funcao === "colaborador";
+                return (
+                  <li key={m.user_id}>
+                    <form action={alterarColaborador}>
+                      <input type="hidden" name="alvo" value={m.user_id} />
+                      <input type="hidden" name="grupo" value={g.id} />
+                      <input type="hidden" name="conceder" value={eColab ? "0" : "1"} />
+                      <input type="hidden" name="voltar" value={`/painel/grupos/${g.id}?`} />
+                      <button aria-pressed={eColab} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${eColab ? "border-roxo bg-roxo-claro text-roxo" : "border-linha text-apagado hover:border-texto"}`}>
+                        {eColab ? "✓ " : "+ "}
+                        {nome}
+                      </button>
+                    </form>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
 
       <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">O que já está na página</h2>
       {!itens?.length ? (

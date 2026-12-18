@@ -40,6 +40,7 @@ export async function proximosEventos(limite = 6, tipo?: string) {
   let q = supabase
     .from("eventos")
     .select("*")
+    .eq("visibilidade", "publico")
     .gte("inicio", new Date(Date.now() - 3 * 3600_000).toISOString())
     .order("inicio")
     .limit(limite);

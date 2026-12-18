@@ -43,8 +43,8 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
 
   const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, usuario] = await Promise.all([
     supabase.from("grupo_lideres").select("nome, funcao, foto_url").eq("grupo_id", g.id).eq("autorizado", true).order("ordem"),
-    supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).order("criado_em", { ascending: false }).limit(150),
-    supabase.from("eventos").select("*").eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
+    supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).eq("status", "publicado").order("criado_em", { ascending: false }).limit(150),
+    supabase.from("eventos").select("*").neq("visibilidade", "interno").eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").eq("grupo_id", g.id).order("data", { ascending: false }).limit(4),
     supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem)").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
     usuarioAtual(),

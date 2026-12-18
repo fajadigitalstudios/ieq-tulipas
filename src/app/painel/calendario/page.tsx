@@ -13,7 +13,8 @@ import { DIAS_SEMANA_CURTO, PRIMEIRO_MES, ULTIMO_MES, gradeDoMes, hojeChave, mes
 
 export const metadata: Metadata = { title: "Calendário da igreja" };
 
-type Ev = { id: string; titulo: string; inicio: string; tipo: string; status: string; aguardando_aprovacao: boolean; local: string | null };
+type Ev = { id: string; titulo: string; inicio: string; tipo: string; status: string; aguardando_aprovacao: boolean; local: string | null; visibilidade: string };
+const VIS: Record<string, string> = { grupos: "Só grupos", interno: "Interno" };
 
 const dataLegivel = (k: string) =>
   new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${k}T12:00:00Z`));
@@ -30,9 +31,10 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
   const db = await criarClienteServidor();
   const inicioMes = new Date(`${mes}-01T00:00:00-03:00`).toISOString();
   const fimMes = new Date(`${somarMes(mes, 1)}-01T00:00:00-03:00`).toISOString();
-  const [{ data: doMes }, { data: pendentes }] = await Promise.all([
-    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local").gte("inicio", inicioMes).lt("inicio", fimMes).neq("status", "arquivado").order("inicio"),
-    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local").eq("aguardando_aprovacao", true).order("inicio").limit(400),
+  const [{ data: doMes }, { data: pendentes }, { data: listaGrupos }] = await Promise.all([
+    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade").gte("inicio", inicioMes).lt("inicio", fimMes).neq("status", "arquivado").order("inicio"),
+    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade").eq("aguardando_aprovacao", true).order("inicio").limit(400),
+    db.from("grupos").select("id, nome").order("ordem"),
   ]);
 
   const porDia = new Map<string, Ev[]>();
@@ -168,7 +170,7 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
                     className={`truncate rounded px-1 text-[10px] font-semibold leading-4 sm:text-xs ${e.aguardando_aprovacao ? "border border-dashed border-amarelo-escuro bg-amarelo-claro text-amarelo-escuro" : e.status === "publicado" ? tipoEvento(e.tipo).cor : "bg-suave text-apagado"}`}
                   >
                     <span className="hidden sm:inline">{hora(e.inicio)} </span>
-                    {e.titulo}
+                    {e.visibilidade === "interno" ? "Interno: " : ""}{e.titulo}
                   </span>
                 ))}
                 {evs.length > 3 && <span className="text-[10px] font-semibold text-apagado">+{evs.length - 3}</span>}
@@ -201,7 +203,7 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold leading-snug">{e.titulo}</span>
                         <span className="text-xs text-apagado">
-                          {e.aguardando_aprovacao ? "Esperando aprovação" : e.status === "publicado" ? "No site" : "Rascunho"}
+                          {e.aguardando_aprovacao ? "Esperando aprovação" : e.visibilidade !== "publico" ? VIS[e.visibilidade] : e.status === "publicado" ? "No site" : "Rascunho"}
                           {e.local ? ` · ${e.local}` : ""}
                         </span>
                       </span>
@@ -240,6 +242,32 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
                 ))}
               </select>
             </label>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">Quem vê</legend>
+              {[
+                ["publico", "Igreja inteira", "Aparece na agenda do site, para todos."],
+                ["grupos", "Só alguns grupos", "Ex.: reunião da mídia. Só os integrantes veem e recebem aviso."],
+                ["interno", "Interno (controle)", "Só secretaria, pastores, super admin e líderes. Para reservar a data."],
+              ].map(([v, t, d]) => (
+                <label key={v} className="flex cursor-pointer gap-3 rounded-xl border border-linha p-3 has-[:checked]:border-texto has-[:checked]:bg-suave">
+                  <input type="radio" name="visibilidade" value={v} defaultChecked={v === "publico"} className="peer mt-1 h-4 w-4" />
+                  <span className="text-sm">
+                    <strong className="block">{t}</strong>
+                    <span className="text-apagado">{d}</span>
+                  </span>
+                </label>
+              ))}
+              <details className="rounded-xl border border-dashed border-linha p-3">
+                <summary className="cursor-pointer text-sm font-semibold">Escolher os grupos (para “Só alguns grupos”)</summary>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(listaGrupos ?? []).map((g) => (
+                    <label key={g.id} className="flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-linha px-3 text-sm has-[:checked]:border-texto has-[:checked]:bg-texto has-[:checked]:text-fundo">
+                      <input type="checkbox" name="grupos_visiveis" value={g.id} className="h-4 w-4" /> {g.nome}
+                    </label>
+                  ))}
+                </div>
+              </details>
+            </fieldset>
             <label className="block text-sm font-semibold">
               Local (opcional)
               <input name="local" maxLength={200} className={`${campo} mt-1`} placeholder="Na igreja" />

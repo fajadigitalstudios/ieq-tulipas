@@ -130,7 +130,7 @@ export function ConteudoGrupo({ grupoId }: { grupoId: string }) {
         </button>
         {res && (
           <div className="text-sm" aria-live="polite">
-            {res.ok > 0 && <p className="font-semibold text-azul">✓ {res.ok} adicionado(s).</p>}
+            {res.ok > 0 && <p className="font-semibold text-azul">✓ {res.ok} {res.pendente ? "enviado(s) para o líder aprovar. Aparece na página depois da aprovação." : "adicionado(s)."}</p>}
             {res.erros.map((e) => (
               <p key={e} className="text-vermelho">
                 {e}

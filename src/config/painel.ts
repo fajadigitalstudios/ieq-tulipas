@@ -16,6 +16,7 @@ export type TipoCampo =
   | "tags" // separado por vírgula (text[])
   | "imagem" // URL + envio de arquivo
   | "relacao" // escolhe um item de outra tabela
+  | "relacaoMulti" // marca vários itens de outra tabela (uuid[])
   | "slug"
   | "opcaoCerta"; // número da alternativa certa (1 = primeira), salvo como índice 0
 
@@ -273,6 +274,19 @@ export const entidades: Entidade[] = [
       { nome: "ao_vivo_url", rotulo: "Link da transmissão ao vivo", tipo: "texto" },
       { nome: "gravacao_url", rotulo: "Link da gravação", tipo: "texto" },
       { nome: "grupo_id", rotulo: "Grupo responsável", tipo: "relacao", relacao: rel("grupos", "id, nome", undefined, "ordem") },
+      {
+        nome: "visibilidade",
+        rotulo: "Quem vê este evento",
+        tipo: "selecao",
+        padrao: "publico",
+        opcoes: [
+          ["publico", "Igreja inteira (aparece na agenda do site)"],
+          ["grupos", "Só os grupos marcados abaixo (recebem aviso)"],
+          ["interno", "Interno: só secretaria, pastores, super admin e líderes"],
+        ],
+        ajuda: "Interno serve para reservar a data da igreja e ter o controle da agenda, sem divulgar.",
+      },
+      { nome: "grupos_visiveis", rotulo: "Grupos que veem (quando for “Só os grupos”)", tipo: "relacaoMulti", relacao: rel("grupos", "id, nome", undefined, "ordem"), ajuda: "Os integrantes desses grupos veem o evento e recebem um aviso no site. Se não marcar nenhum, vale o grupo responsável." },
       status,
       publicarEm,
       demo,
