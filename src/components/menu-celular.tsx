@@ -158,6 +158,18 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                 </span>
               </Link>
 
+              {/* Leva ao fim da página, onde ficam os botões do WhatsApp */}
+              <button
+                type="button"
+                onClick={() => {
+                  fechar();
+                  setTimeout(() => document.getElementById("fale-conosco")?.scrollIntoView({ block: "center" }), 50);
+                }}
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-verde font-semibold text-white"
+              >
+                <Icone nome="whatsapp" className="h-5 w-5" /> Falar com a gente
+              </button>
+
               {eEquipe && (
                 <Link href="/painel" onClick={fechar} className="flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-texto font-semibold">
                   <Icone nome="engrenagem" className="h-5 w-5" /> Painel da equipe

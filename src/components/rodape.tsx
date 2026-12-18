@@ -4,6 +4,7 @@ import { igreja } from "@/config/igreja";
 import { configuracao, type ConfigIgreja } from "@/lib/dados";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { EmailContexto, WhatsContexto } from "@/components/whats-contexto";
+import { FaleConosco } from "@/components/fale-conosco";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
@@ -22,7 +23,9 @@ export async function Rodape() {
   ] as (readonly [string, string, string] | null | undefined | "")[]).filter((r): r is readonly [string, string, string] => !!r);
 
   return (
-    <footer className="mt-10 bg-texto pb-24 text-fundo sm:mt-16 md:pb-10">
+    <>
+    {cfg?.whatsapp && <FaleConosco numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} />}
+    <footer className="mt-10 bg-texto pb-24 text-fundo md:pb-10">
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-5">
         <div className="col-span-2 flex items-center gap-4 md:col-span-1 md:block">
@@ -90,5 +93,6 @@ export async function Rodape() {
         </span>
       </div>
     </footer>
+    </>
   );
 }

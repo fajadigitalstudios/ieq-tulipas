@@ -43,3 +43,13 @@ export function linkEmail(email: string | null | undefined, caminho: string, tit
   const a = assunto ?? `Contato pelo site${titulo ? ` · ${titulo}` : ""}`;
   return `mailto:${email}?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(`${corpo}\n\n`)}`;
 }
+
+/** Aviso de problema no site, já com a página e o aparelho. A pessoa só completa o que aconteceu. */
+export function mensagemDeProblema(endereco: string, tituloPagina: string, agente: string) {
+  const u = new URL(endereco);
+  // Sem o que vem depois do "?" e sem o código de convites e conversas
+  const caminho = u.pathname.replace(/^\/(convite|contato\/mensagens|estudar\/meus-documentos)\/.+$/, "/$1");
+  const sistema = /iPhone|iPad/.test(agente) ? "iPhone ou iPad" : /Android/.test(agente) ? "Android" : /Windows/.test(agente) ? "Windows" : /Macintosh/.test(agente) ? "Mac" : "outro aparelho";
+  const navegador = /Instagram/.test(agente) ? "dentro do Instagram" : /FBAN|FBAV/.test(agente) ? "dentro do Facebook" : /Edg\//.test(agente) ? "Edge" : /SamsungBrowser/.test(agente) ? "Samsung Internet" : /Firefox|FxiOS/.test(agente) ? "Firefox" : /Chrome|CriOS/.test(agente) ? "Chrome" : /Safari/.test(agente) ? "Safari" : "outro navegador";
+  return `Olá! Encontrei um problema no site da IEQ Tulipas.\n\nPágina: ${tituloPagina.split(" · ")[0].trim()}\n${u.origin}${caminho}\nAparelho: ${sistema}, ${navegador}\n\nO que aconteceu: `;
+}
