@@ -6,7 +6,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 
 type Papel = Database["public"]["Enums"]["papel"];
-const PAPEIS: Papel[] = ["admin", "secretaria", "editor", "moderador", "instrutor", "lider"];
+const PAPEIS: Papel[] = ["admin", "secretaria", "editor", "moderador", "instrutor", "lider", "blog"];
 
 /** Dar ou tirar um papel. O banco confere se quem pede é admin e registra no histórico. */
 export async function alterarPapel(f: FormData) {

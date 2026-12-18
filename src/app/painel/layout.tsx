@@ -9,18 +9,23 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   if (!usuario.eEquipe) redirect("/perfil");
 
   const u = usuario;
-  const itens: [string, string, string][] = [
+  type Item = [string, string, string];
+  const se = (cond: unknown, ...lista: Item[]): Item[] => (cond ? lista : []);
+  // Ordem: o que se usa todo dia primeiro; configurações e controle por último.
+  const itens: Item[] = [
     ["/painel", "casa", "Início"],
-    ...(u.eAdmin || u.papeis.includes("moderador") ? [["/painel/moderacao", "check", "Moderação"] as [string, string, string]] : []),
-    ...(u.eEditor ? [["/painel/conteudo", "editar", "Conteúdo"], ["/painel/configuracoes", "igreja", "Dados da igreja"]] as [string, string, string][] : []),
-    ...(!u.eEditor && (u.eSecretaria || u.eLider) ? [["/painel/conteudo/eventos", "calendario", "Agenda"] as [string, string, string]] : []),
-    ...(!u.eEditor && u.eLider ? [["/painel/conteudo/grupos", "pessoas", u.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo"] as [string, string, string]] : []),
-    ...(!u.eEditor && !u.eLider && u.eColaborador ? [["/painel/grupos", "pessoas", u.gruposColaborados.length > 1 ? "Meus grupos" : "Meu grupo"] as [string, string, string]] : []),
-    ...(!u.eEditor && u.eProfessor ? [["/painel/conteudo/cursos", "capelo", "Trilhas"] as [string, string, string]] : []),
-    ...(u.eEditor || u.eLider ? [["/painel/interessados", "ola", "Interessados"] as [string, string, string]] : []),
+    ...se(u.eSecretaria || u.eEditor, ["/painel/calendario", "calendario", "Calendário"]),
+    ...se(!u.eEditor && !u.eSecretaria && u.eLider, ["/painel/conteudo/eventos", "calendario", "Agenda"]),
+    ...se(u.eEditor || u.eLider || u.eColaborador, ["/painel/grupos", "pessoas", u.eEditor ? "Grupos" : [...u.gruposLiderados, ...u.gruposColaborados].length > 1 ? "Meus grupos" : "Meu grupo"]),
+    ...se(u.eBlog, ["/painel/blog", "editar", "Blog"]),
+    ...se(u.eEditor, ["/painel/conteudo", "lista", "Conteúdo do site"]),
+    ...se(!u.eEditor && u.eProfessor, ["/painel/conteudo/cursos", "capelo", "Trilhas"]),
+    ...se(!u.eEditor && u.eSecretaria, ["/painel/conteudo/galerias", "camera", "Fotos"]),
+    ...se(u.eAdmin || u.papeis.includes("moderador"), ["/painel/moderacao", "check", "Aprovar pedidos"]),
+    ...se(u.eEditor || u.eLider, ["/painel/interessados", "ola", "Interessados"]),
     ["/painel/material", "documento", "Material de apoio"],
-    ...(u.eEditor ? [["/painel/qr", "celular", "QR Code"] as [string, string, string]] : []),
-    ...(u.eAdmin ? [["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]] as [string, string, string][] : []),
+    ...se(u.eEditor, ["/painel/qr", "celular", "QR Code"], ["/painel/configuracoes", "igreja", "Dados da igreja"]),
+    ...se(u.eAdmin, ["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]),
   ];
   return (
     <>

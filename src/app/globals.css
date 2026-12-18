@@ -258,3 +258,39 @@ body {
   --text-2xl: 1.5rem;
   font-size: 1rem;
 }
+
+/* Matéria do blog: primeira letra grande, como nos portais */
+.materia > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-bebas);
+  font-size: 4.2em;
+  line-height: 0.85;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--vermelho);
+}
+.materia h2 {
+  font-size: 2.1rem;
+  margin-top: 2.2rem;
+}
+.materia blockquote {
+  border-left: 4px solid var(--amarelo);
+  font-size: 1.15em;
+}
+
+/*
+ * Faixa em degradê: separa as seções alternando com as faixas brancas.
+ * No escuro segue o mesmo jeito, só que em tons escuros. Preto puro fica só na abertura e no rodapé.
+ */
+.faixa-degrade {
+  background: linear-gradient(135deg, #f6f4ef 0%, #fdf6e1 48%, #f3eefc 100%);
+}
+html[data-tema="escuro"] .faixa-degrade {
+  background: linear-gradient(135deg, #1b1916 0%, #221d0f 48%, #1d1824 100%);
+}
+/* Página inicial: as faixas se alternam sozinhas (branca, degradê, branca...), mesmo quando uma seção não aparece */
+.faixa:nth-child(even of .faixa) {
+  background: linear-gradient(135deg, #f6f4ef 0%, #fdf6e1 48%, #f3eefc 100%);
+}
+html[data-tema="escuro"] .faixa:nth-child(even of .faixa) {
+  background: linear-gradient(135deg, #1b1916 0%, #221d0f 48%, #1d1824 100%);
+}

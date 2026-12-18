@@ -61,6 +61,7 @@ export const navTopo = [
   { href: "/estudar", rotulo: "Estudar" },
   { href: "/oracoes", rotulo: "Orações" },
   { href: "/kids", rotulo: "Kids" },
+  { href: "/blog", rotulo: "Blog" },
 ];
 
 export const diasSemana = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];

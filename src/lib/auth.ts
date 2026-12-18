@@ -41,6 +41,8 @@ export async function usuarioAtual() {
     /** Professor: cuida das Trilhas (cursos, módulos, aulas e provas). */
     eProfessor: eAdmin || lista.includes("instrutor"),
     eColaborador: gruposColaborados.length > 0,
+    /** Editor do blog: escreve notícias que o super admin aprova. Super admin e editor geral também cuidam do blog. */
+    eBlog: eAdmin || lista.includes("editor") || lista.includes("blog"),
   };
 }
 

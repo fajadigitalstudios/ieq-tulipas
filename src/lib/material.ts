@@ -1,5 +1,7 @@
 /** Quem pode ver cada material de apoio. */
 export const PUBLICOS_MATERIAL: [id: string, nome: string][] = [
+  ["todos", "Downloads: qualquer visitante"],
+  ["membros", "Downloads: membros com conta"],
   ["equipe", "Toda a equipe"],
   ["secretaria", "Secretaria"],
   ["professor", "Professores"],

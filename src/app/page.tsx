@@ -20,6 +20,8 @@ import { GruposAbas } from "@/components/grupos-abas";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData } from "@/lib/devocional-dia";
 import { AtalhosInicio } from "@/components/atalhos-inicio";
+import { COLUNAS_RESUMO, type NoticiaResumo } from "@/lib/noticias";
+import { LinhaNoticia, Manchete } from "@/components/blog/cartoes";
 
 
 const iconeCurso: Record<string, NomeIcone> = { saude: "calice", ingles: "globo", frances: "globo", criatividade: "lapis", financas: "estrela" };
@@ -44,12 +46,12 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, , { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: noticias }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").order("data", { ascending: false }).limit(4),
-    null,
+    supabase.from("noticias").select(COLUNAS_RESUMO).eq("status", "publicado").order("destaque", { ascending: false }).order("publicado_em", { ascending: false }).limit(4),
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
@@ -135,14 +137,14 @@ export default async function Inicio() {
 
       {/* Mensagens: só aparece quando já tem um bom número para escolher */}
       {(pregacoes?.length ?? 0) >= 3 && pregacoes && (
-        <section className="secao-escura py-8 sm:py-12">
+        <section className="faixa py-8 sm:py-12">
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Assistir</p>
+                <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo-escuro">Assistir</p>
                 <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Últimas mensagens</h2>
               </div>
-              <Link href="/assistir" className="shrink-0 rounded-full border border-white/25 px-3 py-1.5 text-sm font-semibold hover:border-white">
+              <Link href="/assistir" className="shrink-0 rounded-full border border-linha px-3 py-1.5 text-sm font-semibold hover:border-texto">
                 Todas →
               </Link>
             </div>
@@ -152,7 +154,7 @@ export default async function Inicio() {
                   <Link href={`/assistir/${p.slug}`} className="group block">
                     <Miniatura p={p} />
                     <span className="mt-2 line-clamp-2 block font-bold leading-snug group-hover:underline">{p.titulo}</span>
-                    <span className="block text-sm text-white/60">{[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}</span>
+                    <span className="block text-sm text-apagado">{[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}</span>
                   </Link>
                 </li>
               ))}
@@ -163,7 +165,7 @@ export default async function Inicio() {
 
       {/* Playlists de louvores: a mais clicada em destaque e as outras para escolher (como em Últimas mensagens) */}
       {playlistTopo && (
-        <section className="py-8 sm:py-12">
+        <section className="faixa py-8 sm:py-12">
           <Container>
             <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
               <div>
@@ -226,10 +228,10 @@ export default async function Inicio() {
       )}
 
       {/* Conheça a igreja: pastores em destaque, história, doutrina e valores */}
-      <section className="secao-escura py-8 sm:py-12">
+      <section className="faixa py-8 sm:py-12">
         <Container>
           <div className="mb-4 sm:mb-6">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Quem somos</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amarelo-escuro">Quem somos</p>
             <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Conheça a nossa igreja</h2>
           </div>
           <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -280,7 +282,7 @@ export default async function Inicio() {
 
       {/* Agenda */}
       {!!eventos.length && (
-        <section className="py-8 sm:py-12">
+        <section className="faixa py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Agenda" titulo="O que vem por aí" href="/agenda" />
             <ul className="grid gap-2 md:grid-cols-2 md:gap-3">
@@ -296,7 +298,7 @@ export default async function Inicio() {
 
       {/* Grupos e ministérios: cada um com sua cor e ícone */}
       {!!(missionarios.length || ministerios.length) && (
-        <section className="secao-escura py-8 sm:py-12">
+        <section className="faixa py-8 sm:py-12">
           <Container>
             <Cabeca etiqueta="Faça parte" titulo="Grupos e ministérios" href="/igreja/grupos" rotulo="Todos" />
             <GruposAbas
@@ -324,7 +326,7 @@ export default async function Inicio() {
       )}
 
       {/* Vida com Deus: oração, devocional e testemunhos em destaque */}
-      <section className="py-8 sm:py-14">
+      <section className="faixa py-8 sm:py-14">
         <Container>
           <Cabeca etiqueta="Vida com Deus" titulo="Ore, medite e compartilhe" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
@@ -394,7 +396,7 @@ export default async function Inicio() {
       </section>
 
       {/* Trilhas de formação: as 4 áreas em destaque, na ordem do caminho */}
-      <section className="secao-escura py-8 sm:py-12">
+      <section className="faixa py-8 sm:py-12">
         <Container>
           <Cabeca etiqueta="Formação grátis e com certificado" titulo="Trilhas IEQ Tulipas" href="/estudar/trilhas" rotulo="Ver trilhas" />
           <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -433,7 +435,7 @@ export default async function Inicio() {
       </section>
 
       {/* Visita */}
-      <section id="visita" className="scroll-mt-20 py-8 sm:py-12">
+      <section id="visita" className="faixa scroll-mt-20 py-8 sm:py-12">
         <Container>
           <Cabeca etiqueta="Venha nos visitar" titulo="Como chegar" href="/contato" rotulo="Contato" />
           <div className="grid gap-3 md:grid-cols-2 md:gap-5">
@@ -490,6 +492,34 @@ export default async function Inicio() {
           )}
         </Container>
       </section>
+
+      {/* Blog: as notícias da igreja em destaque */}
+      {!!noticias?.length && (
+        <section className="faixa py-8 sm:py-12">
+          <Container>
+            <Cabeca etiqueta="Blog da igreja" titulo="Notícias IEQ Tulipas" href="/blog" rotulo="Todas as notícias" />
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <Manchete n={noticias[0] as NoticiaResumo} />
+              <div className="flex flex-col">
+                {noticias.length > 1 ? (
+                  <ul className="divide-y divide-linha">
+                    {(noticias.slice(1) as NoticiaResumo[]).map((n) => (
+                      <li key={n.slug}>
+                        <LinhaNoticia n={n} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  noticias[0].linha_fina && <p className="text-lg leading-relaxed text-apagado">{noticias[0].linha_fina}</p>
+                )}
+                <Link href="/blog" className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-full bg-texto px-6 font-bold text-fundo">
+                  <Icone nome="editar" className="h-4 w-4" /> Ler o blog
+                </Link>
+              </div>
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Contribua com a obra: fechamento da página */}
       <section className="pt-8 sm:pt-12">

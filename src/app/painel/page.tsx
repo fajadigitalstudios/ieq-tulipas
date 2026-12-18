@@ -28,6 +28,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   if (cuidados) qPend = qPend.in("grupo_id", cuidados.length ? cuidados : ["00000000-0000-0000-0000-000000000000"]);
   const { data: pendGrupos } = usuario?.eEditor || usuario?.eLider ? await qPend : { data: [] };
   const grupoPend = pendGrupos?.[0]?.grupo_id;
+  const { count: noticiasPend } = usuario?.eEditor ? await supabase.from("noticias").select("id", { count: "exact", head: true }).eq("status", "pendente") : { count: 0 };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   const agenda = editor || !!usuario?.eSecretaria || !!usuario?.eLider;
@@ -38,6 +39,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     usuario?.eLider && `Líder de ${usuario.gruposLiderados.length > 1 ? `${usuario.gruposLiderados.length} grupos` : "grupo"}`,
     usuario?.papeis.includes("instrutor") && "Professor",
     usuario?.eColaborador && "Colaborador de grupo",
+    usuario?.papeis.includes("blog") && "Editor do blog",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -61,6 +63,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(!editor && usuario?.eLider ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: usuario.gruposLiderados.length > 1 ? "Meus grupos" : "Meu grupo", texto: "Fotos, vídeos, materiais, agenda e cursos", cor: "bg-roxo-claro" }] : []),
     ...(!editor && usuario?.eColaborador ? [{ href: "/painel/grupos", emoji: "pessoas", titulo: usuario.gruposColaborados.length > 1 ? "Grupos que ajudo" : "Grupo que ajudo", texto: "Mandar fotos, vídeos e materiais para aprovação", cor: "bg-roxo-claro" }] : []),
     ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", emoji: "capelo", titulo: "Trilhas e cursos", texto: "Criar cursos, aulas e provas", cor: "bg-azul-claro" }] : []),
+    ...(usuario?.eBlog ? [{ href: "/painel/blog", emoji: "editar", titulo: "Blog e notícias", texto: usuario.eEditor ? "Aprovar e publicar notícias" : "Escrever notícia para aprovação", cor: "bg-vermelho-claro", ...(usuario.eEditor && noticiasPend ? { numero: noticiasPend, alerta: true } : {}) }] : []),
     { href: "/painel/material", emoji: "documento", titulo: "Material de apoio", texto: "Guias, modelos e treinamentos da sua função", cor: "bg-amarelo-claro" },
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", emoji: "tela", titulo: "Nova mensagem", texto: "Publicar a pregação do culto", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/qr", emoji: "celular", titulo: "QR Code do culto", texto: "Página Hoje, conteúdo trocado aqui", cor: "bg-azul-claro" }] : []),

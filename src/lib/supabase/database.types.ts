@@ -1469,6 +1469,12 @@ export type Database = {
           },
         ]
       }
+      noticias: {
+        Row: { atualizado_em: string; aprovado_por: string | null; autor_id: string | null; autor_nome: string | null; capa_credito: string | null; capa_url: string | null; categoria: string; corpo: string; criado_em: string; destaque: boolean; id: string; linha_fina: string | null; motivo_recusa: string | null; publicado_em: string | null; slug: string; status: string; titulo: string }
+        Insert: { atualizado_em?: string; aprovado_por?: string | null; autor_id?: string | null; autor_nome?: string | null; capa_credito?: string | null; capa_url?: string | null; categoria?: string; corpo?: string; criado_em?: string; destaque?: boolean; id?: string; linha_fina?: string | null; motivo_recusa?: string | null; publicado_em?: string | null; slug: string; status?: string; titulo: string }
+        Update: { atualizado_em?: string; aprovado_por?: string | null; autor_id?: string | null; autor_nome?: string | null; capa_credito?: string | null; capa_url?: string | null; categoria?: string; corpo?: string; criado_em?: string; destaque?: boolean; id?: string; linha_fina?: string | null; motivo_recusa?: string | null; publicado_em?: string | null; slug?: string; status?: string; titulo?: string }
+        Relationships: []
+      }
       oracao_oramos: {
         Row: {
           atualizado_em: string
@@ -2776,6 +2782,7 @@ export type Database = {
         | "instrutor"
         | "lider"
         | "secretaria"
+        | "blog"
       status_inscricao: "confirmada" | "espera" | "cancelada"
       status_moderacao:
         | "pendente"
@@ -2919,7 +2926,7 @@ export const Constants = {
         "moderador",
         "instrutor",
         "lider",
-        "secretaria",
+        "secretaria", "blog",
       ],
       status_inscricao: ["confirmada", "espera", "cancelada"],
       status_moderacao: [

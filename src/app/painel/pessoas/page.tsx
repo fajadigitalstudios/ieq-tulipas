@@ -14,13 +14,14 @@ const principais = [
   ["admin", "Super admin", "Edita o site inteiro, dá e tira acessos, vê o histórico."],
   ["secretaria", "Secretaria", "Cuida da agenda: marca, muda e apaga os eventos da igreja."],
   ["instrutor", "Professor", "Cuida das Trilhas: cria cursos, aulas e provas, e vê o material de apoio dos professores."],
+  ["blog", "Editor do blog", "Escreve notícias para o blog. O super admin aprova antes de ir para o site."],
 ] as const;
 /** Papéis antigos: só aparecem em quem já tem, para poder tirar. */
 const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", lider: "Líder (antigo)" };
 
 type Lidera = { id: string; nome: string }[];
 
-const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", instrutor: "Professor", ...antigos };
+const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", instrutor: "Professor", blog: "Editor do blog", ...antigos };
 const quando = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Linha do tempo: quando cada acesso entrou ou saiu, e quem fez. */
