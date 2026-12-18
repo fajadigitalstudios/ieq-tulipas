@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      convites_equipe: {
+        Row: { aceito_em: string | null; aceito_por: string | null; cancelado_em: string | null; criado_em: string; criado_por: string; id: string; nome: string; papel: Database["public"]["Enums"]["papel"]; token: string; vence_em: string }
+        Insert: { criado_por: string; nome: string }
+        Update: { nome?: string }
+        Relationships: []
+      }
       gs_jogos: {
         Row: { atualizado_em: string; criado_em: string; dono_id: string; id: string; perguntas: Json; titulo: string }
         Insert: { atualizado_em?: string; criado_em?: string; dono_id?: string; id?: string; perguntas?: Json; titulo: string }
@@ -2614,6 +2620,10 @@ export type Database = {
         }[]
       }
       cancelar_inscricao: { Args: { p_id: string }; Returns: undefined }
+      criar_convite: { Args: { p_nome: string }; Returns: string }
+      cancelar_convite: { Args: { p_id: string }; Returns: undefined }
+      ver_convite: { Args: { p_token: string }; Returns: Json }
+      aceitar_convite: { Args: { p_token: string }; Returns: string }
       historico_acessos: {
         Args: { p_alvo: string }
         Returns: {

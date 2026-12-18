@@ -62,6 +62,7 @@ export function capaPlaylist(p: Playlist) {
 /** "56 músicas, cerca de 6 h 42 min" */
 export function resumoPlaylist(p: Playlist) {
   const n = p.playlist_itens.length;
+  if (n === 1 && p.playlist_itens[0].provedor === "spotify") return "Playlist do Spotify";
   const seg = p.playlist_itens.reduce((a, i) => a + (i.duracao_seg ?? 0), 0);
   const h = Math.floor(seg / 3600);
   const m = Math.round((seg % 3600) / 60);

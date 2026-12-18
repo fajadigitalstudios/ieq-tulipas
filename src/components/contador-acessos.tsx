@@ -32,7 +32,8 @@ function conta() {
 export function ContadorAcessos() {
   const caminho = usePathname();
   useEffect(() => {
-    if (!conta() || caminho.startsWith("/painel")) return;
+    // Convite fica de fora: o endereço dele é pessoal
+    if (!conta() || caminho.startsWith("/painel") || caminho.startsWith("/convite")) return;
     // Espera um pouco: o título da página nova chega depois, e quem só passou correndo não conta
     const t = setTimeout(() => {
       let visitante: string | null = null;

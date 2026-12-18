@@ -49,7 +49,7 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
         </button>
         {fonteUrl && (
           <a href={fonteUrl} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold text-white/80 hover:border-white hover:text-white">
-            <Icone nome="youtube" className="h-4 w-4" /> Abrir no YouTube
+            <Icone nome={fonteUrl.includes("spotify.com") ? "musica" : "youtube"} className="h-4 w-4" /> {fonteUrl.includes("spotify.com") ? "Abrir no Spotify" : "Abrir no YouTube"}
           </a>
         )}
       </div>

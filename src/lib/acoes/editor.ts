@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entidadePorSlug, chaveDe, idDoRegistro, type Campo } from "@/config/painel";
+import { enviarImagem } from "@/lib/enviar-imagem";
 import { baixarImagemInstagram, imagemDoInstagram } from "@/lib/instagram";
 import { bancoLivre, exigirAcesso, filtrarPorChave, itemPermitido, lerRegistro, localParaIso } from "@/lib/painel";
 
@@ -44,14 +45,7 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       return v === "" ? null : v;
     case "imagem": {
       const arquivo = f.get(`${c.nome}__arquivo`);
-      if (arquivo instanceof File && arquivo.size > 0) {
-        const db = await bancoLivre();
-        const ext = (arquivo.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const caminho = `${tabela}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await db.storage.from("publico").upload(caminho, arquivo, { contentType: arquivo.type, upsert: false, cacheControl: "31536000" });
-        if (error) throw new Error(`Não foi possível enviar a imagem: ${error.message}`);
-        return db.storage.from("publico").getPublicUrl(caminho).data.publicUrl;
-      }
+      if (arquivo instanceof File && arquivo.size > 0) return enviarImagem(tabela, arquivo);
       // Arte escolhida de um post: copia para o site, porque o link do Instagram vence em poucos dias
       if (imagemDoInstagram(v)) {
         const img = await baixarImagemInstagram(v);

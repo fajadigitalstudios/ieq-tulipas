@@ -33,7 +33,7 @@ export async function usuarioAtual() {
     eEquipe: lista.length > 0 || gruposLiderados.length > 0 || gruposColaborados.length > 0,
     /** Super admin: tudo, inclusive pessoas e acessos. */
     eAdmin,
-    /** Edita o site inteiro (super admin; "editor" fica para uso futuro). */
+    /** Edita o site inteiro (super admin e "editor do site", que entra por convite). */
     eEditor: eAdmin || lista.includes("editor"),
     /** Cuida da agenda de eventos da igreja. */
     eSecretaria: eAdmin || lista.includes("secretaria"),

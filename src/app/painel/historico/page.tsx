@@ -10,6 +10,10 @@ const acoes: Record<string, [string, "verde" | "azul" | "vermelho" | "zinc"]> = 
   insert: ["criou", "verde"],
   update: ["alterou", "azul"],
   delete: ["apagou", "vermelho"],
+  conceder_papel: ["deu acesso", "verde"],
+  retirar_papel: ["tirou acesso", "vermelho"],
+  criar_convite: ["convidou editor", "verde"],
+  cancelar_convite: ["cancelou convite", "zinc"],
 };
 
 export default async function Historico() {

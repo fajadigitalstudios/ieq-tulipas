@@ -31,6 +31,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const moderador = !!usuario?.eAdmin || !!usuario?.papeis.includes("moderador");
   const papeisTexto = [
     usuario?.eAdmin && "Super admin",
+    editor && !usuario?.eAdmin && "Editor do site",
     usuario?.papeis.includes("secretaria") && !usuario?.eAdmin && "Secretaria",
     usuario?.eLider && `Líder de ${usuario.gruposLiderados.length > 1 ? `${usuario.gruposLiderados.length} grupos` : "grupo"}`,
     usuario?.papeis.includes("instrutor") && "Professor",
@@ -47,12 +48,13 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const acoes: Acao[] = [
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", icone: "tela" as const, titulo: "Publicar mensagem", texto: "A pregação do culto, em vídeo", cor: "bg-vermelho-claro" }] : []),
+    ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
     ...(agendaLivre ? [{ href: "/painel/conteudo/galerias", icone: "camera" as const, titulo: "Colocar fotos", texto: "Álbuns de cultos e eventos", cor: "bg-azul-claro" }] : []),
     ...(!editor && (usuario?.eLider || usuario?.eColaborador)
       ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "bg-azul-claro" }]
       : []),
     ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", icone: "capelo" as const, titulo: "Trilhas e cursos", texto: "Aulas e provas", cor: "bg-vermelho-claro" }] : []),
-    ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "bg-amarelo-claro" }] : []),
+    ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "bg-suave" }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/acessos", icone: "ondas" as const, titulo: "Ver os acessos do site", texto: "Quantas pessoas entram e o que abrem", cor: "bg-suave" }] : []),
   ];
 
@@ -71,7 +73,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(agendaLivre ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Calendário do ano" }] : []),
     ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários" }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto" }] : []),
-    ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }, { href: "/painel/mensagens", icone: "envelope" as const, titulo: "Linha privada" }] : []),
+    ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }] : []),
+    ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Linha privada" }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos" }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },
@@ -82,6 +85,11 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     <Container className="max-w-4xl py-6 sm:py-10">
       <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Olá, {usuario?.perfil?.nome?.split(" ")[0] ?? "equipe"}</h1>
       {papeisTexto && <p className="mb-6 mt-1 text-sm text-apagado">{papeisTexto}</p>}
+      {sp.editor && editor && (
+        <div className="mb-4">
+          <Aviso tipo="ok">Pronto! Agora você é editor do site. Toque no que quer fazer.</Aviso>
+        </div>
+      )}
       {sp.sem_permissao && (
         <div className="mb-4">
           <Aviso tipo="erro">Sua conta não tem permissão para essa tela. Peça a um administrador.</Aviso>

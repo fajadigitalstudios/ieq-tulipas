@@ -5,6 +5,8 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { alterarColaborador, alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { ConvitesEditor } from "@/components/painel/convites-editor";
+import { siteUrl } from "@/lib/dados";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "Pessoas e acessos" };
@@ -12,16 +14,17 @@ export const metadata: Metadata = { title: "Pessoas e acessos" };
 /** Acessos que o super admin dá. Uma pessoa pode ter vários (ex.: super admin e líder de grupo). */
 const principais = [
   ["admin", "Super admin", "Edita o site inteiro, dá e tira acessos, vê o histórico."],
+  ["editor", "Editor do site", "Publica cultos, pregações, playlists, fotos e notícias, e muda o conteúdo do site. Vê quem pediu para entrar nos grupos. Não mexe no Pix nem nos acessos."],
   ["secretaria", "Secretaria", "Cuida da agenda: marca, muda e apaga os eventos da igreja."],
   ["instrutor", "Professor", "Cuida das Trilhas: cria cursos, aulas e provas, e vê o material de apoio dos professores."],
   ["blog", "Editor do blog", "Escreve notícias para o blog. O super admin aprova antes de ir para o site."],
 ] as const;
 /** Papéis antigos: só aparecem em quem já tem, para poder tirar. */
-const antigos: Record<string, string> = { editor: "Editor", moderador: "Moderador", lider: "Líder (antigo)" };
+const antigos: Record<string, string> = { moderador: "Moderador", lider: "Líder (antigo)" };
 
 type Lidera = { id: string; nome: string }[];
 
-const nomesPapel: Record<string, string> = { admin: "Super admin", secretaria: "Secretaria", instrutor: "Professor", blog: "Editor do blog", ...antigos };
+const nomesPapel: Record<string, string> = { admin: "Super admin", editor: "Editor do site", secretaria: "Secretaria", instrutor: "Professor", blog: "Editor do blog", ...antigos };
 const quando = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Linha do tempo: quando cada acesso entrou ou saiu, e quem fez. */
@@ -70,9 +73,10 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
   const q = typeof sp.q === "string" ? sp.q : "";
   const aberto = typeof sp.historico === "string" ? sp.historico : "";
   const supabase = await criarClienteServidor();
-  const [{ data: pessoas }, { data: grupos }] = await Promise.all([
+  const [{ data: pessoas }, { data: grupos }, { data: convites }] = await Promise.all([
     supabase.rpc("buscar_pessoas", { p_busca: q }),
     supabase.from("grupos").select("id, nome").order("nome"),
+    supabase.from("convites_equipe").select("id, nome, token, vence_em").is("aceito_em", null).is("cancelado_em", null).gt("vence_em", new Date().toISOString()).order("criado_em", { ascending: false }),
   ]);
 
   return (
@@ -101,10 +105,13 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
         </li>
       </ul>
       <div className="mt-4 space-y-2">
+        {sp.convite === "1" && <Aviso tipo="ok">Convite criado. Agora mande o link para a pessoa.</Aviso>}
+        {sp.convite === "0" && <Aviso tipo="ok">Convite cancelado. O link não funciona mais.</Aviso>}
         {sp.ok && <Aviso tipo="ok">Acesso atualizado.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
-      <form className="mt-6 max-w-sm">
+      <ConvitesEditor abertos={convites ?? []} site={siteUrl()} />
+      <form className="mt-8 max-w-sm">
         <input name="q" defaultValue={q} placeholder="Buscar por nome ou e-mail" aria-label="Buscar pessoa" className={campo} />
       </form>
       <p className="mt-2 text-sm text-apagado">A pessoa precisa ter criado a conta no site para aparecer aqui.</p>
