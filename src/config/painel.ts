@@ -257,6 +257,7 @@ export const entidades: Entidade[] = [
     ordem: { coluna: "inicio", asc: false },
     verNoSite: (r) => `/agenda/${r.slug}`,
     campos: [
+      { nome: "instagram_url", rotulo: "Link do post no Instagram", tipo: "texto" },
       { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
       slug,
       {

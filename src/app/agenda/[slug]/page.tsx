@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
 import { linkGoogleAgenda, tipoEvento } from "@/lib/eventos";
+import { codigoInstagram } from "@/lib/instagram";
 import { Icone } from "@/components/icone";
 import { siteUrl } from "@/lib/dados";
 import { Markdown } from "@/components/markdown";
@@ -133,6 +134,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             {est === "ao_vivo" && e.ao_vivo_url && <Botao href={e.ao_vivo_url} externo>Assistir ao vivo</Botao>}
             {est === "disponivel" && e.gravacao_url && <Botao href={e.gravacao_url} externo>Assistir gravação</Botao>}
             {e.link_online && <Botao href={e.link_online} externo variante="contorno">Link online</Botao>}
+            {e.instagram_url && codigoInstagram(e.instagram_url) && <Botao href={`https://www.instagram.com/p/${codigoInstagram(e.instagram_url)}/`} externo variante="contorno">Ver no Instagram</Botao>}
             <BotaoCompartilhar titulo={e.titulo} caminho={voltar} />
           </div>
           {albuns?.map((a) => {

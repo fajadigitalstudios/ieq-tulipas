@@ -10,6 +10,7 @@ import { Container, Subtitulo, botaoForm } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { FotosAlbum } from "@/components/painel/fotos-album";
+import { PuxarInstagram } from "@/components/painel/puxar-instagram";
 import { ItensPlaylist } from "@/components/painel/itens-playlist";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
@@ -100,6 +101,8 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         {campos.map((c) =>
           f && c.nome === f.coluna && novo ? (
             <input key={c.nome} type="hidden" name={c.nome} value={f.valor} />
+          ) : c.nome === "instagram_url" ? (
+            <PuxarInstagram key={c.nome} nome={c.nome} valor={String(registro?.[c.nome] ?? "")} />
           ) : (
             <CampoForm key={c.nome} c={c} registro={registro} opcoes={opcoes[c.nome]} />
           ),

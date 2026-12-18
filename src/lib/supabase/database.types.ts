@@ -631,6 +631,7 @@ export type Database = {
           visibilidade: string
           ao_vivo_url: string | null
           arte_url: string | null
+          instagram_url: string | null
           atualizado_em: string
           aguardando_aprovacao: boolean
           aprovado_por: string | null
@@ -660,6 +661,7 @@ export type Database = {
           visibilidade?: string
           ao_vivo_url?: string | null
           arte_url?: string | null
+          instagram_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
           aprovado_por?: string | null
@@ -688,6 +690,7 @@ export type Database = {
           visibilidade?: string
           ao_vivo_url?: string | null
           arte_url?: string | null
+          instagram_url?: string | null
           atualizado_em?: string
           aguardando_aprovacao?: boolean
           aprovado_por?: string | null
