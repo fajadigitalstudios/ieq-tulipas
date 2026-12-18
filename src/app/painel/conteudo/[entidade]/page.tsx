@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { entidadePorSlug, idDoRegistro } from "@/config/painel";
-import { exigirAcesso, lerLista, textoDaLista } from "@/lib/painel";
-import { Container, Selo, Subtitulo, Vazio, campo } from "@/components/ui";
+import { colunaImagem, exigirAcesso, lerLista, textoDaLista, type Registro } from "@/lib/painel";
+import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
-
-const corStatus: Record<string, "verde" | "amarelo" | "zinc" | "azul"> = { publicado: "verde", rascunho: "zinc", agendado: "azul", arquivado: "zinc" };
+import { ListaRegistros, type ItemLista } from "@/components/painel/lista-registros";
+import { hojeChave } from "@/lib/calendario";
 
 export default async function ListaEntidade({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]">) {
   const [{ entidade }, sp] = await Promise.all([params, searchParams]);
@@ -21,8 +21,31 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
   const qsFiltro = f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(voltar)}` : "";
   const aqui = `/painel/conteudo/${e.slug}${qsFiltro}`;
 
+  const item = (r: Registro): ItemLista => {
+    const id = idDoRegistro(e, r);
+    const img = colunaImagem(e);
+    return {
+      id,
+      href: `/painel/conteudo/${e.slug}/${encodeURIComponent(id)}${f ? `?voltar=${encodeURIComponent(aqui)}` : ""}`,
+      titulo: e.slug === "dias-plano" ? `Dia ${r.dia}` : textoDaLista(e, r, e.titulo) || "(sem título)",
+      detalhe: e.subtitulo ? textoDaLista(e, r, e.subtitulo) : undefined,
+      imagem: img ? (r[img] as string | null) : null,
+      situacao: typeof r.status === "string" ? r.status : undefined,
+    };
+  };
+  // Agenda: o que vem por aí primeiro, do mais próximo ao mais distante
+  const corte = new Date(`${hojeChave()}T00:00:00-03:00`).getTime();
+  const futuro = (r: Registro) => new Date(String(r.inicio)).getTime() >= corte;
+  const partes: [string, Registro[]][] =
+    e.slug === "eventos"
+      ? [
+          ["Próximos", linhas.filter(futuro).reverse()],
+          ["Já passaram", linhas.filter((r) => !futuro(r))],
+        ]
+      : [["", linhas]];
+
   return (
-    <Container className="py-6 sm:py-10">
+    <Container className="max-w-4xl py-6 sm:py-10">
       <Link href={voltar} className="text-sm font-medium text-apagado hover:text-texto">
         ← Voltar
       </Link>
@@ -51,7 +74,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
           </div>
         </form>
       )}
-      {!f && (
+      {!f && (linhas.length > 8 || !!busca) && (
         <form className="mt-5 sm:max-w-sm">
           <input name="q" type="search" defaultValue={busca} placeholder="Buscar pelo título" aria-label="Buscar" className={campo} />
         </form>
@@ -59,30 +82,15 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
       {sp.apagado && <div className="mt-4"><Aviso tipo="ok">Apagado. Já saiu do site.</Aviso></div>}
       {(erro || typeof sp.erro === "string") && <div className="mt-4"><Aviso tipo="erro">{erro ?? String(sp.erro)}</Aviso></div>}
 
-      <div className="mt-6">
-        {!linhas.length ? (
-          <Vazio>Nada aqui ainda.</Vazio>
-        ) : (
-          <ul className="divide-y divide-linha rounded-2xl border border-linha">
-            {linhas.map((r) => {
-              const id = idDoRegistro(e, r);
-              return (
-                <li key={id}>
-                  <Link href={`/painel/conteudo/${e.slug}/${encodeURIComponent(id)}${f ? `?voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex min-h-14 items-center justify-between gap-3 p-4 hover:bg-suave">
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{e.slug === "dias-plano" ? `Dia ${r.dia}` : textoDaLista(e, r, e.titulo) || "(sem título)"}</span>
-                      {e.subtitulo && <span className="block truncate text-sm text-apagado">{textoDaLista(e, r, e.subtitulo)}</span>}
-                    </span>
-                    <span className="flex shrink-0 gap-1">
-                      {r.demo === true && <Selo cor="amarelo">demo</Selo>}
-                      {typeof r.status === "string" && <Selo cor={corStatus[r.status] ?? "zinc"}>{r.status}</Selo>}
-                      <span className="pl-1 text-apagado" aria-hidden>›</span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      <div className="mt-6 space-y-8">
+        {!linhas.length && <Vazio>Nada aqui ainda.</Vazio>}
+        {partes.map(([nomeParte, lista]) =>
+          lista.length ? (
+            <section key={nomeParte}>
+              {nomeParte && <h3 className="mb-2 font-bold">{nomeParte}</h3>}
+              <ListaRegistros itens={lista.map(item)} comImagem={!!colunaImagem(e)} />
+            </section>
+          ) : null,
         )}
       </div>
     </Container>

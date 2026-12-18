@@ -28,6 +28,10 @@ export type Campo = {
   ajuda?: string;
   /** Fotos: tamanho ideal para enviar (aparece em destaque no formulário). */
   tamanho?: string;
+  /** Seleção em botões, sem abrir lista. */
+  pilulas?: boolean;
+  /** Altura do texto longo. */
+  linhas?: number;
   opcoes?: [string, string][];
   relacao?: { tabela: string; colunas: string; rotulo: (r: Record<string, unknown>) => string; ordem?: string };
   padrao?: string | number | boolean;
@@ -74,10 +78,10 @@ const status: Campo = {
     ["arquivado", "Arquivado"],
   ],
 };
-const publicarEm: Campo = { nome: "publicar_em", rotulo: "Publicar em", tipo: "dataHora", ajuda: "Só vale para Agendado." };
+const publicarEm: Campo = { nome: "publicar_em", rotulo: "Publicar só a partir de", tipo: "dataHora", ajuda: "Vazio = aparece no site assim que você publicar." };
 const demo: Campo = { nome: "demo", rotulo: "Conteúdo de demonstração", tipo: "booleano", ajuda: "Mostra a faixa amarela “aguardando validação”. Desmarque quando o texto for oficial." };
 const ordem: Campo = { nome: "ordem", rotulo: "Ordem", tipo: "numero", padrao: 0, ajuda: "Menor aparece primeiro." };
-const slug: Campo = { nome: "slug", rotulo: "Endereço (slug)", tipo: "slug", ajuda: "Parte final do link. Deixe vazio para gerar pelo título." };
+const slug: Campo = { nome: "slug", rotulo: "Endereço da página", tipo: "slug", ajuda: "Parte final do link. Deixe vazio: o site cria pelo título." };
 const midiaProvedor: Campo = {
   nome: "midia_provedor",
   rotulo: "Onde está o vídeo/áudio",
@@ -90,6 +94,26 @@ const midiaUrl: Campo = { nome: "midia_url", rotulo: "Link do arquivo (se não f
 const rel = (tabela: string, colunas = "id, titulo", rotulo = (r: Record<string, unknown>) => String(r.titulo ?? r.nome ?? r.id), ordemRel?: string): Campo["relacao"] => ({ tabela, colunas, rotulo, ordem: ordemRel });
 
 const diasSemana: [string, string][] = [["", "—"], ["0", "Domingo"], ["1", "Segunda"], ["2", "Terça"], ["3", "Quarta"], ["4", "Quinta"], ["5", "Sexta"], ["6", "Sábado"]];
+
+/** Campos que quase ninguém usa no dia a dia: ficam recolhidos em "Mais opções". Obrigatório nunca fica escondido. */
+const AVANCADOS_GERAIS = new Set(["slug", "publicar_em", "demo", "ordem"]);
+const AVANCADOS: Record<string, string[]> = {
+  pastores: ["trajetoria", "instagram"],
+  marcos: ["fonte", "data_texto"],
+  grupos: ["tipo", "historia", "atividades", "interesses", "cor", "icone"],
+  lideres: ["instagram"],
+  eventos: ["fim", "imagem_url", "vagas", "inscricao_aberta", "link_online", "ao_vivo_url", "gravacao_url", "grupo_id", "visibilidade", "grupos_visiveis"],
+  devocionais: ["frase_autor", "capa_url", "pregacao_id"],
+  pregacoes: ["serie_id", "grupo_id", "pontos", "temas", "midia_url", "orientacao", "duracao_seg", "transcricao"],
+  galerias: ["evento_id", "grupo_id", "video_url", "drive_pasta_url", "album_url"],
+  playlists: ["cor", "icone", "tema"],
+  musicas: ["url", "duracao_seg"],
+  cursos: ["subtitulo", "formato", "categoria_comunidade", "carga_horaria_min", "pre_requisitos", "criterio_conclusao", "emite_comprovante", "destaque_home"],
+  aulas: ["midia_url", "duracao_seg", "referencias", "atividade"],
+  planos: ["livro", "tema"],
+  kids: ["midia_url"],
+};
+export const ehAvancado = (e: Entidade, c: Campo) => !c.obrigatorio && (AVANCADOS_GERAIS.has(c.nome) || !!AVANCADOS[e.slug]?.includes(c.nome));
 
 // ---------------------------------------------------------------- entidades
 export const entidades: Entidade[] = [
@@ -258,20 +282,21 @@ export const entidades: Entidade[] = [
     verNoSite: (r) => `/agenda/${r.slug}`,
     campos: [
       { nome: "instagram_url", rotulo: "Link do post no Instagram", tipo: "texto" },
+      { nome: "arte_url", rotulo: "Arte (a mesma do Instagram)", tipo: "imagem", tamanho: "1080 × 1350 px, em pé" },
       { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
+      { nome: "inicio", rotulo: "Começa", tipo: "dataHora", obrigatorio: true },
+      { nome: "local", rotulo: "Local", tipo: "texto", padrao: "IEQ Tulipas" },
+      { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo", linhas: 6, ajuda: "Tema, quem vai pregar, para quem é." },
       slug,
       {
         nome: "tipo",
-        rotulo: "Tipo",
+        rotulo: "O que é?",
+        pilulas: true,
         tipo: "selecao",
         padrao: "culto",
         opcoes: [["culto", "Culto"], ["encontro", "Encontro"], ["acao_social", "Ação social"], ["oficina", "Oficina"], ["lancamento_curso", "Lançamento de curso"], ["estreia", "Estreia"], ["outro", "Outro"]],
       },
-      { nome: "inicio", rotulo: "Começa", tipo: "dataHora", obrigatorio: true },
       { nome: "fim", rotulo: "Termina", tipo: "dataHora" },
-      { nome: "local", rotulo: "Local", tipo: "texto" },
-      { nome: "arte_url", rotulo: "Arte do Instagram (divulgação)", tipo: "imagem", tamanho: "1080 × 1350 px, em pé (4:5), a mesma do feed do Instagram", ajuda: "Quem tocar no culto ou evento vê esta arte inteira, com a descrição embaixo. Quadrada ou de stories também serve." },
-      { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo", ajuda: "Conte em poucas linhas como vai ser: tema, quem vai pregar, para quem é." },
       { nome: "imagem_url", rotulo: "Imagem de fundo (opcional)", tipo: "imagem", tamanho: "1600 × 900 px, deitada (16:9)" },
       { nome: "vagas", rotulo: "Vagas", tipo: "numero", ajuda: "Vazio = sem inscrição." },
       { nome: "inscricao_aberta", rotulo: "Inscrições abertas", tipo: "booleano" },

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entidadePorSlug, chaveDe, idDoRegistro, type Campo } from "@/config/painel";
+import { baixarImagemInstagram, imagemDoInstagram } from "@/lib/instagram";
 import { bancoLivre, exigirAcesso, filtrarPorChave, itemPermitido, lerRegistro, localParaIso } from "@/lib/painel";
 
 const slugificar = async (s: string) =>
@@ -51,6 +52,15 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
         if (error) throw new Error(`Não foi possível enviar a imagem: ${error.message}`);
         return db.storage.from("publico").getPublicUrl(caminho).data.publicUrl;
       }
+      // Arte escolhida de um post: copia para o site, porque o link do Instagram vence em poucos dias
+      if (imagemDoInstagram(v)) {
+        const img = await baixarImagemInstagram(v);
+        if (!img) return null;
+        const db = await bancoLivre();
+        const caminho = `${tabela}/${crypto.randomUUID()}.${img.ext}`;
+        const { error } = await db.storage.from("publico").upload(caminho, img.dados, { contentType: img.tipo, upsert: false, cacheControl: "31536000" });
+        return error ? null : db.storage.from("publico").getPublicUrl(caminho).data.publicUrl;
+      }
       return v === "" ? null : v;
     }
     default:
@@ -79,6 +89,16 @@ export async function salvarRegistro(formData: FormData) {
     }
   } catch (err) {
     redirect(`${base}/${id}?erro=${encodeURIComponent((err as Error).message)}`);
+  }
+
+  // A imagem veio do Instagram mas não deu para copiar: salva o resto e avisa
+  const semImagem = acesso.campos.some((c) => c.tipo === "imagem" && dados[c.nome] === null && !!imagemDoInstagram(String(formData.get(c.nome) ?? "")));
+
+  // A situação vem do botão: publicar (na hora ou a partir da data escolhida) ou guardar como rascunho
+  const situacao = formData.get("__situacao");
+  if (acesso.campos.some((c) => c.nome === "status") && (situacao === "publicado" || situacao === "rascunho")) {
+    const depois = typeof dados.publicar_em === "string" && new Date(dados.publicar_em) > new Date();
+    dados.status = situacao === "publicado" && depois ? "agendado" : situacao;
   }
 
   // Endereço automático a partir do título
@@ -117,7 +137,7 @@ export async function salvarRegistro(formData: FormData) {
   }
 
   revalidatePath("/", "layout");
-  redirect(`${base}/${novoId}?salvo=1${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+  redirect(`${base}/${novoId}?salvo=1${semImagem ? "&semimagem=1" : ""}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
 }
 
 export async function apagarRegistro(formData: FormData) {

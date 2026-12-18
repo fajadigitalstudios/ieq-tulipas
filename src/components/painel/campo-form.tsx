@@ -1,9 +1,7 @@
-import Image from "next/image";
-import { Icone } from "@/components/icone";
 import type { Campo } from "@/config/painel";
 import { campo as estiloCampo } from "@/components/ui";
 import { isoParaLocal, type Registro } from "@/lib/painel";
-import { EntradaFoto } from "@/components/painel/entrada-foto";
+import { CampoImagem } from "@/components/painel/campo-imagem";
 
 function valorInicial(c: Campo, r: Registro | null): string {
   const v = r ? r[c.nome] : c.padrao;
@@ -67,6 +65,22 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
     );
   }
 
+  if (c.pilulas) {
+    return (
+      <fieldset>
+        <legend>{rotulo}</legend>
+        <div className="flex flex-wrap gap-2">
+          {(c.opcoes ?? []).map(([v, r]) => (
+            <label key={v} className="flex min-h-11 cursor-pointer items-center rounded-full border border-linha px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-texto has-[:checked]:border-texto has-[:checked]:bg-texto has-[:checked]:text-fundo">
+              <input type="radio" name={c.nome} value={v} defaultChecked={valor === v} className="sr-only" /> {r}
+            </label>
+          ))}
+        </div>
+        {ajuda}
+      </fieldset>
+    );
+  }
+
   if (c.tipo === "selecao" || c.tipo === "relacao") {
     const lista = c.tipo === "selecao" ? c.opcoes ?? [] : [["", "—"] as [string, string], ...(opcoes ?? [])];
     return (
@@ -88,41 +102,14 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
     return (
       <label htmlFor={id} className="block">
         {rotulo}
-        <textarea id={id} name={c.nome} defaultValue={valor} rows={c.tipo === "textoLongo" ? 10 : 5} className={`${estiloCampo} font-normal leading-relaxed`} />
+        <textarea id={id} name={c.nome} defaultValue={valor} rows={c.linhas ?? (c.tipo === "textoLongo" ? 10 : 5)} className={`${estiloCampo} font-normal leading-relaxed`} />
         {c.tipo === "textoLongo" && !c.ajuda && <span className="mt-1 block text-xs text-apagado">Dica: “## Título”, “- item de lista”, “**negrito**”. Deixe uma linha em branco entre parágrafos.</span>}
         {ajuda}
       </label>
     );
   }
 
-  if (c.tipo === "imagem") {
-    return (
-      <div className="rounded-xl border border-linha p-4">
-        {rotulo}
-        {c.tamanho && (
-          <p className="mb-3 flex items-start gap-2 rounded-lg bg-amarelo-claro px-3 py-2 text-sm text-zinc-900">
-            <Icone nome="imagem" className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              <strong>Tamanho ideal:</strong> {c.tamanho}. JPG ou PNG, até 10 MB.
-            </span>
-          </p>
-        )}
-        {valor && (
-          <Image src={valor} alt="" width={160} height={160} unoptimized className="mb-3 h-32 w-auto rounded-lg border border-linha object-contain" />
-        )}
-        <div className="block text-sm">
-          <span>Enviar foto do celular ou computador</span>
-          <EntradaFoto nome={`${c.nome}__arquivo`} />
-          <span className="mt-1 block text-xs text-apagado">A foto é diminuída sozinha para o site ficar rápido.</span>
-        </div>
-        <label className="mt-3 block text-sm">
-          ou colar o link da imagem
-          <input name={c.nome} defaultValue={valor} className={`${estiloCampo} mt-1`} />
-        </label>
-        {ajuda}
-      </div>
-    );
-  }
+  if (c.tipo === "imagem") return <CampoImagem key={valor} nome={c.nome} rotulo={c.rotulo} valor={valor} tamanho={c.tamanho} ajuda={c.ajuda} obrigatorio={c.obrigatorio} />;
 
   const tipoInput = { numero: "number", data: "date", dataHora: "datetime-local", opcaoCerta: "number" }[c.tipo as string] ?? "text";
   return (

@@ -11,14 +11,14 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   const u = usuario;
   type Item = [string, string, string];
   const se = (cond: unknown, ...lista: Item[]): Item[] => (cond ? lista : []);
-  // Ordem: o que se usa todo dia primeiro; configurações e controle por último.
+  // Só o que se usa todo dia: o painel inteiro está listado no Início.
   const itens: Item[] = [
     ["/painel", "casa", "Início"],
     ...se(u.eSecretaria || u.eEditor, ["/painel/calendario", "calendario", "Calendário"]),
     ...se(!u.eEditor && !u.eSecretaria && u.eLider, ["/painel/conteudo/eventos", "calendario", "Agenda"]),
     ...se(u.eEditor || u.eLider || u.eColaborador, ["/painel/grupos", "pessoas", u.eEditor ? "Grupos" : [...u.gruposLiderados, ...u.gruposColaborados].length > 1 ? "Meus grupos" : "Meu grupo"]),
     ...se(u.eBlog, ["/painel/blog", "editar", "Blog"]),
-    ...se(u.eEditor, ["/painel/conteudo", "lista", "Conteúdo do site"]),
+    ...se(u.eEditor, ["/painel/conteudo", "lista", "Site"]),
     ...se(!u.eEditor && u.eProfessor, ["/painel/conteudo/cursos", "capelo", "Trilhas"]),
     ...se(!u.eEditor && u.eSecretaria, ["/painel/conteudo/galerias", "camera", "Fotos e vídeos"]),
     ...se(u.eAdmin || u.papeis.includes("moderador"), ["/painel/moderacao", "check", "Aprovar pedidos"]),
@@ -29,7 +29,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   ];
   return (
     <>
-      <PainelNav itens={itens} />
+      <PainelNav itens={itens.slice(0, 5)} />
       {children}
     </>
   );

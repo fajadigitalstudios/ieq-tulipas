@@ -78,11 +78,16 @@ export function itemPermitido(a: Acesso, r: Registro | null) {
   return a.restrito.valores.includes(String(r[a.restrito.coluna] ?? ""));
 }
 
+/** Coluna da miniatura na lista, se a seção tiver imagem. */
+export const colunaImagem = (e: Entidade) => ["arte_url", "foto_url", "capa_url"].find((n) => e.campos.some((c) => c.nome === n));
+
 export function colunasLista(e: Entidade) {
   const nomes = new Set(e.campos.map((c) => c.nome));
   const cols = new Set<string>([...chaveDe(e), e.titulo, e.ordem.coluna]);
   if (e.subtitulo) cols.add(e.subtitulo);
   for (const c of ["slug", "status", "demo", "nivel"]) if (nomes.has(c)) cols.add(c);
+  const img = colunaImagem(e);
+  if (img) cols.add(img);
   if (chaveDe(e).includes("id")) cols.add("id");
   cols.delete("criado_em");
   if (e.ordem.coluna === "criado_em") cols.add("criado_em");

@@ -4,13 +4,12 @@ import { devocionalGerado } from "@/lib/devocional-dia";
 import Link from "next/link";
 import { entidadePorSlug, entidades } from "@/config/painel";
 import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
-import { salvarRegistro, apagarRegistro } from "@/lib/acoes/editor";
-import { CampoForm } from "@/components/painel/campo-form";
-import { Container, Subtitulo, botaoForm } from "@/components/ui";
+import { apagarRegistro } from "@/lib/acoes/editor";
+import { FormularioPainel } from "@/components/painel/formulario";
+import { Container, Subtitulo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { FotosAlbum } from "@/components/painel/fotos-album";
-import { PuxarInstagram } from "@/components/painel/puxar-instagram";
 import { ItensPlaylist } from "@/components/painel/itens-playlist";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
@@ -51,7 +50,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";
 
   return (
-    <Container className="max-w-3xl py-10">
+    <Container className="max-w-2xl py-6 sm:py-10">
       <Link href={voltar} className="text-sm font-medium text-apagado hover:text-texto">
         ← Voltar para {e.nome.toLowerCase()}
       </Link>
@@ -71,7 +70,18 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
               : "Não há devocional automático nessa data. Preencha os campos para criar um."}
           </Aviso>
         )}
-        {sp.salvo && <Aviso tipo="ok">Salvo! Já está no site.</Aviso>}
+        {sp.salvo && (
+          <Aviso tipo="ok">
+            {registro?.aguardando_aprovacao
+              ? "Enviado! Aparece no site assim que o super admin aprovar."
+              : registro?.status === "rascunho"
+                ? "Guardado como rascunho. Ainda não aparece no site."
+                : registro?.status === "agendado"
+                  ? "Salvo! Aparece no site na data que você escolheu."
+                  : "Salvo! Já está no site."}
+          </Aviso>
+        )}
+        {sp.semimagem && <Aviso tipo="erro">A arte do Instagram não pôde ser copiada. O resto foi salvo: escolha a imagem abaixo e salve de novo.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
 
@@ -94,30 +104,11 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
 
       {e.slug === "playlists" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie a playlist primeiro. Depois de salvar, aparece aqui o espaço para colar os links dos vídeos.</p> : <ItensPlaylist playlistId={id} />)}
 
-      <form action={salvarRegistro} className="mt-8 space-y-5">
-        <input type="hidden" name="__entidade" value={e.slug} />
-        <input type="hidden" name="__id" value={novo ? "novo" : id} />
-        <input type="hidden" name="__voltar" value={voltar} />
-        {campos.map((c) =>
-          f && c.nome === f.coluna && novo ? (
-            <input key={c.nome} type="hidden" name={c.nome} value={f.valor} />
-          ) : c.nome === "instagram_url" ? (
-            <PuxarInstagram key={c.nome} nome={c.nome} valor={String(registro?.[c.nome] ?? "")} />
-          ) : (
-            <CampoForm key={c.nome} c={c} registro={registro} opcoes={opcoes[c.nome]} />
-          ),
-        )}
-        <div className="sticky bottom-20 z-10 flex gap-3 rounded-2xl bg-fundo/95 py-3 backdrop-blur md:bottom-4">
-          <button className={`${botaoForm} flex-1 sm:flex-none`}>{novo ? "Criar" : "Salvar alterações"}</button>
-          <Link href={voltar} className="inline-flex min-h-12 items-center rounded-full border border-linha px-6 font-semibold">
-            Cancelar
-          </Link>
-        </div>
-      </form>
+      <FormularioPainel e={e} id={novo ? "novo" : id} voltar={voltar} campos={campos} registro={registro} opcoes={opcoes} fixo={f} pedeAprovacao={e.slug === "eventos" && acesso.u.eSecretaria && !acesso.u.eEditor} />
 
       {!novo && acesso.podeApagar && (
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 p-4">
-          <p className="text-sm text-apagado">Quer só esconder do site? Mude a Situação para Rascunho. Apagar não tem volta.</p>
+          <p className="text-sm text-apagado">Quer só esconder? Use o botão “Tirar do site”. Apagar não tem volta.</p>
           <BotaoApagar acao={apagarRegistro} entidade={e.slug} id={id} voltar={voltar} nome={`este ${e.singular}`} />
         </div>
       )}
