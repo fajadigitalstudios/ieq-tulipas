@@ -27,13 +27,15 @@ export function Icone({ nome, className = "h-6 w-6", titulo }: { nome: NomeIcone
  * azul (cálice · Médico), roxo (coroa · Rei que voltará).
  * Cada área do site usa o tom do quadrante que combina com ela.
  */
-export type Tom = "vermelho" | "amarelo" | "azul" | "roxo" | "escuro" | "neutro" | "ouro";
+export type Tom = "vermelho" | "amarelo" | "azul" | "roxo" | "verde" | "escuro" | "neutro" | "ouro";
 
 export const tons: Record<Tom, { selo: string; cartao: string; destaque: string }> = {
   vermelho: { selo: "bg-vermelho-claro text-vermelho", cartao: "bg-vermelho-claro", destaque: "text-vermelho" },
   amarelo: { selo: "bg-amarelo-claro text-amarelo-escuro", cartao: "bg-amarelo-claro", destaque: "text-amarelo-escuro" },
   azul: { selo: "bg-azul-claro text-azul", cartao: "bg-azul-claro", destaque: "text-azul" },
   roxo: { selo: "bg-roxo-claro text-roxo", cartao: "bg-roxo-claro", destaque: "text-roxo" },
+  // Fora dos quadrantes: só na trilha de Empreendedorismo
+  verde: { selo: "bg-verde-claro text-verde-escuro", cartao: "bg-verde-claro", destaque: "text-verde-escuro" },
   escuro: { selo: "bg-texto text-amarelo [--icone-corte:var(--texto)]", cartao: "bg-texto text-fundo", destaque: "text-amarelo" },
   ouro: { selo: "bg-amarelo text-texto [--icone-corte:var(--amarelo)]", cartao: "bg-amarelo", destaque: "text-texto" },
   neutro: { selo: "bg-suave text-texto [--icone-corte:var(--suave)]", cartao: "bg-suave", destaque: "text-texto" },

@@ -1,4 +1,5 @@
 import type { NomeIcone } from "@/components/icone";
+import { AREAS_TRILHA } from "@/lib/areas-trilha";
 
 /** Resumo que o banco devolve em painel_acessos(). Sem nomes e sem códigos de aparelho. */
 export type ResumoAcessos = {
@@ -76,3 +77,46 @@ export const PERIODOS: [string, string, number][] = [
   ["90", "90 dias", 90],
 ];
 export const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+/** Abas do dashboard. */
+export const ABAS = [
+  ["resumo", "Resumo", "ondas"],
+  ["cursos", "Cursos e aulas", "capelo"],
+  ["paginas", "Páginas", "lista"],
+  ["visitas", "Visitas", "bussola"],
+] as const satisfies readonly (readonly [string, string, NomeIcone])[];
+export type Aba = (typeof ABAS)[number][0];
+
+export type AcessoPagina = { caminho: string; secao: string; titulo: string | null; n: number; v: number; seg: number | null; saidas: number };
+export type AcessoVisita = { hora: string; n: number; seg: number | null; aparelho: string; origem: string | null; passos: { secao: string; caminho: string | null; titulo: string | null; seg: number | null }[] };
+export type AcessoAula = { slug: string; titulo: string; pos: number; pessoas: number; acessos: number; seg: number | null; ate_aqui: number; concluiram: number; inscritos_ate_aqui: number };
+export type AcessoCurso = {
+  slug: string;
+  titulo: string;
+  trilha: string;
+  trilha_titulo: string;
+  categoria: string;
+  para_quem: string;
+  pessoas: number;
+  acessos: number;
+  ultimo: string | null;
+  so_pagina: number;
+  prova: number;
+  inscritos: number;
+  inscritos_sem_aula: number;
+  terminaram: number;
+  certificados: number;
+  provas_feitas: number;
+  nota_media: number | null;
+  aulas: AcessoAula[];
+};
+
+/** Em qual das trilhas numeradas do site o curso aparece. */
+export const areaDoCursoNoPainel = (c: Pick<AcessoCurso, "trilha">) => AREAS_TRILHA.find((a) => a.trilhas?.includes(c.trilha)) ?? null;
+
+/** 45 → "45 s", 130 → "2 min", 4000 → "1h07" */
+export function tempoCurto(seg: number) {
+  if (seg < 60) return `${seg} s`;
+  const m = Math.round(seg / 60);
+  return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}` : `${m} min`;
+}

@@ -14,7 +14,11 @@ export const ICONE_CURSO: Record<string, NomeIcone> = {
 // Capas sem foto: as quatro cores do quadrante, sempre escurecendo para o preto da marca
 const CORES = ["from-azul to-zinc-950", "from-roxo to-zinc-950", "from-vermelho to-zinc-950", "from-amarelo-escuro to-zinc-950", "from-zinc-800 to-zinc-950"];
 
+// Cursos da trilha de Empreendedorismo: verdes, como a trilha
+const VERDES = new Set(["do-talento-ao-primeiro-cliente", "preco-caixa-e-lucro", "vender-pelo-whatsapp-e-instagram", "mei-sem-medo", "empreender-com-proposito"]);
+
 export function corCurso(slug: string) {
+  if (VERDES.has(slug)) return "from-verde to-zinc-950";
   let n = 0;
   for (const ch of slug) n = (n + ch.charCodeAt(0)) % CORES.length;
   return CORES[n];

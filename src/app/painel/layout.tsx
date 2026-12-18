@@ -14,6 +14,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   // Só o que se usa todo dia: o painel inteiro está listado no Início.
   const itens: Item[] = [
     ["/painel", "casa", "Início"],
+    ...se(u.eAdmin, ["/painel/acessos", "ondas", "Dashboard"]),
     ...se(u.eSecretaria || u.eEditor, ["/painel/calendario", "calendario", "Calendário"]),
     ...se(!u.eEditor && !u.eSecretaria && u.eLider, ["/painel/conteudo/eventos", "calendario", "Agenda"]),
     ...se(u.eEditor || u.eLider || u.eColaborador, ["/painel/grupos", "pessoas", u.eEditor ? "Grupos" : [...u.gruposLiderados, ...u.gruposColaborados].length > 1 ? "Meus grupos" : "Meu grupo"]),
@@ -25,11 +26,11 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
     ...se(u.eEditor || u.eLider, ["/painel/interessados", "ola", "Interessados"]),
     ["/painel/material", "documento", "Material de apoio"],
     ...se(u.eEditor, ["/painel/qr", "celular", "QR Code"], ["/painel/configuracoes", "igreja", "Dados da igreja"]),
-    ...se(u.eAdmin, ["/painel/acessos", "ondas", "Acessos do site"], ["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]),
+    ...se(u.eAdmin, ["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]),
   ];
   return (
     <>
-      <PainelNav itens={itens.slice(0, 5)} />
+      <PainelNav itens={itens.slice(0, u.eAdmin ? 6 : 5)} />
       {children}
     </>
   );
