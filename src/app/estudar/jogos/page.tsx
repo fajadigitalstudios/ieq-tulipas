@@ -47,6 +47,14 @@ export default async function Jogos() {
               </span>
             </Link>
           </div>
+          <Link href="/estudar/jogos/karaoke" className="group relative mt-3 flex items-center gap-4 overflow-hidden rounded-3xl bg-linear-to-r from-fuchsia-700 to-orange-600 p-5 shadow-xl transition hover:-translate-y-1 sm:p-6">
+            <Icone nome="danca" className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />
+            <span>
+              <span className="text-xs font-black uppercase tracking-[0.25em]">Novo</span>
+              <span className="block font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Karaokê gospel</span>
+              <span className="mt-1 block text-sm font-semibold">Escolha o estilo, suba no palco e cante com a letra na tela.</span>
+            </span>
+          </Link>
           {quiz && (
             <Link href={`/estudar/quiz/${quiz.id}`} className="mt-3 flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm backdrop-blur hover:bg-white/15">
               <Icone nome="estrela" className="h-5 w-5 text-amarelo" />

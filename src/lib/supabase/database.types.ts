@@ -20,6 +20,24 @@ export type Database = {
         Update: { nome?: string }
         Relationships: []
       }
+      louvores: {
+        Row: { artista: string | null; autorizacao: string | null; cifra: string | null; cifra_url: string | null; criado_em: string; id: string; ordem: number; slug: string; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom: string | null; youtube_id: string | null }
+        Insert: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; criado_em?: string; id?: string; ordem?: number; slug: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom?: string | null; youtube_id?: string | null }
+        Update: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; criado_em?: string; id?: string; ordem?: number; slug?: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; tom?: string | null; youtube_id?: string | null }
+        Relationships: []
+      }
+      karaoke_musicas: {
+        Row: { artista: string | null; criado_em: string; estilo: string; id: string; ordem: number; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; youtube_id: string }
+        Insert: { artista?: string | null; criado_em?: string; estilo: string; id?: string; ordem?: number; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; youtube_id: string }
+        Update: { artista?: string | null; criado_em?: string; estilo?: string; id?: string; ordem?: number; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; youtube_id?: string }
+        Relationships: []
+      }
+      repertorios: {
+        Row: { codigo: string; criado_em: string; criado_por: string | null; data: string | null; id: string; itens: Json; titulo: string }
+        Insert: { codigo?: string; criado_em?: string; criado_por?: string | null; data?: string | null; id?: string; itens?: Json; titulo: string }
+        Update: { codigo?: string; criado_em?: string; criado_por?: string | null; data?: string | null; id?: string; itens?: Json; titulo?: string }
+        Relationships: []
+      }
       gs_jogos: {
         Row: { atualizado_em: string; criado_em: string; dono_id: string; id: string; perguntas: Json; titulo: string }
         Insert: { atualizado_em?: string; criado_em?: string; dono_id?: string; id?: string; perguntas?: Json; titulo: string }
@@ -2603,6 +2621,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      monta_repertorio: { Args: never; Returns: boolean }
+      ver_repertorio: { Args: { p_codigo: string }; Returns: Json }
       painel_paginas: { Args: { p_aparelho?: string; p_dias?: number; p_secao?: string }; Returns: Json }
       painel_visitas: { Args: { p_aparelho?: string; p_dias?: number; p_secao?: string }; Returns: Json }
       painel_cursos: { Args: { p_aparelho?: string; p_dias?: number }; Returns: Json }

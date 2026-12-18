@@ -1,3 +1,5 @@
+import { ESTILOS_KARAOKE } from "@/lib/karaoke";
+
 /**
  * Tudo que o painel consegue editar. Cada entrada vira uma tela de lista + formulário.
  * Para liberar uma tabela nova no painel, basta acrescentar uma entrada aqui.
@@ -18,6 +20,8 @@ export type TipoCampo =
   | "relacao" // escolhe um item de outra tabela
   | "relacaoMulti" // marca vários itens de outra tabela (uuid[])
   | "slug"
+  | "youtube" // cola o link, guarda só o código
+  | "cifraClub" // link de uma música no Cifra Club
   | "opcaoCerta"; // número da alternativa certa (1 = primeira), salvo como índice 0
 
 export type Campo = {
@@ -112,6 +116,7 @@ const AVANCADOS: Record<string, string[]> = {
   aulas: ["midia_url", "duracao_seg", "referencias", "atividade"],
   planos: ["livro", "tema"],
   kids: ["midia_url"],
+  louvores: ["cifra", "autorizacao"],
 };
 export const ehAvancado = (e: Entidade, c: Campo) => !c.obrigatorio && (AVANCADOS_GERAIS.has(c.nome) || !!AVANCADOS[e.slug]?.includes(c.nome));
 
@@ -559,7 +564,52 @@ export const entidades: Entidade[] = [
     ],
   },
 
+  {
+    slug: "louvores",
+    tabela: "louvores",
+    nome: "Letras e cifras",
+    singular: "louvor",
+    grupo: "Assistir",
+    descricao: "Louvores para a banda tocar. Cole o link do Cifra Club e o do vídeo.",
+    titulo: "titulo",
+    subtitulo: "artista",
+    ordem: { coluna: "titulo", asc: true },
+    verNoSite: () => "/assistir/cifras",
+    campos: [
+      { nome: "titulo", rotulo: "Nome do louvor", tipo: "texto", obrigatorio: true },
+      { nome: "artista", rotulo: "Cantor ou ministério", tipo: "texto" },
+      { nome: "cifra_url", rotulo: "Link no Cifra Club", tipo: "cifraClub", ajuda: "Abra a música no Cifra Club e copie o endereço." },
+      { nome: "youtube_id", rotulo: "Link do vídeo no YouTube", tipo: "youtube" },
+      { nome: "tom", rotulo: "Tom", tipo: "selecao", opcoes: [["", "—"], ...["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].flatMap((t): [string, string][] => [[t, t], [`${t}m`, `${t}m`]])] },
+      { nome: "cifra", rotulo: "Letra com cifra dentro do site", tipo: "textoLongo", linhas: 14, ajuda: "Só para músicas da própria igreja ou com autorização do autor. Coloque os acordes na linha de cima da letra e o nome da parte assim: [Refrão]." },
+      { nome: "autorizacao", rotulo: "Quem autorizou a letra e a cifra", tipo: "texto", ajuda: "Obrigatório se preencher a letra acima. Ex.: Música do ministério de louvor da IEQ Tulipas. Aparece no fim da página." },
+      slug,
+      status,
+      ordem,
+    ],
+  },
+
   // ---------- Estudar
+  {
+    slug: "karaoke",
+    tabela: "karaoke_musicas",
+    nome: "Karaokê",
+    singular: "música",
+    grupo: "Estudar",
+    descricao: "Vídeos de playback com letra, separados por estilo.",
+    titulo: "titulo",
+    subtitulo: "estilo",
+    ordem: { coluna: "estilo", asc: true },
+    verNoSite: () => "/estudar/jogos/karaoke",
+    campos: [
+      { nome: "titulo", rotulo: "Nome da música", tipo: "texto", obrigatorio: true },
+      { nome: "artista", rotulo: "Cantor ou ministério", tipo: "texto" },
+      { nome: "estilo", rotulo: "Estilo", tipo: "selecao", obrigatorio: true, padrao: "adoracao", opcoes: ESTILOS_KARAOKE.map((e): [string, string] => [e.id, e.nome]) },
+      { nome: "youtube_id", rotulo: "Link do vídeo no YouTube", tipo: "youtube", obrigatorio: true, ajuda: "Escolha um vídeo de playback com a letra na tela." },
+      status,
+      ordem,
+    ],
+  },
   {
     slug: "trilhas",
     tabela: "trilhas",

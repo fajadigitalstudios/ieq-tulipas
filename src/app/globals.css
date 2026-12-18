@@ -343,3 +343,23 @@ html[data-tema="escuro"] .faixa-degrade {
 html[data-tema="escuro"] .faixa:nth-child(even of .faixa) {
   background: linear-gradient(135deg, #1b1916 0%, #221d0f 48%, #1d1824 100%);
 }
+
+/* Karaokê: luzes do palco e dançarinos */
+.karaoke-feixe { --feixe: var(--luz1); position: absolute; top: -10%; width: 22vmax; height: 120%; margin-left: -11vmax; transform-origin: top center; background: linear-gradient(to bottom, var(--feixe), transparent 75%); opacity: 0.28; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: karaoke-feixe 3.4s ease-in-out infinite alternate; }
+.karaoke-feixe-2 { --feixe: var(--luz2); animation-delay: -1.2s; }
+.karaoke-feixe-3 { animation-delay: -2.1s; }
+.karaoke-piso { position: absolute; inset: auto 0 0; height: 35%; background: radial-gradient(ellipse at 50% 120%, var(--luz2), transparent 65%); animation: karaoke-piso 1s ease-in-out infinite alternate; opacity: 0.45; }
+.karaoke-danca { animation: karaoke-danca 0.9s ease-in-out infinite alternate; transform-origin: bottom center; overflow: visible; }
+.karaoke-danca [class] { transform-box: fill-box; animation: karaoke-braco-e 0.9s ease-in-out infinite alternate; animation-delay: inherit; }
+.karaoke-danca .karaoke-braco-e { transform-origin: bottom right; }
+.karaoke-danca .karaoke-braco-d { transform-origin: 0 30%; animation-name: karaoke-braco-d; }
+.karaoke-danca .karaoke-perna-e { transform-origin: top right; animation-name: karaoke-perna-e; }
+.karaoke-danca .karaoke-perna-d { transform-origin: top left; animation-name: karaoke-perna-d; }
+@keyframes karaoke-feixe { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes karaoke-piso { from { opacity: 0.25; } to { opacity: 0.55; } }
+@keyframes karaoke-danca { from { transform: translateX(-5%) rotate(-5deg); } 50% { transform: translateY(-5%); } to { transform: translateX(5%) rotate(5deg); } }
+@keyframes karaoke-braco-e { from { transform: rotate(0); } to { transform: rotate(-55deg); } }
+@keyframes karaoke-braco-d { from { transform: rotate(30deg); } to { transform: rotate(-50deg); } }
+@keyframes karaoke-perna-e { from { transform: rotate(12deg); } to { transform: rotate(-8deg); } }
+@keyframes karaoke-perna-d { from { transform: rotate(8deg); } to { transform: rotate(-14deg); } }
+@media (prefers-reduced-motion: reduce) { .karaoke-feixe, .karaoke-piso, .karaoke-danca, .karaoke-danca [class] { animation: none; } }

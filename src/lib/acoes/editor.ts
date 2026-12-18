@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entidadePorSlug, chaveDe, idDoRegistro, type Campo } from "@/config/painel";
+import { codigoYoutube } from "@/lib/youtube";
 import { enviarImagem } from "@/lib/enviar-imagem";
 import { baixarImagemInstagram, imagemDoInstagram } from "@/lib/instagram";
 import { bancoLivre, exigirAcesso, filtrarPorChave, itemPermitido, lerRegistro, localParaIso } from "@/lib/painel";
@@ -43,6 +44,22 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
     case "relacao":
     case "selecao":
       return v === "" ? null : v;
+    case "textoLongo":
+      // Na cifra, os espaços do começo seguram o acorde em cima da sílaba
+      if (c.nome === "cifra" && typeof bruto === "string" && v) return bruto.replace(/^(?:[ \t]*\r?\n)+/, "").trimEnd();
+      return v === "" ? null : v;
+    case "youtube": {
+      if (!v) return null;
+      const codigo = codigoYoutube(v);
+      if (!codigo) throw new Error("Confira o link do YouTube.");
+      return codigo;
+    }
+    case "cifraClub": {
+      if (!v) return null;
+      const m = v.toLowerCase().match(/^(?:https?:\/\/)?(?:www\.|m\.)?cifraclub\.com\.br(\/[a-z0-9-]+\/[a-z0-9-]+)/);
+      if (!m) throw new Error("O link precisa ser de uma música do Cifra Club.");
+      return `https://www.cifraclub.com.br${m[1]}/`;
+    }
     case "imagem": {
       const arquivo = f.get(`${c.nome}__arquivo`);
       if (arquivo instanceof File && arquivo.size > 0) return enviarImagem(tabela, arquivo);
@@ -164,6 +181,7 @@ function traduzirErro(m: string, campos: Campo[] = []) {
   if (/row-level security/i.test(m)) return "Sua conta não tem permissão para isso.";
   if (/permission denied/i.test(m)) return `O banco recusou a operação (${m}). Avise o suporte técnico.`;
   if (/foreign key/i.test(m)) return "Este item está ligado a outros (ex.: aulas, inscrições). Apague ou mude esses primeiro.";
+  if (/louvores_cifra_autorizada/.test(m)) return "Para colocar a letra com cifra no site, preencha quem autorizou.";
   if (/check constraint/i.test(m)) return "Algum valor está fora do permitido. Confira os campos.";
   return m;
 }
