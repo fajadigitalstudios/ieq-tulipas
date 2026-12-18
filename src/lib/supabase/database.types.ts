@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      gs_jogos: {
+        Row: { atualizado_em: string; criado_em: string; dono_id: string; id: string; perguntas: Json; titulo: string }
+        Insert: { atualizado_em?: string; criado_em?: string; dono_id?: string; id?: string; perguntas?: Json; titulo: string }
+        Update: { atualizado_em?: string; criado_em?: string; dono_id?: string; id?: string; perguntas?: Json; titulo?: string }
+        Relationships: []
+      }
       avisos: {
         Row: { criado_em: string; evento_id: string | null; id: string; link: string | null; lido_em: string | null; texto: string | null; titulo: string; user_id: string }
         Insert: { criado_em?: string; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo: string; user_id: string }

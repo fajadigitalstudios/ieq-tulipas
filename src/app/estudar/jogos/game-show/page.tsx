@@ -34,7 +34,7 @@ export default async function GameShow({ searchParams }: PageProps<"/estudar/jog
           </section>
           <section className="rounded-3xl bg-white/10 p-5 ring-1 ring-white/15 sm:p-7">
             <h2 className="font-titulo text-4xl tracking-wide">Vou apresentar</h2>
-            <p className="text-sm text-white/80">Abra no computador ligado ao projetor ou na TV. Você escolhe quantas perguntas e o tempo de cada uma.</p>
+            <p className="text-sm text-white/80">Abra no computador ligado ao projetor ou na TV. Escolha perguntas prontas por tema, acrescente as suas ou crie um jogo inteiro seu.</p>
             {u ? (
               <Link href="/estudar/jogos/game-show/apresentar" className="mt-4 flex min-h-14 items-center justify-center gap-2 rounded-full bg-white text-lg font-black text-zinc-900">
                 <Icone nome="tela" className="h-5 w-5" /> Criar uma sala
