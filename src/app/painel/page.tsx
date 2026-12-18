@@ -53,6 +53,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
       : []),
     ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", icone: "capelo" as const, titulo: "Trilhas e cursos", texto: "Aulas e provas", cor: "bg-vermelho-claro" }] : []),
     ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "bg-amarelo-claro" }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/acessos", icone: "ondas" as const, titulo: "Ver os acessos do site", texto: "Quantas pessoas entram e o que abrem", cor: "bg-suave" }] : []),
   ];
 
   const esperando: Espera[] = [

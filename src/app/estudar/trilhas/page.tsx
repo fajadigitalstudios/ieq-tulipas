@@ -5,7 +5,7 @@ import { Icone, Selo } from "@/components/icone";
 import { FileiraCursos } from "@/components/cartao-curso";
 import { montarTrilhas } from "@/lib/trilhas";
 
-export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas para cada fase da caminhada: Primeiros Passos, Escola da Palavra, Grupos Missionários, Servir com Propósito e Espaço Cidadania." };
+export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas para cada fase da caminhada: Primeiros Passos, Escola da Palavra, Grupos Missionários, Servir com Propósito, Espaço Cidadania e Empreendedorismo." };
 
 export default async function Trilhas() {
   const areas = await montarTrilhas();

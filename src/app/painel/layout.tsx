@@ -25,7 +25,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
     ...se(u.eEditor || u.eLider, ["/painel/interessados", "ola", "Interessados"]),
     ["/painel/material", "documento", "Material de apoio"],
     ...se(u.eEditor, ["/painel/qr", "celular", "QR Code"], ["/painel/configuracoes", "igreja", "Dados da igreja"]),
-    ...se(u.eAdmin, ["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]),
+    ...se(u.eAdmin, ["/painel/acessos", "ondas", "Acessos do site"], ["/painel/pessoas", "usuario", "Pessoas e acessos"], ["/painel/historico", "relogio", "Histórico"]),
   ];
   return (
     <>

@@ -2591,6 +2591,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      painel_acessos: { Args: { p_aparelho?: string; p_dias?: number; p_secao?: string }; Returns: Json }
       contar_clique_playlist: { Args: { p_slug: string }; Returns: undefined }
       alternar_oracao: { Args: { p_oracao: string }; Returns: string }
       buscar_pessoas: {

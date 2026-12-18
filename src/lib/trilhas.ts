@@ -5,10 +5,10 @@ import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 /**
  * Trilhas de formação da igreja, na ordem do caminho de quem chega:
- * 1 Primeiros Passos → 2 Escola da Palavra → 3 Grupos (quem participa) → 4 Servir com Propósito (ministérios, professores e líderes) → 5 Espaço Cidadania.
+ * 1 Primeiros Passos → 2 Escola da Palavra → 3 Grupos (quem participa) → 4 Servir com Propósito (ministérios, professores e líderes) → 5 Espaço Cidadania → 6 Empreendedorismo.
  * Cada área tem subgrupos (ex.: cada ministério) e cada subgrupo tem os seus cursos.
  */
-export type IdArea = "primeiros-passos" | "escola-da-palavra" | "grupos" | "ministerios" | "cidadania";
+export type IdArea = "primeiros-passos" | "escola-da-palavra" | "grupos" | "ministerios" | "cidadania" | "empreendedorismo";
 
 export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: string; texto: string; icone: NomeIcone; tom: Tom; cor: string; trilhas?: string[] }[] = [
   {
@@ -64,6 +64,17 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     cor: "from-roxo to-zinc-950",
     trilhas: ["comunidade"],
   },
+  {
+    id: "empreendedorismo",
+    passo: 6,
+    nome: "Empreendedorismo",
+    tipo: "Trabalho e negócios",
+    texto: "Para quem quer começar ou organizar um pequeno negócio: ideia, preço, vendas, MEI e propósito.",
+    icone: "brilho",
+    tom: "vermelho",
+    cor: "from-vermelho to-zinc-950",
+    trilhas: ["emp-comecar", "emp-dinheiro", "emp-vendas", "emp-formalizar", "emp-proposito"],
+  },
 ];
 
 export const areaTrilha = (id: string) => AREAS_TRILHA.find((a) => a.id === id);
@@ -98,6 +109,9 @@ export type AreaMontada = (typeof AREAS_TRILHA)[number] & { subgrupos: Subgrupo[
 
 /** Trilha geral de liderança (e o subgrupo que junta tudo para professores e líderes). */
 const LIDERANCA = "grupos-e-ministerios";
+
+/** Ícone de cada tema do Empreendedorismo. */
+const ICONE_TEMA: Record<string, NomeIcone> = { "emp-comecar": "bussola", "emp-dinheiro": "estrela", "emp-vendas": "whatsapp", "emp-formalizar": "documento", "emp-proposito": "maos" };
 
 const PADRAO = { claro: "bg-suave", textoCor: "text-texto" };
 const TOM_CLASSES: Record<Tom, { claro: string; textoCor: string }> = {
@@ -145,10 +159,10 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
     const g = t.grupos;
     const cor = g ? corDoGrupo(g) : null;
     return {
-      id: t.slug.replace(/^escola-/, ""),
+      id: t.slug.replace(/^(escola|emp)-/, ""),
       titulo: g?.nome ?? t.titulo,
       texto: t.descricao,
-      icone: g ? iconeDoGrupo(g) : area.icone,
+      icone: g ? iconeDoGrupo(g) : (ICONE_TEMA[t.slug] ?? area.icone),
       claro: cor?.claro ?? classesDoTom(area.tom).claro,
       textoCor: cor?.texto ?? classesDoTom(area.tom).textoCor,
       // O que é de professor ou líder fica só em "Professores e líderes"

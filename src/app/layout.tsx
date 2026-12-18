@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/dados";
 import { Tradutor } from "@/components/tradutor";
 import { BoasVindas } from "@/components/boas-vindas";
 import { AvisoEntrou } from "@/components/aviso-entrou";
+import { ContadorAcessos } from "@/components/contador-acessos";
 import { SCRIPT_TEMA } from "@/lib/tema";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </ForaDoKids>
           <NavInferior />
           <Tradutor />
+          <ContadorAcessos />
         </PlayerProvider>
         </CurtidasProvider>
       </body>

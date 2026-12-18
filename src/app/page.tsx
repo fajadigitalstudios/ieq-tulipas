@@ -401,7 +401,7 @@ export default async function Inicio() {
       <section className="faixa py-8 sm:py-12">
         <Container>
           <Cabeca etiqueta="Formação grátis e com certificado" titulo="Trilhas IEQ Tulipas" href="/estudar/trilhas" rotulo="Ver trilhas" />
-          <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5 [&>li:last-child]:col-span-2 lg:[&>li:last-child]:col-span-1">
+          <ol className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {AREAS_TRILHA.map((a) => (
               <li key={a.id}>
                 <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full min-h-44 flex-col overflow-hidden rounded-3xl bg-linear-to-br ${a.cor} p-4 text-white transition hover:-translate-y-1 sm:min-h-52 sm:p-5`}>
