@@ -54,12 +54,6 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       if (!codigo) throw new Error("Confira o link do YouTube.");
       return codigo;
     }
-    case "cifraClub": {
-      if (!v) return null;
-      const m = v.toLowerCase().match(/^(?:https?:\/\/)?(?:www\.|m\.)?cifraclub\.com\.br(\/[a-z0-9-]+\/[a-z0-9-]+)/);
-      if (!m) throw new Error("O link precisa ser de uma música do Cifra Club.");
-      return `https://www.cifraclub.com.br${m[1]}/`;
-    }
     case "imagem": {
       const arquivo = f.get(`${c.nome}__arquivo`);
       if (arquivo instanceof File && arquivo.size > 0) return enviarImagem(tabela, arquivo);

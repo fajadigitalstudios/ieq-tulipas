@@ -21,7 +21,7 @@ export default async function Estudar() {
   const supabase = await criarClienteServidor();
   const usuario = await usuarioAtual();
   const [{ data: livres }, meus] = await Promise.all([
-    supabase.from("cursos").select("slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome").not("fonte_nome", "is", null).order("ordem"),
+    supabase.from("cursos").select("slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome").not("fonte_nome", "is", null).order("ordem").limit(12),
     usuario
       ? supabase
           .from("matriculas")

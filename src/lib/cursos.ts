@@ -15,10 +15,58 @@ export const ICONE_CURSO: Record<string, NomeIcone> = {
 const CORES = ["from-azul to-zinc-950", "from-roxo to-zinc-950", "from-vermelho to-zinc-950", "from-amarelo-escuro to-zinc-950", "from-zinc-800 to-zinc-950"];
 
 // Cursos da trilha de Empreendedorismo: verdes, como a trilha
-const VERDES = new Set(["do-talento-ao-primeiro-cliente", "preco-caixa-e-lucro", "vender-pelo-whatsapp-e-instagram", "mei-sem-medo", "empreender-com-proposito"]);
+const VERDES: Record<string, NomeIcone> = {
+  "do-talento-ao-primeiro-cliente": "maos",
+  "da-ideia-ao-negocio": "lampada",
+  "plano-de-negocio-passo-a-passo": "lista",
+  "atitudes-de-quem-empreende": "chama",
+  "preco-caixa-e-lucro": "caixa",
+  "financas-do-mei": "folha",
+  "como-dar-o-preco-certo": "marcador",
+  "caixa-da-pequena-empresa": "chave",
+  "vender-pelo-whatsapp-e-instagram": "whatsapp",
+  "vendedor-iniciante": "balao",
+  "instagram-para-o-seu-negocio": "instagram",
+  "atendimento-ao-cliente": "sorriso",
+  "mei-sem-medo": "documento",
+  "manual-do-mei": "livro",
+  "mei-na-pratica": "tela",
+  "nota-fiscal-do-mei": "editar",
+  "empreender-com-proposito": "coracao",
+  "negocios-com-proposito": "bussola",
+  "lideranca-e-gestao": "coroa",
+  "mulheres-que-empreendem": "tulipa",
+};
+
+// Ícone e cor da capa dos cursos em vídeo do Espaço Cidadania
+const CAPAS: Record<string, [NomeIcone, string]> = {
+  "curriculo-entrevista": ["documento", "from-roxo to-zinc-950"],
+  "linkedin-para-conseguir-trabalho": ["pessoas", "from-vermelho to-zinc-950"],
+  "auxiliar-administrativo": ["calendario", "from-amarelo-escuro to-zinc-950"],
+  "informatica-basica": ["tela", "from-roxo to-zinc-950"],
+  "excel-do-zero": ["lista", "from-verde to-zinc-950"],
+  "eletrica-residencial": ["lampada", "from-amarelo-escuro to-zinc-950"],
+  "direito-do-consumidor": ["caixa", "from-vermelho to-zinc-950"],
+  "meu-inss-pelo-celular": ["celular", "from-verde to-zinc-950"],
+  "libras-para-iniciantes": ["maos", "from-vermelho to-zinc-950"],
+  "celular-sem-medo": ["celular", "from-amarelo-escuro to-zinc-950"],
+  "comida-de-verdade": ["folha", "from-verde to-zinc-950"],
+  "primeiros-socorros-infantil": ["crianca", "from-vermelho to-zinc-950"],
+  "espanhol-para-iniciantes": ["balao", "from-amarelo-escuro to-zinc-950"],
+  "eu-e-meu-dinheiro": ["casa", "from-verde to-zinc-950"],
+  "dinheiro-para-criancas": ["presente", "from-vermelho to-zinc-950"],
+  "seguranca-contra-golpes": ["cadeado", "from-vermelho to-zinc-950"],
+  "canva-para-iniciantes": ["lapis", "from-roxo to-zinc-950"],
+};
+
+const ROTULO: Record<string, string> = { saude: "Saúde", ingles: "Línguas", frances: "Línguas", idiomas: "Línguas", trabalho: "Capacitação profissional", informatica: "Informática", inclusao_digital: "Inclusão digital", cidadania: "Cidadania", vida_pratica: "Vida prática", financas: "Educação financeira", criatividade: "Criatividade" };
+
+export const iconeCapa = (slug: string, categoria?: string | null): NomeIcone => VERDES[slug] ?? CAPAS[slug]?.[0] ?? ICONE_CURSO[categoria ?? ""] ?? "capelo";
+export const rotuloCapa = (slug: string, categoria?: string | null) => (VERDES[slug] ? "Empreendedorismo" : (ROTULO[categoria ?? ""] ?? "Formação"));
 
 export function corCurso(slug: string) {
-  if (VERDES.has(slug)) return "from-verde to-zinc-950";
+  if (VERDES[slug]) return "from-verde to-zinc-950";
+  if (CAPAS[slug]) return CAPAS[slug][1];
   let n = 0;
   for (const ch of slug) n = (n + ch.charCodeAt(0)) % CORES.length;
   return CORES[n];

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ICONE_CURSO, corCurso } from "@/lib/cursos";
-import { Icone } from "@/components/icone";
+import { corCurso } from "@/lib/cursos";
+import { CapaCurso } from "@/components/capa-curso";
 import { duracao } from "@/lib/tempo";
 
 export type CursoResumo = {
@@ -17,15 +17,13 @@ export type CursoResumo = {
   destaque_home?: boolean;
 };
 
-function Capa({ c, icone, progresso, pequena }: { c: CursoResumo; icone: ReturnType<typeof iconeDe>; progresso?: number; pequena?: boolean }) {
+function Capa({ c, progresso, pequena }: { c: CursoResumo; progresso?: number; pequena?: boolean }) {
   return (
     <div className={`relative aspect-video overflow-hidden rounded-xl bg-linear-to-br ${corCurso(c.slug)}`}>
       {c.capa_url ? (
         <Image src={c.capa_url} alt="" fill sizes={pequena ? "160px" : "(max-width: 640px) 70vw, 300px"} className="object-cover transition duration-300 group-hover:scale-105" />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-amarelo" aria-hidden>
-          <Icone nome={icone} className={pequena ? "h-8 w-8" : "h-12 w-12"} />
-        </span>
+        <CapaCurso slug={c.slug} titulo={c.titulo} categoria={c.categoria_comunidade} />
       )}
       {typeof progresso === "number" && (
         <span className="absolute inset-x-0 bottom-0 h-1.5 bg-black/30">
@@ -36,14 +34,11 @@ function Capa({ c, icone, progresso, pequena }: { c: CursoResumo; icone: ReturnT
   );
 }
 
-const iconeDe = (c: CursoResumo) => ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "capelo";
-
 /**
  * Cartão de curso no estilo das grandes plataformas: capa, título forte, quem ensina e o tamanho do curso.
  * "linha" é a versão de lista (capa pequena à esquerda), boa para o celular.
  */
 export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoResumo; progresso?: number; variante?: "cartao" | "linha" }) {
-  const icone = iconeDe(c);
   const quem = c.instrutor_nome || c.fonte_nome || "IEQ Tulipas";
   const meta = [c.aulas ? `${c.aulas} aula${c.aulas > 1 ? "s" : ""}` : null, c.carga_horaria_min ? duracao(c.carga_horaria_min * 60) : null].filter(Boolean).join(" · ");
   const selos = (
@@ -57,7 +52,7 @@ export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoRes
     return (
       <Link href={`/estudar/trilhas/curso/${c.slug}`} className="group flex gap-3 py-3">
         <div className="w-32 shrink-0 sm:w-44">
-          <Capa c={c} icone={icone} progresso={progresso} pequena />
+          <Capa c={c} progresso={progresso} pequena />
         </div>
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 font-bold leading-snug group-hover:underline">{c.titulo}</p>
@@ -71,7 +66,7 @@ export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoRes
 
   return (
     <Link href={`/estudar/trilhas/curso/${c.slug}`} className="group flex h-full flex-col">
-      <Capa c={c} icone={icone} progresso={progresso} />
+      <Capa c={c} progresso={progresso} />
       <div className="flex flex-1 flex-col pt-2">
         <p className="line-clamp-2 font-bold leading-snug group-hover:underline">{c.titulo}</p>
         <p className="mt-0.5 truncate text-xs text-apagado">{quem}</p>

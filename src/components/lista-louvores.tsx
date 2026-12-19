@@ -32,15 +32,11 @@ export function CartaoLouvor({ l, numero, obs }: { l: Louvor; numero?: number; o
       </div>
       {obs && <p className="mt-2 text-sm">{obs}</p>}
       <div className="mt-3 flex gap-2">
-        {l.tem_cifra ? (
+        {(l.tem_cifra || l.cifra_video) && (
           <Link href={`/assistir/cifras/${l.slug}${l.tom ? `?tom=${encodeURIComponent(l.tom)}` : ""}`} className={classe}>
             <Icone nome="musica" className="h-4 w-4" /> Letra e cifra
           </Link>
-        ) : l.cifra_url ? (
-          <a href={l.cifra_url} target="_blank" rel="noopener noreferrer" className={classe}>
-            <Icone nome="musica" className="h-4 w-4" /> Letra e cifra <Icone nome="externo" className="h-4 w-4" />
-          </a>
-        ) : null}
+        )}
         {l.youtube_id && (
           <BotaoTocar midia={{ titulo: l.titulo, subtitulo: l.artista ?? undefined, provedor: "youtube", id: l.youtube_id }} rotulo={`Ouvir ${l.titulo}`} className="flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-texto px-5 text-sm font-bold">
             <Icone nome="play" className="h-4 w-4" /> Ouvir
@@ -67,14 +63,6 @@ export function ListaLouvores({ louvores }: { louvores: Louvor[] }) {
           <CartaoLouvor key={l.id} l={l} />
         ))}
       </ul>
-      <a
-        href={`https://www.cifraclub.com.br/?q=${encodeURIComponent(busca.trim())}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-texto px-5 font-semibold"
-      >
-        <Icone nome="lupa" className="h-5 w-5" /> {q ? `Procurar “${busca.trim()}” no Cifra Club` : "Procurar outra música no Cifra Club"}
-      </a>
     </>
   );
 }

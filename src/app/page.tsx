@@ -55,7 +55,7 @@ export default async function Inicio() {
     supabase.from("noticias").select(COLUNAS_RESUMO).eq("status", "publicado").order("destaque", { ascending: false }).order("publicado_em", { ascending: false }).limit(4),
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem"),
+    supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem").limit(10),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
     devocionalDaData(hojeIgreja()),
   ]);

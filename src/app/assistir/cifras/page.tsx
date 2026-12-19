@@ -9,7 +9,7 @@ export default async function Cifras() {
   const louvores = await louvoresPublicados();
   return (
     <>
-      <TopoPagina titulo="Letras e cifras" resumo="Escolha o louvor, abra a letra com a cifra e toque junto. As cifras abrem no Cifra Club, de graça." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
+      <TopoPagina titulo="Letras e cifras" resumo="Escolha o louvor, abra a letra com a cifra e toque junto, aqui mesmo no site." voltar={{ href: "/assistir", rotulo: "Assistir" }} />
       <Container className="py-6 sm:py-10">
         <ListaLouvores louvores={louvores} />
       </Container>

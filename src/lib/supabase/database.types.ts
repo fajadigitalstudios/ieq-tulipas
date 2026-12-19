@@ -21,9 +21,9 @@ export type Database = {
         Relationships: []
       }
       louvores: {
-        Row: { artista: string | null; autorizacao: string | null; cifra: string | null; cifra_url: string | null; criado_em: string; id: string; ordem: number; slug: string; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom: string | null; youtube_id: string | null }
-        Insert: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; criado_em?: string; id?: string; ordem?: number; slug: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom?: string | null; youtube_id?: string | null }
-        Update: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; criado_em?: string; id?: string; ordem?: number; slug?: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; tom?: string | null; youtube_id?: string | null }
+        Row: { artista: string | null; autorizacao: string | null; cifra: string | null; cifra_url: string | null; cifra_video: string | null; criado_em: string; id: string; ordem: number; slug: string; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom: string | null; youtube_id: string | null }
+        Insert: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; id?: string; ordem?: number; slug: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom?: string | null; youtube_id?: string | null }
+        Update: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; id?: string; ordem?: number; slug?: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; tom?: string | null; youtube_id?: string | null }
         Relationships: []
       }
       karaoke_musicas: {

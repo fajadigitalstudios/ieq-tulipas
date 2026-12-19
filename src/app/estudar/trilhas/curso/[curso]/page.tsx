@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ICONE_CURSO, corCurso, tituloAula } from "@/lib/cursos";
 import { Icone } from "@/components/icone";
+import { CapaCurso } from "@/components/capa-curso";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { matricular } from "@/lib/acoes/estudo";
@@ -55,9 +56,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       {c.capa_url ? (
         <Image src={c.capa_url} alt="" fill priority sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
       ) : (
-        <span className="absolute inset-0 grid place-items-center text-amarelo" aria-hidden>
-          <Icone nome={icone} className="h-16 w-16" />
-        </span>
+        <CapaCurso slug={c.slug} titulo={c.titulo} categoria={c.categoria_comunidade} />
       )}
     </div>
   );

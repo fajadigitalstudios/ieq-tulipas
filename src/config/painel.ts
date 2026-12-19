@@ -21,7 +21,6 @@ export type TipoCampo =
   | "relacaoMulti" // marca vários itens de outra tabela (uuid[])
   | "slug"
   | "youtube" // cola o link, guarda só o código
-  | "cifraClub" // link de uma música no Cifra Club
   | "opcaoCerta"; // número da alternativa certa (1 = primeira), salvo como índice 0
 
 export type Campo = {
@@ -570,7 +569,7 @@ export const entidades: Entidade[] = [
     nome: "Letras e cifras",
     singular: "louvor",
     grupo: "Assistir",
-    descricao: "Louvores para a banda tocar. Cole o link do Cifra Club e o do vídeo.",
+    descricao: "Louvores para a banda tocar. Cole o link de um vídeo com letra e cifra na tela.",
     titulo: "titulo",
     subtitulo: "artista",
     ordem: { coluna: "titulo", asc: true },
@@ -578,8 +577,8 @@ export const entidades: Entidade[] = [
     campos: [
       { nome: "titulo", rotulo: "Nome do louvor", tipo: "texto", obrigatorio: true },
       { nome: "artista", rotulo: "Cantor ou ministério", tipo: "texto" },
-      { nome: "cifra_url", rotulo: "Link no Cifra Club", tipo: "cifraClub", ajuda: "Abra a música no Cifra Club e copie o endereço." },
-      { nome: "youtube_id", rotulo: "Link do vídeo no YouTube", tipo: "youtube" },
+      { nome: "cifra_video", rotulo: "Vídeo com letra e cifra", tipo: "youtube", ajuda: "No YouTube, procure o nome do louvor + “letra e cifra” e copie o link. Ele abre dentro do site." },
+      { nome: "youtube_id", rotulo: "Vídeo original, para ouvir", tipo: "youtube" },
       { nome: "tom", rotulo: "Tom", tipo: "selecao", opcoes: [["", "—"], ...["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].flatMap((t): [string, string][] => [[t, t], [`${t}m`, `${t}m`]])] },
       { nome: "cifra", rotulo: "Letra com cifra dentro do site", tipo: "textoLongo", linhas: 14, ajuda: "Só para músicas da própria igreja ou com autorização do autor. Coloque os acordes na linha de cima da letra e o nome da parte assim: [Refrão]." },
       { nome: "autorizacao", rotulo: "Quem autorizou a letra e a cifra", tipo: "texto", ajuda: "Obrigatório se preencher a letra acima. Ex.: Música do ministério de louvor da IEQ Tulipas. Aparece no fim da página." },
