@@ -57,6 +57,11 @@ const CAPAS: Record<string, [NomeIcone, string]> = {
   "dinheiro-para-criancas": ["presente", "from-vermelho to-zinc-950"],
   "seguranca-contra-golpes": ["cadeado", "from-vermelho to-zinc-950"],
   "canva-para-iniciantes": ["lapis", "from-roxo to-zinc-950"],
+  "trilha-de-discipulado-curso-discipulado": ["pessoas", "from-vermelho to-zinc-950"],
+  "trilha-de-ensino-jornada-pedagogica": ["crianca", "from-amarelo-escuro to-zinc-950"],
+  "trilha-ministerial-programacao-e-roteiro-de-cultos": ["lista", "from-roxo to-zinc-950"],
+  "trilha-de-acessibilidade-libras-basica-para-igrejas-qplay": ["maos", "from-verde to-zinc-950"],
+  "trilha-ministerial-lideranca-forte": ["capelo", "from-vermelho to-zinc-950"],
 };
 
 const ROTULO: Record<string, string> = { saude: "Saúde", ingles: "Línguas", frances: "Línguas", idiomas: "Línguas", trabalho: "Capacitação profissional", informatica: "Informática", inclusao_digital: "Inclusão digital", cidadania: "Cidadania", vida_pratica: "Vida prática", financas: "Educação financeira", criatividade: "Criatividade" };
