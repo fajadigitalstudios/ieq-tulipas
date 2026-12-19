@@ -25,7 +25,6 @@ import { COLUNAS_RESUMO, type NoticiaResumo } from "@/lib/noticias";
 import { LinhaNoticia, Manchete } from "@/components/blog/cartoes";
 
 
-const iconeCurso: Record<string, NomeIcone> = { saude: "calice", ingles: "globo", frances: "globo", criatividade: "lapis", financas: "estrela" };
 const comFeira = (dia: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(dia) ? `${dia}-feira` : dia);
 
 /** Título de seção com etiqueta pequena e link "ver tudo". */
@@ -47,7 +46,7 @@ function Cabeca({ etiqueta, titulo, href, rotulo }: { etiqueta: string; titulo: 
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: noticias }, { data: pedidos }, { data: testemunho }, { data: cursosLivres }, { data: grupos }, devocionalHoje] = await Promise.all([
+  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: pregacoes }, { data: noticias }, { data: pedidos }, { data: testemunho }, { data: grupos }, devocionalHoje] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(4),
@@ -55,7 +54,6 @@ export default async function Inicio() {
     supabase.from("noticias").select(COLUNAS_RESUMO).eq("status", "publicado").order("destaque", { ascending: false }).order("publicado_em", { ascending: false }).limit(4),
     supabase.from("oracoes").select("id, texto, nome_exibicao, orando, oramos").eq("status", "aprovado").eq("visibilidade", "publicacao").order("criado_em", { ascending: false }).limit(20),
     supabase.from("testemunhos").select("titulo, texto, nome_exibicao").eq("status", "aprovado").order("criado_em", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("cursos").select("slug, titulo, carga_horaria_min, categoria_comunidade").not("fonte_nome", "is", null).order("ordem").limit(10),
     supabase.from("grupos").select("slug, nome, tipo, cor, icone, proposito").in("tipo", ["grupo_missionario", "ministerio"]).order("ordem"),
     devocionalDaData(hojeIgreja()),
   ]);
@@ -417,22 +415,6 @@ export default async function Inicio() {
               </li>
             ))}
           </ol>
-          {!!cursosLivres?.length && (
-            <>
-              <p className="mt-8 text-sm font-bold uppercase tracking-widest text-apagado">Comece agora</p>
-              <ul className="-mx-5 mt-3 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-                {cursosLivres.map((c) => (
-                  <li key={c.slug} className="w-40 shrink-0 snap-start sm:w-auto">
-                    <Link href={`/estudar/trilhas/curso/${c.slug}`} className="flex h-full flex-col rounded-2xl border border-linha bg-fundo p-4 transition hover:-translate-y-1 sm:p-5">
-                      <Selo nome={iconeCurso[c.categoria_comunidade ?? ""] ?? "capelo"} tom="azul" tamanho="sm" />
-                      <span className="mt-2 font-bold leading-tight">{c.titulo}</span>
-                      <span className="mt-auto pt-2 text-sm text-apagado">{Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60))}h · grátis</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
         </Container>
       </section>
 
