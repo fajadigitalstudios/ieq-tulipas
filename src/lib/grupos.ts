@@ -18,7 +18,7 @@ export type CorGrupo = "vermelho" | "amarelo" | "azul" | "roxo";
 /** Classes prontas (o Tailwind precisa enxergar os nomes inteiros). */
 export const COR_GRUPO: Record<CorGrupo, { forte: string; claro: string; texto: string }> = {
   vermelho: { forte: "bg-vermelho text-white", claro: "bg-vermelho-claro", texto: "text-vermelho" },
-  amarelo: { forte: "bg-amarelo text-texto", claro: "bg-amarelo-claro", texto: "text-amarelo-escuro" },
+  amarelo: { forte: "bg-amarelo text-zinc-900", claro: "bg-amarelo-claro", texto: "text-amarelo-escuro" },
   azul: { forte: "bg-azul text-white", claro: "bg-azul-claro", texto: "text-azul" },
   roxo: { forte: "bg-roxo text-white", claro: "bg-roxo-claro", texto: "text-roxo" },
 };

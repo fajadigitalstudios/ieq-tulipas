@@ -21,6 +21,12 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
   return (
     <div className={`relative ${className}`} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
+      {/* Tulipa em um tom só, para destacar o pastor sem disputar com ele */}
+      <svg viewBox="0 0 200 210" aria-hidden className="absolute bottom-0 left-1/2 h-[96%] -translate-x-1/2 fill-[#ffd23d] md:h-[92%]">
+        <path d="M14 46C62 58 97 98 97 152c0 34-14 58-34 58C24 200 4 132 14 46Z" />
+        <path d="M186 46c-48 12-83 52-83 106 0 34 14 58 34 58 39-10 59-78 49-164Z" />
+        <path d="M100 2c42 46 54 116 36 208H64C46 118 58 48 100 2Z" />
+      </svg>
       <div className="absolute inset-0">
         {fotos.map((f, i) => (
           <Image
@@ -32,7 +38,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
             height={f.h}
             priority={i === 0}
             sizes="(min-width: 768px) 460px, 90vw"
-            className={`absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-contain object-bottom transition-[opacity,transform] duration-1000 ease-out ${
+            className={`absolute left-1/2 top-0 h-[122%] w-auto md:bottom-0 md:top-auto md:h-full max-w-none -translate-x-1/2 object-contain object-bottom transition-[opacity,transform] duration-1000 ease-out ${
               i === atual ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]"
             }`}
           />
@@ -40,8 +46,8 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
       </div>
 
       {/* Nome do pastor */}
-      <div className="absolute bottom-0 left-0 z-10 bg-texto px-4 py-3">
-        <p className="notranslate font-titulo text-2xl leading-none tracking-wide text-fundo sm:text-3xl" translate="no">
+      <div className="absolute bottom-4 left-0 z-10 rounded-[1.4rem] rounded-bl-md bg-zinc-900 px-4 py-2.5">
+        <p className="notranslate font-titulo text-2xl leading-none tracking-wide text-white sm:text-3xl" translate="no">
           {nome}
         </p>
         <p className="mt-0.5 text-sm font-semibold text-amarelo">{funcao}</p>
@@ -49,7 +55,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
       {/* Bolinhas para trocar a foto */}
       {fotos.length > 1 && (
-        <div className="absolute bottom-5 right-5 z-10 flex gap-1.5">
+        <div className="absolute bottom-6 right-0 z-10 flex gap-1.5">
           {fotos.map((f, i) => (
             <button
               key={f.src}
@@ -57,7 +63,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
               onClick={() => setAtual(i)}
               aria-label={`Mostrar foto ${i + 1} de ${fotos.length}`}
               aria-current={i === atual}
-              className={`h-2.5 rounded-full transition-all ${i === atual ? "w-6 bg-white" : "w-2.5 bg-white/50 hover:bg-white/80"}`}
+              className={`h-2.5 rounded-full transition-all ${i === atual ? "w-6 bg-zinc-900" : "w-2.5 bg-zinc-900/45 hover:bg-zinc-900/70"}`}
             />
           ))}
         </div>

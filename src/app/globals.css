@@ -262,7 +262,6 @@ html[data-tema="escuro"] {
   --verde-escuro: #4ade80;
 }
 html[data-tema="escuro"] .logo-topo { filter: invert(1); }
-html[data-tema="escuro"] .atalhos { --vermelho: #f87171; --azul: #7ea2ff; --roxo: #b794ff; }
 html[data-tema="escuro"] .secao-escura {
   --fundo: #050505;
   --suave: #171513;

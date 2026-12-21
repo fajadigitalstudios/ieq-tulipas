@@ -1,233 +1,275 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { igreja } from "@/config/igreja";
-import { configuracao, linkWhatsapp, pagina, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
-import { proximoCulto, agruparHorarios, eventoDoCulto } from "@/lib/horarios";
+import { configuracao, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
+import { proximoCulto, eventoDoCulto } from "@/lib/horarios";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { noAr } from "@/lib/mensagens";
 import { AvisoDemo, Container } from "@/components/ui";
-import { Icone } from "@/components/icone";
+import { Icone, type NomeIcone } from "@/components/icone";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
-import { Markdown } from "@/components/markdown";
 import { AtalhosInicio } from "@/components/atalhos-inicio";
+import { CartaoCurso } from "@/components/cartao-curso";
 import { TocarPlaylist } from "@/components/clique-playlist";
-import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist, textoSobre } from "@/lib/playlists";
-import { AREAS_TRILHA } from "@/lib/trilhas";
-import { dataLonga, dataSimples, hora, partesData } from "@/lib/tempo";
+import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
+import { rotuloCapa } from "@/lib/cursos";
+import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
+import { dataSimples, hora, partesData } from "@/lib/tempo";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData } from "@/lib/devocional-dia";
 
 const comFeira = (dia: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(dia) ? `${dia}-feira` : dia);
-const externo = { target: "_blank", rel: "noopener noreferrer" };
-const botao = "inline-flex min-h-12 items-center justify-center gap-2 px-6 font-bold transition-colors";
-const link = "inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:decoration-2";
+/** Fileira que desliza com o dedo, como nos aplicativos. */
+const FILEIRA = "-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]";
+const PASTILHA = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-bold transition active:scale-95";
 
-/*
- * Página em blocos de cor lisa, encostados, como um cartaz.
- * Amarelo = visitar, vermelho = oração, azul = estudar, roxo = as pessoas.
- */
+/** Folha: o contorno da casa, três cantos bem redondos e um quase reto. */
+const FOLHA = "rounded-[2.25rem] rounded-br-lg";
+
+/** As quatro escolhas da flor. O canto reto de cada pétala aponta para o centro. */
+const PETALAS: [href: string, icone: NomeIcone, nome: string, sub: string, forma: string][] = [
+  ["/oracoes", "pomba", "Orar", "Pedir e interceder", "rounded-[42%] rounded-br-md bg-vermelho text-white [--icone-corte:var(--vermelho)]"],
+  ["/estudar/biblia", "biblia", "Ler", "A Bíblia", "rounded-[42%] rounded-bl-md bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]"],
+  ["/assistir", "tela", "Assistir", "Cultos e louvor", "rounded-[42%] rounded-tr-md bg-azul text-white [--icone-corte:var(--azul)]"],
+  ["/estudar/trilhas", "capelo", "Aprender", "Cursos grátis", "rounded-[42%] rounded-tl-md bg-roxo text-white [--icone-corte:var(--roxo)]"],
+];
+
+function Cabeca({ titulo, href, rotulo = "Ver tudo" }: { titulo: string; href: string; rotulo?: string }) {
+  return (
+    <div className="mb-4 flex items-center justify-between gap-4">
+      <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{titulo}</h2>
+      <Link href={href} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-suave px-4 text-sm font-bold transition hover:bg-linha active:scale-95">
+        {rotulo}
+      </Link>
+    </div>
+  );
+}
+
+/** Quadro que se toca: ícone, nome e seta. */
+function Quadro({ href, icone, cor, children }: { href: string; icone: NomeIcone; cor: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`flex h-full min-h-32 flex-col justify-between gap-3 p-4 font-bold leading-tight transition active:scale-[0.97] ${FOLHA} ${cor}`}>
+      <span className="flex items-start justify-between">
+        <Icone nome={icone} className="h-9 w-9" />
+        <span className="text-xl leading-none" aria-hidden>
+          ›
+        </span>
+      </span>
+      {children}
+    </Link>
+  );
+}
+
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ valor: cfg, demo }, { valor: horarios }, eventos, { data: mensagem }, { data: grupos }, devocional, souNovo, louvores] = await Promise.all([
+  const [{ demo }, { valor: horarios }, eventos, { data: mensagem }, { data: grupos }, { data: cursos }, devocional, louvores] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(20),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").or(noAr()).not("midia_url", "is", null).order("data", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("grupos").select("slug, nome").eq("tipo", "grupo_missionario").order("ordem"),
+    supabase.from("grupos").select("slug, nome, cor, icone").eq("tipo", "grupo_missionario").order("ordem"),
+    // Os cursos em vídeo mais novos da comunidade (cidadania, trabalho e negócios)
+    supabase.from("cursos").select("slug, titulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome, instrutor_nome").eq("status", "publicado").not("categoria_comunidade", "is", null).order("atualizado_em", { ascending: false }).order("ordem").limit(60),
     devocionalDaData(hojeIgreja()),
-    pagina("sou-novo"),
     playlistsDa("louvor"),
   ]);
 
   const proximo = proximoCulto(horarios);
   const cultoNaAgenda = eventoDoCulto(eventos, proximo);
-  const grade = agruparHorarios(horarios);
-  const whatsapp = linkWhatsapp(cfg?.whatsapp, cfg?.whatsapp_mensagem);
   // Os cultos da semana já estão nos horários; aqui entram só os eventos
   const especiais = eventos.filter((e) => e.tipo !== "culto").slice(0, 3);
-  const playlist = maisClicadas(louvores.filter((p) => p.playlist_itens.length))[0];
-  const corPlaylist = playlist?.cor_fundo ?? "#7f1d1d";
-  const capa = playlist && capaPlaylist(playlist);
+  const [playlist, ...outras] = maisClicadas(louvores.filter((p) => p.playlist_itens.length)).slice(0, 7);
+
+  const doNegocio = (c: { slug: string; categoria_comunidade: string | null }) => rotuloCapa(c.slug, c.categoria_comunidade) === "Empreendedorismo";
+  const fileirasCursos = (
+    [
+      ["Cidadania e vida prática", "/estudar/trilhas/cidadania", (cursos ?? []).filter((c) => !doNegocio(c)).slice(0, 8)],
+      ["Para o seu negócio", "/estudar/trilhas/empreendedorismo", (cursos ?? []).filter(doNegocio).slice(0, 8)],
+    ] as const
+  ).filter(([, , lista]) => lista.length);
 
   return (
     <>
       <AvisoDemo mostrar={demo} texto="Endereço, contatos e textos aguardam validação da igreja." />
 
-      {/* Abertura: o pastor na frente dos quatro quadrantes da Quadrangular */}
-      <section className="grid bg-texto text-fundo md:grid-cols-2">
-        <div className="flex flex-col justify-center px-5 py-8 md:py-16 md:pl-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:pr-10">
-          <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-12 w-auto self-start sm:h-16" priority />
-          <h1 className="mt-6 font-titulo text-[4rem] leading-none tracking-wide sm:text-8xl xl:text-[7rem]">
-            Bem-vindo
-            <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>
-          </h1>
-          <p className="mt-4 max-w-md text-balance text-lg text-zinc-300">{igreja.slogan} Venha como você está.</p>
-          {proximo && (
-            <a href={cultoNaAgenda ? `/agenda/${cultoNaAgenda.slug}` : "#visita"} className="mt-6 flex max-w-lg items-center gap-4 bg-amarelo px-5 py-4 text-zinc-900 transition-colors hover:bg-[#ffc91f]">
-              <span className="min-w-0 flex-1">
-                <span className="block font-bold">{proximo.aoVivo ? "Acontecendo agora" : "Próximo culto"}</span>
-                <span className="block font-titulo text-[2.1rem] leading-none tracking-wide sm:text-5xl">{proximo.aoVivo ? proximo.nome : `${comFeira(proximo.quando)}, ${proximo.hora.replace(":", "h")}`}</span>
-              </span>
-              <Icone nome="igreja" className="hidden shrink-0 sm:block sm:h-12 sm:w-12" />
-            </a>
-          )}
-          <div className="mt-2 grid max-w-lg grid-cols-2 gap-2">
-            <Link href="/sou-novo" className={`${botao} bg-fundo px-2 text-texto hover:bg-zinc-200`}>
-              Sou novo aqui
-            </Link>
-            <a href="#visita" className={`${botao} border-2 border-fundo px-2 hover:bg-fundo hover:text-texto`}>
-              Planejar visita
-            </a>
+      {/* Abertura: o pastor grande, em um fundo de uma cor só */}
+      <section className="overflow-hidden bg-amarelo text-zinc-900">
+        <Container className="relative grid md:min-h-[36rem] md:grid-cols-[1fr_1.05fr] md:gap-x-6">
+          <div className="pt-5 md:self-end md:pb-6 md:pt-12">
+            <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} className="hidden h-16 w-auto md:block" priority />
+            <h1 className="font-titulo text-[3.6rem] leading-[0.88] tracking-wide sm:text-8xl md:mt-8 lg:text-[7.5rem]">
+              Bem-vindo
+              <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>
+            </h1>
+            <p className="mt-4 hidden max-w-md text-lg font-medium md:block">{igreja.slogan} Venha como você está.</p>
           </div>
-        </div>
-        <div className="relative min-h-[24rem] md:min-h-[40rem]">
-          <div className="absolute inset-0 grid grid-cols-2 grid-rows-2" aria-hidden>
-            <span className="bg-vermelho" />
-            <span className="bg-amarelo" />
-            <span className="bg-azul" />
-            <span className="bg-roxo" />
-          </div>
-          <PastorRotativo fotos={igreja.pastor.fotos} nome={igreja.pastor.nome} funcao={igreja.pastor.funcao} className="!absolute inset-x-0 bottom-0 top-6 overflow-hidden md:top-12" />
-        </div>
-      </section>
-
-      {/* Atalhos */}
-      <nav aria-label="Acesso rápido">
-        <AtalhosInicio />
-      </nav>
-
-      {/* Visita: os horários em letra de cartaz */}
-      <section id="visita" className="scroll-mt-16 bg-amarelo text-zinc-900 [--linha:rgb(0_0_0/.25)]">
-        <Container className="py-10 sm:py-14">
-          <h2 className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">Venha para o culto</h2>
-          {grade.length ? (
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 border-t-4 border-zinc-900 md:grid-cols-[1fr_1fr_1.9fr] md:gap-x-0">
-              {grade.map((g) => (
-                <div key={g.dia} className="border-b-2 border-zinc-900 py-4 odd:last:col-span-2 md:border-b-4 md:odd:last:col-span-1 md:border-r-2 md:pr-4 md:last:border-r-0 md:[&:not(:first-child)]:pl-6">
-                  <dt className="text-lg font-bold">{comFeira(g.dia)}</dt>
-                  <dd className="whitespace-nowrap font-titulo text-[min(4.4rem,18vw)] leading-[0.95] md:text-[5rem] lg:text-[7rem]">{g.horas.join(" e ")}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <p className="mt-4">Horários em breve.</p>
-          )}
-          <div className="mt-6 grid gap-8 md:grid-cols-[1fr_1.9fr] md:gap-6">
-            <div>
-              <address className="text-xl font-bold not-italic leading-snug">
-                {cfg?.endereco ?? "Endereço a confirmar com a igreja"}
-                <span className="block font-medium">
-                  {cfg?.cidade ?? igreja.cidade}
-                  {cfg?.cep ? `, CEP ${cfg.cep}` : ""}
+          <PastorRotativo fotos={igreja.pastor.fotos} nome={igreja.pastor.nome} funcao={igreja.pastor.funcao} className="mt-1 h-[20rem] sm:h-[26rem] md:col-start-2 md:row-span-2 md:row-start-1 md:h-[36rem] md:self-end" />
+          <div className="relative z-20 -mx-5 rounded-t-[1.75rem] bg-fundo px-5 pb-1 pt-4 text-texto md:mx-0 md:mb-12 md:self-start md:rounded-none md:bg-transparent md:p-0 md:text-zinc-900">
+            {proximo && (
+              <a href={cultoNaAgenda ? `/agenda/${cultoNaAgenda.slug}` : "#visita"} className="flex max-w-lg items-center gap-3 rounded-[2.25rem] rounded-br-lg bg-zinc-900 p-3 pr-5 text-white transition active:scale-[0.98]">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[1.6rem] rounded-br-md bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]" aria-hidden>
+                  <Icone nome="igreja" className="h-8 w-8" />
                 </span>
-              </address>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a href={cfg?.mapa_url ?? "/contato"} {...(cfg?.mapa_url ? externo : {})} className={`${botao} bg-zinc-900 text-white hover:bg-black`}>
-                  Como chegar
-                </a>
-                {whatsapp && (
-                  <a href={whatsapp} {...externo} className={`${botao} border-2 border-zinc-900 hover:bg-zinc-900 hover:text-white`}>
-                    <Icone nome="whatsapp" className="h-5 w-5" /> WhatsApp
-                  </a>
-                )}
-              </div>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-amarelo">{proximo.aoVivo ? "Acontecendo agora" : "Próximo culto"}</span>
+                  <span className="block font-titulo text-[1.75rem] leading-none tracking-wide sm:text-4xl">{proximo.aoVivo ? proximo.nome : `${comFeira(proximo.quando)}, ${proximo.hora.replace(":", "h")}`}</span>
+                </span>
+                <span className="text-2xl" aria-hidden>
+                  ›
+                </span>
+              </a>
+            )}
+            <div className="mt-2.5 grid max-w-lg grid-cols-2 gap-2.5">
+              <Link href="/sou-novo" className={`${PASTILHA} gap-1.5 bg-amarelo px-2! text-[0.95rem] leading-tight text-zinc-900 [--icone-corte:var(--amarelo)] md:bg-white`}>
+                <Icone nome="ola" className="h-5 w-5 shrink-0" /> Sou novo aqui
+              </Link>
+              <a href="#visita" className={`${PASTILHA} gap-1.5 border-2 border-texto px-2! text-[0.95rem] leading-tight md:border-zinc-900`}>
+                <Icone nome="pino" className="h-5 w-5 shrink-0" /> Como chegar
+              </a>
             </div>
-            {/* O texto vem da página Sou novo aqui, que a igreja edita no painel */}
-            {souNovo?.corpo && <Markdown texto={souNovo.corpo} className="md:columns-2 md:gap-8 [&_h2:first-child]:mt-0 [&_h2]:break-after-avoid [&_p]:break-inside-avoid" />}
           </div>
         </Container>
       </section>
 
-      {/* Oração e devocional */}
-      <section className="grid md:grid-cols-2 [&>*]:min-w-0">
-        <Link href="/oracoes" className="group flex flex-col bg-vermelho px-5 py-10 text-white focus-visible:-outline-offset-4 focus-visible:outline-white sm:p-14">
-          <Icone nome="pomba" className="h-20 w-20 [--icone-corte:var(--vermelho)] sm:h-28 sm:w-28" />
-          <h2 className="mt-6 font-titulo text-6xl leading-[0.88] tracking-wide xl:text-8xl">Quarto de Guerra</h2>
-          <p className="mt-4 text-lg">Peça oração e ore pelos pedidos da igreja.</p>
-          <span className={`${link} mt-auto pt-6`}>Entrar no quarto</span>
-        </Link>
-        {devocional && (
-          <Link href="/devocional" className="group flex flex-col bg-suave px-5 py-10 focus-visible:-outline-offset-4 sm:p-14">
-            <span className="font-bold">Devocional de {dataLonga(`${devocional.data}T12:00:00-03:00`)}</span>
-            <h2 className="mt-6 text-balance font-titulo text-6xl leading-[0.88] tracking-wide xl:text-8xl">{devocional.titulo}</h2>
-            {devocional.pensamento && <p className="mt-4 text-lg">{devocional.pensamento}</p>}
-            <p className="mt-1 text-apagado">{devocional.passagem}</p>
-            <span className={`${link} mt-auto pt-6`}>Fazer o devocional de hoje</span>
-          </Link>
-        )}
+      {/* A flor: quatro pétalas, quatro escolhas. Ao lado, os atalhos */}
+      <section className="pt-8 sm:pt-14">
+        <Container className="grid gap-9 lg:grid-cols-[26rem_1fr] lg:items-center lg:gap-14">
+          <div>
+            <h2 className="mb-4 text-center font-titulo text-4xl leading-none tracking-wide sm:text-5xl lg:text-left">O que você quer fazer?</h2>
+            <ul className="relative mx-auto grid max-w-[26rem] grid-cols-2 gap-2">
+              {PETALAS.map(([href, icone, nome, sub, forma]) => (
+                <li key={href}>
+                  <Link href={href} className={`flex aspect-square w-full flex-col items-center justify-center gap-1 p-2 text-center transition active:scale-95 ${forma}`}>
+                    <Icone nome={icone} className="h-12 w-12 sm:h-16 sm:w-16" />
+                    <span className="font-titulo text-[2.1rem] leading-none tracking-wide sm:text-5xl">{nome}</span>
+                    <span className="text-sm font-semibold leading-tight">{sub}</span>
+                  </Link>
+                </li>
+              ))}
+              <li aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-fundo text-texto [--icone-corte:var(--fundo)]">
+                <Icone nome="tulipa" className="h-10 w-10" />
+              </li>
+            </ul>
+          </div>
+          <nav aria-label="Acesso rápido">
+            <AtalhosInicio />
+          </nav>
+        </Container>
       </section>
 
-      {/* Mensagem e louvores, lado a lado */}
-      <section className="grid lg:grid-cols-[1.6fr_1fr]">
-        {mensagem && (
-          <Link href={`/assistir/${mensagem.slug}`} className="group flex flex-col bg-zinc-900 text-white focus-visible:-outline-offset-4 focus-visible:outline-white [&>span:first-child]:rounded-none">
-            <Miniatura p={mensagem} grande />
-            <span className="flex flex-1 flex-wrap items-end justify-between gap-x-6 gap-y-1 p-5 sm:p-8">
+      {/* A palavra do dia */}
+      {devocional && (
+        <section className="pt-10 sm:pt-14">
+          <Container>
+            <Link href="/devocional" className={`flex flex-col gap-5 bg-amarelo-claro p-6 text-texto transition active:scale-[0.98] sm:flex-row sm:items-center sm:justify-between sm:p-10 ${FOLHA}`}>
               <span>
-                <span className="block font-bold text-amarelo">Última mensagem</span>
-                <span role="heading" aria-level={2} className="block font-titulo text-5xl leading-none tracking-wide group-hover:underline group-hover:decoration-4 group-hover:underline-offset-8 sm:text-7xl">
-                  {mensagem.titulo}
-                </span>
+                <span className="font-bold">Devocional de hoje</span>
+                <h2 className="mt-1 text-balance font-titulo text-[2.6rem] leading-[0.95] tracking-wide sm:text-6xl">{devocional.titulo}</h2>
+                <span className="mt-2 block">{devocional.passagem}</span>
               </span>
-              <span className="text-zinc-300">{[mensagem.pregador, dataSimples(mensagem.data)].filter(Boolean).join(", ")}</span>
-            </span>
-          </Link>
-        )}
-        {playlist && (
-          <div className={`flex flex-col ${textoSobre(corPlaylist) === "escuro" ? "text-zinc-900" : "text-white"}`} style={{ background: corPlaylist }}>
-            <div className="flex flex-1 items-center justify-center p-8 pb-4 sm:p-10 sm:pb-4">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a capa pode vir de outro site (miniatura do YouTube) */}
-              {capa && <img src={capa} alt={`Capa da playlist ${playlist.titulo}`} loading="lazy" className="aspect-square w-full max-w-72 object-cover lg:max-w-80" />}
+              <span className={`${PASTILHA} shrink-0 bg-texto px-8 text-fundo`}>Começar</span>
+            </Link>
+          </Container>
+        </section>
+      )}
+
+      {/* Assistir e ouvir */}
+      <section className="pt-12 sm:pt-16">
+        <Container className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-8 [&>*]:min-w-0">
+          {mensagem && (
+            <div>
+              <Cabeca titulo="Última mensagem" href="/assistir" />
+              <Link href={`/assistir/${mensagem.slug}`} className="group block transition active:scale-[0.98] [&>span:first-child]:rounded-[2.25rem] [&>span:first-child]:rounded-br-lg">
+                <Miniatura p={mensagem} grande />
+                <span className="mt-3 block text-lg font-bold leading-snug group-hover:underline">{mensagem.titulo}</span>
+                <span className="block text-apagado">{[mensagem.pregador, dataSimples(mensagem.data)].filter(Boolean).join(", ")}</span>
+              </Link>
             </div>
-            <div className="p-5 pt-2 sm:p-8 sm:pt-2">
-              <p className="font-bold">Louvores para ouvir</p>
-              <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">
-                <Link href={`/assistir/playlists/${playlist.slug}`} className="hover:underline">
-                  {playlist.titulo}
+          )}
+          {playlist && (
+            <div>
+              <Cabeca titulo="Louvores" href="/assistir/louvores" />
+              <div className={`flex items-center gap-4 bg-suave p-4 lg:p-6 ${FOLHA}`}>
+                <Link href={`/assistir/playlists/${playlist.slug}`} className="w-[42%] shrink-0 transition active:scale-95 lg:w-1/2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a capa pode vir de outro site (miniatura do YouTube) */}
+                  <img src={capaPlaylist(playlist) ?? ""} alt={`Capa da playlist ${playlist.titulo}`} loading="lazy" className="aspect-square w-full rounded-2xl object-cover" />
                 </Link>
-              </h2>
-              <p className="mt-1">{resumoPlaylist(playlist)}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-                <TocarPlaylist slug={playlist.slug} lista={playlist.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlist.titulo}`} className={`${botao} bg-zinc-900 text-white hover:bg-black`}>
-                  <Icone nome="play" className="h-5 w-5" /> Tocar
-                </TocarPlaylist>
-                <Link href="/assistir/louvores" className={link}>
-                  Todas as playlists
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-bold leading-snug lg:text-2xl">{playlist.titulo}</h3>
+                  <p className="text-sm text-apagado">{resumoPlaylist(playlist)}</p>
+                  <TocarPlaylist slug={playlist.slug} lista={playlist.playlist_itens.map(paraMidia)} rotulo={`Tocar ${playlist.titulo}`} className={`${PASTILHA} mt-3 bg-texto text-fundo`}>
+                    <Icone nome="play" className="h-5 w-5" /> Tocar
+                  </TocarPlaylist>
+                </div>
+              </div>
+              {!!outras.length && (
+                <ul className={`${FILEIRA} mt-4`}>
+                  {outras.map((p) => (
+                    <li key={p.slug} className="w-32 shrink-0 snap-start">
+                      <Link href={`/assistir/playlists/${p.slug}`} className="block transition active:scale-95">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a capa pode vir de outro site (miniatura do YouTube) */}
+                        <img src={capaPlaylist(p) ?? ""} alt="" loading="lazy" className="aspect-square w-full rounded-2xl bg-suave object-cover" />
+                        <span className="mt-2 line-clamp-2 block text-sm font-bold leading-snug">{p.titulo}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </Container>
+      </section>
+
+      {/* Cursos em vídeo */}
+      <section className="pt-12 sm:pt-16">
+        <Container>
+          <Cabeca titulo="Cursos em vídeo" href="/estudar/trilhas" />
+          {fileirasCursos.map(([nome, href, lista]) => (
+            <div key={nome} className="mt-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-lg font-bold">{nome}</h3>
+                <Link href={href} className="inline-flex min-h-11 items-center px-2 text-sm font-bold underline underline-offset-4">
+                  Ver todos
                 </Link>
               </div>
+              <ul className={`${FILEIRA} gap-4`}>
+                {lista.map((c) => (
+                  <li key={c.slug} className="w-[68%] max-w-64 shrink-0 snap-start">
+                    <CartaoCurso c={c} />
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        )}
+          ))}
+        </Container>
       </section>
 
       {/* Agenda: só o que foge dos cultos da semana */}
       {!!especiais.length && (
-        <section className="py-10 sm:py-14">
+        <section className="pt-12 sm:pt-16">
           <Container>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-              <h2 className="font-titulo text-5xl leading-none tracking-wide sm:text-7xl">O que vem por aí</h2>
-              <Link href="/agenda" className={link}>
-                Agenda completa
-              </Link>
-            </div>
-            <ul className="mt-4 border-t-4 border-texto">
+            <Cabeca titulo="O que vem por aí" href="/agenda" rotulo="Agenda" />
+            <ul className="grid gap-3 md:grid-cols-3">
               {especiais.map((e) => {
                 const d = partesData(e.inicio);
                 return (
-                  <li key={e.id} className="border-b-2 border-texto">
-                    <Link href={`/agenda/${e.slug}`} className="group flex items-center gap-5 py-4 sm:gap-10">
-                      <span className="w-24 shrink-0 font-titulo text-4xl leading-none tracking-wide sm:w-40 sm:text-6xl">
-                        {d.dia} {d.mes}
+                  <li key={e.id}>
+                    <Link href={`/agenda/${e.slug}`} className="flex h-full items-center gap-4 rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
+                      <span className="grid h-16 w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
+                        <span className="font-titulo text-3xl leading-none">{d.dia}</span>
+                        <span className="text-xs font-bold uppercase">{d.mes}</span>
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-lg font-bold leading-snug group-hover:underline sm:text-2xl">{e.titulo}</span>
-                        <span className="block text-apagado">
+                        <span className="line-clamp-2 block font-bold leading-snug">{e.titulo}</span>
+                        <span className="block text-sm text-apagado">
                           {d.semana}, {hora(e.inicio)}
-                          {e.vagas != null && `, ${e.vagas} vagas`}
                         </span>
                       </span>
-                      {e.arte_url && <Image src={e.arte_url} alt="" width={64} height={80} className="h-20 w-16 shrink-0 object-cover" />}
+                      <span className="pr-2 text-xl" aria-hidden>
+                        ›
+                      </span>
                     </Link>
                   </li>
                 );
@@ -237,79 +279,67 @@ export default async function Inicio() {
         </section>
       )}
 
-      {/* Pastores e grupos */}
-      <section className="bg-roxo text-white">
-        <Container className="grid gap-x-10 md:grid-cols-[1fr_1.1fr]">
-          <Image src={igreja.pastor.fotoCasal.src} alt={igreja.pastor.casal} width={igreja.pastor.fotoCasal.w} height={igreja.pastor.fotoCasal.h} sizes="(min-width: 768px) 520px, 90vw" className="order-last mx-auto w-[88%] max-w-[34rem] self-end md:order-first md:mt-10 md:w-full" />
-          <div className="py-10 md:self-center md:py-14">
-            <p className="font-bold">Nossos pastores</p>
-            <h2 className="notranslate mt-1 font-titulo text-5xl leading-[0.9] tracking-wide sm:text-7xl" translate="no">
-              {igreja.pastor.casal}
-            </h2>
-            <ul className="mt-6 border-t-2 border-white/50 text-lg">
-              {[
-                ["/igreja/pastores", "A história dos pastores"],
-                ["/igreja/historia", "A história da igreja"],
-                ["/igreja/doutrina", "O que cremos"],
-                ["/igreja/valores", "Nossos valores"],
-              ].map(([href, rotulo]) => (
-                <li key={href} className="border-b-2 border-white/50">
-                  <Link href={href} className="flex min-h-14 items-center justify-between font-bold hover:underline focus-visible:outline-white">
-                    {rotulo} <span aria-hidden>›</span>
-                  </Link>
+      {/* Grupos: um quadro por fase da vida */}
+      {!!grupos?.length && (
+        <section className="pt-12 sm:pt-16">
+          <Container>
+            <Cabeca titulo="Ache seu grupo" href="/igreja/grupos" />
+            <ul className={`${FILEIRA} lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:px-0`}>
+              {grupos.map((g) => (
+                <li key={g.slug} className="w-[calc(9rem*var(--escala-letra))] shrink-0 snap-start lg:w-auto lg:min-w-[calc(7.75rem*var(--escala-letra))]">
+                  <Quadro href={`/igreja/grupos/${g.slug}`} icone={iconeDoGrupo(g)} cor={corDoGrupo(g).forte}>
+                    {g.nome.replace(/^Grupo Missionário de /, "").replace(/ — .*/, "")}
+                  </Quadro>
                 </li>
               ))}
             </ul>
-          </div>
+          </Container>
+        </section>
+      )}
+
+      {/* Pastores e a igreja */}
+      <section className="pt-12 sm:pt-16">
+        <Container className="grid gap-3 lg:grid-cols-[1.7fr_1fr] lg:gap-5">
+          <Link href="/igreja/pastores" className={`grid overflow-hidden bg-roxo text-white transition active:scale-[0.99] sm:grid-cols-2 ${FOLHA}`}>
+            <span className="order-last flex flex-col items-start p-5 pt-4 sm:order-first sm:self-center sm:p-8">
+              <span className="font-semibold">Nossos pastores</span>
+              <h2 className="notranslate mt-1 font-titulo text-5xl leading-[0.92] tracking-wide lg:text-6xl" translate="no">
+                {igreja.pastor.casal}
+              </h2>
+              <span className={`${PASTILHA} mt-5 bg-white text-zinc-900`}>Conhecer a história</span>
+            </span>
+            <Image src={igreja.pastor.fotoCasal.src} alt={igreja.pastor.casal} width={igreja.pastor.fotoCasal.w} height={igreja.pastor.fotoCasal.h} sizes="(min-width: 640px) 400px, 80vw" className="mx-auto mt-5 w-[78%] max-w-96 self-end sm:w-[92%]" />
+          </Link>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(6.3rem*var(--escala-letra)),1fr))] gap-3 lg:grid-cols-1">
+            {(
+              [
+                ["/igreja/historia", "igreja", "Nossa história"],
+                ["/igreja/doutrina", "cruz", "O que cremos"],
+                ["/igreja/valores", "coracao", "Nossos valores"],
+              ] as const
+            ).map(([href, icone, nome]) => (
+              <li key={href}>
+                <Quadro href={href} icone={icone} cor="bg-suave hover:bg-linha [--icone-corte:var(--suave)]">
+                  {nome}
+                </Quadro>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
-      {/* Grupos e trilhas: duas listas grandes */}
-      <section className="grid md:grid-cols-2">
-        {!!grupos?.length && (
-          <div className="px-5 py-10 sm:p-14">
-            <p className="font-bold">Grupos por idade e fase da vida</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 font-titulo text-5xl leading-none tracking-wide sm:text-6xl lg:gap-x-8 lg:text-[5.5rem]">
-              {grupos.map((g) => (
-                <li key={g.slug}>
-                  <Link href={`/igreja/grupos/${g.slug}`} className="inline-block py-1.5 decoration-roxo hover:underline hover:decoration-4 hover:underline-offset-8">
-                    {g.nome.replace(/^Grupo Missionário de /, "").replace(/ — .*/, "")}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/igreja/grupos" className={`${link} mt-4`}>
-              Grupos e ministérios
+      {/* Contribua */}
+      <section className="pt-12 sm:pt-16">
+        <Container>
+          <div className={`flex flex-col gap-5 bg-amarelo p-6 text-zinc-900 [--icone-corte:#1c1916] sm:flex-row sm:items-center sm:justify-between sm:p-10 ${FOLHA}`}>
+            <div>
+              <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Contribua com a obra</h2>
+              <p className="mt-2 max-w-xl">Sua oferta sustenta a missão, o cuidado com as famílias e o alcance de Jundiaí e das nações.</p>
+            </div>
+            <Link href="/igreja/contribua" className={`${PASTILHA} shrink-0 bg-zinc-900 text-white`}>
+              <Icone nome="coracao" className="h-5 w-5" /> Dízimos e ofertas
             </Link>
           </div>
-        )}
-        <div className="bg-azul px-5 py-10 text-white sm:p-14">
-          <p className="font-bold">Cursos grátis e com certificado</p>
-          <ol className="mt-3 font-titulo text-4xl leading-none tracking-wide lg:text-5xl">
-            {AREAS_TRILHA.map((a) => (
-              <li key={a.id} className="border-b-2 border-white/40">
-                <Link href={`/estudar/trilhas/${a.id}`} className="block py-3 hover:underline hover:decoration-4 hover:underline-offset-4 focus-visible:outline-white">
-                  {a.nome}
-                </Link>
-              </li>
-            ))}
-          </ol>
-          <Link href="/estudar/trilhas" className={`${link} mt-4 focus-visible:outline-white`}>
-            Ver todas as trilhas
-          </Link>
-        </div>
-      </section>
-
-      {/* Contribua */}
-      <section className="border-t-4 border-texto">
-        <Container className="flex flex-col gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Contribua com a obra</h2>
-            <p className="mt-2 max-w-xl text-apagado">Sua oferta sustenta a missão, o cuidado com as famílias e o alcance de Jundiaí e das nações.</p>
-          </div>
-          <Link href="/igreja/contribua" className={`${botao} shrink-0 bg-texto text-fundo hover:bg-zinc-700`}>
-            Dízimos e ofertas
-          </Link>
         </Container>
       </section>
     </>

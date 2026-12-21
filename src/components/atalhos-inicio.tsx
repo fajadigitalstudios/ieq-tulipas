@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icone, Selo, tons, type NomeIcone, type Tom } from "@/components/icone";
+import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
 import { BotaoTema, ControleLetra } from "@/components/tema";
 
 type Atalho = [href: string, icone: NomeIcone, rotulo: string, tom: Tom];
@@ -27,7 +27,15 @@ const PRINCIPAIS: Atalho[] = [
   ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
 ];
 
-const CASA = "flex h-full min-h-28 w-full flex-col items-center justify-center gap-2.5 px-0.5 py-4 text-center text-xs font-semibold leading-tight transition-colors [--icone-corte:var(--fundo)] hover:bg-suave hover:[--icone-corte:var(--suave)] focus-visible:-outline-offset-4 sm:min-h-32 sm:text-sm";
+// Ícones cheios, como os de aplicativo no celular: cada cor é a mesma da área no resto do site
+const CHEIO: Partial<Record<Tom, string>> = {
+  vermelho: "bg-vermelho text-white [--icone-corte:var(--vermelho)]",
+  azul: "bg-azul text-white [--icone-corte:var(--azul)]",
+  roxo: "bg-roxo text-white [--icone-corte:var(--roxo)]",
+  amarelo: "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]",
+};
+const APP = "group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight lg:text-sm";
+const QUADRO = "grid h-16 w-16 place-items-center rounded-[1.6rem] rounded-br-md transition-transform group-hover:-translate-y-0.5 group-active:scale-90 sm:h-[4.5rem] sm:w-[4.5rem]";
 
 const TODOS: { titulo: string; itens: Atalho[] }[] = [
   {
@@ -109,18 +117,22 @@ export function AtalhosInicio() {
 
   return (
     <>
-      <ul className="atalhos grid grid-cols-[repeat(auto-fit,minmax(calc(4.9rem*var(--escala-letra)),1fr))] gap-px border-y border-linha bg-linha sm:grid-cols-4 lg:grid-cols-8">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(4.6rem*var(--escala-letra)),1fr))] gap-x-1 gap-y-5 sm:grid-cols-[repeat(auto-fit,minmax(max(11.2%,calc(5rem*var(--escala-letra))),1fr))] lg:grid-cols-4">
         {PRINCIPAIS.map(([href, icone, rotulo, tom]) => (
-          <li key={href} className="bg-fundo">
-            <Link href={href} className={CASA}>
-              <Icone nome={icone} className={`h-9 w-9 sm:h-10 sm:w-10 ${tons[tom].destaque}`} />
+          <li key={href}>
+            <Link href={href} className={APP}>
+              <span className={`${QUADRO} ${CHEIO[tom] ?? CHEIO.amarelo}`} aria-hidden>
+                <Icone nome={icone} className="h-8 w-8 sm:h-9 sm:w-9" />
+              </span>
               {rotulo}
             </Link>
           </li>
         ))}
-        <li className="bg-fundo">
-          <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={CASA}>
-            <Icone nome="mais" className="h-9 w-9 sm:h-10 sm:w-10" />
+        <li>
+          <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={APP}>
+            <span className={`${QUADRO} bg-texto text-fundo [--icone-corte:var(--texto)]`} aria-hidden>
+              <Icone nome="mais" className="h-8 w-8 sm:h-9 sm:w-9" />
+            </span>
             Mais
           </button>
         </li>

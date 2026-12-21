@@ -89,9 +89,9 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
 
   const ll = `${lat},${lng}`;
   const links = [
-    { href: mapaUrl || `https://www.google.com/maps/search/?api=1&query=${ll}`, icone: "pino" as const, rotulo: "Google Maps", cor: "bg-texto text-fundo" },
+    { href: mapaUrl || `https://www.google.com/maps/search/?api=1&query=${ll}`, icone: "pino" as const, rotulo: "Google Maps", cor: "bg-vermelho text-white" },
     { href: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}`, icone: "camera" as const, rotulo: "Ver a rua", cor: "bg-azul text-white" },
-    { href: `https://waze.com/ul?ll=${ll}&navigate=yes`, icone: "seta" as const, rotulo: "Ir com Waze", cor: "bg-[#33ccff] text-texto" },
+    { href: `https://waze.com/ul?ll=${ll}&navigate=yes`, icone: "seta" as const, rotulo: "Ir com Waze", cor: "bg-[#33ccff] text-zinc-900" },
   ];
 
   return (
@@ -100,17 +100,17 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
         <div ref={caixa} className="h-[340px] w-full bg-azul-claro sm:h-[440px]" role="img" aria-label={`Mapa: ${endereco}, ${cidade}`} />
         <div className="pointer-events-none absolute left-3 top-3 z-[500] flex gap-1.5">
           {FASES.map((f, i) => (
-            <span key={f} className={`rounded-full px-3 py-1 text-xs font-bold shadow transition-all duration-500 ${i === fase ? "bg-texto text-fundo" : i < fase ? "bg-white/90 text-apagado" : "hidden"}`}>
+            <span key={f} className={`rounded-full px-3 py-1 text-xs font-bold shadow transition-all duration-500 ${i === fase ? "bg-zinc-900 text-white" : i < fase ? "bg-white/90 text-zinc-600" : "hidden"}`}>
               {f}
             </span>
           ))}
         </div>
-        <div className={`absolute inset-x-3 bottom-3 z-[500] rounded-2xl bg-white/95 p-3 shadow-lg transition-all duration-700 sm:right-auto sm:max-w-sm ${fase === 2 ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
+        <div className={`absolute inset-x-3 bottom-3 z-[500] rounded-2xl bg-white/95 p-3 text-zinc-900 shadow-lg transition-all duration-700 sm:right-auto sm:max-w-sm ${fase === 2 ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
           <p className="font-bold leading-tight">IEQ Tulipas</p>
           <p className="text-sm">{endereco}</p>
-          <p className="text-xs text-apagado">{cidade}</p>
+          <p className="text-xs text-zinc-600">{cidade}</p>
         </div>
-        <button type="button" onClick={() => voar.current()} className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold shadow">
+        <button type="button" onClick={() => voar.current()} className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow">
           <Icone nome="recomecar" className="h-3.5 w-3.5" /> Ver de novo
         </button>
       </div>
