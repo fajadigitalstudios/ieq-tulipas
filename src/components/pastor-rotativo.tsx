@@ -22,7 +22,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
   return (
     <div className={`relative ${className}`} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
       {/* Tulipa em um tom só, para destacar o pastor sem disputar com ele */}
-      <svg viewBox="0 0 200 210" aria-hidden className="absolute bottom-0 left-1/2 h-[96%] -translate-x-1/2 fill-white/15 md:h-[92%]">
+      <svg viewBox="0 0 200 210" aria-hidden className="absolute bottom-0 left-1/2 h-[96%] -translate-x-1/2 fill-areia-clara md:h-[92%]">
         <path d="M14 46C62 58 97 98 97 152c0 34-14 58-34 58C24 200 4 132 14 46Z" />
         <path d="M186 46c-48 12-83 52-83 106 0 34 14 58 34 58 39-10 59-78 49-164Z" />
         <path d="M100 2c42 46 54 116 36 208H64C46 118 58 48 100 2Z" />
@@ -38,7 +38,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
             height={f.h}
             priority={i === 0}
             sizes="(min-width: 768px) 460px, 90vw"
-            className={`absolute left-1/2 top-0 h-[122%] w-auto md:bottom-0 md:top-auto md:h-full max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-1000 ease-out ${
+            className={`absolute left-1/2 top-0 h-[122%] w-auto md:bottom-0 md:top-auto md:h-full max-w-none -translate-x-1/2 object-contain object-bottom drop-shadow-[0_8px_18px_rgba(40,30,20,0.28)] transition-[opacity,transform] duration-1000 ease-out ${
               i === atual ? "opacity-100 scale-100" : "opacity-0 scale-[1.03]"
             }`}
           />
@@ -63,7 +63,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
               onClick={() => setAtual(i)}
               aria-label={`Mostrar foto ${i + 1} de ${fotos.length}`}
               aria-current={i === atual}
-              className={`h-2.5 rounded-full transition-all ${i === atual ? "w-6 bg-white" : "w-2.5 bg-white/60 hover:bg-white"}`}
+              className={`h-2.5 rounded-full transition-all ${i === atual ? "w-6 bg-texto" : "w-2.5 bg-texto/40 hover:bg-texto"}`}
             />
           ))}
         </div>

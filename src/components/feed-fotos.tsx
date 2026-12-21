@@ -125,7 +125,7 @@ function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; i
  * Fotos no jeito do Instagram: álbuns como "destaques" redondos no alto, busca,
  * e o feed rolando para baixo (cada álbum vira posts com até 10 fotos para passar de lado).
  */
-export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: string }) {
+export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[]; inicial?: string; instagram: string | null }) {
   const [escolhido, setEscolhido] = useState<string | null>(inicial ?? null);
   const [busca, setBusca] = useState("");
   const [buscando, setBuscando] = useState(false);
@@ -192,6 +192,16 @@ export function FeedFotos({ albuns, inicial }: { albuns: AlbumFeed[]; inicial?: 
             <span className={`w-full truncate text-center text-xs ${!escolhido ? "font-bold" : ""}`}>Todos</span>
           </button>
         </li>
+        {instagram && (
+          <li className="shrink-0">
+            <a href={instagram} target="_blank" rel="noopener noreferrer" className="flex w-[4.5rem] flex-col items-center gap-1">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-vermelho text-white">
+                <Icone nome="instagram" className="h-8 w-8" />
+              </span>
+              <span className="w-full truncate text-center text-xs">Instagram</span>
+            </a>
+          </li>
+        )}
         {albuns.map((a) => (
           <li key={a.slug} className="shrink-0">
             <button type="button" onClick={() => escolher(a.slug)} className="flex w-[4.5rem] flex-col items-center gap-1">

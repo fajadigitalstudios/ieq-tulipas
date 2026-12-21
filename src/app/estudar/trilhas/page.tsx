@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui";
-import { Icone, Selo } from "@/components/icone";
+import { Icone } from "@/components/icone";
+import { CartoesAreas } from "@/components/cartoes-areas";
 import { FileiraCursos } from "@/components/cartao-curso";
-import { montarTrilhas } from "@/lib/trilhas";
+import { montarTrilhas, porProcura } from "@/lib/trilhas";
 
-export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas para cada fase da caminhada: Primeiros Passos, Escola da Palavra, Grupos Missionários, Servir com Propósito, Espaço Cidadania e Empreendedorismo." };
+export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas em quatro áreas: Vida com Jesus, Ministérios, Empreendedorismo e Cidadania." };
 
 export default async function Trilhas() {
   const areas = await montarTrilhas();
-  const todos = areas.flatMap((a) => a.subgrupos.flatMap((s) => s.cursos));
-  const temVistos = todos.some((c) => c.posicao !== Infinity);
-  const destaques = [...todos].sort((a, b) => (a.posicao === b.posicao ? Number(b.destaque_home) - Number(a.destaque_home) : a.posicao - b.posicao)).slice(0, 8);
 
   return (
     <>
@@ -38,49 +36,29 @@ export default async function Trilhas() {
       </header>
 
       <Container className="py-8 sm:py-12">
-        <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Escolha a sua trilha</h2>
-        <p className="mt-1 text-apagado">Siga na ordem ou comece por onde o seu coração mandar.</p>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
-          {areas.map((a) => (
-            <li key={a.id}>
-              <Link href={`/estudar/trilhas/${a.id}`} className={`group relative flex h-full flex-col overflow-hidden rounded-3xl bg-linear-to-br ${a.cor} p-5 text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl sm:p-6`}>
-                <span className="pointer-events-none absolute -right-6 -top-6 opacity-15" aria-hidden>
-                  <Icone nome={a.icone} className="h-40 w-40" />
-                </span>
-                <span className="flex items-center gap-3">
-                  <Selo nome={a.icone} tom={a.tom} />
-                  <span>
-                    <span className="block text-xs font-bold uppercase tracking-widest text-white/70">
-                      Trilha {a.passo} · {a.tipo}
-                    </span>
-                    <span className="block font-titulo text-3xl leading-none tracking-wide sm:text-4xl">{a.nome}</span>
-                  </span>
-                </span>
-                <span className="mt-3 block max-w-md text-white/85">{a.texto}</span>
-                <span className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm font-semibold">
-                  <span className="text-white/75">
-                    {a.subgrupos.length} {a.id === "ministerios" ? "ministérios" : a.id === "grupos" ? "grupos" : "temas"} · {a.total ? `${a.total} curso${a.total > 1 ? "s" : ""}` : "cursos em breve"}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-zinc-900 group-hover:bg-amarelo">
-                    Entrar <Icone nome="seta" className="h-4 w-4" />
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <h2 className="mb-5 font-titulo text-3xl tracking-wide sm:text-4xl">O que você quer aprender?</h2>
+        <CartoesAreas areas={areas} completo />
       </Container>
 
-      {destaques.length > 0 && (
-        <section className="border-t border-linha py-8 sm:py-12">
-          <Container>
-            <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Cursos para começar agora</h2>
-            <p className="mb-5 mt-1 text-apagado">{temVistos ? "Os que as pessoas mais abriram vêm primeiro." : "Uma seleção para dar o primeiro passo."}</p>
-            <FileiraCursos cursos={destaques} />
-          </Container>
-        </section>
-      )}
-
+      {areas.map((a) => {
+        const cursos = a.subgrupos.flatMap((s) => s.cursos).sort(porProcura).slice(0, 8);
+        return cursos.length ? (
+          <section key={a.id} className="border-t border-linha py-8 sm:py-12">
+            <Container>
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">{a.nome}</h2>
+                  <p className="mt-1 text-apagado">{a.chamada}</p>
+                </div>
+                <Link href={`/estudar/trilhas/${a.id}`} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-suave px-4 text-sm font-bold transition hover:bg-linha active:scale-95">
+                  {a.total > cursos.length ? `Ver os ${a.total}` : "Ver área"}
+                </Link>
+              </div>
+              <FileiraCursos cursos={cursos} />
+            </Container>
+          </section>
+        ) : null;
+      })}
     </>
   );
 }

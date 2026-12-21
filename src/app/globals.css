@@ -10,6 +10,8 @@
   --fundo: #ffffff;
   --texto: #121110;
   --suave: #f6f4ef;
+  --areia: #dcd7cd;
+  --areia-clara: #eae6de;
   --linha: #e7e3da;
   --apagado: #5f5a52;
   --vermelho: #d62828;
@@ -30,6 +32,8 @@
   --color-fundo: var(--fundo);
   --color-texto: var(--texto);
   --color-suave: var(--suave);
+  --color-areia: var(--areia);
+  --color-areia-clara: var(--areia-clara);
   --color-linha: var(--linha);
   --color-apagado: var(--apagado);
   --color-vermelho: var(--vermelho);
@@ -251,6 +255,8 @@ html[data-tema="escuro"] {
   --fundo: #121110;
   --texto: #f6f4ef;
   --suave: #1f1d1a;
+  --areia: #35312d;
+  --areia-clara: #44403a;
   --linha: #36322d;
   --apagado: #b4aea5;
   --vermelho-claro: #3b1719;

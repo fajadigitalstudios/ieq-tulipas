@@ -9,8 +9,10 @@ const nextConfig: NextConfig = {
   // O FLAME virou o Grupo Missionário de Jovens.
   async redirects() {
     return [
-      // Grupos missionários ganharam trilha própria, separada dos ministérios
-      { source: "/estudar/trilhas/ministerios/:slug(gm-[a-z]+|mulheres-gmm|casais)", destination: "/estudar/trilhas/grupos/:slug", permanent: false },
+      // Primeiros Passos, Escola da Palavra e Grupos viraram uma área só: Vida com Jesus
+      { source: "/estudar/trilhas/:area(ministerios|grupos|vida-com-jesus)/casais", destination: "/estudar/trilhas/vida-com-jesus/familia", permanent: false },
+      { source: "/estudar/trilhas/:area(ministerios|grupos)/:slug(gm-[a-z]+|mulheres-gmm)", destination: "/estudar/trilhas/vida-com-jesus/:slug", permanent: false },
+      { source: "/estudar/trilhas/:area(primeiros-passos|escola-da-palavra|grupos)/:resto*", destination: "/estudar/trilhas/vida-com-jesus", permanent: false },
       { source: "/igreja/grupos/flame", destination: "/igreja/grupos/gm-jovens", permanent: false },
       // A Faculdade virou Trilhas: os endereços antigos continuam funcionando
       { source: "/estudar/faculdade", destination: "/estudar/trilhas", permanent: true },

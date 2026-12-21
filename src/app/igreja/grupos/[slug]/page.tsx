@@ -419,7 +419,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </li>
                 ))}
               </ul>
-              <Link href={g.tipo === "igreja" ? "/estudar/trilhas/primeiros-passos" : `/estudar/trilhas/${g.tipo === "ministerio" ? "ministerios" : "grupos"}/${escola.slug.replace(/^escola-/, "")}`} className="mt-3 inline-block text-sm font-semibold underline">
+              <Link href={g.tipo === "igreja" ? "/estudar/trilhas/vida-com-jesus" : `/estudar/trilhas/${g.tipo === "ministerio" ? "ministerios" : "vida-com-jesus"}/${escola.slug.replace(/^escola-/, "")}`} className="mt-3 inline-block text-sm font-semibold underline">
                 Ver todos os cursos
               </Link>
             </Bloco>

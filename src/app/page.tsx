@@ -11,10 +11,12 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
 import { AtalhosInicio } from "@/components/atalhos-inicio";
+import { CartoesAreas } from "@/components/cartoes-areas";
+import { InstagramIgreja } from "@/components/instagram-igreja";
 import { IconeKids } from "@/components/kids/icone-kids";
 import { TocarPlaylist } from "@/components/clique-playlist";
 import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
-import { montarTrilhas, porProcura } from "@/lib/trilhas";
+import { montarTrilhas } from "@/lib/trilhas";
 import { lerFeedFotos, quadrosDosAlbuns } from "@/lib/fotos";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 import { dataSimples, hora, partesData } from "@/lib/tempo";
@@ -36,13 +38,6 @@ const PETALAS: [href: string, icone: NomeIcone, nome: string, sub: string, forma
   ["/assistir", "tela", "Assistir", "Cultos e louvor", "rounded-[42%] rounded-tr-md bg-azul text-white [--icone-corte:var(--azul)]"],
   ["/estudar/trilhas", "capelo", "Aprender", "Cursos grátis", "rounded-[42%] rounded-tl-md bg-roxo text-white [--icone-corte:var(--roxo)]"],
 ];
-
-/** As áreas de curso que aparecem na página inicial (as outras ficam em "Ver tudo"). */
-const AREAS_INICIO = [
-  ["ministerios", "Ministérios"],
-  ["empreendedorismo", "Empreendedorismo"],
-  ["cidadania", "Cidadania"],
-] as const;
 
 /** As quatro portas do Kids, com os desenhos da própria área. */
 const PORTAS_KIDS = [
@@ -99,7 +94,6 @@ export default async function Inicio() {
   const [playlist, ...outras] = maisClicadas(louvores.filter((p) => p.playlist_itens.length)).slice(0, 7);
 
   const mensagem = mensagens?.[0];
-  const areasCurso = AREAS_INICIO.flatMap(([id, nome]) => trilhas.filter((t) => t.id === id && t.total).map((t) => ({ ...t, nome, topo: t.subgrupos.flatMap((x) => x.cursos).sort(porProcura).slice(0, 3) })));
   // Primeiro a galeria. Enquanto ela tiver pouca coisa, os vídeos recentes da igreja completam o mural
   const daGaleria = quadrosDosAlbuns(albuns);
   const mural = [
@@ -111,11 +105,11 @@ export default async function Inicio() {
     <>
       <AvisoDemo mostrar={demo} texto="Endereço, contatos e textos aguardam validação da igreja." />
 
-      {/* Abertura: o pastor grande, no roxo da Quadrangular, onde o rosto e a roupa dele se destacam */}
-      <section className="overflow-hidden bg-roxo text-white">
+      {/* Abertura: o pastor grande sobre um tom neutro, para a cor vir só dele */}
+      <section className="overflow-hidden bg-areia">
         <Container className="relative grid md:min-h-[36rem] md:grid-cols-[1fr_1.05fr] md:gap-x-6">
           <div className="pt-5 md:self-end md:pb-6 md:pt-12">
-            <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="hidden h-16 w-auto md:block" priority />
+            <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} className="logo-topo hidden h-16 w-auto md:block" priority />
             <h1 className="font-titulo text-[3.6rem] leading-[0.88] tracking-wide sm:text-8xl md:mt-8 lg:text-[7.5rem]">
               Bem-vindo
               <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>
@@ -123,7 +117,7 @@ export default async function Inicio() {
             <p className="mt-4 hidden max-w-md text-lg font-medium md:block">{igreja.slogan} Venha como você está.</p>
           </div>
           <PastorRotativo fotos={igreja.pastor.fotos} nome={igreja.pastor.nome} funcao={igreja.pastor.funcao} className="mt-1 h-[20.25rem] sm:h-[26rem] md:col-start-2 md:row-span-2 md:row-start-1 md:h-[36rem] md:self-end" />
-          <div className="relative z-20 -mx-5 rounded-t-[1.75rem] bg-fundo px-5 pb-1 pt-4 text-texto md:mx-0 md:mb-12 md:self-start md:rounded-none md:bg-transparent md:p-0 md:text-white">
+          <div className="relative z-20 -mx-5 rounded-t-[1.75rem] bg-fundo px-5 pb-1 pt-4 text-texto md:mx-0 md:mb-12 md:self-start md:rounded-none md:bg-transparent md:p-0">
             {proximo && (
               <a href={cultoNaAgenda ? `/agenda/${cultoNaAgenda.slug}` : "#visita"} className="flex max-w-lg items-center gap-3 rounded-[2.25rem] rounded-br-lg bg-zinc-900 p-3 pr-5 text-white transition active:scale-[0.98]">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[1.6rem] rounded-br-md bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]" aria-hidden>
@@ -142,7 +136,7 @@ export default async function Inicio() {
               <Link href="/sou-novo" className={`${PASTILHA} gap-1.5 bg-amarelo px-2! text-[0.95rem] leading-tight text-zinc-900 [--icone-corte:var(--amarelo)]`}>
                 <Icone nome="ola" className="h-5 w-5 shrink-0" /> Sou novo aqui
               </Link>
-              <a href="#visita" className={`${PASTILHA} gap-1.5 border-2 border-texto px-2! text-[0.95rem] leading-tight md:border-white`}>
+              <a href="#visita" className={`${PASTILHA} gap-1.5 border-2 border-texto px-2! text-[0.95rem] leading-tight`}>
                 <Icone nome="pino" className="h-5 w-5 shrink-0" /> Como chegar
               </a>
             </div>
@@ -266,28 +260,11 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Cursos: primeiro a área; os temas e os cursos vêm depois que a pessoa entra */}
+      {/* Cursos: quatro cartões; os temas e os cursos vêm depois que a pessoa entra */}
       <section className="pt-12 sm:pt-16">
         <Container>
           <Cabeca titulo="Cursos em vídeo" href="/estudar/trilhas" />
-          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-            {areasCurso.map((a) => (
-              <li key={a.id}>
-                <Link href={`/estudar/trilhas/${a.id}`} className={`flex h-full flex-col p-5 transition active:scale-[0.98] sm:p-7 ${a.liso} ${FOLHA}`}>
-                  <span className="flex items-center gap-3 lg:flex-col lg:items-start">
-                    <Icone nome={a.icone} className="h-10 w-10 shrink-0 lg:h-16 lg:w-16" />
-                    <h3 className="font-titulo text-[clamp(1.6rem,8.4vw,2.6rem)] leading-none tracking-wide lg:text-4xl xl:text-[2.6rem]">{a.nome}</h3>
-                  </span>
-                  <span className="mt-2 block text-lg font-bold leading-snug">{a.chamada}</span>
-                  <span className="mb-4 mt-1 block text-sm leading-relaxed">{a.topo.map((c) => c.titulo.replace(/^.* — /, "")).join(", ")} e mais.</span>
-                  <span className="mt-auto flex items-center justify-between gap-3">
-                    <span className="font-semibold">{a.total} cursos</span>
-                    <span className={`${PASTILHA} bg-white text-zinc-900`}>Ver cursos</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CartoesAreas areas={trilhas} />
         </Container>
       </section>
 
@@ -388,38 +365,41 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Mural: vem direto da galeria de fotos e vídeos */}
+      {/* Mural: primeiro a nossa galeria; ao lado, os posts mais novos do Instagram */}
       {!!mural.length && (
         <section className="pt-12 sm:pt-16">
           <Container>
             <Cabeca titulo="Fotos e vídeos" href="/fotos" />
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-              {mural.map((q, i) => (
-                <li key={q.id} className={i ? "" : mural.length === 1 ? "col-span-2" : "col-span-2 row-span-2"}>
-                  <Link href={q.href} className={`relative block h-full overflow-hidden bg-suave transition active:scale-[0.98] ${i ? "aspect-[4/3] rounded-3xl rounded-br-md" : `${mural.length === 1 ? "aspect-video" : "aspect-[4/3] sm:aspect-auto"} ${FOLHA}`}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- as fotos podem vir do Drive, do Instagram ou do YouTube */}
-                    <img src={q.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-                    {q.video && (
-                      <span className={`absolute left-3 top-3 grid place-items-center rounded-full bg-zinc-900 text-white ${i ? "h-9 w-9" : "h-14 w-14"}`}>
-                        <Icone nome="play" className={i ? "h-5 w-5" : "h-7 w-7"} />
+            <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+              <ul className="grid grid-cols-2 content-start gap-3 lg:auto-rows-fr lg:grid-rows-[auto] lg:content-stretch lg:gap-4">
+                {mural.map((q, i) => (
+                  <li key={q.id} className={i ? "" : "col-span-2"}>
+                    <Link href={q.href} className={`relative block h-full overflow-hidden bg-suave transition active:scale-[0.98] ${i ? "aspect-[4/3] rounded-3xl rounded-br-md lg:aspect-auto lg:min-h-32" : `aspect-video ${FOLHA}`}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- as fotos podem vir do Drive, do Instagram ou do YouTube */}
+                      <img src={q.img} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+                      {q.video && (
+                        <span className={`absolute left-3 top-3 grid place-items-center rounded-full bg-zinc-900 text-white ${i ? "h-9 w-9" : "h-14 w-14"}`}>
+                          <Icone nome="play" className={i ? "h-5 w-5" : "h-7 w-7"} />
+                        </span>
+                      )}
+                      <span className={i ? "sr-only" : "absolute inset-x-0 bottom-0 bg-zinc-900/85 px-4 py-3 font-bold leading-snug text-white"}>
+                        {q.video ? "Vídeo: " : ""}
+                        {q.titulo}
                       </span>
-                    )}
-                    <span className={i ? "sr-only" : "absolute inset-x-0 bottom-0 bg-zinc-900/85 px-4 py-3 font-bold leading-snug text-white"}>
-                      {q.video ? "Vídeo: " : ""}
-                      {q.titulo}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {mural.length < 5 && cfg?.instagram && (
-                <li className={mural.length === 1 ? "col-span-2" : ""}>
-                  <a href={cfg.instagram} target="_blank" rel="noopener noreferrer" className={`flex h-full flex-col justify-between gap-4 bg-vermelho p-5 text-white transition active:scale-[0.98] ${mural.length === 1 ? `sm:aspect-video sm:p-8 ${FOLHA}` : "rounded-3xl rounded-br-md"}`}>
-                    <Icone nome="instagram" className="h-12 w-12" />
-                    <span className="text-lg font-bold leading-snug">Veja mais fotos e vídeos no nosso Instagram ›</span>
-                  </a>
-                </li>
-              )}
-            </ul>
+                    </Link>
+                  </li>
+                ))}
+                {mural.length < 5 && (
+                  <li className={mural.length % 2 ? "col-span-2" : ""}>
+                    <Link href="/fotos" className={`flex h-full min-h-32 items-center gap-4 bg-amarelo p-5 text-zinc-900 transition [--icone-corte:var(--amarelo)] active:scale-[0.98] ${FOLHA}`}>
+                      <Icone nome="camera" className="h-12 w-12 shrink-0" />
+                      <span className="text-xl font-bold leading-snug">Abrir a nossa galeria ›</span>
+                    </Link>
+                  </li>
+                )}
+              </ul>
+              <InstagramIgreja url={cfg?.instagram} />
+            </div>
           </Container>
         </section>
       )}

@@ -49,7 +49,7 @@ export async function fotosDoInstagram(): Promise<FotoFeed[]> {
   }
 }
 
-/** Todos os álbuns publicados com as fotos (site + Drive), mais o Instagram como um "destaque" à parte. */
+/** Todos os álbuns publicados com as fotos (site + Drive), e por último o Instagram como um "destaque" à parte. */
 export async function lerFeedFotos(limite = 80): Promise<AlbumFeed[]> {
   const supabase = await criarClienteServidor();
   const { data } = await supabase
@@ -71,7 +71,7 @@ export async function lerFeedFotos(limite = 80): Promise<AlbumFeed[]> {
     fotosDoInstagram(),
   ]);
   const lista = albuns.filter((a) => a.fotos.length || a.video);
-  if (insta.length) lista.unshift({ slug: "instagram", titulo: "Instagram", data: null, descricao: "Direto do Instagram da igreja", capa: insta[0].url, albumUrl: null, video: null, origem: "instagram", demo: false, fotos: insta });
+  if (insta.length) lista.push({ slug: "instagram", titulo: "Instagram", data: null, descricao: "Direto do Instagram da igreja", capa: insta[0].url, albumUrl: null, video: null, origem: "instagram", demo: false, fotos: insta });
   return lista;
 }
 

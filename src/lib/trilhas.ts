@@ -41,6 +41,13 @@ export type AreaMontada = (typeof AREAS_TRILHA)[number] & { subgrupos: Subgrupo[
 /** Trilha geral de liderança (e o subgrupo que junta tudo para professores e líderes). */
 const LIDERANCA = "grupos-e-ministerios";
 
+/** Os temas da área Vida com Jesus, cada um juntando os cursos de uma ou mais trilhas do painel. */
+const TEMAS_FE: { id: string; titulo: string; texto: string; icone: NomeIcone; trilhas: string[] }[] = [
+  { id: "comecar", titulo: "Começar com Jesus", texto: "Os primeiros passos na fé, o batismo e a vida na igreja.", icone: "ola", trilhas: ["novos-membros", "escola-bem-vindos", "escola-batismo", "escola-igreja"] },
+  { id: "biblia", titulo: "Entender a Bíblia", texto: "Como ler, o que diz cada livro e a história da Igreja.", icone: "biblia", trilhas: ["temas-biblicos", "escola-ensino-biblico"] },
+  { id: "familia", titulo: "Casamento e família", texto: "Edificar o casamento, criar os filhos e viver em paz dentro de casa.", icone: "casa", trilhas: ["escola-casais"] },
+];
+
 /** Ícone de cada tema do Empreendedorismo. */
 const ICONE_TEMA: Record<string, NomeIcone> = { "emp-comecar": "bussola", "emp-dinheiro": "estrela", "emp-vendas": "whatsapp", "emp-formalizar": "documento", "emp-proposito": "maos" };
 
@@ -135,8 +142,10 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
         cursos: trilhas.filter((t) => t.categoria === "grupos").flatMap((t) => t.cursos.filter((c) => c.para_quem === "lideres")),
       };
       subgrupos = [lideranca, ...escolas.filter((t) => t.grupos?.tipo === "ministerio").map((t) => subDaTrilha(t, area))];
-    } else if (area.id === "grupos") {
-      subgrupos = trilhas.filter((t) => t.grupos?.tipo === "grupo_missionario").map((t) => subDaTrilha(t, area));
+    } else if (area.id === "vida-com-jesus") {
+      const temas = TEMAS_FE.map(({ trilhas: slugs, ...tema }) => ({ ...tema, ...classesDoTom(area.tom), cursos: trilhas.filter((t) => slugs.includes(t.slug)).flatMap((t) => t.cursos.filter((c) => c.para_quem !== "lideres")) }));
+      // Depois dos temas, os cursos próprios de cada grupo missionário (os de casais já estão em "familia")
+      subgrupos = [...temas, ...trilhas.filter((t) => t.grupos?.tipo === "grupo_missionario" && !usadas.has(t.slug)).map((t) => subDaTrilha(t, area))];
     } else {
       subgrupos = (area.trilhas ?? []).map((s) => trilhas.find((t) => t.slug === s)).filter((t) => t !== undefined).map((t) => subDaTrilha(t, area));
     }
