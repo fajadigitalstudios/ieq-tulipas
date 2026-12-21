@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { igreja } from "@/config/igreja";
 
 type Foto = { src: string; w: number; h: number };
 
@@ -21,12 +22,8 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
   return (
     <div className={`relative ${className}`} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
-      {/* Tulipa em um tom só, para destacar o pastor sem disputar com ele */}
-      <svg viewBox="0 0 200 210" aria-hidden className="absolute bottom-0 left-1/2 h-[96%] -translate-x-1/2 fill-areia-clara md:h-[92%]">
-        <path d="M14 46C62 58 97 98 97 152c0 34-14 58-34 58C24 200 4 132 14 46Z" />
-        <path d="M186 46c-48 12-83 52-83 106 0 34 14 58 34 58 39-10 59-78 49-164Z" />
-        <path d="M100 2c42 46 54 116 36 208H64C46 118 58 48 100 2Z" />
-      </svg>
+      {/* Símbolo oficial em marca d'água: aparece dos dois lados do pastor sem disputar com ele */}
+      <Image src={igreja.marca.simbolo} alt="" width={942} height={666} sizes="(min-width: 768px) 620px, 100vw" className="logo-topo absolute left-1/2 top-[8%] w-full max-w-none -translate-x-1/2 opacity-[0.13] md:top-[12%] md:w-[108%]" />
       <div className="absolute inset-0">
         {fotos.map((f, i) => (
           <Image

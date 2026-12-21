@@ -9,7 +9,7 @@ export function CartoesAreas({ areas, completo = false }: { areas: AreaMontada[]
       {areas.map((a) => (
         <li key={a.id} className="@container">
           <Link href={`/estudar/trilhas/${a.id}`} className={`relative flex h-full min-h-60 flex-col overflow-hidden rounded-[2rem] rounded-br-lg p-4 transition active:scale-[0.97] sm:p-6 lg:min-h-72 ${a.liso}`}>
-            <span className="pointer-events-none absolute -bottom-5 -right-5 opacity-15" aria-hidden>
+            <span className="pointer-events-none absolute -bottom-5 -right-5 opacity-10" aria-hidden>
               <Icone nome={a.icone} className="h-32 w-32 sm:h-44 sm:w-44" />
             </span>
             <Icone nome={a.icone} className="h-10 w-10 sm:h-12 sm:w-12" />
@@ -19,7 +19,7 @@ export function CartoesAreas({ areas, completo = false }: { areas: AreaMontada[]
             {completo && <span className="mt-2 hidden max-w-md sm:block">{a.texto}</span>}
             <span className="relative mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 text-sm font-bold">
               {a.total > 0 && <span>{a.total} {a.total > 1 ? "cursos" : "curso"}</span>}
-              <span className="inline-flex min-h-10 items-center rounded-full bg-white px-4 text-zinc-900">Entrar</span>
+              <span className="inline-flex min-h-10 items-center rounded-full bg-zinc-900 px-4 text-white">Entrar</span>
             </span>
           </Link>
         </li>

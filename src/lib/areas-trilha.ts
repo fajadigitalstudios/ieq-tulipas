@@ -7,7 +7,7 @@ import type { NomeIcone, Tom } from "@/components/icone";
  */
 export type IdArea = "vida-com-jesus" | "ministerios" | "empreendedorismo" | "cidadania";
 
-export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: string; /** Frase curta que convida a entrar. */ chamada: string; texto: string; icone: NomeIcone; tom: Tom; cor: string; /** Fundo liso com a cor do texto. */ liso: string; trilhas?: string[] }[] = [
+export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: string; /** Frase curta que convida a entrar. */ chamada: string; texto: string; icone: NomeIcone; tom: Tom; cor: string; /** Fundo liso, em tom pastel, com a cor do texto. */ liso: string; trilhas?: string[] }[] = [
   {
     id: "vida-com-jesus",
     passo: 1,
@@ -18,7 +18,7 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     icone: "cruz",
     tom: "vermelho",
     cor: "from-vermelho to-zinc-950",
-    liso: "bg-vermelho text-white [--icone-corte:var(--vermelho)]",
+    liso: "bg-[#ecccc3] text-zinc-900 [--icone-corte:#ecccc3]",
     trilhas: ["novos-membros", "escola-bem-vindos", "escola-batismo", "escola-igreja", "temas-biblicos", "escola-ensino-biblico", "escola-casais"],
   },
   {
@@ -31,7 +31,7 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     icone: "maos",
     tom: "azul",
     cor: "from-azul to-zinc-950",
-    liso: "bg-azul text-white [--icone-corte:var(--azul)]",
+    liso: "bg-[#c5d3e2] text-zinc-900 [--icone-corte:#c5d3e2]",
   },
   {
     id: "empreendedorismo",
@@ -43,7 +43,7 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     icone: "brilho",
     tom: "verde",
     cor: "from-verde to-zinc-950",
-    liso: "bg-verde text-white [--icone-corte:var(--verde)]",
+    liso: "bg-[#c9d8c3] text-zinc-900 [--icone-corte:#c9d8c3]",
     trilhas: ["emp-comecar", "emp-dinheiro", "emp-vendas", "emp-formalizar", "emp-proposito"],
   },
   {
@@ -56,7 +56,7 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     icone: "globo",
     tom: "roxo",
     cor: "from-roxo to-zinc-950",
-    liso: "bg-roxo text-white [--icone-corte:var(--roxo)]",
+    liso: "bg-[#d8cce2] text-zinc-900 [--icone-corte:#d8cce2]",
     trilhas: ["comunidade"],
   },
 ];

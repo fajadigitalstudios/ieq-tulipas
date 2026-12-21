@@ -48,7 +48,7 @@ export default async function AreaTrilha({ params }: PageProps<"/estudar/trilhas
             <p className="mt-2 max-w-xl leading-relaxed sm:text-lg">{area.texto}</p>
             {area.total > 0 && (
               <>
-                <a href="#temas" className={`${BOTAO} mt-6 bg-white text-zinc-900`}>
+                <a href="#temas" className={`${BOTAO} mt-6 bg-zinc-900 text-white`}>
                   Escolher um curso
                 </a>
                 <p className="mt-4 font-semibold">

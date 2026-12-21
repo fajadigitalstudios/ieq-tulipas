@@ -41,10 +41,10 @@ const PETALAS: [href: string, icone: NomeIcone, nome: string, sub: string, forma
 
 /** As quatro portas do Kids, com os desenhos da própria área. */
 const PORTAS_KIDS = [
-  ["/kids/musicas", "musica", "Músicas", "bg-vermelho text-white"],
-  ["/kids/desenhos", "tela", "Desenhos", "bg-roxo text-white"],
-  ["/kids/jogos", "controle", "Jogos", "bg-amarelo text-zinc-900"],
-  ["/kids/jogos/pintar", "lapis", "Pintar", "bg-white text-zinc-900"],
+  ["/kids/musicas", "musica", "Músicas", "bg-amarelo text-zinc-900"],
+  ["/kids/desenhos", "tela", "Desenhos", "bg-azul text-white"],
+  ["/kids/jogos", "controle", "Jogos", "bg-white text-zinc-900"],
+  ["/kids/jogos/pintar", "lapis", "Pintar", "bg-[#bfe3ff] text-zinc-900"],
 ] as const;
 
 function Cabeca({ titulo, href, rotulo = "Ver tudo" }: { titulo: string; href: string; rotulo?: string }) {
@@ -236,7 +236,7 @@ export default async function Inicio() {
       {/* Kids: o único lugar colorido e com carinhas */}
       <section className="pt-12 sm:pt-16">
         <Container>
-          <div className={`grid gap-5 bg-azul p-5 text-white sm:p-10 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-10 ${FOLHA}`}>
+          <div className={`grid gap-5 bg-vermelho p-5 text-white sm:p-10 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-10 ${FOLHA}`}>
             <div>
               <h2 className="font-titulo text-6xl leading-none tracking-wide sm:text-8xl">Kids</h2>
               <p className="mt-2 max-w-sm text-lg font-semibold leading-snug">Músicas, desenhos e jogos para as crianças. Sem anúncios e sem cadastro.</p>
@@ -322,13 +322,13 @@ export default async function Inicio() {
       {/* Pastores e a igreja */}
       <section className="pt-12 sm:pt-16">
         <Container className="grid gap-3 lg:grid-cols-[1.7fr_1fr] lg:gap-5">
-          <Link href="/igreja/pastores" className={`grid overflow-hidden bg-vermelho text-white transition active:scale-[0.99] sm:grid-cols-2 ${FOLHA}`}>
+          <Link href="/igreja/pastores" className={`grid overflow-hidden bg-[#dcd7cd] text-zinc-900 transition active:scale-[0.99] sm:grid-cols-2 ${FOLHA}`}>
             <span className="order-last flex flex-col items-start p-5 pt-4 sm:order-first sm:self-center sm:p-8">
               <span className="font-semibold">Nossos pastores</span>
               <h2 className="notranslate mt-1 font-titulo text-5xl leading-[0.92] tracking-wide lg:text-6xl" translate="no">
                 {igreja.pastor.casal}
               </h2>
-              <span className={`${PASTILHA} mt-5 bg-white text-zinc-900`}>Conhecer a história</span>
+              <span className={`${PASTILHA} mt-5 bg-zinc-900 text-white`}>Conhecer a história</span>
             </span>
             <Image src={igreja.pastor.fotoCasal.src} alt={igreja.pastor.casal} width={igreja.pastor.fotoCasal.w} height={igreja.pastor.fotoCasal.h} sizes="(min-width: 640px) 400px, 80vw" className="mx-auto mt-5 w-[78%] max-w-96 self-end sm:w-[92%]" />
           </Link>
