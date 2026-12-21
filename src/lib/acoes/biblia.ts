@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { ehCorBiblia } from "@/lib/biblia-cores";
+import { marcadosDoCapitulo, type Marcados } from "@/lib/biblia-marcados";
 
 /** Referência no padrão USFM: "JHN.3.16". */
 const REF = /^[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}$/;
@@ -96,6 +97,12 @@ export async function desmarcarCapitulo(usfm: string, capitulo: number): Promise
   if (error) return { ok: false, erro: "Não foi possível desmarcar agora." };
   revalidatePath("/estudar/biblia/favoritos");
   return { ok: true };
+}
+
+/** Marcações da própria pessoa num capítulo, para a Bíblia rápida (que abre sem sair da página). */
+export async function lerMarcados(usfm: string, capitulo: number): Promise<{ logado: boolean; marcados: Marcados }> {
+  if (!/^[1-3A-Z]{3}$/.test(usfm) || !Number.isInteger(capitulo)) return { logado: false, marcados: {} };
+  return marcadosDoCapitulo(usfm, capitulo);
 }
 
 /** Remove um favorito pela página "Meus favoritos". */

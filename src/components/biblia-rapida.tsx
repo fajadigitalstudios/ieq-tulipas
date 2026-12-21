@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icone } from "@/components/icone";
+import { LeitorBiblia } from "@/components/leitor-biblia";
+import { lerMarcados } from "@/lib/acoes/biblia";
+import type { Marcados } from "@/lib/biblia-marcados";
 import type { Trecho } from "@/lib/devocional";
 
 type Ref = { id: string; referencia: string; frase: string | null; minuto: string | null };
@@ -15,20 +18,25 @@ export function BibliaRapida({ principal, refs }: { principal: string | null; re
   const atalhos = [...new Set([principal, ...refs.map((r) => r.referencia)].filter(Boolean) as string[])];
   const [aberta, setAberta] = useState(false);
   const [ref, setRef] = useState(atalhos[0] ?? "João 1");
-  const [trecho, setTrecho] = useState<Trecho | null>(null);
+  const [trecho, setTrecho] = useState<(Trecho & { logado: boolean; marcados: Marcados }) | null>(null);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
   const lista = useRef<HTMLDivElement>(null);
+  const pedido = useRef(0);
 
   const carregar = useCallback(async (r: string) => {
+    const n = ++pedido.current; // se a pessoa tocar em outra passagem antes de carregar, vale a última
     setRef(r);
     setErro("");
-    const resp = await fetch(`/api/biblia?ref=${encodeURIComponent(r)}`).catch(() => null);
+    const resp = await fetch(`/api/biblia?v=2&ref=${encodeURIComponent(r)}`).catch(() => null);
+    if (n !== pedido.current) return;
     if (!resp?.ok) {
       setErro("Não achei essa passagem. Tente algo como “João 3:16”.");
       return;
     }
-    setTrecho(await resp.json());
+    const novo: Trecho = await resp.json();
+    const meus = await lerMarcados(novo.usfm, novo.capitulo).catch(() => ({ logado: false, marcados: {} }));
+    if (n === pedido.current) setTrecho({ ...novo, ...meus });
   }, []);
 
   const abrir = (r: string) => {
@@ -133,22 +141,34 @@ export function BibliaRapida({ principal, refs }: { principal: string | null; re
               </button>
             </form>
 
-            <div ref={lista} className="relative flex-1 overflow-y-auto px-5 pb-40 md:pb-6">
+            <div ref={lista} className="relative flex-1 overflow-y-auto px-5 pb-[24rem]">
               {erro && <p className="rounded-2xl bg-vermelho-claro p-4 text-sm">{erro}</p>}
               {!trecho && !erro && <p className="py-10 text-center text-apagado">Carregando…</p>}
               {trecho && (
                 <>
-                  <p className="space-y-2 text-lg leading-relaxed">
+                  <LeitorBiblia
+                    key={`${trecho.usfm}-${trecho.capitulo}-${ref}`}
+                    usfm={trecho.usfm}
+                    livroNome={trecho.titulo.replace(/\s+\d+(:.*)?$/, "")}
+                    capitulo={trecho.capitulo}
+                    versao="BLIVRE"
+                    logado={trecho.logado}
+                    iniciais={trecho.marcados}
+                    caminho={`/estudar/biblia/${trecho.livroSlug}/${trecho.capitulo}`}
+                  >
+                  <div className="space-y-2 text-lg leading-relaxed">
                     {trecho.versiculos.map(([n, t]) => {
                       const marcado = trecho.inicio != null && n >= trecho.inicio && n <= (trecho.fim ?? trecho.inicio);
+                      // Ao tocar, o versículo sobe para o topo e não fica atrás das opções
                       return (
-                        <span key={n} data-marcado={marcado ? "1" : undefined} className={`block rounded-lg px-1 ${marcado ? "bg-amarelo-claro" : ""}`}>
+                        <p key={n} data-v={n} onClick={(e) => e.currentTarget.scrollIntoView({ block: "start" })} data-marcado={marcado ? "1" : undefined} className={`scroll-mt-3 border-l-4 pl-2 ${marcado ? "border-azul" : "border-transparent"}`}>
                           <sup className="mr-1 font-bold text-apagado">{n}</sup>
                           {t}
-                        </span>
+                        </p>
                       );
                     })}
-                  </p>
+                  </div>
+                  </LeitorBiblia>
                   <div className="mt-6 flex items-center justify-between gap-2">
                     <button type="button" disabled={trecho.capitulo <= 1} onClick={() => capitulo(trecho.capitulo - 1)} className="min-h-11 rounded-full bg-suave px-4 text-sm font-semibold disabled:opacity-40">
                       ← Cap. {trecho.capitulo - 1}

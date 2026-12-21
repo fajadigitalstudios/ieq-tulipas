@@ -8,7 +8,7 @@ export { PASSOS, ehPasso, type Passo } from "@/lib/devocional-passos";
 export const hojeIgreja = () => chaveDia(new Date());
 
 export type Versiculo = [number, string];
-export type Trecho = { titulo: string; livroSlug: string; capitulo: number; total: number; versiculos: Versiculo[]; inicio: number | null; fim: number | null };
+export type Trecho = { titulo: string; livroSlug: string; usfm: string; capitulo: number; total: number; versiculos: Versiculo[]; inicio: number | null; fim: number | null };
 
 /** Texto de uma referência ("Marcos 4:35-41"). `completo` traz o capítulo inteiro (com os versículos marcados). */
 export async function lerTrecho(ref: string, completo = false): Promise<Trecho | null> {
@@ -23,6 +23,7 @@ export async function lerTrecho(ref: string, completo = false): Promise<Trecho |
   return {
     titulo: `${r.livro.nome} ${r.capitulo}${faixa}`,
     livroSlug: r.livro.slug,
+    usfm: r.livro.usfm,
     capitulo: r.capitulo,
     total,
     versiculos: versiculos.length ? versiculos : cap,
