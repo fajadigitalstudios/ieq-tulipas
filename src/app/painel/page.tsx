@@ -50,7 +50,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", icone: "tela" as const, titulo: "Publicar mensagem", texto: "A pregação do culto, em vídeo", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
-    ...(doLouvor ? [{ href: "/painel/repertorio", icone: "harpa" as const, titulo: "Repertório do culto", texto: "Letras e cifras para a banda", cor: "bg-suave" }] : []),
+    ...(doLouvor ? [{ href: "/painel/repertorio", icone: "harpa" as const, titulo: "Repertório do culto", texto: "Lista de louvores para a banda", cor: "bg-suave" }] : []),
     ...(agendaLivre ? [{ href: "/painel/conteudo/galerias", icone: "camera" as const, titulo: "Colocar fotos", texto: "Álbuns de cultos e eventos", cor: "bg-azul-claro" }] : []),
     ...(!editor && (usuario?.eLider || usuario?.eColaborador)
       ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "bg-azul-claro" }]

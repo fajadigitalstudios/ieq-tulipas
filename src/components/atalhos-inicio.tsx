@@ -55,7 +55,7 @@ const TODOS: { titulo: string; itens: Atalho[] }[] = [
     itens: [
       ["/assistir", "tela", "Mensagens", "azul"],
       ["/assistir/louvores", "musica", "Louvores", "roxo"],
-      ["/assistir/cifras", "harpa", "Letras e cifras", "ouro"],
+      ["/assistir/cifras", "harpa", "Letras", "ouro"],
       ["/blog", "editar", "Blog", "neutro"],
     ],
   },

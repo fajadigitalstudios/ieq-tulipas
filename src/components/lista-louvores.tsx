@@ -9,7 +9,7 @@ import type { Louvor } from "@/lib/louvores";
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Um louvor: toque para abrir a letra com a cifra; o botão redondo toca o vídeo. */
+/** Um louvor: a letra com cifra autorizada abre aqui dentro; as outras abrem a letra na página do Vagalume. */
 export function CartaoLouvor({ l, numero, obs }: { l: Louvor; numero?: number; obs?: string | null }) {
   const classe = "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-texto px-4 text-sm font-bold text-fundo";
   return (
@@ -32,10 +32,16 @@ export function CartaoLouvor({ l, numero, obs }: { l: Louvor; numero?: number; o
       </div>
       {obs && <p className="mt-2 text-sm">{obs}</p>}
       <div className="mt-3 flex gap-2">
-        {(l.tem_cifra || l.cifra_video) && (
+        {l.tem_cifra ? (
           <Link href={`/assistir/cifras/${l.slug}${l.tom ? `?tom=${encodeURIComponent(l.tom)}` : ""}`} className={classe}>
             <Icone nome="musica" className="h-4 w-4" /> Letra e cifra
           </Link>
+        ) : (
+          l.letra_url && (
+            <a href={l.letra_url} target="_blank" rel="noopener noreferrer" aria-label={`Ler a letra de ${l.titulo} no Vagalume (abre em outra aba)`} className={classe}>
+              <Icone nome="musica" className="h-4 w-4" /> Ler a letra
+            </a>
+          )
         )}
         {l.youtube_id && (
           <BotaoTocar midia={{ titulo: l.titulo, subtitulo: l.artista ?? undefined, provedor: "youtube", id: l.youtube_id }} rotulo={`Ouvir ${l.titulo}`} className="flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-texto px-5 text-sm font-bold">
@@ -63,6 +69,13 @@ export function ListaLouvores({ louvores }: { louvores: Louvor[] }) {
           <CartaoLouvor key={l.id} l={l} />
         ))}
       </ul>
+      <p className="mt-6 text-sm text-apagado">
+        Letras no{" "}
+        <a href="https://www.vagalume.com.br/" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">
+          Vagalume
+        </a>
+        . Elas abrem em outra aba.
+      </p>
     </>
   );
 }

@@ -22,7 +22,7 @@ export default async function PainelRepertorio({ searchParams }: PageProps<"/pai
   return (
     <Container className="max-w-3xl py-6 sm:py-10">
       <Subtitulo>Repertório do culto</Subtitulo>
-      <p className="mt-1 text-apagado">Monte a lista e mande o link para a banda. Cada um abre a letra e a cifra no celular, sem precisar entrar na conta.</p>
+      <p className="mt-1 text-apagado">Monte a lista e mande o link para a banda. Cada um abre a letra no celular, sem precisar entrar na conta.</p>
       {sp.salvo && (
         <div className="mt-4">
           <Aviso tipo="ok">Repertório salvo. Agora é só mandar o link para a banda.</Aviso>
@@ -46,7 +46,7 @@ export default async function PainelRepertorio({ searchParams }: PageProps<"/pai
                 Ver
               </Link>
             </p>
-            <EnviarLink url={`${siteUrl()}/assistir/cifras/repertorio/${r.codigo}`} texto={`Repertório: ${r.titulo}. Letra e cifra aqui:`} />
+            <EnviarLink url={`${siteUrl()}/assistir/cifras/repertorio/${r.codigo}`} texto={`Repertório: ${r.titulo}. Abra aqui:`} />
           </li>
         ))}
       </ul>

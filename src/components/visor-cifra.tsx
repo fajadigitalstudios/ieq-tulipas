@@ -50,7 +50,7 @@ export function VisorCifra({ titulo, artista, youtubeId, tomOriginal, tomPedido,
   return (
     <Container className="max-w-3xl py-6">
       <Link href="/assistir/cifras" className="text-sm font-semibold underline underline-offset-4">
-        ← Letras e cifras
+        ← Letras dos louvores
       </Link>
       <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{titulo}</h1>
       <p className="mt-1 text-apagado">{artista}</p>
