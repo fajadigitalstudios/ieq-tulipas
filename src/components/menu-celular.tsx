@@ -41,6 +41,8 @@ const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][
       ["/igreja/grupos", "pessoas", "Grupos"],
       ["/igreja/pastores", "usuario", "Pastores"],
       ["/fotos", "camera", "Fotos e vídeos"],
+      ["/blog", "editar", "Blog"],
+      ["/igreja/empresarios", "caixa", "Empresários"],
       ["/igreja/doutrina", "cruz", "O que cremos"],
       ["/igreja/contribua", "coracao", "Contribua"],
       ["/contato", "pino", "Contato"],

@@ -21,9 +21,6 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
   return (
     <div className={`relative ${className}`} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
-      {/* Brilho atrás do pastor */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[15%] rounded-t-full bg-[radial-gradient(ellipse_at_center,rgba(242,183,5,0.45),transparent_68%)]" aria-hidden />
-
       <div className="absolute inset-0">
         {fotos.map((f, i) => (
           <Image
@@ -50,7 +47,7 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
         <p className="notranslate font-titulo text-2xl leading-none tracking-wide text-fundo sm:text-3xl" translate="no">
           {nome}
         </p>
-        <p className="mt-0.5 text-xs font-semibold uppercase tracking-widest text-amarelo">{funcao}</p>
+        <p className="mt-0.5 text-sm font-semibold text-amarelo">{funcao}</p>
       </div>
 
       {/* Bolinhas para trocar a foto */}

@@ -261,6 +261,7 @@ html[data-tema="escuro"] {
   --verde-claro: #12301d;
   --verde-escuro: #4ade80;
 }
+html[data-tema="escuro"] .logo-topo { filter: invert(1); }
 html[data-tema="escuro"] .secao-escura {
   --fundo: #050505;
   --suave: #171513;
@@ -336,14 +337,6 @@ body {
 html[data-tema="escuro"] .faixa-degrade {
   background: linear-gradient(135deg, #1b1916 0%, #221d0f 48%, #1d1824 100%);
 }
-/* Página inicial: as faixas se alternam sozinhas (branca, degradê, branca...), mesmo quando uma seção não aparece */
-.faixa:nth-child(even of .faixa) {
-  background: linear-gradient(135deg, #f6f4ef 0%, #fdf6e1 48%, #f3eefc 100%);
-}
-html[data-tema="escuro"] .faixa:nth-child(even of .faixa) {
-  background: linear-gradient(135deg, #1b1916 0%, #221d0f 48%, #1d1824 100%);
-}
-
 /* Karaokê: luzes do palco e dançarinos */
 .karaoke-feixe { --feixe: var(--luz1); position: absolute; top: -10%; width: 22vmax; height: 120%; margin-left: -11vmax; transform-origin: top center; background: linear-gradient(to bottom, var(--feixe), transparent 75%); opacity: 0.28; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); animation: karaoke-feixe 3.4s ease-in-out infinite alternate; }
 .karaoke-feixe-2 { --feixe: var(--luz2); animation-delay: -1.2s; }
