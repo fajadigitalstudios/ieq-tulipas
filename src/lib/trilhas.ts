@@ -20,6 +20,9 @@ export type CursoTrilha = {
   destaque_home: boolean;
   aulas: number;
   para_quem: string;
+  /** Lugar na fila dos mais vistos (1 = o mais visto). Sem visita ainda: Infinity. */
+  posicao: number;
+  muito_visto: boolean;
 };
 
 export type Subgrupo = {
@@ -54,13 +57,20 @@ const TOM_CLASSES: Record<Tom, { claro: string; textoCor: string }> = {
 };
 export const classesDoTom = (t: Tom) => TOM_CLASSES[t] ?? PADRAO;
 
+/** Os mais vistos primeiro; empatou ou ninguém viu ainda, vale a ordem do painel. */
+export const porProcura = (a: CursoTrilha, b: CursoTrilha) => (a.posicao === b.posicao ? a.ordem - b.ordem : a.posicao - b.posicao);
+
 /** Lê as trilhas publicadas e monta as áreas com subgrupos e cursos. */
 export async function montarTrilhas(): Promise<AreaMontada[]> {
   const supabase = await criarClienteServidor();
-  const { data } = await supabase
+  const [{ data }, { data: vistos }] = await Promise.all([
+    supabase
     .from("trilhas")
     .select("id, slug, titulo, descricao, categoria, grupo_id, ordem, grupos(slug, nome, tipo, cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, instrutor_nome, carga_horaria_min, ordem, destaque_home, para_quem, modulos(aulas(id)))")
-    .order("ordem");
+    .order("ordem"),
+    supabase.rpc("cursos_mais_vistos"),
+  ]);
+  const lugar = new Map((vistos ?? []).map((v) => [v.slug, v]));
   const trilhas = (data ?? []).map((t) => ({
     ...t,
     cursos: (t.cursos ?? [])
@@ -77,10 +87,12 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
           ordem: c.ordem,
           destaque_home: !!c.destaque_home,
           para_quem: c.para_quem,
+          posicao: lugar.get(c.slug)?.posicao ?? Infinity,
+          muito_visto: !!lugar.get(c.slug)?.muito_visto,
           aulas: (c.modulos ?? []).reduce((n, m) => n + (m.aulas?.length ?? 0), 0),
         }),
       )
-      .sort((a, b) => a.ordem - b.ordem),
+      .sort(porProcura),
   }));
 
   const usadas = new Set(AREAS_TRILHA.flatMap((a) => a.trilhas ?? []));
@@ -128,8 +140,10 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
     } else {
       subgrupos = (area.trilhas ?? []).map((s) => trilhas.find((t) => t.slug === s)).filter((t) => t !== undefined).map((t) => subDaTrilha(t, area));
     }
-    // Os que já têm cursos aparecem primeiro
-    subgrupos.sort((a, b) => Number(b.cursos.length > 0) - Number(a.cursos.length > 0));
+    for (const x of subgrupos) x.cursos.sort(porProcura);
+    // Os que já têm cursos aparecem primeiro e, entre eles, o que tem o curso mais procurado
+    const melhor = (x: Subgrupo) => x.cursos[0]?.posicao ?? Infinity;
+    subgrupos.sort((a, b) => Number(b.cursos.length > 0) - Number(a.cursos.length > 0) || (melhor(a) === melhor(b) ? 0 : melhor(a) - melhor(b)));
     return { ...area, subgrupos, total: subgrupos.reduce((n, s) => n + s.cursos.length, 0) };
   });
 }

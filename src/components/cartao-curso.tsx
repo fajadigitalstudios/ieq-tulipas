@@ -15,6 +15,7 @@ export type CursoResumo = {
   instrutor_nome?: string | null;
   aulas?: number;
   destaque_home?: boolean;
+  muito_visto?: boolean;
 };
 
 function Capa({ c, progresso, pequena }: { c: CursoResumo; progresso?: number; pequena?: boolean }) {
@@ -43,7 +44,8 @@ export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoRes
   const meta = [c.aulas ? `${c.aulas} aula${c.aulas > 1 ? "s" : ""}` : null, c.carga_horaria_min ? duracao(c.carga_horaria_min * 60) : null].filter(Boolean).join(" · ");
   const selos = (
     <span className="mt-1.5 flex flex-wrap gap-1.5">
-      {c.destaque_home && <span className="rounded bg-amarelo-claro px-1.5 py-0.5 text-[11px] font-bold text-amarelo-escuro">Destaque</span>}
+      {c.muito_visto && <span className="rounded bg-texto px-1.5 py-0.5 text-[11px] font-bold text-fundo">Mais visto</span>}
+      {c.destaque_home && !c.muito_visto && <span className="rounded bg-amarelo-claro px-1.5 py-0.5 text-[11px] font-bold text-amarelo-escuro">Destaque</span>}
       <span className="rounded bg-suave px-1.5 py-0.5 text-[11px] font-bold">Grátis</span>
     </span>
   );
@@ -80,7 +82,7 @@ export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoRes
 /** Fileira que desliza para o lado no celular (como nas plataformas de curso). */
 export function FileiraCursos({ cursos }: { cursos: CursoResumo[] }) {
   return (
-    <ul className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+    <ul className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-4">
       {cursos.map((c) => (
         <li key={c.slug} className="w-[70%] shrink-0 snap-start sm:w-auto">
           <CartaoCurso c={c} />

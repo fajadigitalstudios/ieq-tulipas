@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "Trilhas de formação", description:
 export default async function Trilhas() {
   const areas = await montarTrilhas();
   const todos = areas.flatMap((a) => a.subgrupos.flatMap((s) => s.cursos));
-  const destaques = [...todos.filter((c) => c.destaque_home), ...todos.filter((c) => !c.destaque_home)].slice(0, 8);
+  const temVistos = todos.some((c) => c.posicao !== Infinity);
+  const destaques = [...todos].sort((a, b) => (a.posicao === b.posicao ? Number(b.destaque_home) - Number(a.destaque_home) : a.posicao - b.posicao)).slice(0, 8);
 
   return (
     <>
@@ -74,30 +75,12 @@ export default async function Trilhas() {
         <section className="border-t border-linha py-8 sm:py-12">
           <Container>
             <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">Cursos para começar agora</h2>
-            <p className="mb-5 mt-1 text-apagado">Os mais procurados das trilhas.</p>
+            <p className="mb-5 mt-1 text-apagado">{temVistos ? "Os que as pessoas mais abriram vêm primeiro." : "Uma seleção para dar o primeiro passo."}</p>
             <FileiraCursos cursos={destaques} />
           </Container>
         </section>
       )}
 
-      {areas
-        .filter((a) => a.total > 0)
-        .map((a) => (
-          <section key={a.id} className="border-t border-linha py-8 sm:py-10">
-            <Container>
-              <div className="mb-5 flex items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-widest text-apagado">Trilha {a.passo}</p>
-                  <h2 className="font-titulo text-3xl tracking-wide sm:text-4xl">{a.nome}</h2>
-                </div>
-                <Link href={`/estudar/trilhas/${a.id}`} className="shrink-0 text-sm font-semibold underline underline-offset-4">
-                  Ver tudo
-                </Link>
-              </div>
-              <FileiraCursos cursos={a.subgrupos.flatMap((s) => s.cursos).slice(0, 8)} />
-            </Container>
-          </section>
-        ))}
     </>
   );
 }

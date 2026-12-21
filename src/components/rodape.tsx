@@ -17,6 +17,8 @@ const colunas = [
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 
+const CONTATO = "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-3xl rounded-br-md bg-white/10 px-1 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-white/20 active:scale-95";
+
 export async function Rodape() {
   const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
   const grade = agruparHorarios(horarios);
@@ -34,23 +36,21 @@ export async function Rodape() {
       {/* Visita: o mapa que sai do Brasil e chega na porta da igreja */}
       <SoNoInicio>
         <section id="visita" className="mx-auto grid max-w-6xl scroll-mt-16 gap-6 px-5 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.7fr] lg:gap-10">
-          <div>
-            <h2 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Venha para o culto</h2>
-            <dl className="mt-4 divide-y divide-white/15">
+          <div className="flex flex-col gap-5 lg:justify-between">
+            <h2 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl lg:text-5xl">Venha para o culto</h2>
+            <dl className="grid grid-cols-3 gap-2 lg:flex-1">
               {grade.map((g) => (
-                <div key={g.dia} className="flex items-center justify-between gap-3 py-2.5">
-                  <dt className="text-lg font-semibold">{/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(g.dia) ? `${g.dia}-feira` : g.dia}</dt>
-                  <dd className="flex gap-1.5">
-                    {g.horas.map((h) => (
-                      <span key={h} className="rounded-xl bg-amarelo px-3 py-1 font-titulo text-2xl leading-none tracking-wide text-zinc-900">
-                        {h}
-                      </span>
-                    ))}
-                  </dd>
+                <div key={g.dia} className="flex flex-col items-center gap-1 lg:justify-center rounded-3xl rounded-br-md bg-white/10 px-2 py-4 text-center">
+                  <dt className="font-semibold">{g.dia}</dt>
+                  {g.horas.map((h) => (
+                    <dd key={h} className="font-titulo text-3xl leading-none tracking-wide text-amarelo sm:text-4xl lg:text-5xl">
+                      {h}
+                    </dd>
+                  ))}
                 </div>
               ))}
             </dl>
-            <address className="mt-4 flex gap-3 text-lg font-semibold not-italic leading-snug">
+            <address className="flex gap-3 text-lg font-semibold not-italic leading-snug">
               <Icone nome="pino" className="mt-0.5 h-6 w-6 shrink-0 text-amarelo" />
               <span>
                 {cfg?.endereco ?? "Endereço a confirmar com a igreja"}
@@ -64,67 +64,65 @@ export async function Rodape() {
           {cfg?.lat != null && cfg?.lng != null && <MapaChegada lat={cfg.lat} lng={cfg.lng} endereco={cfg.endereco ?? ""} cidade={cfg.cidade ?? igreja.cidade} mapaUrl={cfg.mapa_url} />}
         </section>
       </SoNoInicio>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-10 sm:py-12 md:grid-cols-5">
-        <div className="col-span-2 flex items-center gap-4 md:col-span-1 md:block">
-          <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-14 w-auto shrink-0 md:h-16" />
-          <div>
-            <p className="text-sm text-zinc-400 md:mt-4">{cfg?.endereco ?? igreja.cidade}</p>
-            {(!!redes.length || cfg?.whatsapp || cfg?.email) && (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {cfg?.whatsapp && (
-                  <li>
-                    <WhatsContexto numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
-                      <Icone nome="whatsapp" className="h-4 w-4 text-amarelo" /> WhatsApp
-                    </WhatsContexto>
-                  </li>
-                )}
-                {cfg?.email && (
-                  <li>
-                    <EmailContexto email={cfg.email} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
-                      <Icone nome="envelope" className="h-4 w-4 text-amarelo" /> E-mail
-                    </EmailContexto>
-                  </li>
-                )}
-                {redes.map(([href, icone, rotulo]) => (
-                  <li key={rotulo}>
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-sm font-semibold hover:bg-white/20">
-                      <Icone nome={icone as NomeIcone} className="h-4 w-4 text-amarelo" /> {rotulo}
-                    </a>
+      {/* Marca e contatos em uma linha só; no celular, um embaixo do outro */}
+      <div className="mx-auto grid max-w-6xl gap-6 px-5 pt-12 sm:pt-16 md:grid-cols-2 md:items-center">
+        <div className="flex flex-col items-center gap-3 md:items-start">
+          <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-20 w-auto" />
+          <SoNoInicio fora>
+            <p className="text-center text-sm text-zinc-300 md:text-left">{cfg?.endereco ?? igreja.cidade}</p>
+          </SoNoInicio>
+        </div>
+        {(!!redes.length || cfg?.whatsapp || cfg?.email) && (
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(4.6rem*var(--escala-letra)),1fr))] gap-2">
+            {cfg?.whatsapp && (
+              <li>
+                <WhatsContexto numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} className={CONTATO}>
+                  <Icone nome="whatsapp" className="h-7 w-7 text-amarelo" /> WhatsApp
+                </WhatsContexto>
+              </li>
+            )}
+            {cfg?.email && (
+              <li>
+                <EmailContexto email={cfg.email} className={CONTATO}>
+                  <Icone nome="envelope" className="h-7 w-7 text-amarelo" /> E-mail
+                </EmailContexto>
+              </li>
+            )}
+            {redes.map(([href, icone, rotulo]) => (
+              <li key={rotulo}>
+                <a href={href} target="_blank" rel="noopener noreferrer" className={CONTATO}>
+                  <Icone nome={icone as NomeIcone} className="h-7 w-7 text-amarelo" /> {rotulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <nav aria-label="Páginas do site" className="mx-auto mt-8 max-w-6xl px-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 py-8 md:grid-cols-4">
+          {colunas.map((c) => (
+            <div key={c.titulo}>
+              <p className="font-titulo text-3xl leading-none tracking-wide text-amarelo">{c.titulo}</p>
+              <ul className="mt-2 text-[0.95rem] leading-tight text-zinc-200">
+                {c.links.map(([href, rotulo]) => (
+                  <li key={href}>
+                    <Link href={href} className="flex min-h-10 items-center hover:text-white hover:underline">
+                      {rotulo}
+                    </Link>
                   </li>
                 ))}
               </ul>
-            )}
-          </div>
+            </div>
+          ))}
         </div>
-        {colunas.map((c, i) => (
-          <div key={c.titulo} className={i >= 2 ? "col-span-2 md:col-span-1" : ""}>
-            <p className="font-titulo text-2xl tracking-wide text-amarelo">{c.titulo}</p>
-            <ul className={`mt-2 text-sm text-zinc-300 ${i >= 2 ? "grid grid-cols-2 gap-x-6 md:block" : ""}`}>
-              {c.links.map(([href, rotulo]) => (
-                <li key={href}>
-                  {href.includes("#") ? (
-                    // Link comum: o navegador abre a página já na área certa
-                    <a href={href} className="block py-1.5 hover:text-fundo">
-                      {rotulo}
-                    </a>
-                  ) : (
-                    <Link href={href} className="block py-1.5 hover:text-fundo">
-                      {rotulo}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-      <div className="mx-auto max-w-6xl border-t border-zinc-800 px-5 pt-6 text-xs leading-relaxed text-zinc-500">
+      </nav>
+      <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed text-zinc-400 md:text-left">
         © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica.
-        <span className="mt-2 flex gap-4 sm:mt-0 sm:inline-flex sm:pl-2">
-          <Link href="/privacidade" className="underline underline-offset-2 hover:text-fundo">
+        <span className="mt-1 flex justify-center gap-4 md:mt-0 md:inline-flex md:pl-3">
+          <Link href="/privacidade" className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-white">
             Privacidade
           </Link>
-          <Link href="/termos" className="underline underline-offset-2 hover:text-fundo">
+          <Link href="/termos" className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-white">
             Termos de uso
           </Link>
         </span>

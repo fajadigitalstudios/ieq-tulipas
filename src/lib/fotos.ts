@@ -50,7 +50,7 @@ export async function fotosDoInstagram(): Promise<FotoFeed[]> {
 }
 
 /** Todos os álbuns publicados com as fotos (site + Drive), mais o Instagram como um "destaque" à parte. */
-export async function lerFeedFotos(): Promise<AlbumFeed[]> {
+export async function lerFeedFotos(limite = 80): Promise<AlbumFeed[]> {
   const supabase = await criarClienteServidor();
   const { data } = await supabase
     .from("galerias")
@@ -58,7 +58,7 @@ export async function lerFeedFotos(): Promise<AlbumFeed[]> {
     .eq("status", "publicado")
     .order("data", { ascending: false, nullsFirst: false })
     .order("ordem", { referencedTable: "galeria_fotos" })
-    .limit(80);
+    .limit(limite);
 
   const [albuns, insta] = await Promise.all([
     Promise.all(
@@ -74,3 +74,15 @@ export async function lerFeedFotos(): Promise<AlbumFeed[]> {
   if (insta.length) lista.unshift({ slug: "instagram", titulo: "Instagram", data: null, descricao: "Direto do Instagram da igreja", capa: insta[0].url, albumUrl: null, video: null, origem: "instagram", demo: false, fotos: insta });
   return lista;
 }
+
+export type QuadroFoto = { id: string; href: string; img: string; titulo: string; video: boolean };
+
+/** Os quadros da página inicial: dos álbuns mais novos, o vídeo e até 3 fotos de cada um. */
+export const quadrosDosAlbuns = (albuns: AlbumFeed[]): QuadroFoto[] =>
+  albuns.flatMap((a) => {
+    const href = `/fotos?album=${a.slug}`;
+    return [
+      ...(a.video ? [{ id: `video-${a.slug}`, href, img: `https://i.ytimg.com/vi/${a.video}/mqdefault.jpg`, titulo: a.titulo, video: true }] : []),
+      ...a.fotos.slice(0, 3).map((f) => ({ id: f.id, href, img: f.url, titulo: a.titulo, video: false })),
+    ];
+  });

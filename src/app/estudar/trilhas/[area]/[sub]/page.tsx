@@ -52,18 +52,15 @@ export default async function SubgrupoTrilha({ params }: PageProps<"/estudar/tri
       <Container className="py-6 sm:py-10">
         {s.cursos.length ? (
           <>
-            <h2 className="font-titulo text-3xl tracking-wide">Cursos da trilha</h2>
-            <p className="text-sm text-apagado">Faça na ordem: cada curso prepara para o próximo.</p>
-            <ol className="mt-3 max-w-3xl divide-y divide-linha">
-              {s.cursos.map((c, i) => (
-                <li key={c.slug} className="flex items-start gap-3">
-                  <span className="mt-4 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-texto text-xs font-bold text-fundo">{i + 1}</span>
-                  <div className="min-w-0 flex-1">
-                    <CartaoCurso c={c} variante="linha" />
-                  </div>
+            <h2 className="font-titulo text-3xl tracking-wide">Escolha um curso</h2>
+            <p className="text-sm text-apagado">{s.cursos.some((c) => c.posicao !== Infinity) ? "Os mais vistos aparecem primeiro. Comece pelo que você precisa hoje." : "Comece pelo que você precisa hoje."}</p>
+            <ul className="mt-3 max-w-3xl divide-y divide-linha">
+              {s.cursos.map((c) => (
+                <li key={c.slug}>
+                  <CartaoCurso c={c} variante="linha" />
                 </li>
               ))}
-            </ol>
+            </ul>
           </>
         ) : (
           <div className="max-w-2xl rounded-3xl bg-suave p-6">
