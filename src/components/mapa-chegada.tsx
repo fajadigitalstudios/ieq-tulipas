@@ -100,7 +100,7 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
         <div ref={caixa} className="h-[340px] w-full bg-azul-claro sm:h-[440px]" role="img" aria-label={`Mapa: ${endereco}, ${cidade}`} />
         <div className="pointer-events-none absolute left-3 top-3 z-[500] flex gap-1.5">
           {FASES.map((f, i) => (
-            <span key={f} className={`rounded-full px-3 py-1 text-xs font-bold shadow transition-all duration-500 ${i === fase ? "bg-zinc-900 text-white" : i < fase ? "bg-white/90 text-zinc-600" : "hidden"}`}>
+            <span key={f} className={`rounded-full px-3 py-1 text-xs font-bold shadow transition-all duration-500 ${i === fase ? "bg-zinc-900 text-white" : i < fase ? "bg-white/90 text-zinc-600 max-sm:hidden" : "hidden"}`}>
               {f}
             </span>
           ))}
