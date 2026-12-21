@@ -17,7 +17,7 @@ const colunas = [
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 
-const CONTATO = "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-3xl rounded-br-md bg-white/10 px-1 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-white/20 active:scale-95";
+const CONTATO = "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-3xl rounded-br-md bg-fundo px-1 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-suave active:scale-95";
 
 export async function Rodape() {
   const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
@@ -31,7 +31,7 @@ export async function Rodape() {
   return (
     <>
     {cfg?.whatsapp && <FaleConosco numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} />}
-    <footer className="mt-10 bg-texto pb-24 text-fundo md:pb-10">
+    <footer className="mt-10 bg-areia pb-24 text-texto md:pb-10">
       <div className="faixa-quadrantes h-1" />
       {/* Visita: o mapa que sai do Brasil e chega na porta da igreja */}
       <SoNoInicio>
@@ -40,10 +40,10 @@ export async function Rodape() {
             <h2 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl lg:text-5xl">Venha para o culto</h2>
             <dl className="grid grid-cols-3 gap-2 lg:flex-1">
               {grade.map((g) => (
-                <div key={g.dia} className="flex flex-col items-center gap-1 lg:justify-center rounded-3xl rounded-br-md bg-white/10 px-2 py-4 text-center">
+                <div key={g.dia} className="flex flex-col items-center gap-1 lg:justify-center rounded-3xl rounded-br-md bg-fundo px-2 py-4 text-center">
                   <dt className="font-semibold">{g.dia}</dt>
                   {g.horas.map((h) => (
-                    <dd key={h} className="font-titulo text-3xl leading-none tracking-wide text-amarelo sm:text-4xl lg:text-5xl">
+                    <dd key={h} className="font-titulo text-3xl leading-none tracking-wide destaque-rodape text-vermelho sm:text-4xl lg:text-5xl">
                       {h}
                     </dd>
                   ))}
@@ -51,10 +51,10 @@ export async function Rodape() {
               ))}
             </dl>
             <address className="flex gap-3 text-lg font-semibold not-italic leading-snug">
-              <Icone nome="pino" className="mt-0.5 h-6 w-6 shrink-0 text-amarelo" />
+              <Icone nome="pino" className="mt-0.5 h-6 w-6 shrink-0 destaque-rodape text-vermelho" />
               <span>
                 {cfg?.endereco ?? "Endereço a confirmar com a igreja"}
-                <span className="block text-base font-normal text-zinc-300">
+                <span className="block text-base font-normal">
                   {cfg?.cidade ?? igreja.cidade}
                   {cfg?.cep ? `, CEP ${cfg.cep}` : ""}
                 </span>
@@ -67,9 +67,9 @@ export async function Rodape() {
       {/* Marca e contatos em uma linha só; no celular, um embaixo do outro */}
       <div className="mx-auto grid max-w-6xl gap-6 px-5 pt-12 sm:pt-16 md:grid-cols-2 md:items-center">
         <div className="flex flex-col items-center gap-3 md:items-start">
-          <Image src={igreja.marca.oficialBranco} alt={igreja.nome} width={1000} height={383} className="h-20 w-auto" />
+          <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} className="logo-topo h-20 w-auto" />
           <SoNoInicio fora>
-            <p className="text-center text-sm text-zinc-300 md:text-left">{cfg?.endereco ?? igreja.cidade}</p>
+            <p className="text-center text-sm md:text-left">{cfg?.endereco ?? igreja.cidade}</p>
           </SoNoInicio>
         </div>
         {(!!redes.length || cfg?.whatsapp || cfg?.email) && (
@@ -77,21 +77,21 @@ export async function Rodape() {
             {cfg?.whatsapp && (
               <li>
                 <WhatsContexto numero={cfg.whatsapp} padrao={cfg.whatsapp_mensagem} className={CONTATO}>
-                  <Icone nome="whatsapp" className="h-7 w-7 text-amarelo" /> WhatsApp
+                  <Icone nome="whatsapp" className="h-7 w-7 destaque-rodape text-vermelho" /> WhatsApp
                 </WhatsContexto>
               </li>
             )}
             {cfg?.email && (
               <li>
                 <EmailContexto email={cfg.email} className={CONTATO}>
-                  <Icone nome="envelope" className="h-7 w-7 text-amarelo" /> E-mail
+                  <Icone nome="envelope" className="h-7 w-7 destaque-rodape text-vermelho" /> E-mail
                 </EmailContexto>
               </li>
             )}
             {redes.map(([href, icone, rotulo]) => (
               <li key={rotulo}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className={CONTATO}>
-                  <Icone nome={icone as NomeIcone} className="h-7 w-7 text-amarelo" /> {rotulo}
+                  <Icone nome={icone as NomeIcone} className="h-7 w-7 destaque-rodape text-vermelho" /> {rotulo}
                 </a>
               </li>
             ))}
@@ -99,14 +99,14 @@ export async function Rodape() {
         )}
       </div>
       <nav aria-label="Páginas do site" className="mx-auto mt-8 max-w-6xl px-5">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-white/15 py-8 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-texto/20 py-8 md:grid-cols-4">
           {colunas.map((c) => (
             <div key={c.titulo}>
-              <p className="font-titulo text-3xl leading-none tracking-wide text-amarelo">{c.titulo}</p>
-              <ul className="mt-2 text-[0.95rem] leading-tight text-zinc-200">
+              <p className="font-titulo text-3xl leading-none tracking-wide">{c.titulo}</p>
+              <ul className="mt-2 text-[0.95rem] leading-tight">
                 {c.links.map(([href, rotulo]) => (
                   <li key={href}>
-                    <Link href={href} className="flex min-h-10 items-center hover:text-white hover:underline">
+                    <Link href={href} className="flex min-h-10 items-center hover:underline">
                       {rotulo}
                     </Link>
                   </li>
@@ -116,13 +116,13 @@ export async function Rodape() {
           ))}
         </div>
       </nav>
-      <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed text-zinc-400 md:text-left">
+      <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed md:text-left">
         © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica.
         <span className="mt-1 flex justify-center gap-4 md:mt-0 md:inline-flex md:pl-3">
-          <Link href="/privacidade" className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-white">
+          <Link href="/privacidade" className="inline-flex min-h-10 items-center underline underline-offset-2">
             Privacidade
           </Link>
-          <Link href="/termos" className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-white">
+          <Link href="/termos" className="inline-flex min-h-10 items-center underline underline-offset-2">
             Termos de uso
           </Link>
         </span>

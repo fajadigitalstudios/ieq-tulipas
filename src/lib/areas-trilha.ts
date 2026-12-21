@@ -40,7 +40,7 @@ export const AREAS_TRILHA: { id: IdArea; passo: number; nome: string; tipo: stri
     tipo: "Trabalho e negócios",
     chamada: "Tire a sua ideia do papel.",
     texto: "Para quem quer começar ou organizar um pequeno negócio: ideia, preço, vendas, MEI e propósito.",
-    icone: "brilho",
+    icone: "loja",
     tom: "verde",
     cor: "from-verde to-zinc-950",
     liso: "bg-[#c9d8c3] text-zinc-900 [--icone-corte:#c9d8c3]",

@@ -265,6 +265,8 @@ html[data-tema="escuro"] {
   --verde-escuro: #4ade80;
 }
 html[data-tema="escuro"] .logo-topo { filter: invert(1); }
+/* No rodapé grafite o vermelho some: horários e ícones ficam amarelos */
+html[data-tema="escuro"] .destaque-rodape { color: var(--amarelo); }
 html[data-tema="escuro"] .secao-escura {
   --fundo: #050505;
   --suave: #171513;
