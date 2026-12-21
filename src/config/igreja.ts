@@ -35,10 +35,6 @@ export const igreja = {
     ],
     fotoCasal: { src: "/pastor/casal-pastoral.webp", w: 927, h: 1100 },
   },
-  // Fotos reais da página inicial. Enquanto for null, a prévia mostra o lugar reservado.
-  fotosInicio: {
-    culto: null as { src: string; alt: string } | null,
-  },
   // Cores dos quatro quadrantes, usadas só como acento
   acentos: {
     vermelho: "#d62828",

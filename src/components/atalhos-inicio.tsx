@@ -3,22 +3,31 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Selo, type NomeIcone, type Tom } from "@/components/icone";
+import { Icone, Selo, tons, type NomeIcone, type Tom } from "@/components/icone";
 import { BotaoTema, ControleLetra } from "@/components/tema";
 
 type Atalho = [href: string, icone: NomeIcone, rotulo: string, tom: Tom];
 
-// Os mais usados durante a semana, em texto; "Tudo do site" abre o resto
-const PRINCIPAIS: [href: string, rotulo: string][] = [
-  ["/estudar/biblia", "Bíblia"],
-  ["/estudar/planos", "Planos de leitura"],
-  ["/assistir/louvores", "Louvores"],
-  ["/kids", "Kids"],
-  ["/estudar/trilhas", "Trilhas de cursos"],
-  ["/estudar/jogos", "Jogos bíblicos"],
-  ["/fotos", "Fotos e vídeos"],
-  ["/igreja/contribua", "Contribua"],
+// Os 15 mais usados na tela; o 16º é o "Mais", com tudo do site
+const PRINCIPAIS: Atalho[] = [
+  ["/devocional", "livro", "Devocional", "ouro"],
+  ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
+  ["/estudar/planos", "marcador", "Planos de leitura", "amarelo"],
+  ["/kids", "crianca", "Kids", "roxo"],
+  ["/assistir", "tela", "Mensagens", "azul"],
+  ["/assistir/louvores", "musica", "Louvores", "roxo"],
+  ["/oracoes", "pomba", "Orar", "vermelho"],
+  ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
+  ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
+  ["/agenda", "calendario", "Agenda", "amarelo"],
+  ["/estudar/jogos", "controle", "Jogos", "azul"],
+  ["/fotos", "camera", "Fotos e vídeos", "roxo"],
+  ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
+  ["/testemunhos", "aspas", "Testemunhos", "vermelho"],
+  ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
 ];
+
+const CASA = "flex h-full min-h-28 w-full flex-col items-center justify-center gap-2.5 px-0.5 py-4 text-center text-xs font-semibold leading-tight transition-colors [--icone-corte:var(--fundo)] hover:bg-suave hover:[--icone-corte:var(--suave)] focus-visible:-outline-offset-4 sm:min-h-32 sm:text-sm";
 
 const TODOS: { titulo: string; itens: Atalho[] }[] = [
   {
@@ -83,7 +92,7 @@ function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {
   );
 }
 
-/** Fim da página inicial: links do dia a dia + botão que abre tudo o que o site tem. */
+/** Acesso rápido da página inicial: 15 atalhos + "Mais", que abre tudo o que o site tem. */
 export function AtalhosInicio() {
   const [aberto, setAberto] = useState(false);
 
@@ -100,21 +109,22 @@ export function AtalhosInicio() {
 
   return (
     <>
-      <h2 id="durante-a-semana" className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">
-        Durante a semana
-      </h2>
-      <ul className="mt-4 grid grid-cols-2 gap-x-6 md:grid-cols-4">
-        {PRINCIPAIS.map(([href, rotulo]) => (
-          <li key={href}>
-            <Link href={href} className="flex min-h-12 items-center text-lg font-medium underline-offset-4 hover:underline">
+      <ul className="atalhos grid grid-cols-[repeat(auto-fit,minmax(calc(4.9rem*var(--escala-letra)),1fr))] gap-px border-y border-linha bg-linha sm:grid-cols-4 lg:grid-cols-8">
+        {PRINCIPAIS.map(([href, icone, rotulo, tom]) => (
+          <li key={href} className="bg-fundo">
+            <Link href={href} className={CASA}>
+              <Icone nome={icone} className={`h-9 w-9 sm:h-10 sm:w-10 ${tons[tom].destaque}`} />
               {rotulo}
             </Link>
           </li>
         ))}
+        <li className="bg-fundo">
+          <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={CASA}>
+            <Icone nome="mais" className="h-9 w-9 sm:h-10 sm:w-10" />
+            Mais
+          </button>
+        </li>
       </ul>
-      <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-texto px-6 font-semibold transition-colors hover:bg-texto hover:text-fundo">
-        Ver tudo do site
-      </button>
 
       {aberto &&
         createPortal(
