@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PaginaCms } from "@/components/pagina-cms";
 import { Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
-import { configuracao, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
+import { configuracao, proximosEventos, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Sou novo aqui" };
 const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `${d}-feira` : d);
 
 export default async function SouNovo() {
-  const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
+  const [{ valor: cfg }, { valor: horarios }, cultos] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios"), proximosEventos(8, "culto")]);
   const whats = linkWhatsapp(cfg?.whatsapp, mensagemDaPagina("/sou-novo", ""));
-  const proximo = proximoCulto(horarios);
+  const proximo = proximoCulto(horarios, cultos);
   const grade = agruparHorarios(horarios);
 
   const passos = (

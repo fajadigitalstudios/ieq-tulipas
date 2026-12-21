@@ -115,7 +115,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const subdiretoria = pessoas.filter((l) => l.papel === "subdiretoria");
   const membros = pessoas.filter((l) => l.papel === "membro");
   // O culto do próprio grupo vale mais; sem ele, o próximo culto da igreja
-  const semanal = proximoCulto(horarios);
+  const semanal = proximoCulto(horarios, daIgreja);
   const culto = eventos?.find((e) => e.tipo === "culto") ?? eventoDoCulto(daIgreja, semanal);
   const editar = usuario?.eEditor ? `/painel/conteudo/grupos/${g.id}` : null;
 

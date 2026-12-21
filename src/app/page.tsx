@@ -87,7 +87,7 @@ export default async function Inicio() {
     lerFeedFotos(6),
   ]);
 
-  const proximo = proximoCulto(horarios);
+  const proximo = proximoCulto(horarios, eventos);
   const cultoNaAgenda = eventoDoCulto(eventos, proximo);
   // Os cultos da semana já estão nos horários; aqui entram só os eventos
   const especiais = eventos.filter((e) => e.tipo !== "culto").slice(0, 3);
