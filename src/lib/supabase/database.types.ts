@@ -20,10 +20,16 @@ export type Database = {
         Update: { nome?: string }
         Relationships: []
       }
+      favoritos: {
+        Row: { caminho: string; criado_em: string; titulo: string; user_id: string }
+        Insert: { caminho: string; criado_em?: string; titulo: string; user_id?: string }
+        Update: { caminho?: string; criado_em?: string; titulo?: string; user_id?: string }
+        Relationships: []
+      }
       louvores: {
-        Row: { artista: string | null; autorizacao: string | null; cifra: string | null; cifra_url: string | null; cifra_video: string | null; criado_em: string; id: string; letra_url: string | null; ordem: number; slug: string; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom: string | null; youtube_id: string | null }
-        Insert: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; id?: string; letra_url?: string | null; ordem?: number; slug: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom?: string | null; youtube_id?: string | null }
-        Update: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; id?: string; letra_url?: string | null; ordem?: number; slug?: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; tom?: string | null; youtube_id?: string | null }
+        Row: { artista: string | null; autorizacao: string | null; cifra: string | null; cifra_url: string | null; cifra_video: string | null; criado_em: string; genius_id: number | null; id: string; letra_url: string | null; ordem: number; slug: string; status: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom: string | null; youtube_id: string | null }
+        Insert: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; genius_id?: number | null; id?: string; letra_url?: string | null; ordem?: number; slug: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo: string; tom?: string | null; youtube_id?: string | null }
+        Update: { artista?: string | null; autorizacao?: string | null; cifra?: string | null; cifra_url?: string | null; cifra_video?: string | null; criado_em?: string; genius_id?: number | null; id?: string; letra_url?: string | null; ordem?: number; slug?: string; status?: Database["public"]["Enums"]["status_publicacao"]; titulo?: string; tom?: string | null; youtube_id?: string | null }
         Relationships: []
       }
       karaoke_musicas: {

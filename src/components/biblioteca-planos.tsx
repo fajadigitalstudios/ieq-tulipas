@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icone } from "@/components/icone";
 import { useProgressoPlanos } from "@/components/devocional/progresso-planos";
+import { semAcento } from "@/lib/sem-acento";
 
 export type ResumoBiblioteca = { id: string; busca?: string; title: string; category: string; description: string; durationDays: number; cover: string; coverAlt: string };
 
@@ -21,7 +22,6 @@ const proximoDia = (lidos: number[], total: number) => {
   return total;
 };
 
-const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Capa 3:2 (o título já está na imagem, por isso nada é cortado). */
 export function CapaPlano({ p, prioridade }: { p: ResumoBiblioteca; prioridade?: boolean }) {

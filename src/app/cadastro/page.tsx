@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { caminhoInterno } from "@/lib/destino-login";
 import { cadastrar } from "@/lib/acoes/conta";
 import { CaixaAuth, Separador } from "@/components/caixa-auth";
 import { Aviso } from "@/components/aviso";
@@ -14,6 +15,7 @@ const erros: Record<string, string> = {
   senha: "A senha precisa ter pelo menos 8 caracteres.",
   existe: "Já existe uma conta com esse e-mail. Tente entrar.",
   espera: "Já existe um cadastro recente com esse e-mail. Se você já tem conta, use Entrar (link abaixo). Se ainda não confirmou, veja a caixa de entrada e o spam.",
+  aceite: "Para criar a conta, marque que você leu e aceita os termos.",
   geral: "Não foi possível criar a conta agora.",
 };
 
@@ -26,7 +28,7 @@ const vantagens: [NomeIcone, string][] = [
 
 export default async function Cadastro({ searchParams }: PageProps<"/cadastro">) {
   const sp = await searchParams;
-  const voltar = typeof sp.voltar === "string" && sp.voltar.startsWith("/") ? sp.voltar : "/";
+  const voltar = caminhoInterno(sp.voltar);
   if (sp.ok) {
     return (
       <CaixaAuth titulo="Confira seu e-mail" icone="envelope" subtitulo="Enviamos um link para confirmar sua conta. Depois de tocar nele, é só entrar.">
@@ -70,7 +72,9 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
         </div>
       )}
       <BotaoGoogle voltar={voltar} />
-      <p className="mt-2 text-center text-sm text-apagado">Mais rápido: cria a conta com um toque, sem senha.</p>
+      <p className="mt-2 text-center text-sm text-apagado">Mais rápido: cria a conta com um toque, sem senha. Ao usar o Google, você aceita os{" "}
+        <Link href="/termos" className="underline">termos</Link> e a <Link href="/privacidade" className="underline">política de privacidade</Link>.
+      </p>
 
       <Separador />
 
@@ -87,6 +91,12 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
           Crie uma senha
           <CampoSenha className={campo} autoComplete="new-password" minLength={8} />
           <span className="mt-1 block text-xs font-normal text-apagado">Pelo menos 8 letras ou números.</span>
+        </label>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="aceite" value="sim" required className="mt-0.5 h-6 w-6 shrink-0 accent-black" />
+          <span>
+            Li e aceito os <Link href="/termos" target="_blank" className="font-semibold underline">termos</Link> e a <Link href="/privacidade" target="_blank" className="font-semibold underline">política de privacidade</Link>, e autorizo guardar o que eu contar sobre a minha fé. Tenho 18 anos ou meu responsável autorizou.
+          </span>
         </label>
         <button className={`${botaoForm} w-full`}>Criar minha conta</button>
       </form>

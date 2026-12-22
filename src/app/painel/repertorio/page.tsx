@@ -42,11 +42,11 @@ export default async function PainelRepertorio({ searchParams }: PageProps<"/pai
                 Editar
               </Link>{" "}
               ·{" "}
-              <Link href={`/assistir/cifras/repertorio/${r.codigo}`} className="font-semibold underline underline-offset-4">
+              <Link href={`/tocar/repertorio/${r.codigo}`} className="font-semibold underline underline-offset-4">
                 Ver
               </Link>
             </p>
-            <EnviarLink url={`${siteUrl()}/assistir/cifras/repertorio/${r.codigo}`} texto={`Repertório: ${r.titulo}. Abra aqui:`} />
+            <EnviarLink url={`${siteUrl()}/tocar/repertorio/${r.codigo}`} texto={`Repertório: ${r.titulo}. Abra aqui:`} />
           </li>
         ))}
       </ul>

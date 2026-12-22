@@ -5,6 +5,8 @@ import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { sair, salvarPerfil } from "@/lib/acoes/conta";
 import { Container, Selo, botaoForm, campo } from "@/components/ui";
+import { MeusFavoritos } from "@/components/favoritos";
+import { MaisUsados } from "@/components/mais-usados";
 import { Aviso } from "@/components/aviso";
 import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 import { dataCurta, hora, partesData } from "@/lib/tempo";
@@ -22,7 +24,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   if (!usuario) redirect("/entrar?voltar=/perfil");
 
   const supabase = await criarClienteServidor();
-  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }] = await Promise.all([
+  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }, { data: favoritos }] = await Promise.all([
     supabase
       .from("inscricoes")
       .select("id, status, eventos(slug, titulo, inicio), turmas(nome, inicio, cursos(slug, titulo))")
@@ -32,6 +34,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
       .limit(10),
     supabase.from("matriculas").select("curso_id, concluido_em").eq("user_id", usuario.id),
     supabase.from("oracoes").select("id, texto, status, visibilidade, oramos, criado_em").eq("autor_id", usuario.id).order("criado_em", { ascending: false }).limit(5),
+    supabase.from("favoritos").select("caminho, titulo").order("criado_em").limit(60),
   ]);
 
   const nome = usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "bem-vindo";
@@ -46,6 +49,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     ["/perfil/musicas", "musica", "Minhas músicas", "Sua playlist de curtidas", "roxo"],
     ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
+    ["/avisos", "sino", "Avisos", "Recados da igreja para você", "amarelo"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
   ];
 
@@ -99,6 +103,10 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
               <span aria-hidden>→</span>
             </Link>
           )}
+
+          <MeusFavoritos iniciais={favoritos ?? []}>
+            <MaisUsados />
+          </MeusFavoritos>
 
           <section>
             <h2 className="mb-3 font-titulo text-3xl tracking-wide">Meu espaço</h2>

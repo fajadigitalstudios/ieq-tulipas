@@ -121,7 +121,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="anonimo" /> Mostrar sem meu nome
               </label>
-              <p className="text-xs text-zinc-500">Desmarcando o mural, só a equipe de oração lê.</p>
+              <p className="text-xs text-zinc-500">Desmarcando o mural, só a equipe de oração lê. Se for por outra pessoa, peça a permissão dela antes de contar algo de saúde ou da família.</p>
               <button className={`${botaoForm} w-full`}>Enviar pedido</button>
             </form>
           ) : (

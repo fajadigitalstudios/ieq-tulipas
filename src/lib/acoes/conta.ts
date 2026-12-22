@@ -4,17 +4,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/dados";
-import { destinoDepoisDeEntrar } from "@/lib/destino-login";
+import { caminhoInterno, destinoDepoisDeEntrar } from "@/lib/destino-login";
+
+/** Data da versão dos termos e da política que a pessoa aceitou ao criar a conta. Mude junto com os textos. */
+const VERSAO_TERMOS = "2026-12-22";
 
 const texto = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 
-/** Só aceita voltar para caminhos internos. */
-function destinoSeguro(v: string) {
-  return v.startsWith("/") && !v.startsWith("//") ? v : "/";
-}
-
 export async function entrarComSenha(formData: FormData) {
-  const voltar = destinoSeguro(texto(formData, "voltar"));
+  const voltar = caminhoInterno(texto(formData, "voltar"));
   const supabase = await criarClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email: texto(formData, "email"), password: String(formData.get("senha") ?? "") });
   if (error) redirect(`/entrar?erro=credenciais&voltar=${encodeURIComponent(voltar)}`);
@@ -23,7 +21,7 @@ export async function entrarComSenha(formData: FormData) {
 }
 
 export async function entrarComGoogle(formData: FormData) {
-  const voltar = destinoSeguro(texto(formData, "voltar"));
+  const voltar = caminhoInterno(texto(formData, "voltar"));
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -37,10 +35,11 @@ export async function cadastrar(formData: FormData) {
   const supabase = await criarClienteServidor();
   const senha = String(formData.get("senha") ?? "");
   if (senha.length < 8) redirect("/cadastro?erro=senha");
+  if (formData.get("aceite") !== "sim") redirect("/cadastro?erro=aceite");
   const { error } = await supabase.auth.signUp({
     email: texto(formData, "email"),
     password: senha,
-    options: { data: { nome: texto(formData, "nome", 120) }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/` },
+    options: { data: { nome: texto(formData, "nome", 120), aceite_termos: VERSAO_TERMOS, aceite_em: new Date().toISOString() }, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/` },
   });
   if (error) redirect(`/cadastro?erro=${error.code === "user_already_exists" ? "existe" : error.code === "over_email_send_rate_limit" ? "espera" : "geral"}`);
   redirect("/cadastro?ok=1");

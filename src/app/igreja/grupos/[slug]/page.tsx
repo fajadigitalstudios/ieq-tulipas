@@ -5,6 +5,7 @@ import { SeloComunidade } from "@/components/selo-comunidade";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { noAr } from "@/lib/mensagens";
 import { usuarioAtual } from "@/lib/auth";
+import { areaTrilha } from "@/lib/trilhas";
 import { demonstrarInteresse } from "@/lib/acoes/participacao";
 import { AvisoDemo, Botao, Container, botaoForm, campo } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
@@ -419,7 +420,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                   </li>
                 ))}
               </ul>
-              <Link href={g.tipo === "igreja" ? "/estudar/trilhas/vida-com-jesus" : `/estudar/trilhas/${g.tipo === "ministerio" ? "ministerios" : "vida-com-jesus"}/${escola.slug.replace(/^escola-/, "")}`} className="mt-3 inline-block text-sm font-semibold underline">
+              <Link href={areaTrilha("vida-com-jesus")?.trilhas?.includes(escola.slug) ? "/estudar/trilhas/vida-com-jesus" : `/estudar/trilhas/ministerios/${escola.slug.replace(/^escola-/, "")}`} className="mt-3 inline-block text-sm font-semibold underline">
                 Ver todos os cursos
               </Link>
             </Bloco>

@@ -7,13 +7,14 @@ import { MapaChegada } from "@/components/mapa-chegada";
 import { SoNoInicio } from "@/components/so-no-inicio";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { EmailContexto, WhatsContexto } from "@/components/whats-contexto";
+import { BotaoCookies } from "@/components/aviso-privacidade";
 import { FaleConosco } from "@/components/fale-conosco";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
   { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
   { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos e vídeos"], ["/contato", "Contato"]] },
-  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/assistir/cifras", "Letras"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
+  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/tocar", "Aprenda a tocar e cantar"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 
@@ -125,6 +126,7 @@ export async function Rodape() {
           <Link href="/termos" className="inline-flex min-h-10 items-center underline underline-offset-2">
             Termos de uso
           </Link>
+          <BotaoCookies />
         </span>
       </div>
     </footer>

@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Icone, Selo, type NomeIcone, type Tom } from "@/components/icone";
+import { Icone, Selo, type Tom } from "@/components/icone";
+import { AREAS, type Atalho } from "@/config/areas";
 import { BotaoTema, ControleLetra } from "@/components/tema";
-
-type Atalho = [href: string, icone: NomeIcone, rotulo: string, tom: Tom];
 
 // Os 15 mais usados na tela; o 16º é o "Mais", com tudo do site
 const PRINCIPAIS: Atalho[] = [
@@ -16,6 +15,7 @@ const PRINCIPAIS: Atalho[] = [
   ["/kids", "crianca", "Kids", "roxo"],
   ["/assistir", "tela", "Mensagens", "azul"],
   ["/assistir/louvores", "musica", "Louvores", "roxo"],
+  ["/tocar", "violao", "Aprenda a tocar", "amarelo"],
   ["/oracoes", "pomba", "Orar", "vermelho"],
   ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
   ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
@@ -23,7 +23,6 @@ const PRINCIPAIS: Atalho[] = [
   ["/estudar/jogos", "controle", "Jogos", "azul"],
   ["/fotos", "camera", "Fotos e vídeos", "roxo"],
   ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
-  ["/testemunhos", "aspas", "Testemunhos", "vermelho"],
   ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
 ];
 
@@ -36,59 +35,6 @@ const CHEIO: Partial<Record<Tom, string>> = {
 };
 const APP = "group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight lg:text-sm";
 const QUADRO = "grid h-16 w-16 place-items-center rounded-[1.6rem] rounded-br-md transition-transform group-hover:-translate-y-0.5 group-active:scale-90 sm:h-[4.5rem] sm:w-[4.5rem]";
-
-const TODOS: { titulo: string; itens: Atalho[] }[] = [
-  {
-    titulo: "Vida com Deus",
-    itens: [
-      ["/devocional", "livro", "Devocional", "ouro"],
-      ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
-      ["/estudar/planos", "marcador", "Planos de leitura", "amarelo"],
-      ["/oracoes", "pomba", "Orar", "escuro"],
-      ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
-      ["/testemunhos", "aspas", "Testemunhos", "vermelho"],
-      ["/downloads", "baixar", "Downloads", "azul"],
-    ],
-  },
-  {
-    titulo: "Assistir e ouvir",
-    itens: [
-      ["/assistir", "tela", "Mensagens", "azul"],
-      ["/assistir/louvores", "musica", "Louvores", "roxo"],
-      ["/assistir/cifras", "harpa", "Letras", "ouro"],
-      ["/blog", "editar", "Blog", "neutro"],
-    ],
-  },
-  {
-    titulo: "Estudar e brincar",
-    itens: [
-      ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
-      ["/estudar/jogos", "controle", "Jogos", "azul"],
-      ["/kids", "crianca", "Kids", "roxo"],
-    ],
-  },
-  {
-    titulo: "A igreja",
-    itens: [
-      ["/agenda", "calendario", "Agenda", "amarelo"],
-      ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
-      ["/igreja/pastores", "usuario", "Pastores", "neutro"],
-      ["/fotos", "camera", "Fotos e vídeos", "azul"],
-      ["/igreja/doutrina", "cruz", "O que cremos", "vermelho"],
-      ["/igreja/historia", "igreja", "Nossa história", "neutro"],
-      ["/igreja/valores", "coracao", "Nossos valores", "azul"],
-      ["/igreja/empresarios", "caixa", "Empresários", "ouro"],
-      ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
-    ],
-  },
-  {
-    titulo: "Primeira vez aqui",
-    itens: [
-      ["/sou-novo", "ola", "Sou novo", "amarelo"],
-      ["/contato", "pino", "Contato e endereço", "neutro"],
-    ],
-  },
-];
 
 function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {
   const [href, icone, rotulo, tom] = a;
@@ -156,7 +102,7 @@ export function AtalhosInicio() {
                 </button>
               </div>
               <div className="mt-4 space-y-6">
-                {TODOS.map((g) => (
+                {AREAS.map((g) => (
                   <section key={g.titulo}>
                     <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</h3>
                     <ul className="grid grid-cols-[repeat(auto-fill,minmax(calc(5.5rem*var(--escala-letra)),1fr))] gap-x-2 gap-y-4">

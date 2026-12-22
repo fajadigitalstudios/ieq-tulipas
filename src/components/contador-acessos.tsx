@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { aceitouContagem } from "@/lib/escolha-privacidade";
 
 const codigo = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
 
@@ -42,7 +43,8 @@ export function ContadorAcessos() {
       const kids = caminho.startsWith("/kids");
       const naoRastrear = navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
       try {
-        if (!kids) {
+        // Sem o aceite, conta só a página: nenhum código fica no aparelho
+        if (!kids && aceitouContagem()) {
           const [s, nova] = guardado(sessionStorage, "acesso-visita");
           sessao = s;
           if (!naoRastrear) visitante = guardado(localStorage, "acesso-aparelho")[0];

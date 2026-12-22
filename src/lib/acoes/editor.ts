@@ -69,7 +69,8 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       return v === "" ? null : v;
     }
     default:
-      if (c.nome === "letra_url") return v.split(/[?#]/)[0] || null;
+      // O código "Embed" do Genius traz o número da música; número puro também vale
+      if (c.nome === "genius_id") return v.match(/data-song-id=["']?(\d+)|songs\/(\d+)/)?.slice(1).find(Boolean) ?? (v || null);
       return v === "" ? null : v;
   }
 }
@@ -177,7 +178,7 @@ function traduzirErro(m: string, campos: Campo[] = []) {
   if (/permission denied/i.test(m)) return `O banco recusou a operação (${m}). Avise o suporte técnico.`;
   if (/foreign key/i.test(m)) return "Este item está ligado a outros (ex.: aulas, inscrições). Apague ou mude esses primeiro.";
   if (/louvores_cifra_autorizada/.test(m)) return "Para colocar a letra com cifra no site, preencha quem autorizou.";
-  if (/louvores_letra_url/.test(m)) return "O link da letra precisa ser de uma música no vagalume.com.br e terminar em .html.";
+  if (/louvores_genius_id|type integer/.test(m)) return "Não achei o número da letra. No genius.com, abra a música, toque em Embed e copie o código inteiro.";
   if (/check constraint/i.test(m)) return "Algum valor está fora do permitido. Confira os campos.";
   return m;
 }

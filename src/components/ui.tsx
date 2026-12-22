@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BotaoFavorito } from "@/components/favoritos";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-5 ${className}`}>{children}</div>;
@@ -23,7 +24,10 @@ export function TopoPagina({ titulo, resumo, voltar, children }: { titulo: strin
             ← {voltar.rotulo}
           </Link>
         )}
-        <Titulo>{titulo}</Titulo>
+        <div className="flex items-start justify-between gap-3">
+          <Titulo>{titulo}</Titulo>
+          <BotaoFavorito titulo={titulo} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-linha px-3 text-sm font-semibold" />
+        </div>
         {resumo && <p className="mt-3 max-w-2xl text-lg text-apagado">{resumo}</p>}
         {children}
       </Container>

@@ -3,6 +3,9 @@ import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
 import { igreja } from "@/config/igreja";
 import { Cabecalho } from "@/components/cabecalho";
+import { CampoBusca } from "@/components/campo-busca";
+import { AvisoPrivacidade } from "@/components/aviso-privacidade";
+import { MarcarUso } from "@/components/mais-usados";
 import { Rodape } from "@/components/rodape";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player";
@@ -47,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PlayerProvider>
           <ForaDoKids>
             <Cabecalho />
+            <CampoBusca />
           </ForaDoKids>
           <main id="conteudo" className="flex-1">
             {children}
@@ -57,10 +61,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ForaDoKids>
             <BoasVindas />
             <AvisoEntrou />
+            <AvisoPrivacidade />
           </ForaDoKids>
           <NavInferior />
           <Tradutor />
           <ContadorAcessos />
+          <MarcarUso />
         </PlayerProvider>
         </CurtidasProvider>
       </body>

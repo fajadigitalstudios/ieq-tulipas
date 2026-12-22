@@ -27,7 +27,7 @@ export async function Cabecalho() {
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-5 lg:flex xl:gap-6">
           {navTopo.map((i) => (
-            <Link key={i.href} href={i.href} className="text-sm font-semibold hover:underline underline-offset-4">
+            <Link key={i.href} href={i.href} className="whitespace-nowrap text-sm font-semibold hover:underline underline-offset-4">
               {i.rotulo}
             </Link>
           ))}
