@@ -10,6 +10,13 @@ import { PlayerYoutube } from "@/components/player-youtube";
 import { ComecarCurso } from "@/components/comecar-curso";
 import { CreditoCanal } from "@/components/credito-canal";
 
+export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/curso/[curso]/[aula]">) {
+  const { curso, aula } = await params;
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("aulas").select("titulo, cursos!inner(titulo)").eq("slug", aula).eq("cursos.slug", curso).maybeSingle();
+  return { title: data ? `${tituloAula(data.titulo)} · ${data.cursos.titulo}` : "Aula" };
+}
+
 export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso/[curso]/[aula]">) {
   const { curso: cursoSlug, aula: aulaSlug } = await params;
   const supabase = await criarClienteServidor();

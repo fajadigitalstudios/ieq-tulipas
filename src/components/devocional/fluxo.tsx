@@ -151,7 +151,7 @@ export function FluxoDevocional({
             <p className="mt-4 font-titulo text-4xl leading-tight tracking-wide sm:text-6xl">{dev.frase}</p>
             {dev.frase_autor && <p className="mt-4 font-semibold opacity-75">— {dev.frase_autor}</p>}
             {dev.pensamento && <p className="mt-6 max-w-xl text-xl font-medium leading-snug">{dev.pensamento}</p>}
-            <p className="mt-6 text-sm font-semibold opacity-70">{dev.titulo}</p>
+            <h1 className="mt-6 text-sm font-semibold opacity-70">{dev.titulo}</h1>
           </div>
           <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <button type="button" onClick={() => concluir("frase")} className="flex min-h-14 w-full items-center justify-center rounded-full bg-zinc-900 font-semibold text-white">

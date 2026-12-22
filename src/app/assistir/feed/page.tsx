@@ -14,6 +14,7 @@ export default async function Feed() {
 
   return (
     <div className="h-[calc(100dvh-4rem-4rem)] snap-y snap-mandatory overflow-y-auto bg-texto md:h-[calc(100dvh-4rem)]">
+      <h1 className="sr-only">Vídeos das mensagens</h1>
       {(itens ?? []).map((p) => (
         <section key={p.slug} className="relative flex h-full snap-start items-center justify-center">
           <div className="relative aspect-[9/16] h-full max-h-full overflow-hidden bg-zinc-900">
