@@ -95,7 +95,7 @@ const midiaProvedor: Campo = {
   tipo: "selecao",
   opcoes: [["", "—"], ["youtube", "YouTube"], ["vimeo", "Vimeo"], ["spotify", "Spotify"], ["arquivo", "Arquivo"], ["outro", "Outro"]],
 };
-const midiaId: Campo = { nome: "midia_id", rotulo: "Código do vídeo", tipo: "texto", ajuda: "No YouTube, o que vem depois de watch?v= (ex.: dQw4w9WgXcQ)." };
+const midiaId: Campo = { nome: "midia_id", rotulo: "Link do vídeo no YouTube", tipo: "texto", ajuda: "Cole o link inteiro. Vale vídeo de qualquer canal." };
 const midiaUrl: Campo = { nome: "midia_url", rotulo: "Link do arquivo (se não for YouTube)", tipo: "texto" };
 
 const rel = (tabela: string, colunas = "id, titulo", rotulo = (r: Record<string, unknown>) => String(r.titulo ?? r.nome ?? r.id), ordemRel?: string): Campo["relacao"] => ({ tabela, colunas, rotulo, ordem: ordemRel });

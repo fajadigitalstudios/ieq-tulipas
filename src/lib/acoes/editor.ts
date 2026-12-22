@@ -1,5 +1,6 @@
 "use server";
 
+import { completarVideo } from "@/lib/youtube";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { entidadePorSlug, chaveDe, idDoRegistro, type Campo } from "@/config/painel";
@@ -122,6 +123,11 @@ export async function salvarRegistro(formData: FormData) {
   if (e.slug === "perguntas-quiz") {
     const total = (dados.opcoes as string[]).length;
     const problema = total < 2 ? "Escreva pelo menos duas alternativas, uma por linha." : !(Number(dados.correta) < total) ? `A alternativa certa precisa ser um número de 1 a ${total}.` : null;
+    if (problema) redirect(`${base}/${id}?erro=${encodeURIComponent(problema)}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+  }
+
+  if ("midia_id" in dados && "midia_url" in dados) {
+    const problema = completarVideo(dados);
     if (problema) redirect(`${base}/${id}?erro=${encodeURIComponent(problema)}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
 

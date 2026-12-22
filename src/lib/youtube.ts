@@ -15,6 +15,16 @@ export function codigoYoutube(texto: string): string | null {
   }
 }
 
+/** Campos de vídeo do painel: aceita o link colado e completa o resto. Sem o midia_url a mensagem não aparece no site. */
+export function completarVideo(d: Record<string, unknown>): string | null {
+  const id = String(d.midia_id ?? "").trim();
+  if (!id || (d.midia_provedor && d.midia_provedor !== "youtube")) return null;
+  const v = codigoYoutube(id);
+  if (!v || !/^[\w-]{11}$/.test(v)) return "Não reconheci o link do YouTube. Copie de novo pelo botão Compartilhar do vídeo.";
+  Object.assign(d, { midia_provedor: "youtube", midia_id: v, midia_url: `https://www.youtube.com/watch?v=${v}` });
+  return null;
+}
+
 /** Nome e canal do vídeo direto do YouTube (sem chave de API). */
 export async function dadosDoVideo(id: string): Promise<{ titulo: string; canal: string | null } | null> {
   try {
