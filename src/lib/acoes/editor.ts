@@ -123,6 +123,12 @@ export async function salvarRegistro(formData: FormData) {
     redirect(`${base}/${id}?erro=${encodeURIComponent("Preencha: " + faltando.map((c) => c.rotulo).join(", "))}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
 
+  if (e.slug === "perguntas-quiz") {
+    const total = (dados.opcoes as string[]).length;
+    const problema = total < 2 ? "Escreva pelo menos duas alternativas, uma por linha." : !(Number(dados.correta) < total) ? `A alternativa certa precisa ser um número de 1 a ${total}.` : null;
+    if (problema) redirect(`${base}/${id}?erro=${encodeURIComponent(problema)}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+  }
+
   // Campo vazio em coluna que o banco não aceita vazia (ordem, situação, tipo...):
   // deixa o banco usar o valor padrão em vez de recusar.
   for (const [k, v] of Object.entries(dados)) {
@@ -173,6 +179,7 @@ const NAO_NULOS = new Set([
 function traduzirErro(m: string, campos: Campo[] = []) {
   const nulo = m.match(/null value in column "([^"]+)"/i);
   if (nulo) return `Preencha o campo “${campos.find((c) => c.nome === nulo[1])?.rotulo ?? nulo[1]}”.`;
+  if (/quizzes_um_por_curso/.test(m)) return "Este curso já tem uma prova. Abra a que já existe para mudar as perguntas.";
   if (/duplicate key|unique/i.test(m)) return "Já existe um item com esse endereço (slug) ou chave. Troque e tente de novo.";
   if (/row-level security/i.test(m)) return "Sua conta não tem permissão para isso.";
   if (/permission denied/i.test(m)) return `O banco recusou a operação (${m}). Avise o suporte técnico.`;

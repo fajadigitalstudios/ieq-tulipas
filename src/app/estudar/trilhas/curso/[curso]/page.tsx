@@ -310,6 +310,11 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
             </ul>
           </div>
           <div className="rounded-[2.25rem] rounded-br-lg bg-fundo p-6 text-texto sm:p-8">
+            {(usuario?.eEditor || usuario?.eProfessor) && (
+              <Link href={prova ? `/painel/conteudo/quizzes/${prova.id}` : `/painel/conteudo/quizzes/novo?f=curso_id:${c.id}`} className="mb-5 flex min-h-12 items-center gap-2 rounded-2xl bg-suave px-4 font-semibold hover:bg-areia">
+                <Icone nome="documento" className="h-5 w-5" /> {prova ? "Mudar a prova deste curso" : "Criar a prova deste curso"}
+              </Link>
+            )}
             {matricula ? (
               <>
                 <p className="text-sm font-semibold text-apagado">Você já está matriculado</p>
