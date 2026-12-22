@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { bancoLivre } from "@/lib/painel";
 import { devocionalGerado } from "@/lib/devocional-dia";
 import Link from "next/link";
-import { entidadePorSlug, entidades } from "@/config/painel";
+import { entidadePorSlug, entidades, novoItem } from "@/config/painel";
 import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
 import { apagarRegistro } from "@/lib/acoes/editor";
 import { FormularioPainel } from "@/components/painel/formulario";
@@ -55,7 +55,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         ← Voltar para {e.nome.toLowerCase()}
       </Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? `Novo ${e.singular}` : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
+        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? novoItem(e.singular) : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
         {linkSite && (
           <a href={linkSite} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
             Ver no site           </a>

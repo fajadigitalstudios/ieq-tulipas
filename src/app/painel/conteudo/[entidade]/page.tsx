@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { entidadePorSlug, idDoRegistro } from "@/config/painel";
+import { entidadePorSlug, idDoRegistro, novoItem } from "@/config/painel";
 import { colunaImagem, exigirAcesso, lerLista, textoDaLista, type Registro } from "@/lib/painel";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { BotaoApagar } from "@/components/painel/botao-apagar";
+import { apagarRegistro } from "@/lib/acoes/editor";
 import { ListaRegistros, type ItemLista } from "@/components/painel/lista-registros";
 import { hojeChave } from "@/lib/calendario";
 
@@ -24,13 +26,17 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
   const item = (r: Registro): ItemLista => {
     const id = idDoRegistro(e, r);
     const img = colunaImagem(e);
+    const video = e.slug === "pregacoes";
+    const titulo = e.slug === "dias-plano" ? `Dia ${r.dia}` : textoDaLista(e, r, e.titulo) || "(sem título)";
     return {
       id,
       href: `/painel/conteudo/${e.slug}/${encodeURIComponent(id)}${f ? `?voltar=${encodeURIComponent(aqui)}` : ""}`,
-      titulo: e.slug === "dias-plano" ? `Dia ${r.dia}` : textoDaLista(e, r, e.titulo) || "(sem título)",
+      titulo,
       detalhe: e.subtitulo ? textoDaLista(e, r, e.subtitulo) : undefined,
-      imagem: img ? (r[img] as string | null) : null,
+      imagem: ((img && r[img]) || (video && r.midia_id && `https://i.ytimg.com/vi/${r.midia_id}/mqdefault.jpg`) || null) as string | null,
       situacao: typeof r.status === "string" ? r.status : undefined,
+      // Os vídeos do canal entram sozinhos: tirar o que não tem a ver precisa ser rápido
+      acao: video && acesso.podeApagar ? <BotaoApagar acao={apagarRegistro} entidade={e.slug} id={id} voltar={aqui} nome={`“${titulo}”`} /> : undefined,
     };
   };
   // Agenda: o que vem por aí primeiro, do mais próximo ao mais distante
@@ -57,7 +63,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
         </div>
         {acesso.podeCriar && (
           <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex min-h-12 w-full items-center justify-center rounded-full bg-texto px-5 text-sm font-semibold text-fundo sm:w-auto">
-            + Novo {e.singular}
+            + {novoItem(e.singular)}
           </Link>
         )}
       </div>

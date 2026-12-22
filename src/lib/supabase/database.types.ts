@@ -2141,6 +2141,7 @@ export type Database = {
           data: string
           demo: boolean
           duracao_seg: number | null
+          estilo: string | null
           id: string
           midia_id: string | null
           midia_provedor: string | null
@@ -2166,6 +2167,7 @@ export type Database = {
           data: string
           demo?: boolean
           duracao_seg?: number | null
+          estilo?: string | null
           id?: string
           midia_id?: string | null
           midia_provedor?: string | null
@@ -2190,6 +2192,7 @@ export type Database = {
           data?: string
           demo?: boolean
           duracao_seg?: number | null
+          estilo?: string | null
           id?: string
           midia_id?: string | null
           midia_provedor?: string | null

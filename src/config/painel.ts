@@ -1,4 +1,5 @@
 import { ESTILOS_KARAOKE } from "@/lib/karaoke";
+import { ESTILOS_CULTO } from "@/lib/estilos-culto";
 
 /**
  * Tudo que o painel consegue editar. Cada entrada vira uma tela de lista + formulário.
@@ -43,6 +44,9 @@ export type Campo = {
 };
 
 export type Filho = { entidade: string; fk: string; rotulo: string };
+
+/** "Novo curso", "Nova aula". */
+export const novoItem = (singular: string) => `${singular !== "dia" && /(a|ão|série|playlist)$/.test(singular) ? "Nova" : "Novo"} ${singular}`;
 
 export type Entidade = {
   slug: string;
@@ -378,7 +382,8 @@ export const entidades: Entidade[] = [
   {
     slug: "pregacoes",
     tabela: "pregacoes",
-    nome: "Pregações",
+    nome: "Mensagens (pregações)",
+    descricao: "Os vídeos do canal da igreja no YouTube entram sozinhos, em até 30 minutos. Se um vídeo não tiver a ver, toque em Apagar: ele sai do site e não volta. No YouTube, nada muda.",
     singular: "pregação",
     grupo: "Assistir",
     titulo: "titulo",
@@ -400,7 +405,8 @@ export const entidades: Entidade[] = [
       { nome: "passagem_principal", rotulo: "Passagem principal", tipo: "texto" },
       { nome: "resumo", rotulo: "Resumo", tipo: "textoLongo" },
       { nome: "pontos", rotulo: "Pontos principais (um por linha)", tipo: "lista" },
-      { nome: "temas", rotulo: "Temas", tipo: "tags", ajuda: "Separado por vírgula." },
+      { nome: "estilo", rotulo: "Estilo do culto", tipo: "selecao", opcoes: [["", "—"], ...ESTILOS_CULTO], ajuda: "Usado no filtro da página de mensagens." },
+      { nome: "temas", rotulo: "Temas", tipo: "tags", ajuda: "Separado por vírgula. Ex.: fé, família, oração. Também entram no filtro." },
       midiaProvedor,
       midiaId,
       midiaUrl,

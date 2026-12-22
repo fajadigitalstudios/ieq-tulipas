@@ -88,6 +88,7 @@ export function colunasLista(e: Entidade) {
   for (const c of ["slug", "status", "demo", "nivel"]) if (nomes.has(c)) cols.add(c);
   const img = colunaImagem(e);
   if (img) cols.add(img);
+  if (e.slug === "pregacoes") cols.add("midia_id"); // capa do YouTube na lista
   if (chaveDe(e).includes("id")) cols.add("id");
   cols.delete("criado_em");
   if (e.ordem.coluna === "criado_em") cols.add("criado_em");

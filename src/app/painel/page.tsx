@@ -49,9 +49,10 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const acoes: Acao[] = [
     ...(!editor && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", icone: "tela" as const, titulo: "Publicar mensagem", texto: "A pregação do culto, em vídeo", cor: "bg-vermelho-claro" }] : []),
+    ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
     ...(agendaLivre ? [{ href: "/painel/conteudo/galerias", icone: "camera" as const, titulo: "Colocar fotos", texto: "Álbuns de cultos e eventos", cor: "bg-azul-claro" }] : []),
+    ...(editor ? [{ href: "/painel/conteudo/anuario", icone: "pessoas" as const, titulo: "Anuário dos líderes", texto: "Foto, cargos e frase", cor: "bg-areia" }] : []),
     ...(!editor && (usuario?.eLider || usuario?.eColaborador)
       ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "bg-azul-claro" }]
       : []),

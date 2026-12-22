@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icone } from "@/components/icone";
 import { Selo } from "@/components/ui";
 
-export type ItemLista = { id: string; href: string; titulo: string; detalhe?: string; imagem?: string | null; situacao?: string };
+export type ItemLista = { id: string; href: string; titulo: string; detalhe?: string; imagem?: string | null; situacao?: string; /** Botão ao lado da linha (fora do link). */ acao?: ReactNode };
 
 const SITUACAO: Record<string, [string, "verde" | "amarelo" | "zinc" | "azul"]> = {
   publicado: ["No site", "verde"],
@@ -16,8 +17,8 @@ export function ListaRegistros({ itens, comImagem }: { itens: ItemLista[]; comIm
   return (
     <ul className="divide-y divide-linha overflow-hidden rounded-2xl border border-linha">
       {itens.map((r) => (
-        <li key={r.id}>
-          <Link href={r.href} className="flex min-h-16 items-center gap-3 p-3 hover:bg-suave">
+        <li key={r.id} className={r.acao ? "flex flex-wrap items-center" : undefined}>
+          <Link href={r.href} className="flex min-h-16 min-w-0 flex-1 basis-60 items-center gap-3 p-3 hover:bg-suave">
             {comImagem &&
               (r.imagem ? (
                 // eslint-disable-next-line @next/next/no-img-element -- miniatura de endereço livre digitado no painel
@@ -33,6 +34,7 @@ export function ListaRegistros({ itens, comImagem }: { itens: ItemLista[]; comIm
             </span>
             {r.situacao && <Selo cor={SITUACAO[r.situacao]?.[1] ?? "zinc"}>{SITUACAO[r.situacao]?.[0] ?? r.situacao}</Selo>}
           </Link>
+          {r.acao && <div className="px-3 pb-3 sm:pb-0">{r.acao}</div>}
         </li>
       ))}
     </ul>
