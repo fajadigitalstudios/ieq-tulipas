@@ -15,7 +15,7 @@ export default async function PaginaQuiz({ params }: PageProps<"/estudar/quiz/[i
   return (
     <>
       <AvisoDemo mostrar={quiz.demo} />
-      <TopoPagina titulo={quiz.titulo} resumo={quiz.descricao} voltar={{ href: "/estudar/jogos", rotulo: "Jogos" }} />
+      <TopoPagina cor="roxo" titulo={quiz.titulo} resumo={quiz.descricao} voltar={{ href: "/estudar/jogos", rotulo: "Jogos" }} />
       <Container className="max-w-2xl py-10">
         <Quiz quizId={quiz.id} perguntas={(perguntas ?? []).map((p) => ({ id: p.id, enunciado: p.enunciado, opcoes: p.opcoes as string[] }))} />
       </Container>

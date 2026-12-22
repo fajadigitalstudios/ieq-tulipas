@@ -14,7 +14,7 @@ export function FioConversa({ conversa, mensagens, ladoIgreja, encerrada }: { co
           return (
             <li key={m.id} className={`flex ${meu ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] rounded-3xl px-4 py-3 ${meu ? "rounded-br-md bg-texto text-fundo" : "rounded-bl-md bg-suave"}`}>
-                <p className="text-[11px] font-bold uppercase tracking-widest opacity-60">{m.da_igreja ? "Igreja" : ladoIgreja ? "Pessoa" : "Você"}</p>
+                <p className="text-sm font-bold opacity-60">{m.da_igreja ? "Igreja" : ladoIgreja ? "Pessoa" : "Você"}</p>
                 <p className="mt-0.5 whitespace-pre-wrap break-words">{m.texto}</p>
                 <p className="mt-1 text-right text-[11px] opacity-60">{quandoConversa(m.criado_em)}</p>
               </div>

@@ -32,7 +32,7 @@ export function CartaoEmpresa({ e }: { e: Empresa }) {
         </span>
         <div className="min-w-0">
           <h3 className="font-bold leading-tight">{e.nome}</h3>
-          <p className="text-xs font-semibold uppercase tracking-wider text-apagado">{r.rotulo}</p>
+          <p className="text-sm font-semibold text-apagado">{r.rotulo}</p>
         </div>
       </div>
       {e.descricao && <p className="mt-3 text-sm leading-relaxed">{e.descricao}</p>}

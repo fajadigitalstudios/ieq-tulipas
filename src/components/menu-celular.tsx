@@ -126,7 +126,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
 
               {GRUPOS.map((g) => (
                 <div key={g.titulo}>
-                  <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</p>
+                  <p className="mb-2 text-sm font-bold text-apagado">{g.titulo}</p>
                   <ul className="grid grid-cols-4 gap-2">
                     {g.itens.map(([href, icone, rotulo]) => {
                       const ativo = caminho === caminhoDe(href);

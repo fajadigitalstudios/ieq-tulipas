@@ -46,7 +46,7 @@ function CartaoTema({ t, tipo, tom }: { t: TemaEsboco; tipo: string; tom: Tom })
         <span className="min-w-0 flex-1">
           <strong className="block leading-snug">{t.titulo}</strong>
           <span className="mt-0.5 block text-sm text-apagado">{t.ideia}</span>
-          <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-apagado">Base: {t.base}</span>
+          <span className="mt-1 block text-sm font-bold text-apagado">Base: {t.base}</span>
         </span>
         <span className="mt-1 text-xl text-apagado" aria-hidden>
           {aberto ? "−" : "+"}

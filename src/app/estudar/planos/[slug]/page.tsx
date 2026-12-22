@@ -19,7 +19,7 @@ export default async function Plano({ params }: PageProps<"/estudar/planos/[slug
   return (
     <>
       <AvisoDemo mostrar={p.demo} />
-      <TopoPagina titulo={p.titulo} resumo={p.descricao} voltar={{ href: "/estudar/planos", rotulo: "Planos" }}>
+      <TopoPagina cor="amarelo" icone="marcador" titulo={p.titulo} resumo={p.descricao} voltar={{ href: "/estudar/planos", rotulo: "Planos" }}>
         <div className="mt-5">
           {!usuario ? (
             <Botao href={`/entrar?voltar=/estudar/planos/${p.slug}`}>Entrar para seguir o plano</Botao>
@@ -45,7 +45,7 @@ export default async function Plano({ params }: PageProps<"/estudar/planos/[slug
               const feito = feitos.has(d.dia);
               return (
                 <li key={d.dia} className={`rounded-2xl border p-4 ${feito ? "border-texto bg-suave" : "border-linha"}`}>
-                  <p className="text-xs font-bold uppercase tracking-widest text-apagado">Dia {d.dia}</p>
+                  <p className="text-sm font-bold text-apagado">Dia {d.dia}</p>
                   <p className="font-semibold">{d.leituras.join(", ")}</p>
                   {d.reflexao && <p className="mt-1 text-sm text-apagado">{d.reflexao}</p>}
                   {inscrito && (

@@ -12,7 +12,7 @@ const ABAS: [AbaDevocional, string, NomeIcone, string][] = [
 /** As três formas de fazer o devocional: o do dia (igual para toda a igreja), pelo que a pessoa sente e escrevendo a própria palavra. */
 export function AbasDevocional({ ativa }: { ativa: AbaDevocional }) {
   return (
-    <nav aria-label="Tipo de devocional" className="mt-5 grid grid-cols-3 gap-1 rounded-3xl border border-linha p-1">
+    <nav aria-label="Tipo de devocional" className="mt-5 grid grid-cols-3 gap-1 rounded-3xl bg-black/10 p-1">
       {ABAS.map(([id, href, icone, rotulo]) => {
         const on = id === ativa;
         return (
@@ -20,7 +20,7 @@ export function AbasDevocional({ ativa }: { ativa: AbaDevocional }) {
             key={id}
             href={href}
             aria-current={on ? "page" : undefined}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1.5 py-2 text-center text-xs font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:text-sm ${on ? "bg-amarelo text-zinc-900" : "text-apagado hover:bg-white/5 hover:text-texto"}`}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-[1.25rem] px-1.5 py-2 text-center text-xs font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:text-sm ${on ? "bg-zinc-900 text-white [--icone-corte:var(--color-zinc-900)]" : "text-zinc-900 hover:bg-black/10"}`}
           >
             <Icone nome={icone} className="h-5 w-5 shrink-0" /> {rotulo}
           </Link>

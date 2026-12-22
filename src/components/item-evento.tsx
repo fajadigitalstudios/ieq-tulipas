@@ -13,12 +13,12 @@ export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: bo
   const est = estadoEvento(e);
   const d = partesData(e.inicio);
   return (
-    <Link href={`/agenda/${e.slug}`} className="flex items-center gap-3 rounded-2xl border border-linha bg-fundo p-3 transition hover:border-texto sm:gap-4 sm:p-4">
+    <Link href={`/agenda/${e.slug}`} className="flex items-center gap-3 h-full rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98] sm:gap-4">
       {comData ? (
-        <span className="flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-linha text-center">
-          <span className="w-full bg-texto py-0.5 text-[10px] font-bold uppercase tracking-wider text-fundo">{d.mes}</span>
-          <span className="font-titulo text-3xl leading-tight">{d.dia}</span>
-          <span className="-mt-1 pb-1 text-[10px] font-semibold uppercase text-apagado">{d.semana}</span>
+        <span className="grid h-[4.5rem] w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
+          <span className="font-titulo text-3xl leading-none">{d.dia}</span>
+          <span className="text-xs font-bold uppercase">{d.mes}</span>
+          <span className="text-xs">{d.semana}</span>
         </span>
       ) : (
         <span className="w-14 shrink-0 text-center font-titulo text-2xl">{hora(e.inicio)}</span>

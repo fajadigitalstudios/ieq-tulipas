@@ -31,7 +31,7 @@ export function SeloComunidade({ tamanho = 64, className = "" }: { tamanho?: num
 /** Versão pequena, em linha com o texto. */
 export function SeloComunidadeMini() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-vermelho px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-vermelho">
+    <span className="inline-flex items-center gap-1 rounded-full border-2 border-dashed border-vermelho px-2 py-0.5 text-sm font-bold text-vermelho">
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>

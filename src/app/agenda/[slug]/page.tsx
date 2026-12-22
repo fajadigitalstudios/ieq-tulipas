@@ -63,7 +63,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
           </Link>
           <div className="mt-4 flex items-start gap-4">
             <span className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl bg-white text-center text-zinc-900 sm:w-20">
-              <span className="w-full bg-vermelho py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">{d.mes}</span>
+              <span className="w-full bg-vermelho py-0.5 text-sm font-bold text-white">{d.mes}</span>
               <span className="font-titulo text-4xl leading-tight sm:text-5xl">{d.dia}</span>
               <span className="-mt-1 pb-1 text-[11px] font-semibold uppercase text-zinc-500">{d.semana}</span>
             </span>
@@ -145,7 +145,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
                   {capa && <Image src={capa} alt="" fill sizes="96px" className="object-cover" />}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-xs font-bold uppercase tracking-widest text-amarelo"><Icone nome="camera" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Fotos</span>
+                  <span className="block text-sm font-bold text-amarelo"><Icone nome="camera" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Fotos</span>
                   <span className="block font-semibold">{a.titulo}</span>
                 </span>
                 <span className="text-2xl" aria-hidden>›</span>

@@ -104,7 +104,7 @@ export function AtalhosInicio() {
               <div className="mt-4 space-y-6">
                 {AREAS.map((g) => (
                   <section key={g.titulo}>
-                    <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-apagado">{g.titulo}</h3>
+                    <h3 className="mb-3 text-sm font-bold text-apagado">{g.titulo}</h3>
                     <ul className="grid grid-cols-[repeat(auto-fill,minmax(calc(5.5rem*var(--escala-letra)),1fr))] gap-x-2 gap-y-4">
                       {g.itens.map((a) => (
                         <li key={a[0]}>
@@ -115,7 +115,7 @@ export function AtalhosInicio() {
                   </section>
                 ))}
                 <section className="space-y-2 border-t border-linha pt-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-apagado">Do seu jeito</h3>
+                  <h3 className="text-sm font-bold text-apagado">Do seu jeito</h3>
                   <BotaoTema comTexto className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-linha font-semibold" />
                   <ControleLetra className="rounded-2xl border border-linha px-4 py-1.5" />
                 </section>

@@ -49,7 +49,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
               )}
             </span>
             <div className="w-full min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">{p.curador ? "Playlist · curadoria" : `Playlist · ${AREAS[p.area as AreaPlaylist] ?? ""}`}</p>
+              <p className="text-sm font-bold opacity-80">{p.curador ? "Playlist · curadoria" : `Playlist · ${AREAS[p.area as AreaPlaylist] ?? ""}`}</p>
               <h1 className="mt-1 font-titulo text-5xl leading-[0.9] tracking-wide sm:text-7xl lg:text-8xl">{p.titulo}</h1>
               {p.descricao && <p className="mt-3 max-w-2xl text-sm opacity-80 sm:text-base">{p.descricao}</p>}
               <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm">

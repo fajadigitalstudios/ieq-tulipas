@@ -1,4 +1,4 @@
-import { AvisoDemo, Container } from "@/components/ui";
+import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
 import { HojeDevocional } from "@/components/devocional/hoje";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData, diasAnteriores } from "@/lib/devocional-dia";
@@ -15,14 +15,9 @@ export default async function PaginaDevocional() {
   return (
     <>
       <AvisoDemo mostrar={!!atual?.demo} texto="Devocionais de exemplo, aguardando validação da igreja." />
-      <header className="secao-escura">
-        <Container className="max-w-2xl py-8 sm:py-12">
-          <p className="text-sm font-semibold uppercase tracking-widest text-amarelo">Vida com Deus</p>
-          <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Devocional do dia</h1>
-          <p className="mt-3 max-w-lg text-apagado">Poucos minutos por dia: uma frase, a Palavra, uma reflexão e uma oração. Um novo devocional todo dia à meia-noite.</p>
-          <AbasDevocional ativa="dia" />
-        </Container>
-      </header>
+      <TopoPagina titulo="Devocional do dia" resumo="Poucos minutos por dia: uma frase, a Palavra, uma reflexão e uma oração." cor="amarelo" icone="livro" estreito>
+        <AbasDevocional ativa="dia" />
+      </TopoPagina>
       <Container className="max-w-2xl py-8 sm:py-12">
         {campanha && <CartaoCampanha c={campanha} />}
         <HojeDevocional

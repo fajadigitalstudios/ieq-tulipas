@@ -149,7 +149,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               <Icone nome={iconeDoGrupo(g)} className={`h-9 w-9 sm:h-11 sm:w-11 ${cor.texto}`} />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-widest opacity-80">{TIPOS_GRUPO[g.tipo] ?? "Grupo"}</p>
+              <p className="text-sm font-bold opacity-80">{TIPOS_GRUPO[g.tipo] ?? "Grupo"}</p>
               <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{g.nome}</h1>
             </div>
           </div>

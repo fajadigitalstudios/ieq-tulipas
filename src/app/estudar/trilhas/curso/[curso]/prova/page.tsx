@@ -30,7 +30,7 @@ export default async function Prova({ params, searchParams }: PageProps<"/estuda
 
   return (
     <>
-      <TopoPagina titulo={quiz.titulo} resumo={quiz.descricao} voltar={{ href: base, rotulo: c.titulo }} />
+      <TopoPagina cor="roxo" titulo={quiz.titulo} resumo={quiz.descricao} voltar={{ href: base, rotulo: c.titulo }} />
       <Container className="max-w-2xl py-10">
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
         {faltam > 0 ? (

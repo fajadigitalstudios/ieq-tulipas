@@ -10,7 +10,7 @@ export default async function Contribua() {
 
   return (
     <>
-      <TopoPagina titulo="Contribua" resumo="Sua generosidade sustenta a obra, as missões e o cuidado com as pessoas." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
+      <TopoPagina cor="amarelo" icone="coracao" titulo="Contribua" resumo="Sua generosidade sustenta a obra, as missões e o cuidado com as pessoas." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
       <Container className="max-w-2xl py-10">
         {ativo ? (
           <div className="rounded-3xl border border-linha p-6">

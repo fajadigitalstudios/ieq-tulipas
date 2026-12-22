@@ -22,7 +22,7 @@ export default async function Documento({ params, searchParams }: PageProps<"/es
           <Link href="/estudar/meus-documentos" className="text-sm font-medium text-texto/70 hover:text-texto">
             ← Meus textos
           </Link>
-          <p className="mt-2 text-xs font-bold uppercase tracking-widest text-texto/60">{doc.tipo === "esboco" ? "Esboço" : "Devocional"}</p>
+          <p className="mt-2 text-sm font-bold text-texto/60">{doc.tipo === "esboco" ? "Esboço" : "Devocional"}</p>
           <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{doc.titulo}</h1>
           <Link href={`/estudar/meus-documentos/${doc.id}/imprimir`} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-texto px-6 font-semibold text-fundo sm:inline-flex">
             <Icone nome="baixar" className="h-5 w-5" /> Ver e salvar em PDF

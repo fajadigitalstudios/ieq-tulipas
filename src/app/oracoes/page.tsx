@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Quarto de Guerra · Pedidos de oraç
 
 const BOTAO: Record<string, { rotulo: string; classe: string }> = {
   nada: { rotulo: "Vou orar", classe: "border-white/30 bg-white/10 hover:bg-white/20" },
-  orando: { rotulo: "Orando agora…", classe: "animate-pulse border-amarelo bg-amarelo text-texto" },
-  orei: { rotulo: "✓ Já orei", classe: "border-white bg-white text-texto" },
+  orando: { rotulo: "Orando agora…", classe: "border-amarelo bg-amarelo text-zinc-900" },
+  orei: { rotulo: "✓ Já orei", classe: "border-white bg-white text-zinc-900" },
 };
 
 export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
@@ -29,29 +29,28 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
 
   return (
     <div className="bg-zinc-950 text-white">
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.25),transparent_60%)]" aria-hidden />
-        <Container className="relative py-8 text-center sm:py-14">
-          <Icone nome="pomba" className="mx-auto h-12 w-12 text-amarelo sm:h-14 sm:w-14" />
-          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Quarto de Guerra</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-white/80 sm:text-lg">
+      <section className="rounded-b-[2.25rem] rounded-br-lg bg-vermelho text-white [--icone-corte:var(--vermelho)]">
+        <Container className="py-8 sm:py-14">
+          <Icone nome="pomba" className="h-16 w-16 sm:h-24 sm:w-24" />
+          <h1 className="mt-2 font-titulo text-6xl leading-[0.9] tracking-wide sm:text-8xl">Quarto de Guerra</h1>
+          <p className="mt-3 max-w-2xl font-medium sm:text-lg">
             Escolha um pedido, toque em <strong>Vou orar</strong> e, quando terminar, toque de novo para marcar <strong>Já orei</strong>. Ninguém ora sozinho aqui.
           </p>
-          <dl className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2 text-center sm:mt-6">
-            <div className="rounded-2xl bg-amarelo/15 p-3 text-amarelo">
-              <dt className="flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-wider"><Icone nome="chama" className="h-3.5 w-3.5" /> Orando</dt>
-              <dd className="font-titulo text-3xl leading-none">{totalOrando}</dd>
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 [&>div]:flex [&>div]:flex-row-reverse [&>div]:items-baseline [&>div]:gap-2 [&_dd]:font-titulo [&_dd]:text-4xl [&_dd]:leading-none [&_dt]:font-semibold">
+            <div>
+              <dt>orando agora</dt>
+              <dd>{totalOrando}</dd>
             </div>
-            <div className="rounded-2xl bg-white/10 p-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider">✓ Orações</dt>
-              <dd className="font-titulo text-3xl leading-none">{totalOrei}</dd>
+            <div>
+              <dt>orações feitas</dt>
+              <dd>{totalOrei}</dd>
             </div>
-            <div className="rounded-2xl bg-white/10 p-3">
-              <dt className="text-[11px] font-semibold uppercase tracking-wider">Pedidos</dt>
-              <dd className="font-titulo text-3xl leading-none">{pedidos?.length ?? 0}</dd>
+            <div>
+              <dt>pedidos</dt>
+              <dd>{pedidos?.length ?? 0}</dd>
             </div>
           </dl>
-          <a href="#enviar" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-amarelo px-6 font-bold text-texto hover:brightness-105 lg:hidden">
+          <a href="#enviar" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-zinc-900 lg:hidden">
             <Icone nome="lapis" className="h-5 w-5" /> Pedir oração
           </a>
         </Container>
@@ -65,20 +64,20 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
       <Container className="grid gap-8 py-6 sm:py-12 lg:grid-cols-[1fr_380px] lg:gap-10">
         <section>
           {!pedidos?.length ? (
-            <p className="rounded-3xl border border-dashed border-white/20 p-10 text-center text-white/70">Nenhum pedido no mural ainda. Seja o primeiro a pedir oração.</p>
+            <p className="rounded-[2.25rem] rounded-br-lg bg-white/10 p-10 text-center">Nenhum pedido no mural ainda. Seja o primeiro a pedir oração.</p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
               {pedidos.map((p) => {
                 const meu = estado.get(p.id) ?? "nada";
                 const b = BOTAO[meu];
                 return (
-                  <li key={p.id} className={`flex flex-col rounded-3xl border p-4 transition sm:p-5 ${meu === "orando" ? "border-amarelo/60 bg-amarelo/10 shadow-[0_0_40px_rgba(242,183,5,0.15)]" : "border-white/10 bg-white/5"}`}>
+                  <li key={p.id} className={`flex flex-col rounded-3xl rounded-br-lg border-2 p-4 transition sm:p-5 ${meu === "orando" ? "border-amarelo bg-amarelo/10" : "border-transparent bg-white/10"}`}>
                     <p className="grow whitespace-pre-line leading-relaxed">{p.texto}</p>
-                    <p className="mt-3 text-xs text-white/60">
+                    <p className="mt-3 text-sm text-white/75">
                       {p.nome_exibicao} · {dataCurta(p.criado_em)}
                     </p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-white/70">
+                      <span className="text-sm text-white/75">
                         {p.orando > 0 && <><Icone nome="chama" className="mr-0.5 inline h-3.5 w-3.5 align-[-2px] text-amarelo" />{p.orando} orando · </>}✓ {p.oramos} {p.oramos === 1 ? "oração" : "orações"}
                       </span>
                       {usuario ? (
@@ -99,7 +98,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
           )}
         </section>
 
-        <aside id="enviar" className="h-fit scroll-mt-20 rounded-3xl bg-white p-5 text-zinc-900 sm:p-6 lg:sticky lg:top-24">
+        <aside id="enviar" className="h-fit scroll-mt-20 rounded-[2.25rem] rounded-br-lg bg-white p-5 text-zinc-900 sm:p-6 lg:sticky lg:top-24">
           <h2 className="font-titulo text-3xl tracking-wide">Pedir oração</h2>
           <p className="mt-1 text-sm text-zinc-600">Seu pedido passa pela equipe de intercessão antes de aparecer no mural.</p>
           {sp.ok && (

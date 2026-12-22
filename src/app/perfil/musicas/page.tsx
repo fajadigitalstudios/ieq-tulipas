@@ -29,7 +29,7 @@ export default async function MinhasMusicas() {
               </svg>
             </span>
             <div className="w-full">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">Playlist · só você vê</p>
+              <p className="text-sm font-bold opacity-80">Playlist · só você vê</p>
               <h1 className="mt-1 font-titulo text-5xl leading-[0.9] tracking-wide sm:text-7xl">Minhas músicas</h1>
               <p className="mt-2 text-sm opacity-80">
                 {musicas.length} {musicas.length === 1 ? "música curtida" : "músicas curtidas"}

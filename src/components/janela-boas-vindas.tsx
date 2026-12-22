@@ -30,7 +30,7 @@ export function JanelaBoasVindas({ nome }: { nome: string }) {
           <Image src="/pastor/casal-pastoral.webp" alt="Pr. Markinhos e Pra. Milena" fill sizes="448px" className="object-cover object-top opacity-80" />
           <div className="absolute inset-0 bg-linear-to-t from-texto via-texto/30 to-transparent" />
           <SeloComunidade tamanho={78} className="absolute right-4 top-4 text-amarelo drop-shadow" />
-          <p className="absolute bottom-3 left-5 text-xs font-bold uppercase tracking-[0.25em] text-amarelo">Bem-vindo à família</p>
+          <p className="absolute bottom-3 left-5 text-sm font-bold text-amarelo">Bem-vindo à família</p>
         </div>
         <div className="faixa-quadrantes h-1.5" />
         <div className="p-6">

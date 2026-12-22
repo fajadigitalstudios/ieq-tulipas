@@ -141,14 +141,14 @@ export function CartaoPensamento({ data, versiculo, referencia, pensamento }: { 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={foto} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/55 via-black/30 to-black/75" />
-        <p className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">Pensamento do dia</p>
+        <p className="text-sm font-bold opacity-85">Pensamento do dia</p>
         <div>
           <p className="font-titulo text-[1.9rem] leading-[1.1] tracking-wide drop-shadow-lg">“{versiculo}”</p>
           <p className="mt-2 text-base font-semibold opacity-95">{referencia}</p>
         </div>
         <div>
           {pensamento && <p className="text-lg font-medium leading-snug drop-shadow-lg">{pensamento}</p>}
-          <p className="mt-3 text-[11px] font-bold uppercase tracking-widest opacity-80">IEQ Tulipas · Devocional do dia</p>
+          <p className="mt-3 text-sm font-bold opacity-80">IEQ Tulipas · Devocional do dia</p>
         </div>
       </div>
       <button

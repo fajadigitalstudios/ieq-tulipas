@@ -20,9 +20,9 @@ export default async function SouNovo() {
   const passos = (
     <Container className="max-w-3xl pt-6 sm:pt-10">
       <ol className="space-y-4">
-        <li className="overflow-hidden rounded-3xl border border-linha">
-          <div className="flex items-center gap-3 bg-amarelo p-4 text-texto sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-texto font-titulo text-2xl text-amarelo">1</span>
+        <li className="overflow-hidden rounded-[2.25rem] rounded-br-lg bg-suave">
+          <div className="flex items-center gap-3 bg-amarelo p-4 text-zinc-900 sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-900 font-titulo text-2xl text-white">1</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Venha nos visitar</span>
               {proximo && (
@@ -45,19 +45,19 @@ export default async function SouNovo() {
             )}
             <p className="flex items-center gap-1.5 text-sm text-apagado"><Icone nome="pino" className="h-4 w-4 text-vermelho" /> {cfg?.endereco ?? "Endereço a confirmar com a igreja"}</p>
             <div className="flex flex-wrap gap-2">
-              <a href={cfg?.mapa_url ?? "/contato"} {...(cfg?.mapa_url ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">
+              <a href={cfg?.mapa_url ?? "/contato"} {...(cfg?.mapa_url ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="min-h-11 content-center rounded-full bg-texto px-4 text-sm font-bold text-fundo">
                 Como chegar
               </a>
-              <Link href="/agenda?tipo=culto" className="rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+              <Link href="/agenda?tipo=culto" className="min-h-11 content-center rounded-full bg-fundo px-4 text-sm font-bold">
                 Ver agenda
               </Link>
             </div>
           </div>
         </li>
 
-        <li className="overflow-hidden rounded-3xl border border-linha">
-          <div className="flex items-center gap-3 bg-azul-claro p-4 text-texto sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-azul font-titulo text-2xl text-white">2</span>
+        <li className="overflow-hidden rounded-[2.25rem] rounded-br-lg bg-suave">
+          <div className="flex items-center gap-3 bg-azul p-4 text-white sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-azul">2</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Fale com a gente</span>
               <span className="text-sm">Tire dúvidas antes de vir, sem compromisso.</span>
@@ -65,32 +65,32 @@ export default async function SouNovo() {
           </div>
           <div className="flex flex-wrap gap-2 p-4 sm:p-5">
             {whats && (
-              <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-texto px-4 py-2 text-sm font-semibold text-fundo">
+              <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-11 content-center rounded-full bg-texto px-4 text-sm font-bold text-fundo">
                 <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp
               </a>
             )}
             {cfg?.email && (
-              <a href={linkEmail(cfg.email, "/sou-novo", "", "Sou novo e quero participar")!} className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+              <a href={linkEmail(cfg.email, "/sou-novo", "", "Sou novo e quero participar")!} className="inline-flex items-center gap-1.5 min-h-11 content-center rounded-full bg-fundo px-4 text-sm font-bold">
                 <Icone nome="envelope" className="h-4 w-4" /> E-mail
               </a>
             )}
             {cfg?.grupo_boas_vindas_url && (
-              <a href={cfg.grupo_boas_vindas_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+              <a href={cfg.grupo_boas_vindas_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-11 content-center rounded-full bg-fundo px-4 text-sm font-bold">
                 <Icone nome="pessoas" className="h-4 w-4" /> Grupo de boas-vindas
               </a>
             )}
-            <Link href="/oracoes#enviar" className="inline-flex items-center gap-1.5 rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+            <Link href="/oracoes#enviar" className="inline-flex items-center gap-1.5 min-h-11 content-center rounded-full bg-fundo px-4 text-sm font-bold">
               <Icone nome="pomba" className="h-4 w-4" /> Pedir oração
             </Link>
-            <Link href="/contato" className="rounded-full border border-linha px-4 py-2 text-sm font-semibold">
+            <Link href="/contato" className="min-h-11 content-center rounded-full bg-fundo px-4 text-sm font-bold">
               Outros contatos
             </Link>
           </div>
         </li>
 
-        <li className="overflow-hidden rounded-3xl border border-linha">
-          <div className="flex items-center gap-3 bg-roxo-claro p-4 text-texto sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-roxo font-titulo text-2xl text-white">3</span>
+        <li className="overflow-hidden rounded-[2.25rem] rounded-br-lg bg-suave">
+          <div className="flex items-center gap-3 bg-roxo p-4 text-white sm:p-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-roxo">3</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Dê os primeiros passos</span>
               <span className="text-sm">Para conhecer a fé e a família.</span>
@@ -106,8 +106,8 @@ export default async function SouNovo() {
               ] as [string, NomeIcone, string][]
             ).map(([href, icone, rotulo]) => (
               <li key={href}>
-                <Link href={href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-suave p-3 text-center text-sm font-semibold hover:bg-linha">
-                  <Icone nome={icone} className="h-7 w-7 text-roxo" />
+                <Link href={href} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-fundo p-3 text-center text-sm font-semibold hover:bg-linha">
+                  <Icone nome={icone} className="h-8 w-8" />
                   {rotulo}
                 </Link>
               </li>
@@ -122,15 +122,8 @@ export default async function SouNovo() {
     <PaginaCms
       slug="sou-novo"
       antes={passos}
-      topo={(p) => (
-        <header className="relative overflow-hidden bg-amarelo text-texto">
-          <Container className="max-w-3xl py-8 sm:py-14">
-            <Icone nome="ola" className="h-12 w-12 sm:h-14 sm:w-14" />
-            <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{p.titulo}</h1>
-            {p.resumo && <p className="mt-3 max-w-xl text-texto/80 sm:text-lg">{p.resumo}</p>}
-          </Container>
-        </header>
-      )}
+      cor="amarelo"
+      icone="ola"
     />
   );
 }

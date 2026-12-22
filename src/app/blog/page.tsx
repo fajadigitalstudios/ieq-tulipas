@@ -39,7 +39,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
       <div className="border-b border-linha bg-fundo">
         <Container className="flex items-end justify-between gap-4 pt-6 pb-3">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.3em] text-vermelho">IEQ Tulipas</p>
+            <p className="text-sm font-black text-vermelho">IEQ Tulipas</p>
             <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">{cat ? categoriaNoticia(cat)[1] : "Notícias"}</h1>
           </div>
           <p className="hidden text-sm text-apagado sm:block">{new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>
@@ -74,7 +74,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
               )}
               {!!mais.length && (
                 <section className="mt-10">
-                  <h2 className="border-b-4 border-texto pb-1 text-sm font-black uppercase tracking-widest">Mais notícias</h2>
+                  <h2 className="border-b-4 border-texto pb-1 text-sm font-black">Mais notícias</h2>
                   <ul className="divide-y divide-linha">
                     {mais.map((n) => (
                       <li key={n.slug}>
@@ -89,7 +89,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
             <aside className="min-w-0 space-y-8">
               {!!laterais.length && (
                 <section>
-                  <h2 className="border-b-4 border-vermelho pb-1 text-sm font-black uppercase tracking-widest">Destaques</h2>
+                  <h2 className="border-b-4 border-vermelho pb-1 text-sm font-black">Destaques</h2>
                   <ul className="divide-y divide-linha">
                     {laterais.map((n) => (
                       <li key={n.slug}>
@@ -101,7 +101,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
               )}
               {todas.length > 1 && (
                 <section>
-                  <h2 className="border-b-4 border-texto pb-1 text-sm font-black uppercase tracking-widest">Mais recentes</h2>
+                  <h2 className="border-b-4 border-texto pb-1 text-sm font-black">Mais recentes</h2>
                   <ol className="mt-2 space-y-3">
                     {todas.slice(0, 5).map((n, i) => (
                       <li key={n.slug} className="flex gap-3">
@@ -115,7 +115,7 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
                 </section>
               )}
               <section className="rounded-2xl bg-suave p-4">
-                <h2 className="text-sm font-black uppercase tracking-widest">Também no site</h2>
+                <h2 className="text-sm font-black">Também no site</h2>
                 <ul className="mt-3 grid grid-cols-2 gap-2">
                   {NO_SITE.map(([href, icone, nome]) => (
                     <li key={href}>

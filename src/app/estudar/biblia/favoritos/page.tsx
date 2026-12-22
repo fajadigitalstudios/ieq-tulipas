@@ -39,7 +39,7 @@ export default async function FavoritosBiblia() {
 
   return (
     <>
-      <TopoPagina titulo="Meus favoritos" resumo="Versículos que você marcou e suas anotações. Só você vê esta página." voltar={{ href: "/estudar/biblia", rotulo: "Bíblia" }} />
+      <TopoPagina cor="amarelo" icone="marcador" titulo="Meus favoritos" resumo="Versículos que você marcou e suas anotações. Só você vê esta página." voltar={{ href: "/estudar/biblia", rotulo: "Bíblia" }} />
       <Container className="max-w-3xl py-10">
         {!lista.length ? (
           <Vazio>Você ainda não marcou nenhum versículo. Abra um capítulo e toque num versículo para favoritar ou anotar.</Vazio>

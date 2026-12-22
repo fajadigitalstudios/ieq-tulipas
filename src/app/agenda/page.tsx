@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { AvisoDemo, Container, Vazio } from "@/components/ui";
+import { AvisoDemo, Container, Vazio, TopoPagina } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { TIPOS_EVENTO } from "@/lib/eventos";
 import { Icone } from "@/components/icone";
@@ -34,13 +34,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <>
       <AvisoDemo mostrar={(eventos ?? []).some((e) => e.demo)} />
-      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-blue-950 text-white">
-        <Container className="py-8 sm:py-14">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-300">Agenda</p>
-          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">O que vem por aí</h1>
-          <p className="mt-3 text-white/75">Cultos, encontros e eventos · horário de Brasília.</p>
-        </Container>
-      </header>
+      <TopoPagina titulo="O que vem por aí" resumo="Cultos, encontros e eventos, no horário de Brasília." icone="calendario" />
 
       {/* Filtros: deslizam para o lado no celular */}
       <nav aria-label="Filtrar eventos" className="sticky top-16 z-30 border-b border-linha bg-fundo/95 backdrop-blur">
@@ -50,7 +44,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
               const ativo = (tipo ?? "") === v;
               return (
                 <li key={v} className="shrink-0">
-                  <a href={v ? `?tipo=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold ${ativo ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
+                  <a href={v ? `?tipo=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`flex items-center gap-1.5 whitespace-nowrap min-h-11 rounded-full px-4 text-sm font-bold ${ativo ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
                     {TIPOS_EVENTO[v] && <Icone nome={TIPOS_EVENTO[v].icone} className={`h-4 w-4 ${ativo ? "text-amarelo" : ""}`} />}
                     {r}
                   </a>
@@ -66,7 +60,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         <div className="space-y-6 sm:space-y-8">
           {[...dias.values()].map((lista) => (
             <section key={lista[0].id}>
-              <h2 className="mb-3 font-titulo text-2xl tracking-wide first-letter:uppercase sm:text-3xl">{rotuloDia(lista[0].inicio)}</h2>
+              <h2 className="mb-3 font-titulo text-3xl leading-none tracking-wide first-letter:uppercase sm:text-4xl">{rotuloDia(lista[0].inicio)}</h2>
               <ul className="grid gap-3 lg:grid-cols-2">
                 {lista.map((e) => (
                   <li key={e.id}>

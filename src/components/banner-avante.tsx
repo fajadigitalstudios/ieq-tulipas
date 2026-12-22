@@ -23,7 +23,7 @@ export function BannerAvante({ hoje }: { hoje: string }) {
     <section aria-label="Avante e Sem Parar" className="overflow-hidden rounded-3xl bg-linear-to-b from-[#2c3fd1] via-[#3b2fb8] to-[#5b2bb5] text-white shadow-lg">
       <Link href={`/estudar/planos/b/${ID_AVANTE}`} className="relative block">
         <Image src="/planos/capas/avante-e-sem-parar.jpg" alt="Avante e Sem Parar: pessoa subindo uma montanha nevada sob um céu azul e roxo" width={900} height={600} priority sizes="(min-width: 1024px) 1000px, 100vw" className="aspect-[3/2] w-full object-cover" />
-        <span className="absolute bottom-3 left-3 rounded-full bg-amarelo px-3 py-1 text-xs font-bold uppercase tracking-widest text-zinc-900">Plano de leitura da igreja</span>
+        <span className="absolute bottom-3 left-3 rounded-full bg-amarelo px-3 py-1 text-sm font-bold text-zinc-900">Plano de leitura da igreja</span>
       </Link>
       <div className="space-y-2 p-4 sm:p-5">
         <p className="text-center text-sm text-white/90 sm:text-base">A Bíblia inteira em um ano, de Gênesis a Apocalipse. Um dia por vez, avante e sem parar.</p>

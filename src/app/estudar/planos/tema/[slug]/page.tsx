@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AvisoDemo, Container } from "@/components/ui";
+import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { DiasPlano, MarcarDia } from "@/components/planos-tema";
 import { TextoFalado } from "@/components/biblia-falada";
@@ -35,23 +35,16 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
   return (
     <>
       <AvisoDemo mostrar texto="Plano de exemplo, aguardando validação da igreja." />
-      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-amarelo-escuro/60 text-white">
-        <Container className="max-w-3xl py-8 sm:py-12">
-          <Link href="/estudar/planos" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Planos de leitura
-          </Link>
-          <p className="mt-4 text-sm font-bold uppercase tracking-widest text-amarelo">
-            {TEMAS[plano.tema].nome} · {plano.dias.length} dias
-          </p>
-          <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">{plano.titulo}</h1>
-          <p className="mt-2 max-w-xl text-white/80">{plano.descricao}</p>
-        </Container>
-      </header>
+      <TopoPagina titulo={plano.titulo} resumo={plano.descricao} voltar={{ href: "/estudar/planos", rotulo: "Planos de leitura" }} cor="amarelo" icone="marcador" estreito>
+        <p className="mt-4 font-bold">
+          {TEMAS[plano.tema].nome}, {plano.dias.length} dias
+        </p>
+      </TopoPagina>
       <Container className="max-w-3xl py-6 sm:py-10">
         <DiasPlano slug={plano.slug} total={plano.dias.length} aberto={n} />
 
         <article className="mt-6">
-          <p className="text-sm font-bold uppercase tracking-widest text-apagado">
+          <p className="text-sm font-bold text-apagado">
             Dia {n} · {dia.passagem}
           </p>
           <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dia.titulo}</h2>
@@ -69,7 +62,7 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
           </section>
 
           <section className="mt-6 rounded-3xl bg-amarelo-claro p-5 sm:p-7">
-            <p className="text-xs font-bold uppercase tracking-widest text-amarelo-escuro">Pensamento</p>
+            <p className="text-sm font-bold text-amarelo-escuro">Pensamento</p>
             <p className="mt-1 text-xl font-semibold leading-snug">{dia.pensamento}</p>
           </section>
 

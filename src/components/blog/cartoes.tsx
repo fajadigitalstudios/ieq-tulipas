@@ -5,7 +5,7 @@ import { categoriaNoticia, dataNoticia, type NoticiaResumo } from "@/lib/noticia
 /** Chapéu colorido (categoria), no estilo dos portais de notícia. */
 export function Chapeu({ categoria, className = "" }: { categoria: string; className?: string }) {
   const [, nome, cor] = categoriaNoticia(categoria);
-  return <span className={`text-[11px] font-black uppercase tracking-widest ${cor} ${className}`}>{nome}</span>;
+  return <span className={`text-sm font-black ${cor} ${className}`}>{nome}</span>;
 }
 
 function Capa({ n, className, sizes }: { n: NoticiaResumo; className: string; sizes: string }) {
@@ -24,7 +24,7 @@ export function Manchete({ n }: { n: NoticiaResumo }) {
       <div className="relative overflow-hidden rounded-2xl">
         <Capa n={n} className="aspect-[4/3] sm:aspect-[16/9]" sizes="(min-width: 1024px) 760px, 100vw" />
         <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent p-4 pt-20 text-white sm:p-6 sm:pt-28">
-          <span className="text-[11px] font-black uppercase tracking-widest text-amarelo">{categoriaNoticia(n.categoria)[1]}</span>
+          <span className="text-sm font-black text-amarelo">{categoriaNoticia(n.categoria)[1]}</span>
           <h2 className="mt-1 text-2xl font-black leading-tight sm:text-4xl">{n.titulo}</h2>
           {n.linha_fina && <p className="mt-2 hidden max-w-2xl text-zinc-200 sm:block">{n.linha_fina}</p>}
         </div>

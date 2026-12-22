@@ -88,7 +88,7 @@ export function VisorCifra({ titulo, artista, youtubeId, tomOriginal, tomPedido,
           l.tipo === "vazia" ? (
             <div key={i} className="h-[1em]" />
           ) : l.tipo === "parte" ? (
-            <p key={i} className="mt-2 font-sans text-sm font-bold uppercase tracking-widest text-apagado">
+            <p key={i} className="mt-2 font-sans text-sm font-bold text-apagado">
               {l.texto}
             </p>
           ) : (

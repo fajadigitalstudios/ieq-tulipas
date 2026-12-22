@@ -16,7 +16,7 @@ export default async function Hoje() {
   const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").eq("visibilidade", "publico").gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
 
   return (
-    <PaginaCms slug="hoje">
+    <PaginaCms icone="sino" slug="hoje">
       {!!eventos?.length && (
         <div className="mt-8">
           <Grade colunas={2}>

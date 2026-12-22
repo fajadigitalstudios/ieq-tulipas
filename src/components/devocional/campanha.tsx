@@ -11,7 +11,7 @@ export function CartaoCampanha({ c }: { c: NonNullable<Awaited<ReturnType<typeof
   return (
     <section className="mb-8 overflow-hidden rounded-3xl bg-zinc-950 text-white">
       <div className="p-5 sm:p-7">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amarelo">
+        <p className="flex items-center gap-2 text-sm font-bold text-amarelo">
           <Icone nome="chama" className="h-4 w-4" /> Campanha Quadrangular {c.campanha.edicao} · Dia {c.dia} de {c.total}
         </p>
         <h2 className="mt-2 font-titulo text-4xl leading-none tracking-wide">{c.campanha.titulo}</h2>

@@ -65,13 +65,13 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
       {atual ? (
         <section>
           {atual.plano && (
-            <Link href={`/estudar/planos/tema/${atual.plano.slug}`} className="mb-3 inline-block rounded-full bg-amarelo-claro px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-amarelo-escuro">
+            <Link href={`/estudar/planos/tema/${atual.plano.slug}`} className="mb-3 inline-block rounded-full bg-amarelo-claro px-3 py-1.5 text-sm font-bold text-amarelo-escuro">
               {atual.plano.titulo} · dia {atual.plano.dia} de {atual.plano.total}
             </Link>
           )}
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-apagado">Devocional de hoje</p>
+              <p className="text-sm font-semibold text-apagado">Devocional de hoje</p>
               <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{atual.titulo}</h2>
             </div>
             <p className="shrink-0 text-sm text-apagado">{atual.passagem}</p>

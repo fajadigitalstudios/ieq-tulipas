@@ -87,7 +87,7 @@ export default async function Playlists() {
                 <Capa p={destaque} />
               </Link>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">Mais ouvida · curadoria</p>
+                <p className="text-sm font-bold opacity-80">Mais ouvida · curadoria</p>
                 <Link href={`/assistir/playlists/${destaque.slug}`} className="mt-1 block font-titulo text-5xl leading-[0.9] tracking-wide hover:underline sm:text-7xl">
                   {destaque.titulo}
                 </Link>

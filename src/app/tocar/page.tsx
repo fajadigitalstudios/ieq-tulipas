@@ -25,7 +25,7 @@ export default async function Tocar() {
   const louvores = (await louvoresPublicados()).filter((l) => l.genius_id || l.tem_cifra);
   return (
     <>
-      <TopoPagina titulo="Aprenda a tocar e cantar" resumo="Escolha um instrumento para aprender ou um louvor para cantar." voltar={{ href: "/", rotulo: "Início" }} />
+      <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um instrumento para aprender ou um louvor para cantar." voltar={{ href: "/", rotulo: "Início" }} />
       <Container className="py-8 sm:py-10">
         <section aria-labelledby="tocar">
           <Subtitulo>

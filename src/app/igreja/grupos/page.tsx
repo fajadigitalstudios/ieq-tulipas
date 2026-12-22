@@ -28,13 +28,13 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
   return (
     <>
       <AvisoDemo mostrar={(grupos ?? []).some((g) => g.demo)} />
-      <TopoPagina titulo="Grupos e ministérios" resumo="Encontre um lugar para servir, crescer e fazer amigos." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
+      <TopoPagina icone="pessoas" titulo="Grupos e ministérios" resumo="Encontre um lugar para servir, crescer e fazer amigos." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
       <Container className="py-8">
         <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]" role="list" aria-label="Filtrar por público">
           {filtros.map(([v, r]) => {
             const ativo = (publico ?? "") === v;
             return (
-              <a key={v} role="listitem" href={v ? `?publico=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold ${ativo ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
+              <a key={v} role="listitem" href={v ? `?publico=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-bold ${ativo ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
                 {r}
               </a>
             );
@@ -48,21 +48,21 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
             if (!lista.length) return null;
             return (
               <section key={tipo} className="mb-10">
-                <h2 className="mb-3 font-titulo text-3xl tracking-wide">{titulo}</h2>
+                <h2 className="mb-3 font-titulo text-4xl leading-none tracking-wide">{titulo}</h2>
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {lista.map((g) => {
                     const cor = corDoGrupo(g);
                     return (
                       <li key={g.slug}>
-                        <Link href={`/igreja/grupos/${g.slug}`} className="flex h-full items-start gap-3 rounded-2xl border border-linha p-4 transition hover:border-texto">
-                          <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${cor.claro} ${cor.texto}`} aria-hidden>
-                            <Icone nome={iconeDoGrupo(g)} className="h-6 w-6" />
+                        <Link href={`/igreja/grupos/${g.slug}`} className="flex h-full items-center gap-4 rounded-[1.75rem] rounded-br-lg bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
+                          <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${cor.forte}`} aria-hidden>
+                            <Icone nome={iconeDoGrupo(g)} className="h-9 w-9" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block font-bold leading-snug">{g.nome}</span>
                             {g.proposito && <span className="mt-0.5 line-clamp-2 block text-sm text-apagado">{g.proposito}</span>}
                             {g.dia_semana != null && (
-                              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-suave px-2.5 py-0.5 text-xs font-semibold">
+                              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-fundo px-2.5 py-0.5 text-xs font-semibold">
                                 <Icone nome="calendario" className="h-3.5 w-3.5" /> {diasSemana[g.dia_semana]}
                                 {g.horario ? ` · ${g.horario}` : ""}
                               </span>

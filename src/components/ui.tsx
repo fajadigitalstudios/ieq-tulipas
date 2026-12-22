@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BotaoFavorito } from "@/components/favoritos";
+import { Icone, type NomeIcone } from "@/components/icone";
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-5 ${className}`}>{children}</div>;
@@ -14,21 +15,49 @@ export function Subtitulo({ children, className = "" }: { children: ReactNode; c
   return <h2 className={`font-titulo text-3xl tracking-wide sm:text-4xl ${className}`}>{children}</h2>;
 }
 
+/** Folha: o contorno da casa, três cantos bem redondos e um quase reto. */
+export const FOLHA = "rounded-[2.25rem] rounded-br-lg";
+/** Botão redondo dentro do topo colorido: serve em qualquer uma das cores. */
+export const PASTILHA_TOPO = "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/15 px-4 text-sm font-bold transition hover:bg-black/25 active:scale-95";
+
+/** Cada cor quer dizer sempre a mesma coisa, igual à flor da página inicial. */
+const CORES_TOPO = {
+  /** A igreja, a agenda e a conta da pessoa. */
+  areia: "bg-areia text-texto [--icone-corte:var(--areia)]",
+  /** Orar. */
+  vermelho: "bg-vermelho text-white [--icone-corte:var(--vermelho)]",
+  /** Ler a Bíblia, devocional, boas-vindas e ofertas. */
+  amarelo: "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]",
+  /** Assistir, ouvir e tocar. */
+  azul: "bg-azul text-white [--icone-corte:var(--azul)]",
+  /** Aprender. */
+  roxo: "bg-roxo text-white [--icone-corte:var(--roxo)]",
+} as const;
+export type CorTopo = keyof typeof CORES_TOPO;
+
 /** Cabeçalho padrão das páginas internas. */
-export function TopoPagina({ titulo, resumo, voltar, children }: { titulo: string; resumo?: string | null; voltar?: { href: string; rotulo: string }; children?: ReactNode }) {
+export function TopoPagina({ titulo, resumo, voltar, cor = "areia", icone, estreito, emenda, children }: { titulo: string; resumo?: ReactNode; voltar?: { href: string; rotulo: string }; cor?: CorTopo; icone?: NomeIcone; estreito?: boolean; emenda?: boolean; children?: ReactNode }) {
   return (
-    <header className="secao-escura">
-      <Container className="py-10 sm:py-14">
-        {voltar && (
-          <Link href={voltar.href} className="mb-3 inline-block text-sm font-medium text-apagado hover:text-texto">
-            ← {voltar.rotulo}
-          </Link>
-        )}
-        <div className="flex items-start justify-between gap-3">
-          <Titulo>{titulo}</Titulo>
-          <BotaoFavorito titulo={titulo} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full border border-linha px-3 text-sm font-semibold" />
+    // emenda: a seção seguinte tem a mesma cor, então o topo não arredonda
+    <header className={`${emenda ? "" : "rounded-b-[2.25rem] rounded-br-lg"} ${CORES_TOPO[cor]}`}>
+      <Container className={`pb-7 pt-3 sm:pb-12 sm:pt-6 ${estreito ? "max-w-3xl" : ""}`}>
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          {voltar ? (
+            <Link href={voltar.href} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+              <span aria-hidden>‹</span> {voltar.rotulo}
+            </Link>
+          ) : (
+            <span />
+          )}
+          <BotaoFavorito titulo={titulo} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-black/15 px-3 text-sm font-bold" />
         </div>
-        {resumo && <p className="mt-3 max-w-2xl text-lg text-apagado">{resumo}</p>}
+        <div className="mt-2 flex items-end justify-between gap-4 sm:mt-4">
+          <div className="min-w-0">
+            <h1 className="text-balance break-words font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl lg:text-8xl">{titulo}</h1>
+            {resumo && <p className="mt-3 max-w-xl font-medium leading-snug sm:text-lg">{resumo}</p>}
+          </div>
+          {icone && <Icone nome={icone} className="h-16 w-16 shrink-0 self-start sm:h-32 sm:w-32 sm:self-end" />}
+        </div>
         {children}
       </Container>
     </header>
@@ -59,15 +88,15 @@ export function Botao({ href, children, variante = "cheio", className = "", exte
 export function Cartao({ href, titulo, texto, rotulo, children, className = "" }: { href?: string; titulo: string; texto?: string | null; rotulo?: string; children?: ReactNode; className?: string }) {
   const corpo = (
     <>
-      {rotulo && <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-apagado">{rotulo}</span>}
+      {rotulo && <span className="mb-1 block text-sm font-bold text-apagado">{rotulo}</span>}
       <h3 className="text-lg font-bold leading-snug">{titulo}</h3>
       {texto && <p className="mt-1 text-sm text-apagado">{texto}</p>}
       {children}
     </>
   );
-  const cls = `block rounded-2xl border border-linha bg-fundo p-5 transition hover:border-texto ${className}`;
+  const cls = `block rounded-3xl bg-suave p-5 transition ${className}`;
   return href ? (
-    <Link href={href} className={cls}>
+    <Link href={href} className={`${cls} hover:bg-linha active:scale-[0.98]`}>
       {corpo}
     </Link>
   ) : (
@@ -113,8 +142,8 @@ export function AvisoDemo({ mostrar = true, texto }: { mostrar?: boolean; texto?
 /** Seção ainda não pronta (entra numa próxima etapa). */
 export function EmConstrucao({ titulo, texto, etapa }: { titulo: string; texto: string; etapa?: number }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-linha p-8 text-center">
-      <p className="text-xs font-bold uppercase tracking-widest text-apagado">{etapa ? `Etapa ${etapa}` : "Em construção"}</p>
+    <div className={`${FOLHA} bg-suave p-8 text-center`}>
+      <p className="text-sm font-bold text-apagado">{etapa ? `Etapa ${etapa}` : "Em construção"}</p>
       <h3 className="mt-2 font-titulo text-3xl tracking-wide">{titulo}</h3>
       <p className="mx-auto mt-2 max-w-md text-apagado">{texto}</p>
     </div>
@@ -122,7 +151,7 @@ export function EmConstrucao({ titulo, texto, etapa }: { titulo: string; texto: 
 }
 
 export function Vazio({ children }: { children: ReactNode }) {
-  return <p className="rounded-2xl bg-suave p-6 text-center text-apagado">{children}</p>;
+  return <p className={`${FOLHA} bg-suave p-8 text-center text-apagado`}>{children}</p>;
 }
 
 export function Secao({ titulo, children, acao, className = "" }: { titulo?: string; children: ReactNode; acao?: { href: string; rotulo: string }; className?: string }) {
@@ -133,8 +162,8 @@ export function Secao({ titulo, children, acao, className = "" }: { titulo?: str
           <div className="mb-5 flex items-end justify-between gap-4">
             <Subtitulo>{titulo}</Subtitulo>
             {acao && (
-              <Link href={acao.href} className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">
-                {acao.rotulo} →
+              <Link href={acao.href} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-suave px-4 text-sm font-bold transition hover:bg-linha active:scale-95">
+                {acao.rotulo}
               </Link>
             )}
           </div>

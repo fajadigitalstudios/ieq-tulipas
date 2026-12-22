@@ -51,7 +51,7 @@ export default async function PlanoBiblioteca({ params, searchParams }: PageProp
           </div>
         </div>
         <div className="px-4 pt-5">
-          <p className="text-xs font-bold uppercase tracking-widest text-amarelo-escuro">{plano.category}</p>
+          <p className="text-sm font-bold text-amarelo-escuro">{plano.category}</p>
           <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{plano.title}</h1>
           <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
             <li className="rounded-2xl bg-suave p-3">

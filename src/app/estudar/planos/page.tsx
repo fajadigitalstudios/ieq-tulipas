@@ -74,7 +74,7 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
 
           <Link href={`/estudar/planos/b/${destaque.id}`} className="relative mt-5 block overflow-hidden rounded-3xl active:scale-[0.99]">
             <CapaPlano p={destaque} prioridade />
-            <span className="absolute left-3 top-3 rounded-full bg-amarelo px-3 py-1 text-xs font-bold uppercase tracking-widest text-zinc-900">
+            <span className="absolute left-3 top-3 rounded-full bg-amarelo px-3 py-1 text-sm font-bold text-zinc-900">
               {campanha ? "Campanha agora" : "Em destaque"}
             </span>
           </Link>
@@ -96,7 +96,7 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
               <Icone nome="livro" className="h-6 w-6" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-bold uppercase tracking-widest text-apagado">Leitura de hoje · a do devocional</span>
+              <span className="block text-sm font-bold text-apagado">Leitura de hoje · a do devocional</span>
               <span className="block truncate font-bold">{hoje.plano.titulo}</span>
               <span className="block truncate text-sm text-apagado">
                 Dia {hoje.dia.n} de {hoje.plano.dias.length} · {hoje.dia.passagem}
@@ -130,7 +130,7 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
                     <span className="mt-0.5 text-[10px] font-bold uppercase">{p.dias} dias</span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    {p.livro && <span className="text-xs font-bold uppercase tracking-widest text-apagado">{p.livro}</span>}
+                    {p.livro && <span className="text-sm font-bold text-apagado">{p.livro}</span>}
                     <span className="block font-bold leading-snug">{p.titulo}</span>
                     {p.descricao && <span className="mt-0.5 line-clamp-2 block text-sm text-apagado">{p.descricao}</span>}
                     {feito > 0 && (

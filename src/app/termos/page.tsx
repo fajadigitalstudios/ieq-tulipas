@@ -5,5 +5,5 @@ export const metadata: Metadata = { title: "Termos de uso" };
 
 /** Texto editável no painel: Conteúdo → Páginas → termos. */
 export default function Pagina() {
-  return <PaginaCms slug="termos" />;
+  return <PaginaCms icone="documento" slug="termos" />;
 }

@@ -92,7 +92,7 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
             <ul className="mt-4 space-y-3">
               {perguntas?.map((q) => (
                 <li key={q.id} className="rounded-xl bg-fundo p-3 text-sm">
-                  <span className="mb-1 block text-xs font-bold uppercase tracking-widest text-apagado">{q.tipo === "grupo" ? "Para o grupo" : "Para refletir"}</span>
+                  <span className="mb-1 block text-sm font-bold text-apagado">{q.tipo === "grupo" ? "Para o grupo" : "Para refletir"}</span>
                   {q.pergunta}
                 </li>
               ))}

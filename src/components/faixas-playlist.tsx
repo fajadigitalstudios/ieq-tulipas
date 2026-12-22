@@ -54,7 +54,7 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
         )}
       </div>
 
-      <div className="hidden grid-cols-[2rem_1fr_4rem] gap-4 border-b border-white/10 px-4 pb-2 text-xs font-semibold uppercase tracking-widest text-white/50 sm:grid">
+      <div className="hidden grid-cols-[2rem_1fr_4rem] gap-4 border-b border-white/10 px-4 pb-2 text-sm font-semibold text-white/50 sm:grid">
         <span className="text-right">#</span>
         <span>Título</span>
         <span className="text-right">

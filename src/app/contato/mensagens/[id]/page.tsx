@@ -30,7 +30,7 @@ export default async function MinhaConversa({ params, searchParams }: PageProps<
       <Link href="/contato/mensagens" className="text-sm font-semibold text-apagado">
         ← Linha privada
       </Link>
-      <p className="mt-3 text-xs font-bold uppercase tracking-widest text-apagado">
+      <p className="mt-3 text-sm font-bold text-apagado">
         {t.rotulo} · {ESTADOS_CONVERSA[c.status]}
       </p>
       <h1 className="notranslate mt-1 text-2xl font-bold leading-tight" translate="no">

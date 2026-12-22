@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container } from "@/components/ui";
+import { Container, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { dataCurta } from "@/lib/tempo";
 
@@ -12,27 +12,20 @@ export default async function MeusDocumentos() {
   const { data: docs } = await supabase.from("documentos").select("id, titulo, tipo, modelo, atualizado_em").order("atualizado_em", { ascending: false });
   return (
     <>
-      <header className="bg-amarelo">
-        <Container className="py-8 sm:py-12">
-          <Link href="/estudar" className="text-sm font-medium text-texto/70 hover:text-texto">
-            ← Estudar
+      <TopoPagina titulo="Devocionais e esboços" resumo="Só você vê o que escreve aqui." voltar={{ href: "/estudar", rotulo: "Estudar" }} cor="amarelo" icone="documento">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:flex">
+          <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="flex flex-col rounded-3xl rounded-br-lg bg-zinc-900 p-4 text-white transition [--icone-corte:var(--color-zinc-900)] active:scale-[0.97] sm:min-w-60">
+            <Icone nome="livro" className="h-9 w-9 text-amarelo" />
+            <span className="mt-2 font-bold">Novo devocional</span>
+            <span className="text-sm">Tema, versículos e anotações</span>
           </Link>
-          <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Devocionais e esboços</h1>
-          <p className="mt-2 flex items-center gap-1.5 text-texto/75"><Icone nome="cadeado" className="h-4 w-4" /> Só você vê o que escreve aqui.</p>
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
-            <Link href="/estudar/meus-documentos/novo?tipo=devocional" className="flex flex-col rounded-2xl bg-texto p-4 text-fundo transition hover:-translate-y-0.5 sm:min-w-60">
-              <Icone nome="livro" className="h-8 w-8 text-amarelo" />
-              <span className="mt-1 font-semibold">Novo devocional</span>
-              <span className="text-xs text-zinc-400">Tema, versículos e anotações</span>
-            </Link>
-            <Link href="/estudar/meus-documentos/novo?tipo=esboco&modelo=conversa" className="flex flex-col rounded-2xl bg-fundo p-4 transition hover:-translate-y-0.5 sm:min-w-60">
-              <Icone nome="documento" className="h-8 w-8 text-azul" />
-              <span className="mt-1 font-semibold">Novo esboço</span>
-              <span className="text-xs text-apagado">Para pregar ou evangelizar</span>
-            </Link>
-          </div>
-        </Container>
-      </header>
+          <Link href="/estudar/meus-documentos/novo?tipo=esboco&modelo=conversa" className="flex flex-col rounded-3xl rounded-br-lg bg-white p-4 text-zinc-900 transition [--icone-corte:#fff] active:scale-[0.97] sm:min-w-60">
+            <Icone nome="documento" className="h-9 w-9" />
+            <span className="mt-2 font-bold">Novo esboço</span>
+            <span className="text-sm">Para pregar ou evangelizar</span>
+          </Link>
+        </div>
+      </TopoPagina>
       <Container className="py-6 sm:py-10">
         {!docs?.length ? (
           <div className="rounded-3xl border-2 border-dashed border-linha p-8 text-center">

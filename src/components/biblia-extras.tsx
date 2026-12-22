@@ -39,7 +39,7 @@ export function ContinuarLendo() {
     <Link href={l.href} className="mt-5 flex items-center gap-3 rounded-2xl bg-white/10 p-4 backdrop-blur hover:bg-white/15">
       <Icone nome="marcador" className="h-8 w-8 text-amarelo" />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold uppercase tracking-widest text-amarelo">Continuar lendo</span>
+        <span className="block text-sm font-bold text-amarelo">Continuar lendo</span>
         <span className="block text-lg font-bold">{l.rotulo}</span>
       </span>
       <span aria-hidden>→</span>

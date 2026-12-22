@@ -38,7 +38,7 @@ export default async function Noticia({ params }: PageProps<"/blog/[slug]">) {
     <article>
       {rascunho && <p className="bg-amarelo-claro py-2 text-center text-sm font-semibold text-zinc-900">Prévia: esta notícia ainda não está publicada ({n.status}).</p>}
       <Container className="max-w-3xl pt-6 sm:pt-10">
-        <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest">
+        <nav className="flex items-center gap-2 text-sm font-bold">
           <Link href="/blog" className="text-apagado hover:underline">Notícias</Link>
           <span className="text-apagado">/</span>
           <Link href={`/blog?categoria=${n.categoria}`} className={`${corCat} hover:underline`}>{nomeCat}</Link>
@@ -78,7 +78,7 @@ export default async function Noticia({ params }: PageProps<"/blog/[slug]">) {
       {!!outras?.length && (
         <section className="border-t border-linha bg-suave/50">
           <Container className="py-10">
-            <h2 className="border-b-4 border-texto pb-1 text-sm font-black uppercase tracking-widest">Leia também</h2>
+            <h2 className="border-b-4 border-texto pb-1 text-sm font-black">Leia também</h2>
             <div className="mt-5 grid gap-6 sm:grid-cols-3">
               {(outras as NoticiaResumo[]).map((o) => (
                 <CartaoNoticia key={o.slug} n={o} />

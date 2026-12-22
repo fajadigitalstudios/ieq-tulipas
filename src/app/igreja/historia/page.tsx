@@ -5,7 +5,7 @@ import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Nossa história" };
 
-const cores = ["bg-vermelho", "bg-amarelo", "bg-azul", "bg-roxo", "bg-texto"];
+const cores = ["bg-vermelho text-white", "bg-amarelo text-zinc-900", "bg-azul text-white", "bg-roxo text-white", "bg-zinc-900 text-white"];
 
 export default async function Historia() {
   const supabase = await criarClienteServidor();
@@ -14,16 +14,20 @@ export default async function Historia() {
   return (
     <>
       <AvisoDemo mostrar={(niveis ?? []).some((n) => n.demo)} />
-      <TopoPagina titulo="Nossa história" resumo="Do nosso bairro ao mundo: cinco níveis da mesma história." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
+      <TopoPagina icone="marcador" titulo="Nossa história" resumo="Do nosso bairro ao mundo: cinco níveis da mesma história." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
       <Container className="py-10">
-        <ol className="relative space-y-4 border-l-2 border-linha pl-6">
+        <ol className="space-y-3">
           {niveis?.map((n, i) => (
-            <li key={n.nivel} className="relative">
-              <span className={`absolute -left-[33px] top-6 h-4 w-4 rounded-full ${cores[i % cores.length]}`} aria-hidden="true" />
-              <Link href={`/igreja/historia/${n.nivel}`} className="block rounded-2xl border border-linha p-6 hover:border-texto">
-                <span className="text-xs font-bold uppercase tracking-widest text-apagado">Nível {n.ordem}</span>
-                <p className="font-titulo text-4xl tracking-wide">{n.titulo}</p>
-                <p className="text-apagado">{n.subtitulo}</p>
+            // A escada: cada nível fica um passo mais largo, do bairro ao mundo
+            <li key={n.nivel} style={{ width: `${76 + i * 6}%` }}>
+              <Link href={`/igreja/historia/${n.nivel}`} className={`flex min-h-28 items-center justify-between gap-4 rounded-[2.25rem] rounded-br-lg p-5 transition active:scale-[0.98] sm:p-8 ${cores[i % cores.length]}`}>
+                <span>
+                  <span className="block font-titulo text-3xl leading-none tracking-wide sm:text-5xl">{n.titulo}</span>
+                  <span className="mt-1 block text-sm font-medium sm:text-lg">{n.subtitulo}</span>
+                </span>
+                <span className="text-2xl" aria-hidden>
+                  ›
+                </span>
               </Link>
             </li>
           ))}

@@ -22,7 +22,7 @@ export default async function MeusCursos() {
 
   return (
     <>
-      <TopoPagina titulo="Meus cursos" voltar={{ href: "/perfil", rotulo: "Perfil" }} />
+      <TopoPagina cor="roxo" icone="capelo" titulo="Meus cursos" voltar={{ href: "/perfil", rotulo: "Perfil" }} />
       <Container className="py-6 sm:py-10">
         {!matriculas?.length ? (
           <div className="space-y-4">

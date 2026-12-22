@@ -114,7 +114,7 @@ export function SeletorIdioma({ compacto = false, semTitulo = false, onEscolher 
   if (!compacto) {
     return (
       <div className="notranslate" translate="no">
-        {!semTitulo && <p className="mb-2 text-xs font-bold uppercase tracking-widest text-apagado">Idioma do site</p>}
+        {!semTitulo && <p className="mb-2 text-sm font-bold text-apagado">Idioma do site</p>}
         <ul className="grid grid-cols-2 gap-2">
           {IDIOMAS.map((i) => (
             <li key={i.cod}>

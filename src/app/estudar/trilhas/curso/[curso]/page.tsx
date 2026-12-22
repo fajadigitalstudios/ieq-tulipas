@@ -222,7 +222,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                     <span className="font-titulo text-3xl leading-none text-apagado">{String(mi + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold leading-snug">{(modulos?.length ?? 0) > 1 ? m.titulo : c.titulo}</span>
-                      <span className="mt-0.5 block text-xs font-semibold uppercase tracking-wider text-apagado">
+                      <span className="mt-0.5 block text-sm font-semibold text-apagado">
                         Módulo {mi + 1} · {doModulo.length} aulas{seg ? ` · ${duracao(seg)}` : ""}
                       </span>
                     </span>
@@ -310,7 +310,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
           <div className="rounded-3xl bg-fundo p-6 text-texto shadow-2xl sm:p-8">
             {matricula ? (
               <>
-                <p className="text-sm font-semibold uppercase tracking-widest text-apagado">Você já está matriculado</p>
+                <p className="text-sm font-semibold text-apagado">Você já está matriculado</p>
                 <p className="mt-1 font-titulo text-4xl tracking-wide">{total ? Math.round((feitas.size / total) * 100) : 0}% concluído</p>
                 {continuar && (
                   <Botao href={`${voltar}/${continuar.slug}`} className="mt-4 w-full">
@@ -331,7 +331,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               </>
             ) : (
               <>
-                <p className="text-sm font-semibold uppercase tracking-widest text-apagado">Investimento</p>
+                <p className="text-sm font-semibold text-apagado">Investimento</p>
                 <p className="mt-1 font-titulo text-6xl leading-none tracking-wide">Grátis</p>
                 <p className="mt-1 text-sm text-apagado">Só precisa entrar com a sua conta do site.</p>
                 <div className="mt-5">

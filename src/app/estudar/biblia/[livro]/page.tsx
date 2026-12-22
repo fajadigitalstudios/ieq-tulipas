@@ -19,7 +19,7 @@ export default async function LivroBiblia({ params }: PageProps<"/estudar/biblia
   const total = totalCapitulos(livro);
   return (
     <>
-      <TopoPagina titulo={livro.nome} resumo={`${total} ${total === 1 ? "capítulo" : "capítulos"}. Escolha um para ler.`} voltar={{ href: "/estudar/biblia", rotulo: "Bíblia" }} />
+      <TopoPagina cor="amarelo" icone="biblia" titulo={livro.nome} resumo={`${total} ${total === 1 ? "capítulo" : "capítulos"}. Escolha um para ler.`} voltar={{ href: "/estudar/biblia", rotulo: "Bíblia" }} />
       <Container className="py-6 sm:py-10">
         <ul className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-12">
           {Array.from({ length: total }, (_, i) => i + 1).map((c) => (

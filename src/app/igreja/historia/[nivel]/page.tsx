@@ -36,11 +36,11 @@ export default async function NivelHistoria({ params }: PageProps<"/igreja/histo
         {info.capa_url && <Image src={info.capa_url} alt="" width={1200} height={600} className="mb-8 h-auto w-full rounded-2xl object-cover" />}
         <Markdown texto={info.introducao} />
         {!!marcos?.length && (
-          <ol className="mt-8 space-y-6 border-l-2 border-texto pl-6">
+          <ol className="mt-10 space-y-8">
             {marcos.map((m) => (
-              <li key={m.id}>
-                <p className="font-titulo text-3xl tracking-wide">{m.data_texto ?? m.ano}</p>
-                <p className="font-bold">{m.titulo}</p>
+              <li key={m.id} className="grid gap-x-8 sm:grid-cols-[11rem_1fr] [&>*]:sm:col-start-2">
+                <p className="font-titulo text-4xl leading-none tracking-wide text-vermelho sm:col-start-1! sm:row-span-4 sm:row-start-1">{m.data_texto ?? m.ano}</p>
+                <p className="text-lg font-bold">{m.titulo}</p>
                 {m.foto_url && <Image src={m.foto_url} alt="" width={640} height={400} className="my-2 h-auto w-full max-w-md rounded-xl object-cover" />}
                 <Markdown texto={m.texto} />
                 {m.fonte && <p className="text-xs text-apagado">Fonte: {m.fonte}</p>}

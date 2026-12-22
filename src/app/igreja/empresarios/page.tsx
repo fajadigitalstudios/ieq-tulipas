@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container, campo } from "@/components/ui";
+import { Container, campo, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { SeloComunidade } from "@/components/selo-comunidade";
 import { CartaoEmpresa, type Empresa } from "@/components/cartao-empresa";
@@ -49,19 +49,7 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
 
   return (
     <>
-      <header className="bg-linear-to-br from-zinc-950 via-zinc-900 to-azul/40 text-white">
-        <Container className="flex items-center justify-between gap-4 py-8 sm:py-14">
-          <div>
-            <Link href="/igreja" className="text-sm font-semibold text-white/60">
-              ← Igreja
-            </Link>
-            <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Guia de empresários</h1>
-            <p className="mt-3 max-w-xl text-white/75 sm:text-lg">Negócios e serviços da nossa gente. Contrate quem está perto e fortaleça a comunidade.</p>
-          </div>
-          <SeloComunidade tamanho={110} className="hidden shrink-0 text-amarelo sm:inline-block" />
-        </Container>
-        <div className="faixa-quadrantes h-1.5" />
-      </header>
+      <TopoPagina titulo="Guia de empresários" resumo="Negócios e serviços da nossa gente. Contrate quem está perto e fortaleça a comunidade." voltar={{ href: "/igreja", rotulo: "Igreja" }} icone="loja" />
 
       <Container className="py-6 sm:py-10">
         <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-suave p-4 text-sm">

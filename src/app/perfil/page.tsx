@@ -55,14 +55,14 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
 
   return (
     <>
-      <header className="bg-texto text-fundo">
+      <header className="rounded-b-[2.25rem] rounded-br-lg bg-areia">
         <Container className="flex items-center gap-4 py-6 sm:py-10">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-4xl text-texto sm:h-20 sm:w-20 sm:text-5xl" aria-hidden>
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-4xl text-zinc-900 sm:h-20 sm:w-20 sm:text-5xl" aria-hidden>
             {inicial}
           </span>
           <div className="min-w-0">
             <h1 className="truncate font-titulo text-4xl leading-none tracking-wide sm:text-6xl">Olá, {nome}</h1>
-            <p className="mt-1 truncate text-sm text-zinc-400">{usuario.email}</p>
+            <p className="mt-1 truncate text-sm">{usuario.email}</p>
             {usuario.eEquipe && (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {usuario.papeis.map((p) => (
@@ -72,7 +72,6 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
             )}
           </div>
         </Container>
-        <div className="faixa-quadrantes h-1.5" />
       </header>
 
       <Container className="grid gap-8 py-6 sm:py-10 lg:grid-cols-[1fr_340px] lg:gap-10">
@@ -82,25 +81,25 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
 
           {(cursosAtivos > 0 || cursosFeitos > 0) && (
             <dl className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-linha p-4">
-                <dt className="text-xs font-bold uppercase tracking-widest text-apagado">Estudando</dt>
+              <div>
+                <dt className="font-semibold text-apagado">Estudando</dt>
                 <dd className="font-titulo text-4xl leading-none">{cursosAtivos}</dd>
               </div>
-              <div className="rounded-2xl border border-linha p-4">
-                <dt className="text-xs font-bold uppercase tracking-widest text-apagado">Concluídos</dt>
+              <div>
+                <dt className="font-semibold text-apagado">Concluídos</dt>
                 <dd className="flex items-center gap-2 font-titulo text-4xl leading-none"><Icone nome="medalha" className="h-7 w-7 text-amarelo-escuro" /> {cursosFeitos}</dd>
               </div>
             </dl>
           )}
 
           {usuario.eEquipe && (
-            <Link href="/painel" className="flex items-center gap-4 rounded-2xl bg-texto p-4 text-white">
+            <Link href="/painel" className="flex items-center gap-4 rounded-3xl rounded-br-lg bg-zinc-900 p-4 text-white [--icone-corte:var(--color-zinc-900)]">
               <Icone nome="engrenagem" className="h-8 w-8 text-amarelo" />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">Painel da equipe</span>
                 <span className="text-sm text-white/80">Moderação, conteúdo e QR Code</span>
               </span>
-              <span aria-hidden>→</span>
+              <span className="text-2xl" aria-hidden>›</span>
             </Link>
           )}
 
@@ -113,11 +112,11 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
             <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
               {atalhos.map(([href, icone, titulo, texto, tom]) => (
                 <li key={href}>
-                  <Link href={href} className={`flex h-full flex-col gap-2 rounded-2xl p-4 transition hover:-translate-y-0.5 ${tons[tom].cartao}`}>
+                  <Link href={href} className={`flex h-full flex-col justify-between gap-3 rounded-[1.75rem] rounded-br-lg p-4 transition active:scale-[0.97] ${tons[tom].cartao}`}>
                     <Icone nome={icone} className={`h-8 w-8 ${tons[tom].destaque}`} />
                     <span>
                       <span className="block font-bold leading-tight">{titulo}</span>
-                      <span className="mt-0.5 block text-xs text-apagado">{texto}</span>
+                      <span className="mt-0.5 block text-sm leading-snug">{texto}</span>
                     </span>
                   </Link>
                 </li>
@@ -128,7 +127,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           <section>
             <h2 className="mb-3 font-titulo text-3xl tracking-wide">Minhas inscrições</h2>
             {!inscricoes?.length ? (
-              <p className="rounded-2xl border border-dashed border-linha p-5 text-apagado">
+              <p className="rounded-3xl rounded-br-lg bg-suave p-5 text-apagado">
                 Nenhuma inscrição ainda. <Link href="/agenda" className="font-semibold text-texto underline">Ver a agenda</Link>
               </p>
             ) : (
@@ -140,15 +139,15 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                   const d = quando ? partesData(quando) : null;
                   return (
                     <li key={i.id}>
-                      <Link href={ev ? `/agenda/${ev.slug}` : `/estudar/trilhas/curso/${tu?.cursos?.slug}`} className="flex items-center gap-3 rounded-2xl border border-linha p-3 hover:border-texto">
-                        <span className="flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-linha text-center">
+                      <Link href={ev ? `/agenda/${ev.slug}` : `/estudar/trilhas/curso/${tu?.cursos?.slug}`} className="flex items-center gap-3 rounded-3xl bg-suave p-3 transition hover:bg-linha">
+                        <span className="grid h-16 w-16 shrink-0 content-center justify-items-center rounded-2xl bg-vermelho text-center text-white [--icone-corte:var(--vermelho)]">
                           {d ? (
                             <>
-                              <span className="w-full bg-texto py-0.5 text-[10px] font-bold uppercase tracking-wider text-fundo">{d.mes}</span>
-                              <span className="font-titulo text-3xl leading-tight">{d.dia}</span>
+                              <span className="font-titulo text-3xl leading-none">{d.dia}</span>
+                              <span className="text-xs font-bold uppercase">{d.mes}</span>
                             </>
                           ) : (
-                            <span className="py-3"><Icone nome="capelo" className="h-7 w-7 text-azul" /></span>
+                            <Icone nome="capelo" className="h-9 w-9" />
                           )}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -172,7 +171,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
               <Link href="/oracoes#enviar" className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">+ Novo</Link>
             </div>
             {!pedidos?.length ? (
-              <p className="rounded-2xl border border-dashed border-linha p-5 text-apagado">
+              <p className="rounded-3xl rounded-br-lg bg-suave p-5 text-apagado">
                 Você ainda não fez pedidos. <Link href="/oracoes#enviar" className="font-semibold text-texto underline">Pedir oração</Link>
               </p>
             ) : (
@@ -180,7 +179,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                 {pedidos.map((p) => {
                   const [rotulo, cor] = ESTADO_PEDIDO[p.status] ?? ["Não publicado", "zinc"];
                   return (
-                    <li key={p.id} className="rounded-2xl border border-linha p-4">
+                    <li key={p.id} className="border-b border-linha pb-4">
                       <p className="line-clamp-3 whitespace-pre-line">{p.texto}</p>
                       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-apagado">
                         <Selo cor={p.visibilidade === "publicacao" ? cor : "zinc"}>{p.visibilidade === "publicacao" ? rotulo : "Só a equipe"}</Selo>
@@ -195,7 +194,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           </section>
         </div>
 
-        <aside className="h-fit space-y-5 rounded-3xl bg-suave p-5 sm:p-6 lg:sticky lg:top-24">
+        <aside className="h-fit space-y-5 rounded-[2.25rem] rounded-br-lg bg-suave p-5 sm:p-6 lg:sticky lg:top-24">
           <h2 className="font-titulo text-3xl tracking-wide">Meus dados</h2>
           <form action={salvarPerfil} className="space-y-3">
             <label className="block text-sm font-semibold">
