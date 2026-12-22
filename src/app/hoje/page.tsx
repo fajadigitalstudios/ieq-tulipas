@@ -1,3 +1,4 @@
+import { noAr } from "@/lib/mensagens";
 import type { Metadata } from "next";
 import { PaginaCms } from "@/components/pagina-cms";
 import { Botao, Cartao, Grade } from "@/components/ui";
@@ -13,7 +14,7 @@ export default async function Hoje() {
   const hojeSP = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const inicioDia = new Date(`${hojeSP}T00:00:00-03:00`);
   const fimDia = new Date(inicioDia.getTime() + 86_400_000);
-  const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").eq("visibilidade", "publico").gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
+  const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").eq("visibilidade", "publico").or(noAr()).gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
 
   return (
     <PaginaCms icone="sino" slug="hoje">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { marcarEvento, decidirEvento } from "@/lib/acoes/calendario";
+import { marcarEvento, decidirEvento, destacarEvento } from "@/lib/acoes/calendario";
 import { Container, botaoForm, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
@@ -13,7 +13,7 @@ import { DIAS_SEMANA_CURTO, PRIMEIRO_MES, ULTIMO_MES, gradeDoMes, hojeChave, mes
 
 export const metadata: Metadata = { title: "Calendário da igreja" };
 
-type Ev = { id: string; titulo: string; inicio: string; tipo: string; status: string; aguardando_aprovacao: boolean; local: string | null; visibilidade: string };
+type Ev = { id: string; titulo: string; inicio: string; tipo: string; status: string; aguardando_aprovacao: boolean; local: string | null; visibilidade: string; destaque: boolean };
 const VIS: Record<string, string> = { grupos: "Só grupos", interno: "Interno" };
 
 const dataLegivel = (k: string) =>
@@ -32,8 +32,8 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
   const inicioMes = new Date(`${mes}-01T00:00:00-03:00`).toISOString();
   const fimMes = new Date(`${somarMes(mes, 1)}-01T00:00:00-03:00`).toISOString();
   const [{ data: doMes }, { data: pendentes }, { data: listaGrupos }] = await Promise.all([
-    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade").gte("inicio", inicioMes).lt("inicio", fimMes).neq("status", "arquivado").order("inicio"),
-    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade").eq("aguardando_aprovacao", true).order("inicio").limit(400),
+    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade, destaque").gte("inicio", inicioMes).lt("inicio", fimMes).neq("status", "arquivado").order("inicio"),
+    db.from("eventos").select("id, titulo, inicio, tipo, status, aguardando_aprovacao, local, visibilidade, destaque").eq("aguardando_aprovacao", true).order("inicio").limit(400),
     db.from("grupos").select("id, nome").order("ordem"),
   ]);
 
@@ -197,13 +197,23 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
             ) : (
               <ul className="mt-3 space-y-2">
                 {doDia.map((e) => (
-                  <li key={e.id}>
-                    <Link href={`/painel/conteudo/eventos/${e.id}`} className="flex items-center gap-3 rounded-2xl bg-fundo p-3">
+                  <li key={e.id} className="flex items-stretch gap-2">
+                    {e.status === "publicado" && e.visibilidade === "publico" && (
+                      <form action={destacarEvento} className="flex">
+                        <input type="hidden" name="id" value={e.id} />
+                        <input type="hidden" name="dia" value={dia} />
+                        <input type="hidden" name="destacar" value={e.destaque ? "0" : "1"} />
+                        <button aria-pressed={e.destaque} aria-label={`Destacar ${e.titulo} na página inicial`} className={`grid min-h-12 w-12 place-items-center rounded-2xl ${e.destaque ? "bg-amarelo text-zinc-900 [&_path]:fill-current" : "bg-fundo hover:bg-linha"}`}>
+                          <Icone nome="estrela" className="h-6 w-6" />
+                        </button>
+                      </form>
+                    )}
+                    <Link href={`/painel/conteudo/eventos/${e.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-fundo p-3">
                       <span className="w-12 shrink-0 font-bold">{hora(e.inicio)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold leading-snug">{e.titulo}</span>
                         <span className="text-xs text-apagado">
-                          {e.aguardando_aprovacao ? "Esperando aprovação" : e.visibilidade !== "publico" ? VIS[e.visibilidade] : e.status === "publicado" ? "No site" : "Rascunho"}
+                          {e.aguardando_aprovacao ? "Esperando aprovação" : e.visibilidade !== "publico" ? VIS[e.visibilidade] : e.status !== "publicado" ? "Rascunho" : e.destaque ? "Destaque da página inicial" : "No site"}
                           {e.local ? ` · ${e.local}` : ""}
                         </span>
                       </span>
@@ -213,6 +223,7 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
                 ))}
               </ul>
             )}
+            {doDia.some((e) => e.status === "publicado" && e.visibilidade === "publico") && <p className="mt-3 text-sm">Toque na estrela para o evento virar o destaque da página inicial. Só um fica em destaque por vez.</p>}
           </div>
 
           <form action={marcarEvento} className="space-y-3 rounded-2xl bg-fundo p-4">
@@ -271,6 +282,10 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
             <label className="block text-sm font-semibold">
               Local (opcional)
               <input name="local" maxLength={200} className={`${campo} mt-1`} placeholder="Na igreja" />
+            </label>
+            <label className="block text-sm font-semibold">
+              Endereço (quando for em outro lugar)
+              <input name="endereco" maxLength={300} className={`${campo} mt-1`} placeholder="Rua, número, bairro e cidade" />
             </label>
             <label className="block text-sm font-semibold">
               Detalhes (opcional)

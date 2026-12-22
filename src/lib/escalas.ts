@@ -6,7 +6,7 @@ export type DadosEscala = { titulo: string; data: string; hora: string | null; o
 const MISSIONARIO = ["Louvor", "Pregação", "Oração", "Dinâmica"];
 /** Ponto de partida de cada ministério. O líder renomeia, e a próxima escala começa com os nomes dele. */
 const FUNCOES: Record<string, string[]> = {
-  louvor: ["Primeira voz", "Segunda voz", "Terceira voz", "Teclado", "Bateria", "Violão", "Guitarra", "Baixo", "Percussão"],
+  louvor: ["Voz", "Voz", "Voz", "Teclado", "Bateria", "Violão", "Guitarra", "Baixo", "Percussão"],
   sonoplastia: ["Data show", "Mesa de som"],
   midia: ["Foto", "Auxílio", "Designer"],
   cantina: ["Caixa", "Cozinha"],

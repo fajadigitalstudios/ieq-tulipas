@@ -1,3 +1,4 @@
+import { noAr } from "@/lib/mensagens";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container, Vazio, TopoPagina } from "@/components/ui";
@@ -12,7 +13,6 @@ const FILTROS: [string, string][] = [
   ["", "Tudo"],
   ["culto", "Cultos"],
   ["encontro", "Encontros"],
-  ["oficina", "Oficinas"],
   ["acao_social", "Ação social"],
   ["lancamento_curso", "Cursos"],
 ];
@@ -20,7 +20,7 @@ const FILTROS: [string, string][] = [
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const { tipo } = await searchParams;
   const supabase = await criarClienteServidor();
-  let q = supabase.from("eventos").select("*").neq("visibilidade", "interno").gte("inicio", horasAtras(6)).order("inicio").limit(60);
+  let q = supabase.from("eventos").select("*").neq("visibilidade", "interno").or(noAr()).gte("inicio", horasAtras(6)).order("inicio").limit(60);
   if (typeof tipo === "string" && tipo) q = q.eq("tipo", tipo);
   const { data: eventos } = await q;
 

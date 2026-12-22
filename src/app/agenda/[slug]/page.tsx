@@ -50,7 +50,9 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   const msg = typeof sp.inscricao === "string" ? msgInscricao[sp.inscricao] : null;
   const t = tipoEvento(e.tipo);
   const d = partesData(e.inicio);
-  const mapa = e.local ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.local)}` : null;
+  // Na nossa igreja, o mapa é o do rodapé; em outro lugar, vale o endereço do evento
+  const aqui = !e.endereco && /^(na |nossa )?igreja$|tulipas/i.test(e.local ?? "");
+  const mapa = aqui ? "#visita" : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.endereco ?? e.local ?? "")}`;
 
   return (
     <>
@@ -104,13 +106,14 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
                 </span>
               </span>
             </li>
-            {e.local && (
+            {(e.local || e.endereco) && (
               <li>
-                <a href={mapa!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4 hover:bg-suave">
+                <a href={mapa} {...(!aqui && { target: "_blank", rel: "noopener noreferrer" })} className="flex items-center gap-3 py-4 hover:bg-suave">
                   <Icone nome="pino" className="h-7 w-7" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{e.local}</span>
-                    <span className="text-sm text-apagado">Abrir no mapa</span>
+                    <span className="block font-semibold">{e.local ?? e.endereco}</span>
+                    {e.local && e.endereco && <span className="block">{e.endereco}</span>}
+                    <span className="text-sm text-apagado">Como chegar</span>
                   </span>
                   <span aria-hidden>›</span>
                 </a>

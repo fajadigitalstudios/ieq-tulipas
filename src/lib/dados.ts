@@ -1,3 +1,4 @@
+import { noAr } from "@/lib/mensagens";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -41,6 +42,7 @@ export async function proximosEventos(limite = 6, tipo?: string) {
     .from("eventos")
     .select("*")
     .eq("visibilidade", "publico")
+    .or(noAr())
     .gte("inicio", new Date(Date.now() - 3 * 3600_000).toISOString())
     .order("inicio")
     .limit(limite);

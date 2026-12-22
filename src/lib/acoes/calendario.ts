@@ -34,6 +34,7 @@ export async function marcarEvento(formData: FormData) {
   const hora = String(formData.get("hora") ?? "");
   const horaFim = String(formData.get("hora_fim") ?? "");
   const local = String(formData.get("local") ?? "").trim().slice(0, 200) || null;
+  const endereco = String(formData.get("endereco") ?? "").trim().slice(0, 300) || null;
   const descricao = String(formData.get("descricao") ?? "").trim().slice(0, 4000) || null;
   const repetir = String(formData.get("repetir") ?? "nao");
   const ate = String(formData.get("ate") ?? "") || null;
@@ -57,6 +58,7 @@ export async function marcarEvento(formData: FormData) {
     inicio: localParaIso(`${d}T${hora}`)!,
     fim: horaFim ? localParaIso(`${d}T${horaFim}`) : null,
     local,
+    endereco,
     descricao,
     visibilidade,
     grupos_visiveis: gruposVisiveis,
@@ -82,4 +84,14 @@ export async function decidirEvento(formData: FormData) {
   atualizar();
   const mes = String(formData.get("mes") ?? "");
   redirect(`/painel/calendario${mes ? `?mes=${mes}` : ""}`);
+}
+
+/** A estrela: este evento vira o destaque da página inicial, no lugar do anterior. O banco confere quem pode. */
+export async function destacarEvento(formData: FormData) {
+  const db = await criarClienteServidor();
+  const dia = String(formData.get("dia") ?? "");
+  const { error } = await db.rpc("destacar_evento", { p_evento: String(formData.get("id") ?? ""), p_destacar: formData.get("destacar") === "1" });
+  atualizar();
+  const erro = error && (["42501", "P0001"].includes(error.code) ? error.message : "Não consegui mudar o destaque. Tente de novo.");
+  redirect(`/painel/calendario?mes=${dia.slice(0, 7)}&dia=${dia}${erro ? `&erro=${encodeURIComponent(erro)}` : ""}#marcar`);
 }

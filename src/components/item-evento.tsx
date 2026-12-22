@@ -5,7 +5,7 @@ import { tipoEvento } from "@/lib/eventos";
 import { Icone } from "@/components/icone";
 import { estadoEvento, hora, partesData, rotuloEstado } from "@/lib/tempo";
 
-type EventoLista = { slug: string; titulo: string; tipo: string; inicio: string; fim: string | null; local: string | null; vagas: number | null; gravacao_url?: string | null; arte_url?: string | null };
+type EventoLista = { slug: string; titulo: string; tipo: string; inicio: string; fim: string | null; local: string | null; endereco?: string | null; vagas: number | null; gravacao_url?: string | null; arte_url?: string | null };
 
 /** Linha de evento com o "calendarinho" (dia e mês) à esquerda. */
 export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: boolean }) {
@@ -36,6 +36,7 @@ export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: bo
           {e.local && `${comData ? " · " : ""}${e.local}`}
           {e.vagas != null && ` · ${e.vagas} vagas`}
         </span>
+        {e.endereco && <span className="block text-sm text-apagado">{e.endereco}</span>}
       </span>
       {e.arte_url && (
         <span className="relative h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-suave">

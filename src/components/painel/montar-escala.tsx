@@ -17,6 +17,7 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas }: { ini
   const [cab, setCab] = useState({ titulo: inicial.titulo, data: inicial.data, hora: inicial.hora?.slice(0, 5) ?? "", observacao: inicial.observacao ?? "" });
   const [linhas, setLinhas] = useState(() => completarLinhas(inicial.linhas).map(editavel));
   const [salva, setSalva] = useState<DadosEscala | null>(idInicial ? inicial : null);
+  const [foco, setFoco] = useState<number | null>(null);
   // Nome repetido não liga sozinho: aí precisa do e-mail
   const porNome = useMemo(() => {
     const m = new Map<string, string | null>();
@@ -57,12 +58,7 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas }: { ini
           </label>
         </div>
 
-        <p className="mt-6 text-apagado">Toque no nome da função para trocar. Escolha a pessoa na lista ou escreva o nome. Se ela tem conta no site, coloque o e-mail e ela recebe o aviso.</p>
-        <datalist id="pessoas-do-grupo">
-          {pessoas.map((p) => (
-            <option key={p.user_id} value={p.nome} />
-          ))}
-        </datalist>
+        <p className="mt-6 text-apagado">Toque no nome da função para trocar. Em Pessoa, escolha quem é do grupo ou escreva o nome de quem não tem conta no site.</p>
         <div aria-hidden className="mt-4 grid grid-cols-[2fr_3fr] gap-2 text-sm font-bold">
           <span>Função</span>
           <span>Pessoa</span>
@@ -73,13 +69,14 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas }: { ini
               <input aria-label={`Função da linha ${i + 1}`} maxLength={60} value={l.funcao} onChange={(e) => mudar(i, { funcao: e.target.value })} className={`${celula} font-semibold`} />
               <input
                 aria-label={`Pessoa da linha ${i + 1}${l.funcao ? `, ${l.funcao}` : ""}`}
-                list="pessoas-do-grupo"
+                onFocus={() => setFoco(i)}
                 autoComplete="off"
                 maxLength={80}
                 value={l.nome}
                 onChange={(e) => mudar(i, { nome: e.target.value, user_id: porNome.get(e.target.value.trim().toLocaleLowerCase("pt-BR")) ?? null })}
                 className={celula}
               />
+              {foco === i && !l.user_id && !l.pedir && <Sugestoes pessoas={pessoas.filter((p) => porNome.get(p.nome.toLocaleLowerCase("pt-BR")))} texto={l.nome} escolher={(p) => mudar(i, p)} />}
               {l.nome.trim() && (
                 <div className="col-start-2">
                   {l.pedir ? (
@@ -116,5 +113,25 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas }: { ini
       </form>
       {salva && <EnviarEscala escala={salva} />}
     </>
+  );
+}
+
+const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Nomes do grupo para tocar, logo abaixo da linha. A lista do próprio navegador some em alguns celulares. */
+function Sugestoes({ pessoas, texto, escolher }: { pessoas: { user_id: string; nome: string }[]; texto: string; escolher: (p: { user_id: string; nome: string }) => void }) {
+  const busca = simples(texto.trim());
+  const achados = pessoas.filter((p) => simples(p.nome).split(" ").some((parte) => parte.startsWith(busca)) || simples(p.nome).startsWith(busca)).slice(0, 12);
+  if (!achados.length) return null;
+  return (
+    <ul aria-label="Pessoas do grupo" className="col-span-2 flex flex-wrap gap-2 py-1">
+      {achados.map((p) => (
+        <li key={p.user_id}>
+          <button type="button" onClick={() => escolher({ user_id: p.user_id, nome: p.nome })} className="min-h-11 rounded-full bg-suave px-4 font-semibold hover:bg-linha">
+            {p.nome}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

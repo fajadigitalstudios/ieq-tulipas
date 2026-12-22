@@ -290,6 +290,7 @@ export const entidades: Entidade[] = [
       { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
       { nome: "inicio", rotulo: "Começa", tipo: "dataHora", obrigatorio: true },
       { nome: "local", rotulo: "Local", tipo: "texto", padrao: "IEQ Tulipas" },
+      { nome: "endereco", rotulo: "Endereço (quando for em outro lugar)", tipo: "texto", ajuda: "Rua, número, bairro e cidade. Ex.: evento regional em outra igreja." },
       { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo", linhas: 6, ajuda: "Tema, quem vai pregar, para quem é." },
       slug,
       {

@@ -32,3 +32,31 @@ export async function aceitarConvite(f: FormData) {
   }
   redirect(`/convite/${token}${data === "ja_tem" ? "?ja=1" : ""}`);
 }
+
+const voltarParaEscala = (grupo: string, erro?: { message: string; code: string } | null) =>
+  redirect(`/painel/escalas?grupo=${encodeURIComponent(grupo)}${erro ? `&falha=${encodeURIComponent(["42501", "P0001"].includes(erro.code) ? erro.message : "Não deu certo. Tente de novo.")}` : ""}#pessoas`);
+
+/** Líder ou vice cria o link do grupo. O link anterior para de funcionar. */
+export async function criarConviteGrupo(f: FormData) {
+  const grupo = String(f.get("grupo") ?? "");
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("convite_do_grupo", { p_grupo: grupo, p_novo: true });
+  voltarParaEscala(grupo, error);
+}
+
+export async function tirarDoGrupo(f: FormData) {
+  const grupo = String(f.get("grupo") ?? "");
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("tirar_do_grupo", { p_grupo: grupo, p_pessoa: String(f.get("pessoa") ?? "") });
+  voltarParaEscala(grupo, error);
+}
+
+/** A pessoa entra no grupo com a própria conta. */
+export async function entrarNoGrupo(f: FormData) {
+  const token = String(f.get("token") ?? "");
+  if (!/^[0-9a-f]{64}$/.test(token)) redirect("/");
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("aceitar_convite_grupo", { p_token: token });
+  revalidatePath("/", "layout");
+  redirect(`/convite/grupo/${token}${error ? "?erro=1" : ""}`);
+}

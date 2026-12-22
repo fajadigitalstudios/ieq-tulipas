@@ -686,6 +686,8 @@ export type Database = {
           pedido_por: string | null
           demo: boolean
           descricao: string | null
+          destaque: boolean
+          endereco: string | null
           fim: string | null
           fuso: string
           gravacao_url: string | null
@@ -716,6 +718,8 @@ export type Database = {
           pedido_por?: string | null
           demo?: boolean
           descricao?: string | null
+          destaque?: boolean
+          endereco?: string | null
           fim?: string | null
           fuso?: string
           gravacao_url?: string | null
@@ -745,6 +749,8 @@ export type Database = {
           pedido_por?: string | null
           demo?: boolean
           descricao?: string | null
+          destaque?: boolean
+          endereco?: string | null
           fim?: string | null
           fuso?: string
           gravacao_url?: string | null
@@ -2726,6 +2732,11 @@ export type Database = {
         Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
         Returns: undefined
       }
+      destacar_evento: { Args: { p_destacar: boolean; p_evento: string }; Returns: undefined }
+      convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
+      ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
+      aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      tirar_do_grupo: { Args: { p_grupo: string; p_pessoa: string }; Returns: undefined }
       pessoas_da_escala: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }
       salvar_escala: {
         Args: { p_data: string; p_grupo: string; p_hora: string | null; p_id: string | null; p_itens: Json; p_observacao: string | null; p_titulo: string }

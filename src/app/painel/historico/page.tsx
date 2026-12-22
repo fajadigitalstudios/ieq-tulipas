@@ -14,6 +14,9 @@ const acoes: Record<string, [string, "verde" | "azul" | "vermelho" | "zinc"]> = 
   retirar_papel: ["tirou acesso", "vermelho"],
   criar_convite: ["convidou editor", "verde"],
   cancelar_convite: ["cancelou convite", "zinc"],
+  convidar_para_grupo: ["criou convite do grupo", "verde"],
+  entrar_no_grupo: ["entrou no grupo", "verde"],
+  tirar_do_grupo: ["tirou do grupo", "vermelho"],
 };
 
 export default async function Historico() {

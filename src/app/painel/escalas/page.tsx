@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
 import { Container, Vazio, campo } from "@/components/ui";
+import { PessoasGrupo } from "@/components/painel/pessoas-grupo";
+import { siteUrl } from "@/lib/dados";
 import { usuarioAtual } from "@/lib/auth";
 import { DIAS_SEMANA_CURTO, PRIMEIRO_MES, ULTIMO_MES, gradeDoMes, hojeChave, mesValido, nomeDoMes, somarMes } from "@/lib/calendario";
 import { quandoEscala } from "@/lib/escalas";
@@ -28,9 +30,11 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   const hoje = hojeChave();
   const dia = typeof sp.dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) && sp.dia.startsWith(mes) ? sp.dia : null;
   const proximoMes = somarMes(mes, 1);
-  const [{ data: escalas }, { data: eventos }] = await Promise.all([
+  const [{ data: escalas }, { data: eventos }, { data: pessoas }, { data: convite }] = await Promise.all([
     db.from("escalas").select("id, titulo, data, hora, escala_itens(nome)").eq("grupo_id", g.id).gte("data", `${mes}-01`).lt("data", `${proximoMes}-01`).order("data").order("hora"),
     db.from("eventos").select("id, titulo, inicio").eq("status", "publicado").gte("inicio", `${mes}-01T00:00:00-03:00`).lt("inicio", `${proximoMes}-01T00:00:00-03:00`).order("inicio"),
+    db.rpc("membros_do_grupo", { p_grupo: g.id }),
+    db.rpc("convite_do_grupo", { p_grupo: g.id, p_novo: false }),
   ]);
   const aqui = (m: string, extra = "") => `/painel/escalas?grupo=${g.id}&mes=${m}${extra}`;
   const montar = (d: string, titulo = "", h = "") => `/painel/escalas/montar?grupo=${g.id}&dia=${d}&hora=${encodeURIComponent(h)}&titulo=${encodeURIComponent(titulo)}`;
@@ -43,6 +47,7 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
       <p className="mt-1 text-apagado">Toque num dia, escolha o culto e coloque os nomes.</p>
       <div className="mt-3">
         {sp.apagada && <Aviso tipo="ok">Escala apagada.</Aviso>}
+        {typeof sp.falha === "string" && <Aviso tipo="erro">{sp.falha}</Aviso>}
         {sp.erro && <Aviso tipo="erro">Não consegui apagar. Só o líder e o vice-líder do grupo podem.</Aviso>}
       </div>
       {(grupos?.length ?? 0) > 1 ? (
@@ -137,6 +142,8 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
             ))}
         </ul>
       </section>
+
+      <PessoasGrupo grupo={g} pessoas={pessoas ?? []} convite={convite ? `${siteUrl()}/convite/grupo/${convite}` : null} />
     </Container>
   );
 }

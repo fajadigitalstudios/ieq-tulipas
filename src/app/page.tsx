@@ -19,7 +19,7 @@ import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist } fr
 import { montarTrilhas } from "@/lib/trilhas";
 import { lerFeedFotos, quadrosDosAlbuns } from "@/lib/fotos";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
-import { dataSimples, hora, partesData } from "@/lib/tempo";
+import { dataSimples, hora, horasAtras, partesData, rotuloDia } from "@/lib/tempo";
 import { hojeIgreja } from "@/lib/devocional";
 import { devocionalDaData } from "@/lib/devocional-dia";
 
@@ -75,7 +75,7 @@ function Quadro({ href, icone, cor, children }: { href: string; icone: NomeIcone
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns] = await Promise.all([
+  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(20),
@@ -85,12 +85,14 @@ export default async function Inicio() {
     devocionalDaData(hojeIgreja()),
     playlistsDa("louvor"),
     lerFeedFotos(6),
+    // A estrela do calendário do painel. Depois que o evento passa, o destaque sai sozinho
+    supabase.from("eventos").select("*").eq("destaque", true).eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).limit(1).maybeSingle(),
   ]);
 
   const proximo = proximoCulto(horarios, eventos);
   const cultoNaAgenda = eventoDoCulto(eventos, proximo);
   // Os cultos da semana já estão nos horários; aqui entram só os eventos
-  const especiais = eventos.filter((e) => e.tipo !== "culto").slice(0, 3);
+  const especiais = eventos.filter((e) => e.tipo !== "culto" && e.id !== destaque?.id).slice(0, 3);
   const [playlist, ...outras] = maisClicadas(louvores.filter((p) => p.playlist_itens.length)).slice(0, 7);
 
   const mensagem = mensagens?.[0];
@@ -100,6 +102,63 @@ export default async function Inicio() {
     ...daGaleria,
     ...(mensagens ?? []).slice(daGaleria.length ? 1 : 0).map((m) => ({ id: m.slug, href: `/assistir/${m.slug}`, img: m.capa_url ?? `https://i.ytimg.com/vi/${m.midia_id}/mqdefault.jpg`, titulo: m.titulo, video: true })),
   ].slice(0, 5);
+
+  // Agenda: o evento com estrela e o que foge dos cultos da semana. Com estrela, sobe para o começo da página
+  const agenda = (destaque || !!especiais.length) && (
+      <section className="pt-12 sm:pt-16">
+        <Container>
+          <Cabeca titulo="O que vem por aí" href="/agenda" rotulo="Agenda" />
+          {destaque && (
+            <Link href={`/agenda/${destaque.slug}`} className={`mb-3 flex overflow-hidden bg-areia text-texto transition active:scale-[0.98] ${FOLHA}`}>
+              <span className="flex min-w-0 flex-1 items-center gap-4 p-5 sm:gap-8 sm:p-8">
+                <span className="grid h-24 w-20 shrink-0 content-center rounded-3xl rounded-br-lg bg-vermelho text-center text-white sm:h-36 sm:w-32">
+                  <span className="font-titulo text-5xl leading-none sm:text-7xl">{partesData(destaque.inicio).dia}</span>
+                  <span className="text-sm font-bold uppercase sm:text-lg">{partesData(destaque.inicio).mes}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <h3 className="text-balance font-titulo text-[2.6rem] leading-[0.92] tracking-wide sm:text-7xl">{destaque.titulo}</h3>
+                  <span className="mt-2 block font-semibold first-letter:uppercase sm:text-lg">
+                    {rotuloDia(destaque.inicio)}, {hora(destaque.inicio)}
+                  </span>
+                  {destaque.local && <span className="block">{destaque.local}</span>}
+                  {destaque.endereco && <span className="block">{destaque.endereco}</span>}
+                </span>
+              </span>
+              {destaque.arte_url && (
+                // eslint-disable-next-line @next/next/no-img-element -- a arte pode vir de outro site
+                <img src={destaque.arte_url} alt="" className="hidden w-52 shrink-0 object-cover sm:block" />
+              )}
+            </Link>
+          )}
+          {!!especiais.length && (
+            <ul className="grid gap-3 md:grid-cols-3">
+            {especiais.map((e) => {
+              const d = partesData(e.inicio);
+              return (
+                <li key={e.id}>
+                  <Link href={`/agenda/${e.slug}`} className="flex h-full items-center gap-4 rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
+                    <span className="grid h-16 w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
+                      <span className="font-titulo text-3xl leading-none">{d.dia}</span>
+                      <span className="text-xs font-bold uppercase">{d.mes}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 block font-bold leading-snug">{e.titulo}</span>
+                      <span className="block text-sm text-apagado">
+                        {d.semana}, {hora(e.inicio)}
+                      </span>
+                    </span>
+                    <span className="pr-2 text-xl" aria-hidden>
+                      ›
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+            </ul>
+          )}
+        </Container>
+      </section>
+    );
 
   return (
     <>
@@ -143,6 +202,8 @@ export default async function Inicio() {
           </div>
         </Container>
       </section>
+
+      {destaque && agenda}
 
       {/* A flor: quatro pétalas, quatro escolhas. Ao lado, os atalhos */}
       <section className="pt-8 sm:pt-14">
@@ -268,38 +329,7 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Agenda: só o que foge dos cultos da semana */}
-      {!!especiais.length && (
-        <section className="pt-12 sm:pt-16">
-          <Container>
-            <Cabeca titulo="O que vem por aí" href="/agenda" rotulo="Agenda" />
-            <ul className="grid gap-3 md:grid-cols-3">
-              {especiais.map((e) => {
-                const d = partesData(e.inicio);
-                return (
-                  <li key={e.id}>
-                    <Link href={`/agenda/${e.slug}`} className="flex h-full items-center gap-4 rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
-                      <span className="grid h-16 w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
-                        <span className="font-titulo text-3xl leading-none">{d.dia}</span>
-                        <span className="text-xs font-bold uppercase">{d.mes}</span>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 block font-bold leading-snug">{e.titulo}</span>
-                        <span className="block text-sm text-apagado">
-                          {d.semana}, {hora(e.inicio)}
-                        </span>
-                      </span>
-                      <span className="pr-2 text-xl" aria-hidden>
-                        ›
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </Container>
-        </section>
-      )}
+      {!destaque && agenda}
 
       {/* Grupos: um quadro por fase da vida */}
       {!!grupos?.length && (
