@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { NOME_COMPLETO } from "@/lib/nome";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { sair, salvarPerfil } from "@/lib/acoes/conta";
@@ -79,6 +80,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
         <div className="min-w-0 space-y-8">
           {sp.senha && <Aviso tipo="ok">Senha alterada.</Aviso>}
           {sp.salvo && <Aviso tipo="ok">Dados salvos.</Aviso>}
+          {sp.erro === "nome" && <Aviso tipo="erro">Escreva o seu nome completo: nome e sobrenome.</Aviso>}
 
           {(cursosAtivos > 0 || cursosFeitos > 0) && (
             <dl className="grid grid-cols-2 gap-3">
@@ -199,8 +201,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           <h2 className="font-titulo text-3xl tracking-wide">Meus dados</h2>
           <form action={salvarPerfil} className="space-y-3">
             <label className="block text-sm font-semibold">
-              Nome
-              <input name="nome" defaultValue={usuario.perfil?.nome ?? ""} maxLength={120} className={`${campo} mt-1`} />
+              Nome completo
+              <input name="nome" autoComplete="name" required pattern={NOME_COMPLETO} title="Escreva o nome e o sobrenome" defaultValue={usuario.perfil?.nome ?? ""} maxLength={120} className={`${campo} mt-1`} />
             </label>
             <label className="block text-sm font-semibold">
               Apelido <span className="font-normal text-apagado">(aparece em rankings e pedidos)</span>

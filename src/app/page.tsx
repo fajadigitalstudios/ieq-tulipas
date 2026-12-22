@@ -349,6 +349,22 @@ export default async function Inicio() {
         </section>
       )}
 
+      {/* Guia de empresários */}
+      <section className="pt-12 sm:pt-16">
+        <Container>
+          <Link href="/igreja/empresarios" className={`flex items-center gap-4 bg-areia p-5 text-texto transition active:scale-[0.98] sm:gap-6 sm:p-8 ${FOLHA}`}>
+            <Icone nome="loja" className="h-12 w-12 shrink-0 sm:h-16 sm:w-16" />
+            <span className="min-w-0 flex-1">
+              <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Guia de empresários</h2>
+              <span className="mt-1 block sm:text-lg">Negócios e serviços da nossa gente e do bairro</span>
+            </span>
+            <span className="text-2xl" aria-hidden>
+              ›
+            </span>
+          </Link>
+        </Container>
+      </section>
+
       {/* Pastores e a igreja */}
       <section className="pt-12 sm:pt-16">
         <Container className="grid gap-3 lg:grid-cols-[1.7fr_1fr] lg:gap-5">

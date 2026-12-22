@@ -9,7 +9,7 @@ import { RAMOS } from "@/lib/empresas";
 
 export const metadata: Metadata = {
   title: "Guia de empresários",
-  description: "Negócios e serviços de pessoas ligadas à IEQ Tulipas, em Jundiaí.",
+  description: "Negócios e serviços da IEQ Tulipas e do bairro, em Jundiaí.",
 };
 
 export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igreja/empresarios">) {
@@ -21,10 +21,11 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
   const db = await criarClienteServidor();
   const { data } = await db
     .from("empresas")
-    .select("id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, instagram, site, selo_comunidade, destaque")
+    .select("id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, telefone, instagram, site, selo_comunidade, destaque, origem_publica")
     .eq("status", "publicado")
     .order("destaque", { ascending: false })
     .order("selo_comunidade", { ascending: false })
+    .order("origem_publica")
     .order("nome");
   const todas = (data ?? []) as Empresa[];
   const termo = busca
@@ -49,7 +50,7 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
 
   return (
     <>
-      <TopoPagina titulo="Guia de empresários" resumo="Negócios e serviços da nossa gente. Contrate quem está perto e fortaleça a comunidade." voltar={{ href: "/igreja", rotulo: "Igreja" }} icone="loja" />
+      <TopoPagina titulo="Guia de empresários" resumo="Negócios e serviços da nossa gente e do bairro. Contrate quem está perto e fortaleça a comunidade." voltar={{ href: "/igreja", rotulo: "Igreja" }} icone="loja" />
 
       <Container className="py-6 sm:py-10">
         <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-suave p-4 text-sm">
@@ -102,8 +103,14 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
         )}
 
         <p className="mt-10 text-xs text-apagado">
-          A IEQ Tulipas divulga os negócios da comunidade, mas não intermedeia nem se responsabiliza pelos serviços, preços ou entregas. Combine tudo direto com o empresário.
+          A IEQ Tulipas divulga os negócios da comunidade e do bairro, mas não intermedeia nem se responsabiliza pelos serviços, preços ou entregas. Combine tudo direto com o empresário.
         </p>
+        {todas.some((e) => e.origem_publica) && (
+          <p className="mt-2 text-xs text-apagado">
+            Os cartões com “Informação pública do Google Maps” não foram enviados pelo dono e não indicam ligação com a igreja. O negócio é seu e você quer corrigir ou tirar?{" "}
+            <Link href="/contato" className="font-semibold underline underline-offset-2">Fale com a igreja</Link>.
+          </p>
+        )}
       </Container>
     </>
   );

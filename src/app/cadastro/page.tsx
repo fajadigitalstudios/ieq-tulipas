@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NOME_COMPLETO } from "@/lib/nome";
 import { caminhoInterno } from "@/lib/destino-login";
 import { cadastrar } from "@/lib/acoes/conta";
 import { CaixaAuth, Separador } from "@/components/caixa-auth";
@@ -12,11 +13,12 @@ import { BotaoGoogle } from "@/components/botao-google";
 export const metadata: Metadata = { title: "Criar conta" };
 
 const erros: Record<string, string> = {
+  nome: "Escreva o seu nome completo: nome e sobrenome.",
   senha: "A senha precisa ter pelo menos 8 caracteres.",
   existe: "Já existe uma conta com esse e-mail. Tente entrar.",
-  espera: "Já existe um cadastro recente com esse e-mail. Se você já tem conta, use Entrar (link abaixo). Se ainda não confirmou, veja a caixa de entrada e o spam.",
+  espera: "O envio de e-mails está cheio agora ou você acabou de se cadastrar. Use o botão do Google, que entra na hora, ou veja a caixa de entrada e o spam e tente de novo daqui a uma hora.",
   aceite: "Para criar a conta, marque que você leu e aceita os termos.",
-  geral: "Não foi possível criar a conta agora.",
+  geral: "Não foi possível criar a conta agora. Tente pelo botão do Google.",
 };
 
 const vantagens: [NomeIcone, string][] = [
@@ -80,8 +82,8 @@ export default async function Cadastro({ searchParams }: PageProps<"/cadastro">)
 
       <form action={cadastrar} className="space-y-4">
         <label className="block text-sm font-semibold">
-          Seu nome
-          <input name="nome" autoComplete="name" autoCapitalize="words" required maxLength={120} placeholder="Como quer ser chamado" className={`${campo} mt-1`} />
+          Seu nome completo
+          <input name="nome" autoComplete="name" autoCapitalize="words" required maxLength={120} pattern={NOME_COMPLETO} title="Escreva o nome e o sobrenome" placeholder="Nome e sobrenome" className={`${campo} mt-1`} />
         </label>
         <label className="block text-sm font-semibold">
           E-mail

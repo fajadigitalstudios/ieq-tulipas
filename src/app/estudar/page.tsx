@@ -25,7 +25,7 @@ export default async function Estudar() {
     usuario
       ? supabase
           .from("matriculas")
-          .select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome)")
+          .select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome, quizzes(id))")
           .eq("user_id", usuario.id)
           .is("concluido_em", null)
           .then((r) => r.data ?? [])

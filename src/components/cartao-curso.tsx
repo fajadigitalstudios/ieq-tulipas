@@ -16,6 +16,8 @@ export type CursoResumo = {
   aulas?: number;
   destaque_home?: boolean;
   muito_visto?: boolean;
+  /** A prova é o que dá o certificado: lista vazia = curso sem certificado. */
+  quizzes?: { id: string }[];
 };
 
 function Capa({ c, progresso, pequena }: { c: CursoResumo; progresso?: number; pequena?: boolean }) {
@@ -47,6 +49,7 @@ export function CartaoCurso({ c, progresso, variante = "cartao" }: { c: CursoRes
       {c.muito_visto && <span className="rounded bg-texto px-1.5 py-0.5 text-[11px] font-bold text-fundo">Mais visto</span>}
       {c.destaque_home && !c.muito_visto && <span className="rounded bg-amarelo-claro px-1.5 py-0.5 text-[11px] font-bold text-amarelo-escuro">Destaque</span>}
       <span className="rounded bg-suave px-1.5 py-0.5 text-[11px] font-bold">Grátis</span>
+      {c.quizzes?.length === 0 && <span className="rounded border border-linha px-1.5 text-[11px] font-bold leading-5 text-apagado">Sem certificado</span>}
     </span>
   );
 

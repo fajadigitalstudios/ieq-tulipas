@@ -624,10 +624,12 @@ export type Database = {
           instagram: string | null
           logo_url: string | null
           nome: string
+          origem_publica: boolean
           ramo: string
           selo_comunidade: boolean
           site: string | null
           status: string
+          telefone: string | null
           user_id: string
           whatsapp: string | null
         }
@@ -644,10 +646,12 @@ export type Database = {
           instagram?: string | null
           logo_url?: string | null
           nome: string
+          origem_publica?: boolean
           ramo: string
           selo_comunidade?: boolean
           site?: string | null
           status?: string
+          telefone?: string | null
           user_id?: string
           whatsapp?: string | null
         }
@@ -664,10 +668,12 @@ export type Database = {
           instagram?: string | null
           logo_url?: string | null
           nome?: string
+          origem_publica?: boolean
           ramo?: string
           selo_comunidade?: boolean
           site?: string | null
           status?: string
+          telefone?: string | null
           user_id?: string
           whatsapp?: string | null
         }

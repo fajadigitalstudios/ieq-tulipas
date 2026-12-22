@@ -21,7 +21,7 @@ export default async function MeuNegocio({ searchParams }: PageProps<"/igreja/em
   const db = await criarClienteServidor();
   const { data } = await db
     .from("empresas")
-    .select("id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, instagram, site, selo_comunidade, destaque, status, autorizo")
+    .select("id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, telefone, instagram, site, selo_comunidade, destaque, origem_publica, status, autorizo")
     .eq("user_id", u.id)
     .order("criado_em");
   const minhas = (data ?? []) as Minha[];
@@ -66,7 +66,7 @@ export default async function MeuNegocio({ searchParams }: PageProps<"/igreja/em
         </ul>
       )}
 
-      {!mostrarForm && minhas.length < 3 && (
+      {!mostrarForm && (minhas.length < 3 || u.eEditor || u.eSecretaria) && (
         <Link href="/igreja/empresarios/meu?novo=1" className={`${botaoForm} mt-6 inline-flex w-full items-center justify-center sm:w-auto`}>
           Cadastrar {minhas.length ? "outro negócio" : "meu negócio"}
         </Link>

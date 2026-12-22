@@ -44,7 +44,7 @@ export default async function PainelEmpresarios({ searchParams }: PageProps<"/pa
   const [{ data }, { data: contagem }] = await Promise.all([
     db
       .from("empresas")
-      .select("id, user_id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, instagram, site, selo_comunidade, destaque, status")
+      .select("id, user_id, nome, ramo, descricao, logo_url, bairro, cidade, whatsapp, telefone, instagram, site, selo_comunidade, destaque, origem_publica, status")
       .eq("status", aba)
       .order("atualizado_em", { ascending: false })
       .limit(200),

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/dados";
+import { nomeCompleto } from "@/lib/nome";
 import { caminhoInterno, destinoDepoisDeEntrar } from "@/lib/destino-login";
 
 /** Data da versão dos termos e da política que a pessoa aceitou ao criar a conta. Mude junto com os textos. */
@@ -34,6 +35,7 @@ export async function entrarComGoogle(formData: FormData) {
 export async function cadastrar(formData: FormData) {
   const supabase = await criarClienteServidor();
   const senha = String(formData.get("senha") ?? "");
+  if (!nomeCompleto(texto(formData, "nome", 120))) redirect("/cadastro?erro=nome");
   if (senha.length < 8) redirect("/cadastro?erro=senha");
   if (formData.get("aceite") !== "sim") redirect("/cadastro?erro=aceite");
   const { error } = await supabase.auth.signUp({
@@ -73,10 +75,23 @@ export async function salvarPerfil(formData: FormData) {
   const { data } = await supabase.auth.getClaims();
   const uid = data?.claims?.sub;
   if (!uid) redirect("/entrar");
+  const nome = texto(formData, "nome", 120);
+  if (!nomeCompleto(nome)) redirect("/perfil?erro=nome");
   await supabase
     .from("perfis")
-    .update({ nome: texto(formData, "nome", 120) || null, apelido: texto(formData, "apelido", 40) || null })
+    .update({ nome, apelido: texto(formData, "apelido", 40) || null })
     .eq("id", uid);
   revalidatePath("/", "layout");
   redirect("/perfil?salvo=1");
+}
+
+/** Quem entrou sem nome completo (pelo Google ou com conta antiga) completa aqui antes de seguir. */
+export async function completarNome(formData: FormData) {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  const nome = texto(formData, "nome", 120);
+  if (!uid || !nomeCompleto(nome)) return;
+  await supabase.from("perfis").update({ nome }).eq("id", uid);
+  revalidatePath("/", "layout");
 }

@@ -123,7 +123,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                     Ver as turmas
                   </a>
                 )}
-                <p className="mt-3 font-semibold">{["Grátis", "no seu ritmo", `${total} aulas`, tempo].filter(Boolean).join(", ")}</p>
+                <p className="mt-3 font-semibold">{["Grátis", "no seu ritmo", `${total} aulas`, tempo, !prova && "sem certificado"].filter(Boolean).join(", ")}</p>
               </div>
             )}
           </div>
@@ -300,7 +300,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                 `${total} aulas em vídeo${tempo ? ` · ${tempo}` : ""}`,
                 "Assista pelo celular ou pelo computador",
                 "Seu progresso fica salvo, pare e volte quando quiser",
-                prova ? "Prova final e certificado da IEQ Tulipas" : "Material para estudar e revisar",
+                prova ? "Prova final e certificado da IEQ Tulipas" : "Curso sem certificado: não tem prova final",
                 "100% grátis, sem pegadinha",
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">
@@ -392,7 +392,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                 ["tela", c.formato === "presencial" ? "Encontros presenciais" : "100% online"],
                 ["relogio", c.formato === "sob_demanda" ? "No seu ritmo" : "Em turma"],
                 ["celular", "Feito para o celular"],
-                ["medalha", prova ? "Certificado ao concluir" : "Progresso salvo"],
+                ["medalha", prova ? "Certificado ao concluir" : "Sem certificado"],
                 ["biblia", "Com base na Palavra"],
                 ["pessoas", "Feito pela igreja local"],
               ] as const
@@ -415,7 +415,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               ["Quanto custa?", "Nada. Todos os cursos das Trilhas são gratuitos, para membros, visitantes e toda a comunidade."],
               ["Preciso ser membro da igreja?", "Não. Qualquer pessoa pode fazer. Só pedimos que entre com uma conta do site para guardar o seu progresso."],
               ["Posso parar e continuar depois?", "Pode. O site lembra a última aula que você assistiu, no celular ou no computador."],
-              ["Vou receber certificado?", prova ? "Sim. Ao terminar todas as aulas, você faz a prova final e recebe o certificado da IEQ Tulipas." : "Este curso ainda não tem prova final. Os cursos com certificado mostram isso na página."],
+              ["Vou receber certificado?", prova ? "Sim. Ao terminar todas as aulas, você faz a prova final e recebe o certificado da IEQ Tulipas." : "Não. Este curso não tem prova final, por isso não dá certificado."],
               ["Qual a próxima etapa?", onde ? `Continue em ${onde.sub.titulo}, dentro da trilha ${onde.area.nome}, ou conheça as outras trilhas.` : "Conheça as outras trilhas e escolha o seu próximo passo."],
             ].map(([p, r]) => (
               <details key={p} className="group py-1">

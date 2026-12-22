@@ -1,5 +1,7 @@
 import type { NomeIcone, Tom } from "@/components/icone";
-import { criarClienteServidor } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
+import type { Database } from "@/lib/supabase/database.types";
 import { AREAS_COMUNIDADE, areaDoCurso } from "@/lib/cursos-comunidade";
 import { AREAS_TRILHA } from "@/lib/areas-trilha";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
@@ -23,6 +25,7 @@ export type CursoTrilha = {
   /** Lugar na fila dos mais vistos (1 = o mais visto). Sem visita ainda: Infinity. */
   posicao: number;
   muito_visto: boolean;
+  quizzes: { id: string }[];
 };
 
 export type Subgrupo = {
@@ -67,16 +70,23 @@ export const classesDoTom = (t: Tom) => TOM_CLASSES[t] ?? PADRAO;
 /** Os mais vistos primeiro; empatou ou ninguém viu ainda, vale a ordem do painel. */
 export const porProcura = (a: CursoTrilha, b: CursoTrilha) => (a.posicao === b.posicao ? a.ordem - b.ordem : a.posicao - b.posicao);
 
-/** Lê as trilhas publicadas e monta as áreas com subgrupos e cursos. */
-export async function montarTrilhas(): Promise<AreaMontada[]> {
-  const supabase = await criarClienteServidor();
-  const [{ data }, { data: vistos }] = await Promise.all([
+/** A lista toda pesa mais de 100 KB: sem guardar, cada visita à inicial gastaria a cota de tráfego do banco. Lê sem conta: só o que é público. */
+const lerTrilhas = unstable_cache(async () => {
+  const supabase = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+  const [{ data, error }, { data: vistos }] = await Promise.all([
     supabase
     .from("trilhas")
-    .select("id, slug, titulo, descricao, categoria, grupo_id, ordem, grupos(slug, nome, tipo, cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, instrutor_nome, carga_horaria_min, ordem, destaque_home, para_quem, modulos(aulas(id)))")
+    .select("id, slug, titulo, descricao, categoria, grupo_id, ordem, grupos(slug, nome, tipo, cor, icone), cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, instrutor_nome, carga_horaria_min, ordem, destaque_home, para_quem, quizzes(id), modulos(aulas(id)))")
     .order("ordem"),
     supabase.rpc("cursos_mais_vistos"),
   ]);
+  if (error) throw error; // erro não fica guardado
+  return { data, vistos };
+}, ["trilhas"], { revalidate: 300 });
+
+/** Monta as áreas com subgrupos e cursos a partir das trilhas publicadas. */
+export async function montarTrilhas(): Promise<AreaMontada[]> {
+  const { data, vistos } = await lerTrilhas().catch(() => ({ data: null, vistos: null }));
   const lugar = new Map((vistos ?? []).map((v) => [v.slug, v]));
   const trilhas = (data ?? []).map((t) => ({
     ...t,
@@ -94,6 +104,7 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
           ordem: c.ordem,
           destaque_home: !!c.destaque_home,
           para_quem: c.para_quem,
+          quizzes: c.quizzes,
           posicao: lugar.get(c.slug)?.posicao ?? Infinity,
           muito_visto: !!lugar.get(c.slug)?.muito_visto,
           aulas: (c.modulos ?? []).reduce((n, m) => n + (m.aulas?.length ?? 0), 0),

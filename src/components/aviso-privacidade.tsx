@@ -17,7 +17,7 @@ export function AvisoPrivacidade() {
   return (
     <section aria-label="Aviso de privacidade" className="fixed inset-x-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[45] mx-auto max-w-3xl rounded-2xl border border-linha bg-fundo p-3 text-texto shadow-xl md:bottom-3 md:flex md:items-center md:gap-4">
       <p className="text-sm leading-snug md:flex-1">
-        Usamos cookies e a memória do seu aparelho para o site funcionar e para contar as visitas, sem o seu nome.{" "}
+        Usamos cookies e a memória do seu aparelho para o site funcionar, contar as visitas sem o seu nome e mostrar os posts do Instagram.{" "}
         <Link href="/privacidade" className="font-semibold underline underline-offset-2">
           Ler tudo
         </Link>

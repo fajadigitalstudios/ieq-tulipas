@@ -20,6 +20,7 @@ import { horasAtras } from "@/lib/tempo";
 import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { eventoDoCulto, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
+import { MolduraInstagram } from "@/components/moldura-instagram";
 import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo, type COR_GRUPO } from "@/lib/grupos";
 
 export async function generateMetadata({ params }: PageProps<"/igreja/grupos/[slug]">) {
@@ -90,7 +91,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
     supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).eq("status", "publicado").order("criado_em", { ascending: false }).limit(150),
     supabase.from("eventos").select("*").neq("visibilidade", "interno").or(noAr()).eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").or(noAr()).not("midia_url", "is", null).eq("grupo_id", g.id).order("data", { ascending: false }).limit(4),
-    supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem, para_quem)").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
+    supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem, para_quem, quizzes(id))").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
     supabase.from("galerias").select("slug, titulo, data, capa_url, primeira:galeria_fotos(url, ordem)").eq("grupo_id", g.id).eq("status", "publicado").order("data", { ascending: false }).order("ordem", { referencedTable: "primeira" }).limit(1, { referencedTable: "primeira" }).limit(6),
     configuracao<Horario[]>("horarios"),
     proximosEventos(8, "culto"),
@@ -372,7 +373,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               <ul className="grid gap-4 sm:grid-cols-2">
                 {posts.map((p) => (
                   <li key={p.id} className="overflow-hidden rounded-2xl border border-linha">
-                    <iframe src={embedInstagram(p.url) ?? undefined} title={p.titulo ?? "Post do Instagram"} loading="lazy" className="h-[540px] w-full" />
+                    <MolduraInstagram src={embedInstagram(p.url) ?? ""} titulo={p.titulo ?? "Post do Instagram"} className="h-[540px] w-full" />
                   </li>
                 ))}
               </ul>

@@ -12,7 +12,7 @@ export default async function MeusCursos() {
   if (!usuario) redirect("/entrar?voltar=/perfil/cursos");
   const supabase = await criarClienteServidor();
   const [{ data: matriculas }, { data: progresso }, { data: certificados }] = await Promise.all([
-    supabase.from("matriculas").select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome, aulas(count))").eq("user_id", usuario.id),
+    supabase.from("matriculas").select("curso_id, concluido_em, cursos(slug, titulo, subtitulo, capa_url, carga_horaria_min, categoria_comunidade, fonte_nome, quizzes(id), aulas(count))").eq("user_id", usuario.id),
     supabase.from("progresso_aulas").select("curso_id").eq("user_id", usuario.id).eq("concluida", true),
     supabase.from("certificados").select("codigo, curso_id").eq("user_id", usuario.id),
   ]);

@@ -12,10 +12,13 @@ export type Empresa = {
   bairro: string | null;
   cidade: string;
   whatsapp: string | null;
+  telefone: string | null;
   instagram: string | null;
   site: string | null;
   selo_comunidade: boolean;
   destaque: boolean;
+  /** Dados tirados do Google Maps, sem cadastro do dono. */
+  origem_publica: boolean;
 };
 
 /** Cartão de um negócio no guia. */
@@ -40,9 +43,15 @@ export function CartaoEmpresa({ e }: { e: Empresa }) {
         <Icone nome="pino" className="h-3.5 w-3.5" />
         {[e.bairro, e.cidade].filter(Boolean).join(" · ")}
       </p>
+      {e.origem_publica && <p className="mt-1 text-xs text-apagado">Informação pública do Google Maps</p>}
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        {e.telefone && (
+          <a href={`tel:+55${e.telefone}`} className="inline-flex min-h-10 items-center rounded-full border border-linha px-4 text-sm font-semibold">
+            Ligar: {e.telefone.replace(/^(\d{2})(\d+)(\d{4})$/, "($1) $2-$3")}
+          </a>
+        )}
         {whats && (
-          <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#25D366] px-4 text-sm font-semibold text-white">
+          <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#25D366] px-4 text-sm font-semibold text-black">
             <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp
           </a>
         )}
