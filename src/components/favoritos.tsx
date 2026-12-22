@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Icone, Selo } from "@/components/icone";
 import { areaDoCaminho, TODAS_AS_AREAS } from "@/config/areas";
 
@@ -54,8 +54,8 @@ export function BotaoFavorito({ titulo, className = "" }: { titulo: string; clas
   );
 }
 
-/** No perfil: o que a pessoa guardou, o que ela mais usa e a lista para escolher mais. */
-export function MeusFavoritos({ iniciais, children }: { iniciais: Favorito[]; children: ReactNode }) {
+/** No perfil: o que a pessoa guardou e a lista para escolher mais. */
+export function MeusFavoritos({ iniciais }: { iniciais: Favorito[] }) {
   const [lista, setLista] = useState(iniciais);
   const [escolhendo, setEscolhendo] = useState(false);
   const [erro, setErro] = useState(false);
@@ -73,7 +73,6 @@ export function MeusFavoritos({ iniciais, children }: { iniciais: Favorito[]; ch
   return (
     <section aria-labelledby="favoritos" className="space-y-5 rounded-[2.25rem] rounded-br-lg bg-suave p-5 [--icone-corte:var(--suave)]">
       <h2 id="favoritos" className="font-titulo text-3xl tracking-wide">Meus favoritos</h2>
-      {children}
       {!!lista.length && (
         <div>
           <h3 className="font-bold">Você guardou</h3>

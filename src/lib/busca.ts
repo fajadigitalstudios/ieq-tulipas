@@ -20,6 +20,7 @@ const APELIDOS: Record<string, string> = {
   "/assistir": "pregacao video mensagem culto",
   "/assistir/louvores": "playlist musica ouvir",
   "/igreja/pastores": "pastor pastora markinhos milena lideranca",
+  "/igreja/lideres": "lider lideranca anuario equipe diretoria cargo",
   "/igreja/doutrina": "doutrina crenca fe",
   "/igreja/grupos": "ministerio celula jovens mulheres homens casais",
   "/sou-novo": "visitante primeira vez conhecer",

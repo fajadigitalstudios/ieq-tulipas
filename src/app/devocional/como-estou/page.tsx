@@ -1,4 +1,4 @@
-import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
+import { Container, TopoPagina } from "@/components/ui";
 import { ComoEstou } from "@/components/devocional/como-estou";
 import { AbasDevocional } from "@/components/devocional/abas";
 import { hojeIgreja } from "@/lib/devocional";
@@ -14,7 +14,6 @@ export default function PaginaComoEstou() {
   const deHoje = Object.fromEntries(SENTIMENTOS.map((s) => [s.slug, palavraDoDia(s.slug, hoje, s.pergunta).referencia]));
   return (
     <>
-      <AvisoDemo mostrar texto="Devocionais de exemplo, aguardando validação da igreja." />
       <TopoPagina titulo="Como você está hoje?" resumo="Conte para Deus como está o seu coração. Vamos montar um devocional para este momento, com uma palavra nova a cada dia." cor="amarelo" icone="coracao" estreito>
         <AbasDevocional ativa="sentindo" />
       </TopoPagina>

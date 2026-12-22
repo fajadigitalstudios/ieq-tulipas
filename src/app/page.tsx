@@ -402,6 +402,7 @@ export default async function Inicio() {
           <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(6.3rem*var(--escala-letra)),1fr))] gap-3 lg:grid-cols-1">
             {(
               [
+                ["/igreja/lideres", "pessoas", "Nossos líderes"],
                 ["/igreja/historia", "igreja", "Nossa história"],
                 ["/igreja/doutrina", "cruz", "O que cremos"],
                 ["/igreja/valores", "coracao", "Nossos valores"],

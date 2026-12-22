@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Conheça a igreja", description: "Co
 type Bloco = [string, NomeIcone, string, string, Tom];
 const CONHECA: Bloco[] = [
   ["/igreja/pastores", "usuario", "Nossos pastores", "Quem cuida da família", "amarelo"],
+  ["/igreja/lideres", "pessoas", "Nossos líderes", "O anuário de quem serve", "vermelho"],
   ["/igreja/historia", "marcador", "Nossa história", "Do bairro ao mundo", "roxo"],
   ["/igreja/doutrina", "cruz", "O que cremos", "Evangelho Quadrangular", "vermelho"],
   ["/igreja/valores", "coracao", "Nossos valores", "O que nos guia", "azul"],

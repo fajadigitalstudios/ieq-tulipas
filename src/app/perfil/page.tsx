@@ -82,6 +82,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
           {sp.salvo && <Aviso tipo="ok">Dados salvos.</Aviso>}
           {sp.erro === "nome" && <Aviso tipo="erro">Escreva o seu nome completo: nome e sobrenome.</Aviso>}
 
+          <MaisUsados />
+
           {(cursosAtivos > 0 || cursosFeitos > 0) && (
             <dl className="grid grid-cols-2 gap-3">
               <div>
@@ -106,9 +108,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
             </Link>
           )}
 
-          <MeusFavoritos iniciais={favoritos ?? []}>
-            <MaisUsados />
-          </MeusFavoritos>
+          <MeusFavoritos iniciais={favoritos ?? []} />
 
           <section>
             <h2 className="mb-3 font-titulo text-3xl tracking-wide">Meu espaço</h2>

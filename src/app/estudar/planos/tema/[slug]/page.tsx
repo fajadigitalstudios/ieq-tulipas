@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
+import { Container, TopoPagina } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { DiasPlano, MarcarDia } from "@/components/planos-tema";
 import { TextoFalado } from "@/components/biblia-falada";
@@ -34,7 +34,6 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
 
   return (
     <>
-      <AvisoDemo mostrar texto="Plano de exemplo, aguardando validação da igreja." />
       <TopoPagina titulo={plano.titulo} resumo={plano.descricao} voltar={{ href: "/estudar/planos", rotulo: "Planos de leitura" }} cor="amarelo" icone="marcador" estreito>
         <p className="mt-4 font-bold">
           {TEMAS[plano.tema].nome}, {plano.dias.length} dias

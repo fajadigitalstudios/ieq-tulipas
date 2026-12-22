@@ -56,7 +56,7 @@ export async function devocionalGerado(data: string): Promise<DevocionalDia | nu
     capa_url: null,
     arte: arteDaData(data),
     pregacao_id: null,
-    demo: true,
+    demo: false,
     plano: { slug: plano.slug, titulo: plano.titulo, dia: dia.n, total: plano.dias.length, arte: plano.arte },
   };
 }

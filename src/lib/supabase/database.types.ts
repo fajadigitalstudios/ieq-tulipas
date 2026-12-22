@@ -1733,6 +1733,13 @@ export type Database = {
         }
         Relationships: []
       }
+      anuario: {
+        Row: { atualizado_em: string; cargos: string[]; foto_url: string | null; frase: string | null; id: string; nome: string; ordem: number; status: Database["public"]["Enums"]["status_publicacao"] }
+        ComputedFields: never
+        Insert: { atualizado_em?: string; cargos?: string[]; foto_url?: string | null; frase?: string | null; id?: string; nome: string; ordem?: number; status?: Database["public"]["Enums"]["status_publicacao"] }
+        Update: { atualizado_em?: string; cargos?: string[]; foto_url?: string | null; frase?: string | null; id?: string; nome?: string; ordem?: number; status?: Database["public"]["Enums"]["status_publicacao"] }
+        Relationships: []
+      }
       pastores: {
         Row: {
           atualizado_em: string

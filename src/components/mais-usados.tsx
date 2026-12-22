@@ -7,8 +7,8 @@ import { Selo } from "@/components/icone";
 import { areaDoCaminho, TODAS_AS_AREAS } from "@/config/areas";
 
 const CHAVE = "areas-mais-usadas";
-// Enquanto a pessoa ainda não usou cinco áreas, estas completam a fileira
-const PADRAO = ["/devocional", "/estudar/biblia", "/agenda", "/kids", "/oracoes"];
+// Enquanto a pessoa ainda não usou quatro áreas, estas completam a fileira
+const PADRAO = ["/devocional", "/estudar/biblia", "/agenda", "/oracoes"];
 
 const ler = () => {
   try {
@@ -40,17 +40,17 @@ export function MarcarUso() {
   return null;
 }
 
-/** As cinco áreas mais usadas, sempre em dia. */
+/** As quatro áreas mais usadas, sempre em dia. */
 export function MaisUsados() {
   const texto = useSyncExternalStore(() => () => {}, ler, () => "{}");
   const c = contagem(texto);
   const usadas = TODAS_AS_AREAS.filter(([h]) => c[h] > 0).sort((a, b) => c[b[0]] - c[a[0]]);
-  const cinco = [...new Set([...usadas.map(([h]) => h), ...PADRAO])].slice(0, 5).map((h) => TODAS_AS_AREAS.find((a) => a[0] === h)!);
+  const quatro = [...new Set([...usadas.map(([h]) => h), ...PADRAO])].slice(0, 4).map((h) => TODAS_AS_AREAS.find((a) => a[0] === h)!);
   return (
-    <div>
-      <h3 className="font-bold">Você mais usa</h3>
-      <ul className="mt-3 grid grid-cols-5 gap-1">
-        {cinco.map(([href, icone, rotulo, tom]) => (
+    <section>
+      <h2 className="font-titulo text-3xl tracking-wide">Você mais usa</h2>
+      <ul className="mt-3 grid grid-cols-4 gap-2">
+        {quatro.map(([href, icone, rotulo, tom]) => (
           <li key={href}>
             <Link href={href} className="flex flex-col items-center gap-1.5 text-center text-xs font-semibold leading-tight sm:text-sm">
               <Selo nome={icone} tom={tom} />
@@ -59,6 +59,6 @@ export function MaisUsados() {
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }

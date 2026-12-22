@@ -377,3 +377,26 @@ html[data-tema="escuro"] .faixa-degrade {
 @keyframes karaoke-perna-e { from { transform: rotate(12deg); } to { transform: rotate(-8deg); } }
 @keyframes karaoke-perna-d { from { transform: rotate(8deg); } to { transform: rotate(-14deg); } }
 @media (prefers-reduced-motion: reduce) { .karaoke-feixe, .karaoke-piso, .karaoke-danca, .karaoke-danca [class] { animation: none; } }
+
+/* Anuário dos líderes. Fechado mostra só a capa; aberto, a capa gira pela lombada e as páginas aparecem. */
+.anuario-livro { position: relative; margin-inline: auto; perspective: 2200px; }
+.anuario-paginas { position: relative; display: grid; border-radius: 0.5rem; box-shadow: 0 10px 30px rgb(28 25 22 / 0.22); }
+.anuario-capa { position: absolute; inset: 0 0 auto; height: 34rem; border-radius: 0.25rem 0.75rem 0.75rem 0.25rem; transform-origin: left; backface-visibility: hidden; transition: transform 1s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s 1s; }
+.anuario[data-aberto="false"] .anuario-paginas { height: 34rem; overflow: hidden; }
+.anuario[data-aberto="false"] .anuario-capa { transition: transform 0.8s cubic-bezier(0.5, 0, 0.2, 1); }
+.anuario[data-aberto="true"] .anuario-capa { transform: rotateY(-105deg); visibility: hidden; }
+.anuario-folha { position: absolute; inset: 0; background: #f3eee1; transform-origin: left; backface-visibility: hidden; pointer-events: none; animation: anuario-virar 0.7s ease-in forwards; }
+.anuario-folha[data-lado="volta"] { animation: anuario-voltar 0.7s ease-out forwards; }
+@keyframes anuario-virar { from { transform: rotateY(0); } to { transform: rotateY(-100deg); visibility: hidden; } }
+@keyframes anuario-voltar { from { transform: rotateY(-90deg); } 70% { transform: rotateY(0); opacity: 1; } to { transform: rotateY(0); opacity: 0; } }
+@media (max-width: 1023px) { .anuario-livro { max-width: 26rem; } .anuario-paginas > div + div { border-top: 1px solid #ddd5c3; } }
+@media (min-width: 1024px) {
+  .anuario-paginas { grid-template-columns: 1fr 1fr; min-height: 40rem; background-image: linear-gradient(90deg, transparent 46%, rgb(28 25 22 / 0.13) 50%, transparent 54%); }
+  .anuario-capa { left: 50%; height: 100%; }
+  .anuario[data-aberto="false"] .anuario-paginas { height: 40rem; clip-path: inset(0 0 0 50%); }
+  .anuario-livro { transition: transform 1s cubic-bezier(0.5, 0, 0.2, 1); }
+  .anuario[data-aberto="false"] .anuario-livro { transform: translateX(-25%); }
+  .anuario[data-aberto="true"] .anuario-capa { transform: rotateY(-180deg); }
+  .anuario-folha { left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .anuario-livro, .anuario .anuario-capa { transition: none; } .anuario-folha { display: none; } }
