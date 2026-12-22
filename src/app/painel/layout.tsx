@@ -15,6 +15,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   const itens: Item[] = [
     ["/painel", "casa", "Início"],
     ...se(u.eAdmin, ["/painel/acessos", "ondas", "Dashboard"]),
+    ...se(!u.eEditor && u.gruposEscala.length, ["/painel/escalas", "check", "Escala"]),
     ...se(u.eSecretaria || u.eEditor, ["/painel/calendario", "calendario", "Calendário"]),
     ...se(!u.eEditor && !u.eSecretaria && u.eLider, ["/painel/conteudo/eventos", "calendario", "Agenda"]),
     ...se(u.eEditor || u.eLider || u.eColaborador, ["/painel/grupos", "pessoas", u.eEditor ? "Grupos" : [...u.gruposLiderados, ...u.gruposColaborados].length > 1 ? "Meus grupos" : "Meu grupo"]),

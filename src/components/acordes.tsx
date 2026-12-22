@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Icone } from "@/components/icone";
 import { tocarNota } from "@/components/kids/kit";
 import { campo } from "@/components/ui";
-import { acordesDoTom, falar, lerTom, notasTeclado, notasViolao, noViolao, SEQUENCIAS, TOM, type Acorde } from "@/lib/acordes";
+import { acordesDoTom, falar, notasTeclado, notasViolao, noViolao, SEQUENCIAS, TOM, type Acorde } from "@/lib/acordes";
 
 type Instrumento = "violao" | "teclado";
 type Jeito = "batida" | "dedilhado";
@@ -106,17 +106,16 @@ function Teclado({ ac, ativas }: { ac: Acorde; ativas: number[] }) {
 }
 
 /**
- * Onde vai cada dedo, com os acordes deslizando no tempo. Dentro de um louvor (`musica`), anda enquanto a gravação toca.
- * shortcut: mostra os acordes do tom, não os da gravação; para seguir a música de verdade é preciso a cifra autorizada em louvores.cifra.
+ * Onde vai cada dedo, com os acordes deslizando no tempo. É treino: não são os acordes de nenhuma música.
+ * Os de cada louvor só com a cifra autorizada em louvores.cifra (aparecem no VisorCifra).
  */
-export function Acordes({ tom: tomInicial = null, musica }: { tom?: string | null; musica?: { tocando: boolean; alternar: () => void } }) {
+export function Acordes() {
   const [inst, setInst] = useState<Instrumento>("violao");
   const [jeito, setJeito] = useState<Jeito>("batida");
-  const [tom, setTom] = useState(() => lerTom(tomInicial));
+  const [tom, setTom] = useState(0);
   const [seq, setSeq] = useState(0);
   const [ritmo, setRitmo] = useState(0);
-  const [treinando, setTreinando] = useState(false);
-  const tocando = musica?.tocando ?? treinando;
+  const [tocando, setTocando] = useState(false);
   const [passo, setPasso] = useState(0);
   const acordes = acordesDoTom(tom);
   const caminho = SEQUENCIAS[seq][1];
@@ -132,8 +131,7 @@ export function Acordes({ tom: tomInicial = null, musica }: { tom?: string | nul
 
   const alternar = () => {
     if (!tocando) setPasso(0);
-    if (musica) musica.alternar();
-    else setTreinando(!treinando);
+    setTocando(!tocando);
   };
   const escolha = (ativo: boolean) => `min-h-11 flex-1 rounded-full px-3 font-bold transition ${ativo ? "bg-azul text-white" : "bg-fundo hover:bg-linha"}`;
 
@@ -212,11 +210,11 @@ export function Acordes({ tom: tomInicial = null, musica }: { tom?: string | nul
         ))}
       </div>
       <button type="button" onClick={alternar} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-texto font-bold text-fundo">
-        <Icone nome={tocando ? "pausa" : "play"} className="h-5 w-5" /> {tocando ? "Parar" : musica ? "Tocar a música" : "Começar"}
+        <Icone nome={tocando ? "pausa" : "play"} className="h-5 w-5" /> {tocando ? "Parar" : "Começar"}
       </button>
       {!tocando && (
         <>
-          {musica && <p className="mt-3 text-sm text-apagado">Toca a gravação, rola a letra e passa os acordes do tom que você escolher. Não é a cifra da gravação.</p>}
+          <p className="mt-3 text-sm text-apagado">Treino de mão, com acordes que servem para muitos louvores. Não são os acordes de uma música.</p>
           <p className="mt-4 text-sm">
             {inst === "violao"
               ? "Dedos da mão esquerda: 1 indicador, 2 médio, 3 anelar, 4 mindinho. ○ corda solta. × não toque essa corda."

@@ -18,14 +18,6 @@ export function acordesDoTom(tom: number): Acorde[] {
   });
 }
 
-/** Lê o tom cadastrado no louvor ("G", "F#m"); tom menor usa o maior que tem os mesmos acordes. */
-export function lerTom(t: string | null) {
-  const m = t?.match(/^([A-G][#b]?)(m?)$/);
-  if (!m) return 0;
-  const i = Math.max(SUSTENIDO.indexOf(m[1]), BEMOL.indexOf(m[1]));
-  return i < 0 ? 0 : (i + (m[2] ? 3 : 0)) % 12;
-}
-
 export const SEQUENCIAS: [nome: string, passos: number[]][] = [
   ["1 · 5 · 6 · 4", [0, 4, 5, 3]],
   ["1 · 4 · 5 · 4", [0, 3, 4, 3]],

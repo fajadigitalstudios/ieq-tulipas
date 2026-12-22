@@ -50,10 +50,22 @@ export type Database = {
         Update: { atualizado_em?: string; criado_em?: string; dono_id?: string; id?: string; perguntas?: Json; titulo?: string }
         Relationships: []
       }
+      escalas: {
+        Row: { atualizado_em: string; criado_por: string | null; data: string; grupo_id: string; hora: string | null; id: string; observacao: string | null; titulo: string }
+        Insert: { atualizado_em?: string; criado_por?: string | null; data: string; grupo_id: string; hora?: string | null; id?: string; observacao?: string | null; titulo: string }
+        Update: { atualizado_em?: string; criado_por?: string | null; data?: string; grupo_id?: string; hora?: string | null; id?: string; observacao?: string | null; titulo?: string }
+        Relationships: [{ foreignKeyName: "escalas_grupo_id_fkey"; columns: ["grupo_id"]; isOneToOne: false; referencedRelation: "grupos"; referencedColumns: ["id"] }]
+      }
+      escala_itens: {
+        Row: { escala_id: string; funcao: string; id: string; nome: string; ordem: number; user_id: string | null }
+        Insert: { escala_id: string; funcao?: string; id?: string; nome?: string; ordem: number; user_id?: string | null }
+        Update: { escala_id?: string; funcao?: string; id?: string; nome?: string; ordem?: number; user_id?: string | null }
+        Relationships: [{ foreignKeyName: "escala_itens_escala_id_fkey"; columns: ["escala_id"]; isOneToOne: false; referencedRelation: "escalas"; referencedColumns: ["id"] }]
+      }
       avisos: {
-        Row: { criado_em: string; evento_id: string | null; id: string; link: string | null; lido_em: string | null; texto: string | null; titulo: string; user_id: string }
-        Insert: { criado_em?: string; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo: string; user_id: string }
-        Update: { criado_em?: string; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo?: string; user_id?: string }
+        Row: { criado_em: string; escala_id: string | null; evento_id: string | null; id: string; link: string | null; lido_em: string | null; texto: string | null; titulo: string; user_id: string }
+        Insert: { criado_em?: string; escala_id?: string | null; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo: string; user_id: string }
+        Update: { criado_em?: string; escala_id?: string | null; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo?: string; user_id?: string }
         Relationships: []
       }
       auditoria: {
@@ -2709,6 +2721,15 @@ export type Database = {
       definir_colaborador: {
         Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
         Returns: undefined
+      }
+      definir_vice_lider: {
+        Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
+        Returns: undefined
+      }
+      pessoas_da_escala: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }
+      salvar_escala: {
+        Args: { p_data: string; p_grupo: string; p_hora: string | null; p_id: string | null; p_itens: Json; p_observacao: string | null; p_titulo: string }
+        Returns: Json
       }
       definir_lider: {
         Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }

@@ -6,7 +6,7 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { ListaLouvores } from "@/components/lista-louvores";
 import { louvoresPublicados } from "@/lib/louvores";
 
-export const metadata: Metadata = { title: "Aprenda a tocar e cantar", description: "As 100 músicas evangélicas mais tocadas no Brasil, com a letra e os acordes na tela, e cursos em vídeo de cada instrumento." };
+export const metadata: Metadata = { title: "Aprenda a tocar e cantar", description: "As 100 músicas evangélicas mais tocadas no Brasil, com a letra na tela, e cursos em vídeo de cada instrumento." };
 
 // Os cursos em vídeo do ministério de louvor, um por instrumento
 const INSTRUMENTOS: [curso: string, icone: NomeIcone, nome: string, cor: string][] = [
@@ -31,11 +31,11 @@ export default async function Tocar({ searchParams }: PageProps<"/tocar">) {
   const louvores = (await louvoresPublicados()).filter((l) => l.genius_id || l.tem_cifra);
   return (
     <>
-      <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um louvor: a letra e os acordes aparecem na mesma tela." voltar={{ href: "/", rotulo: "Início" }} />
+      <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um louvor: a música toca e a letra anda junto." voltar={{ href: "/", rotulo: "Início" }} />
       <Container className="py-8 sm:py-10">
         <nav aria-label="Tocar e cantar" className="mb-8 grid max-w-3xl grid-cols-3 gap-1 max-sm:text-sm rounded-3xl bg-suave p-1">
           <Link href="/tocar" aria-current={cursos || treino ? undefined : "page"} className={aba(!cursos && !treino)}>
-            Letra e acordes
+            Louvores com letra
           </Link>
           <Link href="/tocar?aba=acordes" aria-current={treino ? "page" : undefined} className={aba(treino)}>
             Treinar acordes
@@ -70,7 +70,7 @@ export default async function Tocar({ searchParams }: PageProps<"/tocar">) {
           <Subtitulo>
             <span id="cantar">As 100 mais tocadas no Brasil</span>
           </Subtitulo>
-          <p className="mb-4 mt-1 text-apagado">Toque no nome para ver a letra e os acordes. Toque no botão redondo para só ouvir.</p>
+          <p className="mb-4 mt-1 text-apagado">Toque no nome para ver a letra. Toque no botão redondo para só ouvir.</p>
           <ListaLouvores louvores={louvores} />
         </section>
         )}

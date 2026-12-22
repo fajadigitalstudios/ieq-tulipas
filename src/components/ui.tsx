@@ -175,6 +175,6 @@ export function Secao({ titulo, children, acao, className = "" }: { titulo?: str
 }
 
 export const campo =
-  "w-full rounded-xl border border-linha bg-fundo px-4 py-3 text-base outline-none focus:border-texto";
+  "w-full rounded-xl border border-linha bg-fundo px-4 py-3 text-base focus:border-texto";
 export const botaoForm =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-texto px-6 font-semibold text-fundo transition-colors hover:opacity-85 disabled:opacity-50";

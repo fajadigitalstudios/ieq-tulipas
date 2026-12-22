@@ -44,6 +44,7 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
     ? [{ href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: "Como as pessoas veem" }, { href: "/painel/material", icone: "documento", titulo: "Material de apoio", texto: "Para colaboradores" }]
     : [
     { href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: g.status === "publicado" ? "Como as pessoas veem" : "Escondido no momento" },
+    { href: `/painel/escalas?grupo=${g.id}`, icone: "check", titulo: "Escala", texto: "Quem serve em cada dia" },
     { href: `/painel/conteudo/grupos/${g.id}`, icone: "editar", titulo: "Dados do grupo", texto: "Texto, foto de capa, dia, horário, Instagram" },
     { href: `/painel/conteudo/eventos?f=${encodeURIComponent(`grupo_id:${g.id}`)}`, icone: "calendario", titulo: "Agenda do grupo", texto: `${eventos ?? 0} evento(s) pela frente` },
     ...(escola

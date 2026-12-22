@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { TocarJunto } from "@/components/tocar-junto";
+import { LetraGenius } from "@/components/letra-genius";
 import { VisorCifra } from "@/components/visor-cifra";
 import { Container } from "@/components/ui";
 
@@ -14,7 +14,7 @@ const buscar = async (slug: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/tocar/[slug]">): Promise<Metadata> {
   const l = await buscar((await params).slug);
-  return { title: l ? `${l.titulo}, letra e acordes` : "Letra" };
+  return { title: l ? `${l.titulo}, letra` : "Letra" };
 }
 
 /** Um louvor: letra com cifra quando a igreja tem autorização; senão, a letra pelo quadro oficial do Genius. */
@@ -34,7 +34,7 @@ export default async function PaginaLouvor({ params, searchParams }: PageProps<"
       </Link>
       <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide sm:text-6xl">{l.titulo}</h1>
       <p className="mt-1 text-lg text-apagado">{l.artista}</p>
-      <TocarJunto key={slug} id={l.genius_id} titulo={l.titulo} artista={l.artista} youtubeId={l.youtube_id} tom={l.tom} />
+      <LetraGenius key={slug} id={l.genius_id} titulo={l.titulo} artista={l.artista} youtubeId={l.youtube_id} />
       {proximo && (
         <Link href={`/tocar/${proximo.slug}`} className="mt-6 flex min-h-16 items-center justify-between gap-3 rounded-3xl rounded-br-lg bg-suave px-5 py-3 font-bold">
           <span>

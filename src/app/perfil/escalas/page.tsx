@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { Icone } from "@/components/icone";
+import { Container, TopoPagina, Vazio } from "@/components/ui";
+import { usuarioAtual } from "@/lib/auth";
+import { hojeChave } from "@/lib/calendario";
+import { quandoEscala } from "@/lib/escalas";
+import { criarClienteServidor } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Minhas escalas", robots: { index: false } };
+
+/** Os dias em que a pessoa serve. */
+export default async function MinhasEscalas() {
+  const u = await usuarioAtual();
+  if (!u) redirect("/entrar?voltar=/perfil/escalas");
+  const db = await criarClienteServidor();
+  const { data } = await db.from("escalas").select("id, titulo, data, hora, observacao, grupos(nome), escala_itens!inner(funcao)").eq("escala_itens.user_id", u.id).gte("data", hojeChave()).order("data").order("hora").limit(40);
+  return (
+    <>
+      <TopoPagina estreito titulo="Minhas escalas" resumo="Os dias em que você vai servir." voltar={{ href: "/perfil", rotulo: "Meu perfil" }} />
+      <Container className="max-w-3xl py-8">
+        {!data?.length ? (
+          <Vazio>Você não está em nenhuma escala por enquanto. Quando o líder do seu grupo colocar você, aparece aqui.</Vazio>
+        ) : (
+          <ul className="divide-y divide-linha">
+            {data.map((e) => (
+              <li key={e.id} className="py-6 first:pt-0">
+                <h2 className="font-titulo text-3xl leading-none tracking-wide">{quandoEscala(e.data, e.hora)}</h2>
+                <p className="mt-2 text-lg font-bold">{[...new Set(e.escala_itens.map((i) => i.funcao).filter(Boolean))].join(", ") || "Na equipe"}</p>
+                <p className="text-apagado">{[e.grupos?.nome, e.titulo].filter(Boolean).join(" · ")}</p>
+                {e.observacao && <p className="mt-2 whitespace-pre-line">{e.observacao}</p>}
+                <a href={`/perfil/escalas/agenda?id=${e.id}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
+                  <Icone nome="calendario" className="h-5 w-5" /> Colocar na agenda do celular
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!!data?.length && <p className="mt-2 text-sm text-apagado">Na agenda, o celular avisa um dia antes e no dia, mesmo com o site fechado.</p>}
+      </Container>
+    </>
+  );
+}

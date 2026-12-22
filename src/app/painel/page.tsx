@@ -34,6 +34,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     editor && !usuario?.eAdmin && "Editor do site",
     usuario?.papeis.includes("secretaria") && !usuario?.eAdmin && "Secretaria",
     usuario?.eLider && `Líder de ${usuario.gruposLiderados.length > 1 ? `${usuario.gruposLiderados.length} grupos` : "grupo"}`,
+    usuario?.eVice && "Vice-líder",
     usuario?.papeis.includes("instrutor") && "Professor",
     usuario?.eColaborador && "Colaborador de grupo",
     usuario?.papeis.includes("blog") && "Editor do blog",
@@ -47,6 +48,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   // O que se faz toda semana: um toque e já abre a tela de criar
   const acoes: Acao[] = [
+    ...(!editor && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes/novo", icone: "tela" as const, titulo: "Publicar mensagem", texto: "A pregação do culto, em vídeo", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
@@ -73,7 +75,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const resto: Atalho[] = [
     ...(agenda ? [{ href: "/painel/conteudo/eventos", icone: "lista" as const, titulo: "Cultos e eventos marcados" }] : []),
     ...(agendaLivre ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Calendário do ano" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }] : []),
+    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }, { href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários" }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto" }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }] : []),
     ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Linha privada" }] : []),

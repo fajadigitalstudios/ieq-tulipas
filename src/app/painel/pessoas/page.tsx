@@ -35,8 +35,8 @@ async function Historico({ alvo }: { alvo: string }) {
   return (
     <ol className="mt-3 space-y-2 border-l-2 border-linha pl-4 text-sm">
       {data.map((h, i) => {
-        const ganhou = h.acao === "conceder_papel" || h.acao === "nomear_lider";
-        const oque = h.papel ? nomesPapel[h.papel] ?? h.papel : `Líder de ${h.grupo ?? "um grupo apagado"}`;
+        const ganhou = h.acao === "conceder_papel" || h.acao.startsWith("nomear_");
+        const oque = h.papel ? nomesPapel[h.papel] ?? h.papel : `${h.acao.endsWith("vice_lider") ? "Vice-líder" : "Líder"} de ${h.grupo ?? "um grupo apagado"}`;
         return (
           <li key={i} className="relative">
             <span className={`absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full ${ganhou ? "bg-amarelo" : "bg-zinc-400"}`} aria-hidden />
@@ -79,6 +79,8 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
     supabase.from("convites_equipe").select("id, nome, token, vence_em").is("aceito_em", null).is("cancelado_em", null).gt("vence_em", new Date().toISOString()).order("criado_em", { ascending: false }),
   ]);
 
+  const { data: vices } = pessoas?.length ? await supabase.from("grupo_membros").select("user_id, grupos(id, nome)").eq("funcao", "vice_lider").eq("status", "ativo").in("user_id", pessoas.map((p) => p.id)) : { data: [] };
+
   return (
     <Container className="py-10">
       <Subtitulo>Pessoas e acessos</Subtitulo>
@@ -97,7 +99,11 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
         ))}
         <li className="rounded-xl bg-suave p-3">
           <strong className="block text-texto">Líder de grupo</strong>
-          Edita só o próprio grupo e os eventos dele, e vê os interessados.
+          Edita só o próprio grupo e os eventos dele, monta a escala e vê os interessados.
+        </li>
+        <li className="rounded-xl bg-suave p-3">
+          <strong className="block text-texto">Vice-líder de grupo</strong>
+          Monta a escala do grupo junto com o líder. Não mexe na página do grupo.
         </li>
         <li className="rounded-xl bg-suave p-3">
           <strong className="block text-texto">Colaborador de grupo</strong>
@@ -119,7 +125,8 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
         {!pessoas?.length && <Vazio>Ninguém encontrado.</Vazio>}
         {pessoas?.map((p) => {
           const lidera = (Array.isArray(p.lidera) ? p.lidera : []) as Lidera;
-          const idsLidera = new Set(lidera.map((g) => g.id));
+          const vice = (vices ?? []).flatMap((v) => (v.user_id === p.id && v.grupos ? [v.grupos] : []));
+          const idsLidera = new Set([...lidera, ...vice].map((g) => g.id));
           const livres = (grupos ?? []).filter((g) => !idsLidera.has(g.id));
           const extras = (p.papeis ?? []).filter((x) => x in antigos);
           const colabora = (Array.isArray(p.colabora) ? p.colabora : []) as Lidera;
@@ -143,26 +150,29 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                 ))}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                <span className="font-semibold">Líder de:</span>
-                {!lidera.length && <span className="text-apagado">nenhum grupo</span>}
-                {lidera.map((g) => (
+              {([["lider", "Líder de:", "liderança de", "+ Nomear líder", lidera], ["vice", "Vice-líder de:", "vice-liderança de", "+ Nomear vice-líder", vice]] as const).map(([cargo, rotulo, oque, nomear, dele]) => (
+              <div key={cargo} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-semibold">{rotulo}</span>
+                {!dele.length && <span className="text-apagado">nenhum grupo</span>}
+                {dele.map((g) => (
                   <form key={g.id} action={alterarLider}>
+                    <input type="hidden" name="cargo" value={cargo} />
                     <input type="hidden" name="alvo" value={p.id} />
                     <input type="hidden" name="grupo" value={g.id} />
                     <input type="hidden" name="conceder" value="0" />
                     <input type="hidden" name="q" value={q} />
-                    <button title={`Tirar liderança de ${g.nome}`} className="rounded-full border border-texto bg-texto px-3 py-1.5 font-semibold text-fundo">
+                    <button title={`Tirar ${oque} ${g.nome}`} className="rounded-full border border-texto bg-texto px-3 py-1.5 font-semibold text-fundo">
                       {g.nome} ✕
                     </button>
                   </form>
                 ))}
                 {!!livres.length && (
                   <form action={alterarLider} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="cargo" value={cargo} />
                     <input type="hidden" name="alvo" value={p.id} />
                     <input type="hidden" name="conceder" value="1" />
                     <input type="hidden" name="q" value={q} />
-                    <select name="grupo" aria-label="Grupo para liderar" defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
+                    <select name="grupo" aria-label={cargo === "vice" ? "Grupo para ser vice-líder" : "Grupo para liderar"} defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
                       <option value="">Escolher grupo…</option>
                       {livres.map((g) => (
                         <option key={g.id} value={g.id}>
@@ -170,10 +180,11 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                         </option>
                       ))}
                     </select>
-                    <button className="whitespace-nowrap rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">+ Nomear líder</button>
+                    <button className="whitespace-nowrap rounded-full border border-linha px-3 py-1.5 font-semibold text-apagado hover:border-texto">{nomear}</button>
                   </form>
                 )}
               </div>
+              ))}
 
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">Colaborador de:</span>

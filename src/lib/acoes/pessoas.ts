@@ -36,7 +36,7 @@ export async function alterarColaborador(f: FormData) {
   redirect(`${destino}${destino.includes("?") ? "&" : "?"}${error ? `erro=${encodeURIComponent(error.message)}` : "ok=1"}`);
 }
 
-/** Nomear ou tirar líder de um grupo. O banco confere se quem pede é super admin e registra no histórico. */
+/** Nomear ou tirar líder ou vice-líder de um grupo. O banco confere se quem pede é super admin e registra no histórico. */
 export async function alterarLider(f: FormData) {
   const alvo = String(f.get("alvo"));
   const grupo = String(f.get("grupo") ?? "");
@@ -44,7 +44,7 @@ export async function alterarLider(f: FormData) {
   const busca = String(f.get("q") ?? "");
   if (!grupo) redirect(`/painel/pessoas?q=${encodeURIComponent(busca)}&erro=${encodeURIComponent("Escolha o grupo.")}`);
   const supabase = await criarClienteServidor();
-  const { error } = await supabase.rpc("definir_lider", { p_alvo: alvo, p_grupo: grupo, p_conceder: conceder });
+  const { error } = await supabase.rpc(f.get("cargo") === "vice" ? "definir_vice_lider" : "definir_lider", { p_alvo: alvo, p_grupo: grupo, p_conceder: conceder });
   revalidatePath("/painel", "layout");
   redirect(`/painel/pessoas?q=${encodeURIComponent(busca)}&${error ? `erro=${encodeURIComponent(error.message)}` : "ok=1"}`);
 }

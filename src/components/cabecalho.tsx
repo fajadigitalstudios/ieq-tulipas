@@ -3,6 +3,7 @@ import Link from "next/link";
 import { igreja, navTopo } from "@/config/igreja";
 import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
+import { AvisoEscala } from "@/components/aviso-escala";
 import { MenuCelular } from "@/components/menu-celular";
 import { MenuConta } from "@/components/menu-conta";
 import { BotaoTema } from "@/components/tema";
@@ -18,6 +19,7 @@ export async function Cabecalho() {
     avisos = count ?? 0;
   }
   return (
+    <>
     <header className="letra-fixa sticky top-0 z-40 border-b border-linha bg-fundo/95 backdrop-blur">
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
@@ -57,5 +59,7 @@ export async function Cabecalho() {
         </div>
       </div>
     </header>
+    {usuario && <AvisoEscala userId={usuario.id} />}
+    </>
   );
 }

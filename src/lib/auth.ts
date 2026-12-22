@@ -13,7 +13,7 @@ export async function usuarioAtual() {
   const [{ data: perfil }, { data: papeis }, { data: liderancas }] = await Promise.all([
     supabase.from("perfis").select("id, nome, apelido, avatar_url, idioma").eq("id", id).maybeSingle(),
     supabase.from("papeis_usuarios").select("papel").eq("user_id", id),
-    supabase.from("grupo_membros").select("grupo_id, funcao").eq("user_id", id).in("funcao", ["lider", "colaborador"]).eq("status", "ativo"),
+    supabase.from("grupo_membros").select("grupo_id, funcao").eq("user_id", id).in("funcao", ["lider", "vice_lider", "colaborador"]).eq("status", "ativo"),
   ]);
 
   const lista = (papeis ?? []).map((p) => p.papel);
@@ -22,6 +22,8 @@ export async function usuarioAtual() {
   const gruposLiderados = (liderancas ?? []).filter((l) => l.funcao === "lider").map((l) => l.grupo_id);
   /** Grupos em que a pessoa colabora: envia conteúdo que o líder aprova. */
   const gruposColaborados = (liderancas ?? []).filter((l) => l.funcao === "colaborador").map((l) => l.grupo_id);
+  /** Grupos em que a pessoa monta a escala: líder e vice-líder. */
+  const gruposEscala = (liderancas ?? []).filter((l) => l.funcao !== "colaborador").map((l) => l.grupo_id);
   return {
     id,
     email: (data?.claims?.email as string | undefined) ?? null,
@@ -29,8 +31,9 @@ export async function usuarioAtual() {
     papeis: lista,
     gruposLiderados,
     gruposColaborados,
+    gruposEscala,
     /** Tem acesso ao painel (qualquer papel ou liderança de grupo). */
-    eEquipe: lista.length > 0 || gruposLiderados.length > 0 || gruposColaborados.length > 0,
+    eEquipe: lista.length > 0 || gruposEscala.length > 0 || gruposColaborados.length > 0,
     /** Super admin: tudo, inclusive pessoas e acessos. */
     eAdmin,
     /** Edita o site inteiro (super admin e "editor do site", que entra por convite). */
@@ -38,6 +41,8 @@ export async function usuarioAtual() {
     /** Cuida da agenda de eventos da igreja. */
     eSecretaria: eAdmin || lista.includes("secretaria"),
     eLider: gruposLiderados.length > 0,
+    /** Vice-líder: só cuida da escala do grupo. */
+    eVice: gruposEscala.length > gruposLiderados.length,
     /** Professor: cuida das Trilhas (cursos, módulos, aulas e provas). */
     eProfessor: eAdmin || lista.includes("instrutor"),
     eColaborador: gruposColaborados.length > 0,
