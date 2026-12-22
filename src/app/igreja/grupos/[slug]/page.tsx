@@ -21,6 +21,7 @@ import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Ho
 import { eventoDoCulto, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 import { MolduraInstagram } from "@/components/moldura-instagram";
+import { fotosDoDrive } from "@/lib/fotos";
 import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo, type COR_GRUPO } from "@/lib/grupos";
 
 export async function generateMetadata({ params }: PageProps<"/igreja/grupos/[slug]">) {
@@ -86,17 +87,20 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const { data: g } = await supabase.from("grupos").select("*").eq("slug", slug).maybeSingle();
   if (!g) notFound();
 
-  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, { data: albuns }, { valor: horarios }, daIgreja, usuario] = await Promise.all([
+  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, { data: galerias }, { valor: horarios }, daIgreja, usuario] = await Promise.all([
     supabase.from("grupo_lideres").select("id, nome, funcao, foto_url, papel, bio, instagram").eq("grupo_id", g.id).eq("autorizado", true).order("ordem"),
     supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).eq("status", "publicado").order("criado_em", { ascending: false }).limit(150),
     supabase.from("eventos").select("*").neq("visibilidade", "interno").or(noAr()).eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
     supabase.from("pregacoes").select("slug, titulo, pregador, data, capa_url, midia_id, midia_provedor, duracao_seg").or(noAr()).not("midia_url", "is", null).eq("grupo_id", g.id).order("data", { ascending: false }).limit(4),
     supabase.from("trilhas").select("slug, titulo, cursos(slug, titulo, subtitulo, capa_url, categoria_comunidade, fonte_nome, carga_horaria_min, ordem, para_quem, quizzes(id))").eq("grupo_id", g.id).eq("categoria", "grupos").maybeSingle(),
-    supabase.from("galerias").select("slug, titulo, data, capa_url, primeira:galeria_fotos(url, ordem)").eq("grupo_id", g.id).eq("status", "publicado").order("data", { ascending: false }).order("ordem", { referencedTable: "primeira" }).limit(1, { referencedTable: "primeira" }).limit(6),
+    supabase.from("galerias").select("slug, titulo, data, capa_url, drive_pasta_url, primeira:galeria_fotos(url, ordem)").eq("grupo_id", g.id).eq("status", "publicado").order("data", { ascending: false }).order("ordem", { referencedTable: "primeira" }).limit(1, { referencedTable: "primeira" }).limit(6),
     configuracao<Horario[]>("horarios"),
     proximosEventos(8, "culto"),
     usuarioAtual(),
   ]);
+
+  // A pasta do Drive ainda sem foto não aparece
+  const albuns = (await Promise.all((galerias ?? []).map(async (a) => ({ ...a, capa: a.capa_url ?? a.primeira[0]?.url ?? (await fotosDoDrive(a.drive_pasta_url))[0]?.url })))).filter((a) => a.capa || !a.drive_pasta_url);
 
   const de = (t: string) => (midias ?? []).filter((m) => m.tipo === t);
   const fotos = de("foto");
@@ -329,14 +333,14 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
           )}
 
           <Bloco titulo="Galeria de fotos" id="fotos">
-            {!!albuns?.length && (
+            {!!albuns.length && (
               <ul className="mb-4 grid gap-3 sm:grid-cols-2">
                 {albuns.map((a) => {
-                  const capa = a.capa_url ?? a.primeira[0]?.url;
+                  const { capa } = a;
                   return (
                     <li key={a.slug}>
                       <Link href={`/fotos/${a.slug}`} className="relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl bg-zinc-900 p-4 text-white">
-                        {capa && <Image src={capa} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-75" />}
+                        {capa && <Image src={capa} unoptimized={capa.includes("googleusercontent.com")} alt="" fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover opacity-75" />}
                         <span className="relative font-bold drop-shadow">{a.titulo}</span>
                       </Link>
                     </li>
@@ -355,7 +359,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                 ))}
               </ul>
             )}
-            {!fotos.length && !albuns?.length && <EmBreve texto="As fotos deste grupo chegam em breve." editar={ehLider ? `/painel/grupos/${g.id}` : null} />}
+            {!fotos.length && !albuns.length && <EmBreve texto="As fotos deste grupo chegam em breve." editar={ehLider ? `/painel/grupos/${g.id}` : null} />}
             <Link href="/fotos" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
               Ver todas as fotos e vídeos da igreja
             </Link>

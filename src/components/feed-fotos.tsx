@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
 import { IframeYoutube } from "@/components/iframe-youtube";
 import type { AlbumFeed, FotoFeed } from "@/lib/fotos";
+import { postsDasFotos } from "@/lib/posts-fotos";
 
 const POR_VEZ = 9;
 
@@ -54,7 +55,7 @@ function VideoAlbum({ id, titulo }: { id: string; titulo: string }) {
   );
 }
 
-function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; inicio: number }) {
+function Post({ album, fotos, inicio, dia }: { album: AlbumFeed; fotos: FotoFeed[]; inicio: number; dia: string | null }) {
   const [i, setI] = useState(0);
   const trilho = useRef<HTMLDivElement>(null);
   const atual = fotos[i];
@@ -72,7 +73,7 @@ function Post({ album, fotos, inicio }: { album: AlbumFeed; fotos: FotoFeed[]; i
         <Avatar capa={album.capa} tamanho="h-9 w-9" ativo />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{album.titulo}</p>
-          <p className="truncate text-xs text-apagado">{album.origem === "instagram" ? "Instagram" : dataCurta(album.data) || "IEQ Tulipas"}</p>
+          <p className="truncate text-xs text-apagado">{album.origem === "instagram" ? "Instagram" : dataCurta(dia) || "IEQ Tulipas"}</p>
         </div>
         {fotos.length > 1 && <span className="rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">{i + 1}/{fotos.length}</span>}
       </header>
@@ -138,12 +139,8 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
     () => albuns.filter((a) => (!escolhido || a.slug === escolhido) && (!termo || `${a.titulo} ${a.descricao ?? ""} ${a.fotos.map((f) => f.legenda ?? "").join(" ")}`.toLowerCase().includes(termo))),
     [albuns, escolhido, termo],
   );
-  // Cada álbum vira posts de até 10 fotos (carrossel)
-  const posts = useMemo(
-    () => visiveis.flatMap((a) => Array.from({ length: Math.ceil(a.fotos.length / 10) }, (_, n) => ({ album: a, inicio: n * 10, fotos: a.fotos.slice(n * 10, n * 10 + 10) })).concat(!a.fotos.length && a.video ? [{ album: a, inicio: 0, fotos: [] }] : [])),
-    [visiveis],
-  );
-  const grade = useMemo(() => visiveis.flatMap((a) => a.fotos.map((f) => ({ f, a }))), [visiveis]);
+  const posts = useMemo(() => postsDasFotos(visiveis), [visiveis]);
+  const grade = useMemo(() => posts.flatMap((p) => p.fotos.map((f) => ({ f, a: p.album }))), [posts]);
 
   useEffect(() => {
     const el = fim.current;
@@ -206,7 +203,7 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
           <li key={a.slug} className="shrink-0">
             <button type="button" onClick={() => escolher(a.slug)} className="flex w-[4.5rem] flex-col items-center gap-1">
               <Avatar capa={a.capa} ativo={escolhido === a.slug} />
-              <span className={`w-full truncate text-center text-xs ${escolhido === a.slug ? "font-bold" : ""}`}>{a.titulo}</span>
+              <span className={`line-clamp-2 w-full text-center text-xs leading-tight ${escolhido === a.slug ? "font-bold" : ""}`}>{a.titulo}</span>
             </button>
           </li>
         ))}
@@ -217,7 +214,7 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
       {modo === "feed" ? (
         <div className="space-y-4 sm:space-y-6">
           {posts.slice(0, qtd).map((p) => (
-            <Post key={`${p.album.slug}-${p.inicio}`} album={p.album} fotos={p.fotos} inicio={p.inicio} />
+            <Post key={`${p.album.slug}-${p.inicio}`} album={p.album} fotos={p.fotos} inicio={p.inicio} dia={p.dia} />
           ))}
         </div>
       ) : (

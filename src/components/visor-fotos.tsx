@@ -1,9 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import Image, { type ImageLoader } from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 type Foto = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null };
+
+/** O próprio Google entrega a foto do Drive no tamanho pedido. */
+const doDrive: ImageLoader = ({ src, width }) => src.replace(/=w\d+$/, `=w${width}`);
+const carregador = (url: string) => (url.startsWith("https://lh3.googleusercontent.com/") ? doDrive : undefined);
 
 /**
  * Grade de fotos leve: miniaturas pequenas (carregam só quando aparecem na tela)
@@ -42,7 +46,7 @@ export function VisorFotos({ fotos, titulo }: { fotos: Foto[]; titulo: string })
         {fotos.map((f, i) => (
           <li key={f.id}>
             <button type="button" onClick={() => setAberta(i)} className="relative block aspect-square w-full overflow-hidden bg-suave sm:rounded-xl" aria-label={`Abrir foto ${i + 1} de ${fotos.length}`}>
-              <Image src={f.url} alt={f.legenda ?? ""} fill sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 230px" className="object-cover transition hover:scale-105" priority={i < 6} />
+              <Image loader={carregador(f.url)} src={f.url} alt={f.legenda ?? ""} fill sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 230px" className="object-cover transition hover:scale-105" priority={i < 6} />
             </button>
           </li>
         ))}
@@ -72,9 +76,9 @@ export function VisorFotos({ fotos, titulo }: { fotos: Foto[]; titulo: string })
               </button>
             </div>
             <div className="relative flex-1">
-              <Image key={atual.id} src={atual.url} alt={atual.legenda ?? ""} fill sizes="100vw" quality={80} className="object-contain" />
+              <Image key={atual.id} loader={carregador(atual.url)} src={atual.url} alt={atual.legenda ?? ""} fill sizes="100vw" quality={80} className="object-contain" />
               {/* Já busca a próxima, para passar sem espera */}
-              {vizinha && <Image src={vizinha.url} alt="" fill sizes="100vw" quality={80} className="pointer-events-none invisible object-contain" aria-hidden />}
+              {vizinha && <Image loader={carregador(vizinha.url)} src={vizinha.url} alt="" fill sizes="100vw" quality={80} className="pointer-events-none invisible object-contain" aria-hidden />}
               {fotos.length > 1 && (
                 <>
                   <button type="button" onClick={() => ir(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl sm:flex">

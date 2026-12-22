@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/fotos/[slug]">): 
 export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
   const a = await lerAlbum((await params).slug);
   if (!a) notFound();
-  const fotos = [...a.galeria_fotos, ...(await fotosDoDrive(a.drive_pasta_url))];
+  const fotos = [...(await fotosDoDrive(a.drive_pasta_url)), ...a.galeria_fotos];
 
   return (
     <>
@@ -46,10 +46,10 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
           <p className="mt-2 font-medium">
             {[a.data && dataSimples(a.data), `${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}`].filter(Boolean).join(" · ")}
           </p>
-          {a.descricao && <p className="mt-3 max-w-2xl text-white/85">{a.descricao}</p>}
+          {a.descricao && <p className="mt-3 max-w-2xl">{a.descricao}</p>}
           {a.eventos && (
-            <Link href={`/agenda/${a.eventos.slug}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
-              <Icone nome="calendario" className="h-4 w-4 text-amarelo" /> {a.eventos.titulo}
+            <Link href={`/agenda/${a.eventos.slug}`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-fundo px-4 py-2 text-sm font-semibold hover:bg-suave">
+              <Icone nome="calendario" className="h-4 w-4" /> {a.eventos.titulo}
             </Link>
           )}
         </Container>

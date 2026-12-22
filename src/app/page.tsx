@@ -84,7 +84,7 @@ export default async function Inicio() {
     montarTrilhas(),
     devocionalDaData(hojeIgreja()),
     playlistsDa("louvor"),
-    lerFeedFotos(6),
+    lerFeedFotos(),
     // A estrela do calendário do painel. Depois que o evento passa, o destaque sai sozinho
     supabase.from("eventos").select("*").eq("destaque", true).eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).limit(1).maybeSingle(),
   ]);
