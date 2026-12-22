@@ -1,7 +1,16 @@
+import { headers } from "next/headers";
+import { Aviso } from "@/components/aviso";
 import { entrarComGoogle } from "@/lib/acoes/conta";
 
 /** Botão "Continuar com Google" (entra ou cria a conta na hora). */
-export function BotaoGoogle({ voltar = "/perfil" }: { voltar?: string }) {
+export async function BotaoGoogle({ voltar = "/perfil" }: { voltar?: string }) {
+  // O Google recusa o login dentro do navegador do Instagram e do Facebook
+  if (/Instagram|FBAN|FBAV/.test((await headers()).get("user-agent") ?? ""))
+    return (
+      <Aviso tipo="info">
+        Você abriu o site dentro do Instagram, e o Google não deixa entrar por aqui. Toque nos três pontinhos no alto da tela e escolha <strong>abrir no navegador</strong>. Se preferir, continue com o e-mail aqui embaixo.
+      </Aviso>
+    );
   return (
     <form action={entrarComGoogle}>
       <input type="hidden" name="voltar" value={voltar} />

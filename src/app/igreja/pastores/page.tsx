@@ -7,7 +7,7 @@ import { igreja } from "@/config/igreja";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 
-export const metadata: Metadata = { title: "Pastores" };
+export const metadata: Metadata = { title: "Pastores", description: "Conheça os pastores da IEQ Tulipas: Pr. Markinhos Luxo e Pra. Milena Martins." };
 
 export default async function Pastores() {
   const supabase = await criarClienteServidor();

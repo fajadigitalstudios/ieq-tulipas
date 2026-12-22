@@ -6,6 +6,8 @@
 export const igreja = {
   sigla: "IEQ Tulipas",
   nome: "Igreja do Evangelho Quadrangular Tulipas",
+  // Como as pessoas procuram a igreja no Google
+  outrosNomes: ["IEQ Tulipas", "Tulipas IEQ", "Quadrangular Tulipas", "Igreja Quadrangular Tulipas", "Igreja Tulipas", "Igreja do Evangelho Quadrangular Jardim das Tulipas"],
   cidade: "Jundiaí - SP",
   fuso: "America/Sao_Paulo",
   denominacao: "Igreja do Evangelho Quadrangular",

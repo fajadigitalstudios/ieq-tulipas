@@ -3,7 +3,7 @@ import Link from "next/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Nossa história" };
+export const metadata: Metadata = { title: "Nossa história", description: "A história da Igreja Quadrangular no mundo, no Brasil e em Jundiaí, até a IEQ Tulipas." };
 
 const cores = ["bg-vermelho text-white", "bg-amarelo text-zinc-900", "bg-azul text-white", "bg-roxo text-white", "bg-zinc-900 text-white"];
 

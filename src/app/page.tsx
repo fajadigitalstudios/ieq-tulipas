@@ -16,6 +16,8 @@ import { InstagramIgreja } from "@/components/instagram-igreja";
 import { IconeKids } from "@/components/kids/icone-kids";
 import { TocarPlaylist } from "@/components/clique-playlist";
 import { capaPlaylist, maisClicadas, paraMidia, playlistsDa, resumoPlaylist } from "@/lib/playlists";
+import { RAMOS } from "@/lib/empresas";
+import { DadosDaIgreja } from "@/components/dados-google";
 import { montarTrilhas } from "@/lib/trilhas";
 import { lerFeedFotos, quadrosDosAlbuns } from "@/lib/fotos";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
@@ -75,7 +77,7 @@ function Quadro({ href, icone, cor, children }: { href: string; icone: NomeIcone
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }] = await Promise.all([
+  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }, { data: negocios }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(20),
@@ -87,6 +89,7 @@ export default async function Inicio() {
     lerFeedFotos(),
     // A estrela do calendário do painel. Depois que o evento passa, o destaque sai sozinho
     supabase.from("eventos").select("*").eq("destaque", true).eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).limit(1).maybeSingle(),
+    supabase.from("empresas").select("ramo").eq("status", "publicado"),
   ]);
 
   const proximo = proximoCulto(horarios, eventos);
@@ -94,6 +97,8 @@ export default async function Inicio() {
   // Os cultos da semana já estão nos horários; aqui entram só os eventos
   const especiais = eventos.filter((e) => e.tipo !== "culto" && e.id !== destaque?.id).slice(0, 3);
   const [playlist, ...outras] = maisClicadas(louvores.filter((p) => p.playlist_itens.length)).slice(0, 7);
+
+  const ramos = Object.entries(RAMOS).filter(([k]) => negocios?.some((n) => n.ramo === k));
 
   const mensagem = mensagens?.[0];
   // Primeiro a galeria. Enquanto ela tiver pouca coisa, os vídeos recentes da igreja completam o mural
@@ -162,6 +167,7 @@ export default async function Inicio() {
 
   return (
     <>
+      <DadosDaIgreja />
       <AvisoDemo mostrar={demo} texto="Endereço, contatos e textos aguardam validação da igreja." />
 
       {/* Abertura: o pastor grande sobre um tom neutro, para a cor vir só dele */}
@@ -246,6 +252,37 @@ export default async function Inicio() {
           </Container>
         </section>
       )}
+
+      {/* Guia de empresários: os ramos que já têm negócio no guia */}
+      <section className="pt-10 sm:pt-14">
+        <Container>
+          <div className={`grid gap-6 bg-areia p-6 text-texto sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12 ${FOLHA}`}>
+            <div>
+              <h2 className="flex items-center gap-3 text-balance font-titulo text-[2.6rem] leading-[0.95] tracking-wide sm:text-6xl">
+                <Icone nome="loja" className="h-12 w-12 shrink-0 sm:h-16 sm:w-16" /> Compre de quem é daqui
+              </h2>
+              <p className="mt-3 sm:text-lg">Negócios e serviços da nossa gente e do bairro, no guia de empresários.</p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link href="/igreja/empresarios" className={`${PASTILHA} bg-texto text-fundo`}>
+                  Ver o guia
+                </Link>
+                <Link href="/igreja/empresarios/meu" className={`${PASTILHA} border-2 border-texto`}>
+                  Divulgar meu negócio
+                </Link>
+              </div>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {ramos.map(([k, r]) => (
+                <li key={k}>
+                  <Link href={`/igreja/empresarios?ramo=${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fundo px-4 font-semibold transition [--icone-corte:var(--fundo)] hover:bg-linha active:scale-95">
+                    <Icone nome={r.icone} className="h-5 w-5" /> {r.rotulo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
 
       {/* Assistir e ouvir */}
       <section className="pt-12 sm:pt-16">
@@ -348,22 +385,6 @@ export default async function Inicio() {
           </Container>
         </section>
       )}
-
-      {/* Guia de empresários */}
-      <section className="pt-12 sm:pt-16">
-        <Container>
-          <Link href="/igreja/empresarios" className={`flex items-center gap-4 bg-areia p-5 text-texto transition active:scale-[0.98] sm:gap-6 sm:p-8 ${FOLHA}`}>
-            <Icone nome="loja" className="h-12 w-12 shrink-0 sm:h-16 sm:w-16" />
-            <span className="min-w-0 flex-1">
-              <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Guia de empresários</h2>
-              <span className="mt-1 block sm:text-lg">Negócios e serviços da nossa gente e do bairro</span>
-            </span>
-            <span className="text-2xl" aria-hidden>
-              ›
-            </span>
-          </Link>
-        </Container>
-      </section>
 
       {/* Pastores e a igreja */}
       <section className="pt-12 sm:pt-16">

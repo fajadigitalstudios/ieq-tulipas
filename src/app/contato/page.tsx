@@ -10,7 +10,7 @@ import Link from "next/link";
 import { TIPOS_CONVERSA } from "@/lib/conversas";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Contato" };
+export const metadata: Metadata = { title: "Contato e endereço", description: "Endereço, mapa, WhatsApp e e-mail da IEQ Tulipas, a Igreja Quadrangular do Jardim das Tulipas, em Jundiaí." };
 
 const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `${d}-feira` : d);
 

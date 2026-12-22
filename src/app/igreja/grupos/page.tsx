@@ -6,7 +6,7 @@ import { diasSemana } from "@/config/igreja";
 import { Icone } from "@/components/icone";
 import { SECOES_GRUPO, corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
-export const metadata: Metadata = { title: "Grupos e ministérios" };
+export const metadata: Metadata = { title: "Grupos e ministérios", description: "Grupos de crianças, juniores, adolescentes, jovens, homens, mulheres e casais e os ministérios da IEQ Tulipas, em Jundiaí." };
 
 export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos">) {
   const { publico } = await searchParams;

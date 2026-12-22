@@ -7,7 +7,7 @@ import { dataSimples } from "@/lib/tempo";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { Icone, type NomeIcone } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Assistir" };
+export const metadata: Metadata = { title: "Pregações e mensagens", description: "Assista às mensagens da IEQ Tulipas, com os pontos principais e os versículos de cada pregação." };
 
 export default async function Assistir({ searchParams }: PageProps<"/assistir">) {
   const { tema } = await searchParams;

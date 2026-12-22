@@ -8,8 +8,8 @@ import { CartaoEmpresa, type Empresa } from "@/components/cartao-empresa";
 import { RAMOS } from "@/lib/empresas";
 
 export const metadata: Metadata = {
-  title: "Guia de empresários",
-  description: "Negócios e serviços da IEQ Tulipas e do bairro, em Jundiaí.",
+  title: "Guia de empresários e comércios do Jardim das Tulipas",
+  description: "Padarias, mercados, oficinas, salões e outros negócios do Jardim das Tulipas, em Jundiaí. Cadastre o seu de graça no guia da IEQ Tulipas.",
 };
 
 export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igreja/empresarios">) {

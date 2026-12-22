@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PaginaCms } from "@/components/pagina-cms";
+import { PerguntasIgreja } from "@/components/perguntas-igreja";
 import { Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { configuracao, proximosEventos, linkWhatsapp, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Sou novo aqui" };
+export const metadata: Metadata = { title: "Sou novo: horários e como chegar", description: "Primeira vez na IEQ Tulipas? Veja os dias de culto, o endereço em Jundiaí, o que esperar e as perguntas mais comuns." };
 
 const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `${d}-feira` : d);
 
@@ -124,6 +125,8 @@ export default async function SouNovo() {
       antes={passos}
       cor="amarelo"
       icone="ola"
-    />
+    >
+      <PerguntasIgreja cfg={cfg} grade={grade} />
+    </PaginaCms>
   );
 }

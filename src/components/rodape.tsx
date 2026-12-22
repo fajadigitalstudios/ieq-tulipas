@@ -54,6 +54,7 @@ export async function Rodape() {
             <address className="flex gap-3 text-lg font-semibold not-italic leading-snug">
               <Icone nome="pino" className="mt-0.5 h-6 w-6 shrink-0 destaque-rodape text-vermelho" />
               <span>
+                <span className="notranslate block" translate="no">{igreja.nome}</span>
                 {cfg?.endereco ?? "Endereço a confirmar com a igreja"}
                 <span className="block text-base font-normal">
                   {cfg?.cidade ?? igreja.cidade}

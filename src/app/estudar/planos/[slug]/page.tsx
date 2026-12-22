@@ -4,6 +4,12 @@ import { usuarioAtual } from "@/lib/auth";
 import { marcarDia, seguirPlano } from "@/lib/acoes/estudo";
 import { AvisoDemo, Botao, Container, TopoPagina, Vazio, botaoForm } from "@/components/ui";
 
+export async function generateMetadata({ params }: PageProps<"/estudar/planos/[slug]">) {
+  const { slug } = await params;
+  const { data } = await (await criarClienteServidor()).from("planos_leitura").select("titulo, descricao").eq("slug", slug).maybeSingle();
+  return { title: data?.titulo ?? "Plano de leitura", description: data?.descricao ?? undefined };
+}
+
 export default async function Plano({ params }: PageProps<"/estudar/planos/[slug]">) {
   const { slug } = await params;
   const supabase = await criarClienteServidor();

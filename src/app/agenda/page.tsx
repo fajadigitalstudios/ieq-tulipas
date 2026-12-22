@@ -7,7 +7,7 @@ import { TIPOS_EVENTO } from "@/lib/eventos";
 import { Icone } from "@/components/icone";
 import { chaveDia, horasAtras, rotuloDia } from "@/lib/tempo";
 
-export const metadata: Metadata = { title: "Agenda" };
+export const metadata: Metadata = { title: "Agenda de cultos e eventos", description: "Dias e horários dos cultos e eventos da Igreja Quadrangular Tulipas, em Jundiaí." };
 
 const FILTROS: [string, string][] = [
   ["", "Tudo"],

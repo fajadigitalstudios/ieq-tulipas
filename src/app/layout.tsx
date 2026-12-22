@@ -23,10 +23,11 @@ const bebas = Bebas_Neue({ variable: "--font-bebas", weight: "400", subsets: ["l
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${igreja.sigla} — ${igreja.cidade}`, template: `%s · ${igreja.sigla}` },
-  description: `${igreja.nome}. Cultos, mensagens, estudos, grupos e agenda.`,
+  title: { default: `${igreja.sigla} | Igreja do Evangelho Quadrangular em Jundiaí`, template: `%s · ${igreja.sigla}` },
+  description: `${igreja.nome}, no Jardim das Tulipas, em Jundiaí. Veja os dias de culto, como chegar, mensagens, grupos, cursos grátis e o guia de negócios do bairro.`,
+  // "./" é a própria página: links com ?ramo= ou ?fbclid= contam como um endereço só
+  alternates: { canonical: "./" },
   applicationName: igreja.sigla,
-  icons: { icon: igreja.marca.simbolo, apple: igreja.marca.simbolo },
   openGraph: { siteName: igreja.sigla, locale: "pt_BR", type: "website" },
 };
 

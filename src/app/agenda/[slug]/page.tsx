@@ -9,18 +9,20 @@ import { linkGoogleAgenda, tipoEvento } from "@/lib/eventos";
 import { codigoInstagram } from "@/lib/instagram";
 import { Icone } from "@/components/icone";
 import { siteUrl } from "@/lib/dados";
+import { igreja } from "@/config/igreja";
 import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
 import { BotaoCompartilhar } from "@/components/compartilhar";
-import { estadoEvento, hora, partesData, rotuloDia, rotuloEstado } from "@/lib/tempo";
+import { DadosGoogle } from "@/components/dados-google";
+import { dataLonga, estadoEvento, hora, partesData, rotuloDia, rotuloEstado } from "@/lib/tempo";
 
 export async function generateMetadata({ params }: PageProps<"/agenda/[slug]">) {
   const { slug } = await params;
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("eventos").select("titulo, descricao, arte_url, imagem_url").eq("slug", slug).maybeSingle();
+  const { data } = await supabase.from("eventos").select("titulo, inicio, descricao, arte_url, imagem_url").eq("slug", slug).maybeSingle();
   const imagem = data?.arte_url ?? data?.imagem_url;
   return {
-    title: data?.titulo ?? "Evento",
+    title: data ? `${data.titulo}, ${dataLonga(data.inicio)}` : "Evento",
     ...(data?.descricao && { description: data.descricao.slice(0, 160) }),
     ...(imagem && { openGraph: { title: data?.titulo, images: [imagem] } }),
   };
@@ -56,6 +58,21 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
 
   return (
     <>
+      {!e.demo && e.visibilidade === "publico" && (
+        <DadosGoogle
+          dados={{
+            "@type": "Event",
+            name: e.titulo,
+            startDate: e.inicio,
+            endDate: e.fim ?? undefined,
+            description: e.descricao ?? undefined,
+            image: e.arte_url ?? e.imagem_url ?? undefined,
+            url: `${siteUrl()}/agenda/${e.slug}`,
+            location: { "@type": "Place", name: e.local ?? igreja.nome, address: e.endereco ?? igreja.cidade },
+            organizer: { "@type": "Church", "@id": `${siteUrl()}/#igreja`, name: igreja.nome, url: siteUrl() },
+          }}
+        />
+      )}
       <AvisoDemo mostrar={e.demo} />
       <header className={`relative overflow-hidden rounded-b-[2.25rem] rounded-br-lg ${e.imagem_url ? "bg-zinc-900 text-white" : "bg-areia"}`}>
         {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
