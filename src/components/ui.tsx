@@ -66,7 +66,7 @@ export function TopoPagina({ titulo, resumo, voltar, cor = "areia", icone, estre
 
 export function Botao({ href, children, variante = "cheio", className = "", externo }: { href: string; children: ReactNode; variante?: "cheio" | "contorno" | "claro"; className?: string; externo?: boolean }) {
   const estilos = {
-    cheio: "bg-texto text-fundo hover:bg-zinc-800",
+    cheio: "bg-texto text-fundo hover:opacity-85",
     contorno: "border-2 border-texto text-texto hover:bg-texto hover:text-fundo",
     claro: "bg-fundo text-texto hover:bg-zinc-200",
   }[variante];
@@ -177,4 +177,4 @@ export function Secao({ titulo, children, acao, className = "" }: { titulo?: str
 export const campo =
   "w-full rounded-xl border border-linha bg-fundo px-4 py-3 text-base outline-none focus:border-texto";
 export const botaoForm =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-texto px-6 font-semibold text-fundo transition-colors hover:bg-zinc-800 disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-texto px-6 font-semibold text-fundo transition-colors hover:opacity-85 disabled:opacity-50";

@@ -69,7 +69,7 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
         </Link>
       ) : <span />}
       {proximo ? (
-        <Link href={link(proximo)} className="flex min-h-14 flex-col justify-center rounded-2xl bg-texto px-4 text-right text-fundo hover:bg-zinc-800">
+        <Link href={link(proximo)} className="flex min-h-14 flex-col justify-center rounded-2xl bg-texto px-4 text-right text-fundo hover:opacity-85">
           <span className="text-xs opacity-70">Próximo →</span>
           <span className="font-semibold">{proximo.livro.nome} {proximo.capitulo}</span>
         </Link>
