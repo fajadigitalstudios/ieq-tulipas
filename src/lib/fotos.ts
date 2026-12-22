@@ -2,7 +2,7 @@ import { codigoYoutube } from "@/lib/youtube";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 /** Uma foto do feed, venha do site, de uma pasta do Google Drive ou do Instagram da igreja. */
-export type FotoFeed = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null; link?: string | null; /** Quando entrou no Drive (os últimos envios aparecem primeiro). */ envio?: string | null };
+export type FotoFeed = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null; link?: string | null; /** Quando entrou no Drive (os últimos envios aparecem primeiro). */ envio?: string | null; /** Vídeo do Drive: endereço do player (a `url` é a capa). */ player?: string };
 export type AlbumFeed = { slug: string; titulo: string; data: string | null; descricao: string | null; capa: string | null; albumUrl: string | null; /** Código do vídeo do YouTube de apresentação. */ video: string | null; origem: "site" | "instagram"; demo: boolean; fotos: FotoFeed[] };
 
 /** Tira o id da pasta de um link do Drive (drive.google.com/drive/folders/ID?usp=...). */
@@ -11,27 +11,28 @@ export function idPastaDrive(url: string | null | undefined) {
 }
 
 // shortcut: só as 200 fotos mais novas de cada pasta, paginar quando alguém pedir as antigas
-/** Fotos de uma pasta pública do Google Drive. Precisa de GOOGLE_DRIVE_API_KEY no servidor; sem a chave, devolve vazio. */
+/** Fotos e vídeos de uma pasta pública do Google Drive. Precisa de GOOGLE_DRIVE_API_KEY no servidor; sem a chave, devolve vazio. */
 export async function fotosDoDrive(pastaUrl: string | null | undefined): Promise<FotoFeed[]> {
   const chave = process.env.GOOGLE_DRIVE_API_KEY;
   const pasta = idPastaDrive(pastaUrl);
   if (!chave || !pasta) return [];
-  const q = encodeURIComponent(`'${pasta}' in parents and mimeType contains 'image/' and trashed = false`);
-  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime%20desc&pageSize=200&fields=files(id,createdTime,imageMediaMetadata(width,height))&key=${chave}`;
+  const q = encodeURIComponent(`'${pasta}' in parents and (mimeType contains 'image/' or mimeType contains 'video/') and trashed = false`);
+  const url = `https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime%20desc&pageSize=200&fields=files(id,mimeType,createdTime,videoMediaMetadata(width,height),imageMediaMetadata(width,height))&key=${chave}`;
   try {
-    const r = await fetch(url, { next: { revalidate: 1800 } });
+    const r = await fetch(url, { next: { revalidate: 300 } }); // 5 min: foto apagada no Drive sai logo do site
     if (!r.ok) {
       console.error("Google Drive respondeu", r.status);
       return [];
     }
-    const j = (await r.json()) as { files?: { id: string; createdTime: string; imageMediaMetadata?: { width?: number; height?: number } }[] };
+    const j = (await r.json()) as { files?: { id: string; mimeType: string; createdTime: string; videoMediaMetadata?: { width?: number; height?: number }; imageMediaMetadata?: { width?: number; height?: number } }[] };
     return (j.files ?? []).map((f) => ({
       id: `drive-${f.id}`,
       url: `https://lh3.googleusercontent.com/d/${f.id}=w1440`,
-      largura: f.imageMediaMetadata?.width ?? null,
-      altura: f.imageMediaMetadata?.height ?? null,
+      largura: (f.imageMediaMetadata ?? f.videoMediaMetadata)?.width ?? null,
+      altura: (f.imageMediaMetadata ?? f.videoMediaMetadata)?.height ?? null,
       legenda: null,
       envio: f.createdTime,
+      player: f.mimeType.startsWith("video/") ? `https://drive.google.com/file/d/${f.id}/preview` : undefined,
     }));
   } catch {
     return [];
@@ -89,6 +90,6 @@ export const quadrosDosAlbuns = (albuns: AlbumFeed[]): QuadroFoto[] =>
     const href = `/fotos?album=${a.slug}`;
     return [
       ...(a.video ? [{ id: `video-${a.slug}`, href, img: `https://i.ytimg.com/vi/${a.video}/mqdefault.jpg`, titulo: a.titulo, video: true }] : []),
-      ...a.fotos.slice(0, 3).map((f) => ({ id: f.id, href, img: f.url, titulo: a.titulo, video: false })),
+      ...a.fotos.slice(0, 3).map((f) => ({ id: f.id, href, img: f.url, titulo: a.titulo, video: !!f.player })),
     ];
   });

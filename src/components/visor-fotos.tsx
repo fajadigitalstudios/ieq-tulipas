@@ -1,9 +1,10 @@
 "use client";
 
 import Image, { type ImageLoader } from "next/image";
+import { Icone } from "@/components/icone";
 import { useEffect, useRef, useState } from "react";
 
-type Foto = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null };
+type Foto = { id: string; url: string; largura: number | null; altura: number | null; legenda: string | null; player?: string };
 
 /** O próprio Google entrega a foto do Drive no tamanho pedido. */
 const doDrive: ImageLoader = ({ src, width }) => src.replace(/=w\d+$/, `=w${width}`);
@@ -45,8 +46,9 @@ export function VisorFotos({ fotos, titulo }: { fotos: Foto[]; titulo: string })
       <ul className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-2 lg:grid-cols-5">
         {fotos.map((f, i) => (
           <li key={f.id}>
-            <button type="button" onClick={() => setAberta(i)} className="relative block aspect-square w-full overflow-hidden bg-suave sm:rounded-xl" aria-label={`Abrir foto ${i + 1} de ${fotos.length}`}>
+            <button type="button" onClick={() => setAberta(i)} className="relative block aspect-square w-full overflow-hidden bg-suave sm:rounded-xl" aria-label={`Abrir ${f.player ? "vídeo" : "foto"} ${i + 1} de ${fotos.length}`}>
               <Image loader={carregador(f.url)} src={f.url} alt={f.legenda ?? ""} fill sizes="(max-width: 640px) 33vw, (max-width: 1024px) 25vw, 230px" className="object-cover transition hover:scale-105" priority={i < 6} />
+              {f.player && <Icone nome="play" className="absolute right-1.5 top-1.5 h-7 w-7 rounded-full bg-black/70 p-1 text-white" />}
             </button>
           </li>
         ))}
@@ -76,15 +78,15 @@ export function VisorFotos({ fotos, titulo }: { fotos: Foto[]; titulo: string })
               </button>
             </div>
             <div className="relative flex-1">
-              <Image key={atual.id} loader={carregador(atual.url)} src={atual.url} alt={atual.legenda ?? ""} fill sizes="100vw" quality={80} className="object-contain" />
+              {atual.player ? <iframe key={atual.id} src={atual.player} title={titulo} allow="autoplay; fullscreen" className="absolute inset-0 h-full w-full" /> : <Image key={atual.id} loader={carregador(atual.url)} src={atual.url} alt={atual.legenda ?? ""} fill sizes="100vw" quality={80} className="object-contain" />}
               {/* Já busca a próxima, para passar sem espera */}
-              {vizinha && <Image loader={carregador(vizinha.url)} src={vizinha.url} alt="" fill sizes="100vw" quality={80} className="pointer-events-none invisible object-contain" aria-hidden />}
+              {vizinha && !vizinha.player && <Image loader={carregador(vizinha.url)} src={vizinha.url} alt="" fill sizes="100vw" quality={80} className="pointer-events-none invisible object-contain" aria-hidden />}
               {fotos.length > 1 && (
                 <>
-                  <button type="button" onClick={() => ir(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl sm:flex">
+                  <button type="button" onClick={() => ir(-1)} aria-label="Foto anterior" className={`absolute left-2 top-1/2 ${atual.player ? "flex" : "hidden"} h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl sm:flex`}>
                     ‹
                   </button>
-                  <button type="button" onClick={() => ir(1)} aria-label="Próxima foto" className="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-2xl sm:flex">
+                  <button type="button" onClick={() => ir(1)} aria-label="Próxima foto" className={`absolute right-2 top-1/2 ${atual.player ? "flex" : "hidden"} h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-2xl sm:flex`}>
                     ›
                   </button>
                 </>

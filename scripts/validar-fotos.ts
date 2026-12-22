@@ -12,4 +12,7 @@ const p = postsDasFotos([
   album("vazio", []),
 ]);
 assert.deepEqual(p.map((x) => [x.album.slug, x.dia, x.fotos.length, x.inicio]), [["domingo", "2026-12-27", 10, 0], ["domingo", "2026-12-27", 2, 10], ["so-video", "2026-12-26", 0, 0], ["sexta", "2026-12-25", 1, 0], ["domingo", "2026-12-20", 1, 12], ["antigo", "2026-01-10", 1, 0]]);
+// O exemplo combinado: batismo, depois crianças, depois só as 5 novas do batismo
+const ex = postsDasFotos([album("batismo", [...Array(5).fill("2027-01-03T15:00:00Z"), ...Array(10).fill("2027-01-01T15:00:00Z")]), album("criancas", Array(10).fill("2027-01-02T15:00:00Z"))]);
+assert.deepEqual(ex.map((x) => [x.album.slug, x.fotos.length]), [["batismo", 5], ["criancas", 10], ["batismo", 10]]);
 console.log("fotos ok");

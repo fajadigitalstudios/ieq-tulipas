@@ -32,6 +32,19 @@ function Avatar({ capa, ativo, tamanho = "h-16 w-16" }: { capa: string | null; a
   );
 }
 
+/** Vídeo do Drive no post: mostra a capa e só carrega o player do Google ao tocar. */
+function VideoDrive({ src, titulo }: { src: string; titulo: string }) {
+  const [tocar, setTocar] = useState(false);
+  if (tocar) return <iframe src={src} title={titulo} allow="autoplay; fullscreen" className="absolute inset-0 h-full w-full" />;
+  return (
+    <button type="button" onClick={() => setTocar(true)} aria-label={`Assistir ao vídeo: ${titulo}`} className="absolute inset-0 grid place-items-center">
+      <span className="grid h-16 w-16 place-items-center rounded-full bg-black/70 text-white">
+        <Icone nome="play" className="h-8 w-8" />
+      </span>
+    </button>
+  );
+}
+
 /** Um post: cabeçalho do álbum, a foto (passa para o lado quando o álbum tem várias) e a legenda. */
 /** Vídeo de apresentação do álbum: mostra a capa e só carrega o player ao tocar. */
 function VideoAlbum({ id, titulo }: { id: string; titulo: string }) {
@@ -91,6 +104,7 @@ function Post({ album, fotos, inicio, dia }: { album: AlbumFeed; fotos: FotoFeed
           <div key={f.id} className="relative w-full shrink-0 snap-center" style={{ aspectRatio: proporcao(fotos[0]) }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.url} alt={f.legenda ?? `${album.titulo}, foto ${inicio + n + 1}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+            {f.player && <VideoDrive src={f.player} titulo={album.titulo} />}
           </div>
         ))}
       </div>
@@ -106,7 +120,7 @@ function Post({ album, fotos, inicio, dia }: { album: AlbumFeed; fotos: FotoFeed
         <button type="button" onClick={compartilhar} aria-label="Compartilhar" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
           <Icone nome="compartilhar" className="h-6 w-6" />
         </button>
-        {atual && <a href={atual.url} download target="_blank" rel="noopener noreferrer" aria-label="Abrir a foto em tamanho grande" className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
+        {atual && <a href={atual.player ?? atual.url} download target="_blank" rel="noopener noreferrer" aria-label={atual.player ? "Abrir o vídeo" : "Abrir a foto em tamanho grande"} className="grid h-10 w-10 place-items-center rounded-full hover:bg-suave">
           <Icone nome="baixar" className="h-6 w-6" />
         </a>}
         <Link href={href} className="ml-auto text-sm font-semibold underline-offset-4 hover:underline">
@@ -224,6 +238,7 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
               <button type="button" onClick={() => { escolher(a.slug); setModo("feed"); }} className="absolute inset-0" aria-label={`Abrir ${a.titulo}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={f.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                {f.player && <Icone nome="play" className="absolute right-1.5 top-1.5 h-6 w-6 rounded-full bg-black/70 p-1 text-white" />}
               </button>
             </li>
           ))}
