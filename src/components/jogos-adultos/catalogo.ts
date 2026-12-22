@@ -71,6 +71,7 @@ export const JOGOS_ADULTOS: JogoAdulto[] = [
       "Você pode parar a qualquer hora e levar o que já ganhou.",
       "Ajudas (uma vez cada): Cartas (tira opções erradas), Universitários (palpite do público), Pular (até 3 vezes).",
       "A última pergunta vale o prêmio máximo: tudo ou nada!",
+      "As perguntas mudam a cada partida.",
     ],
     cor: "from-indigo-800 to-violet-950",
     categoria: "perguntas",

@@ -1,4 +1,6 @@
 /** Banco de perguntas bíblicas por dificuldade (Show do Milhão e Game Show). */
+import { embaralhar } from "./catalogo";
+
 /** [pergunta, opções (a 1ª é a certa), referência] */
 export type P = [string, [string, string, string, string], string];
 
@@ -77,3 +79,210 @@ export const FINAIS: P[] = [
   ["Quantos livros tem o Antigo Testamento?", ["39", "46", "27", "36"], ""],
 ];
 
+export type Nivel = 1 | 2 | 3 | 4;
+type Extra = [string, Nivel, string, [string, string, string, string], string];
+
+/** Perguntas com tema: [tema do Game Show, nível, pergunta, opções (a 1ª é a certa), referência] */
+export const EXTRAS: Extra[] = [
+  ["jesus", 1, "Quem batizou Jesus?", ["João Batista", "Pedro", "Zacarias", "Nicodemos"], "Mateus 3"],
+  ["jesus", 1, "Em que rio Jesus foi batizado?", ["Jordão", "Nilo", "Eufrates", "Tigre"], "Mateus 3:13"],
+  ["jesus", 2, "Montado em que Jesus entrou em Jerusalém?", ["Num jumentinho", "Num cavalo branco", "Num camelo", "Numa carruagem"], "Mateus 21"],
+
+  ["milagres", 1, "O que Jesus usou para alimentar a multidão de cinco mil?", ["5 pães e 2 peixes", "2 pães e 5 peixes", "7 pães e 3 peixes", "12 pães e 7 peixes"], "João 6:9"],
+  ["milagres", 1, "Quem Jesus ressuscitou depois de quatro dias no túmulo?", ["Lázaro", "Jairo", "Zaqueu", "Bartimeu"], "João 11"],
+  ["milagres", 1, "O que o pai fez ao ver o filho pródigo voltando?", ["Correu e o abraçou", "Fechou a porta", "Mandou um servo", "Cobrou o dinheiro"], "Lucas 15:20"],
+  ["milagres", 1, "Quem saiu do barco e andou sobre as águas até Jesus?", ["Pedro", "João", "Tiago", "André"], "Mateus 14:29"],
+  ["milagres", 1, "Na parábola, quem parou para ajudar o homem ferido na estrada?", ["O samaritano", "O sacerdote", "O levita", "O soldado"], "Lucas 10"],
+  ["milagres", 2, "Quantas ovelhas o pastor deixou para buscar a perdida?", ["99", "100", "50", "12"], "Lucas 15:4"],
+  ["milagres", 2, "Dos dez leprosos curados, quantos voltaram para agradecer?", ["1", "3", "5", "10"], "Lucas 17:15-17"],
+  ["milagres", 2, "Que cego de Jericó gritou: “Filho de Davi, tem misericórdia de mim”?", ["Bartimeu", "Malco", "Zaqueu", "Simeão"], "Marcos 10:46-47"],
+  ["milagres", 2, "Na parábola do semeador, o que é a semente?", ["A palavra de Deus", "O dinheiro", "A igreja", "O mundo"], "Lucas 8:11"],
+  ["milagres", 2, "O que a mulher doente havia doze anos tocou para ser curada?", ["A borda do manto de Jesus", "A mão de Jesus", "Os pés de Jesus", "O cajado de Pedro"], "Lucas 8:43-44"],
+  ["milagres", 2, "Das dez virgens da parábola, quantas eram prudentes?", ["5", "3", "7", "10"], "Mateus 25:2"],
+  ["milagres", 3, "Quantos cestos sobraram quando Jesus alimentou os cinco mil?", ["12", "7", "5", "2"], "Mateus 14:20"],
+  ["milagres", 3, "Em que cidade um centurião pediu a Jesus a cura do seu servo?", ["Cafarnaum", "Belém", "Jericó", "Samaria"], "Mateus 8:5"],
+  ["milagres", 3, "Em que tanque Jesus curou o homem enfermo havia 38 anos?", ["Betesda", "Siloé", "Giom", "Hebrom"], "João 5:2-9"],
+  ["milagres", 4, "Em que cidade Jesus ressuscitou o filho de uma viúva?", ["Naim", "Caná", "Betânia", "Corazim"], "Lucas 7:11"],
+
+  ["natal", 1, "Onde Maria deitou Jesus quando ele nasceu?", ["Numa manjedoura", "Num berço de ouro", "Num barco", "Num cesto no rio"], "Lucas 2:7"],
+  ["natal", 1, "O que guiou os magos até Jesus?", ["Uma estrela", "Uma nuvem", "Uma pomba", "Um pastor"], "Mateus 2:9"],
+  ["natal", 1, "Quem estava no campo e ouviu dos anjos que Jesus nasceu?", ["Os pastores", "Os pescadores", "Os soldados", "Os sacerdotes"], "Lucas 2:8-11"],
+  ["natal", 1, "Com quem Maria era casada?", ["José", "Zacarias", "João", "Simeão"], "Mateus 1:18-24"],
+  ["natal", 2, "O que significa o nome Emanuel?", ["Deus conosco", "Filho do rei", "Príncipe da paz", "Luz do mundo"], "Mateus 1:23"],
+  ["natal", 2, "Quais presentes os magos levaram?", ["Ouro, incenso e mirra", "Ouro, prata e bronze", "Mel, leite e pão", "Vinho, azeite e trigo"], "Mateus 2:11"],
+  ["natal", 2, "Que rei quis matar o menino Jesus?", ["Herodes", "Pilatos", "César", "Nabucodonosor"], "Mateus 2:13"],
+  ["natal", 2, "Para onde José fugiu com Maria e o menino?", ["Egito", "Síria", "Babilônia", "Roma"], "Mateus 2:14"],
+  ["natal", 2, "Que parenta de Maria também esperava um bebê?", ["Isabel", "Marta", "Ana", "Salomé"], "Lucas 1:36"],
+  ["natal", 3, "Que imperador mandou fazer o recenseamento quando Jesus nasceu?", ["César Augusto", "Tibério", "Nero", "Cláudio"], "Lucas 2:1"],
+  ["natal", 3, "Que homem justo pegou o menino Jesus nos braços no templo?", ["Simeão", "Zacarias", "Nicodemos", "Gamaliel"], "Lucas 2:25-28"],
+  ["natal", 3, "Que profeta anunciou que o Messias viria de Belém?", ["Miqueias", "Jonas", "Amós", "Ageu"], "Miqueias 5:2"],
+  ["natal", 4, "Que profetisa idosa falou do menino Jesus no templo?", ["Ana", "Hulda", "Débora", "Isabel"], "Lucas 2:36-38"],
+
+  ["comeco", 1, "O que Deus criou no primeiro dia?", ["A luz", "Os animais", "O homem", "As plantas"], "Gênesis 1:3-5"],
+  ["comeco", 1, "Que sinal Deus colocou nas nuvens depois do dilúvio?", ["O arco-íris", "Uma estrela", "Um anjo", "O sol"], "Gênesis 9:13"],
+  ["comeco", 1, "Que presente Jacó deu a José e deixou os irmãos com inveja?", ["Uma túnica", "Um cavalo", "Um anel", "Uma espada"], "Gênesis 37:3-4"],
+  ["comeco", 2, "Como se chamava o irmão gêmeo de Jacó?", ["Esaú", "Ismael", "Labão", "Abel"], "Gênesis 25"],
+  ["comeco", 2, "Quantos filhos homens Jacó teve?", ["12", "10", "7", "2"], "Gênesis 35:22"],
+  ["comeco", 2, "Em que a mulher de Ló se transformou ao olhar para trás?", ["Numa estátua de sal", "Numa pedra", "Numa árvore", "Em cinza"], "Gênesis 19:26"],
+
+  ["povo", 1, "O que Deus mandou do céu para alimentar o povo no deserto?", ["Maná", "Trigo", "Figos", "Mel"], "Êxodo 16"],
+  ["povo", 1, "Onde o bebê Moisés foi colocado para ser salvo?", ["Num cesto no rio", "Numa caverna", "Numa manjedoura", "Num poço"], "Êxodo 2:3"],
+  ["povo", 2, "De onde Deus falou com Moisés no deserto?", ["De uma sarça em chamas", "De uma caverna", "De um poço", "De um trono"], "Êxodo 3"],
+  ["povo", 2, "Por quantos anos o povo de Israel andou no deserto?", ["40", "7", "12", "70"], "Números 14:33"],
+  ["povo", 2, "Que irmão de Moisés falava por ele?", ["Arão", "Calebe", "Josué", "Hur"], "Êxodo 4:14-16"],
+  ["povo", 3, "Quais espias confiaram que Deus daria a terra?", ["Josué e Calebe", "Arão e Hur", "Datã e Abirão", "Nadabe e Abiú"], "Números 14:6-8"],
+
+  ["reis", 1, "Que instrumento Davi tocava para acalmar Saul?", ["Harpa", "Trombeta", "Flauta", "Tambor"], "1 Samuel 16:23"],
+  ["reis", 2, "Que rei construiu o primeiro templo em Jerusalém?", ["Salomão", "Davi", "Saul", "Josias"], "1 Reis 6"],
+  ["reis", 2, "Em que monte Elias desafiou os profetas de Baal?", ["Carmelo", "Sinai", "Sião", "Hermom"], "1 Reis 18"],
+  ["reis", 3, "Que comandante sírio mergulhou sete vezes no Jordão e foi curado?", ["Naamã", "Geazi", "Hamã", "Joabe"], "2 Reis 5"],
+
+  ["mulheres", 1, "Quem foi a primeira mulher?", ["Eva", "Sara", "Rebeca", "Raquel"], "Gênesis 3:20"],
+  ["mulheres", 1, "Quem foi mãe de Isaque já idosa?", ["Sara", "Agar", "Rebeca", "Lia"], "Gênesis 21"],
+  ["mulheres", 2, "Que irmã de Lázaro estava ocupada com muito serviço?", ["Marta", "Maria", "Joana", "Salomé"], "Lucas 10:40"],
+  ["mulheres", 2, "Quem orou pedindo um filho e foi mãe de Samuel?", ["Ana", "Penina", "Noemi", "Mical"], "1 Samuel 1"],
+  ["mulheres", 2, "Que mulher de Jericó escondeu os espias?", ["Raabe", "Dalila", "Rute", "Débora"], "Josué 2"],
+  ["mulheres", 2, "Para quem Jesus apareceu junto ao túmulo, chamando-a pelo nome?", ["Maria Madalena", "Marta", "Isabel", "Susana"], "João 20:16"],
+  ["mulheres", 3, "Que vendedora de púrpura recebeu Paulo em sua casa?", ["Lídia", "Priscila", "Febe", "Dorcas"], "Atos 16:14-15"],
+  ["mulheres", 3, "Que irmã de Moisés celebrou com tamborim depois do mar?", ["Miriã", "Zípora", "Joquebede", "Débora"], "Êxodo 15:20"],
+  ["mulheres", 3, "Como se chamava a sogra de Rute?", ["Noemi", "Orfa", "Ana", "Penina"], "Rute 1"],
+  ["mulheres", 3, "Quem era a esposa de Áquila, amiga de Paulo?", ["Priscila", "Safira", "Eunice", "Drusila"], "Atos 18:2"],
+  ["mulheres", 4, "Como se chamava a mãe de Moisés?", ["Joquebede", "Zípora", "Miriã", "Eliseba"], "Êxodo 6:20"],
+
+  ["igreja", 1, "Em que festa o Espírito Santo desceu sobre os discípulos?", ["Pentecostes", "Páscoa", "Tabernáculos", "Purim"], "Atos 2"],
+  ["igreja", 1, "Na armadura de Deus, o que é a fé?", ["O escudo", "A espada", "O capacete", "O cinto"], "Efésios 6:16"],
+  ["igreja", 2, "Quem caiu ao chão no caminho de Damasco ao ver uma luz?", ["Saulo", "Pedro", "Barnabé", "Estêvão"], "Atos 9"],
+  ["igreja", 2, "Quem cantava com Paulo na prisão em Filipos?", ["Silas", "Timóteo", "Lucas", "Tito"], "Atos 16:25"],
+  ["igreja", 2, "Em que carta Paulo escreve que o amor é paciente e bondoso?", ["1 Coríntios", "Romanos", "Gálatas", "Filipenses"], "1 Coríntios 13:4"],
+  ["igreja", 3, "Em que cidade os discípulos foram chamados cristãos pela primeira vez?", ["Antioquia", "Jerusalém", "Roma", "Corinto"], "Atos 11:26"],
+  ["igreja", 3, "A quem Filipe explicou as Escrituras numa carruagem?", ["Ao eunuco etíope", "A Cornélio", "A Simão, o mago", "Ao carcereiro"], "Atos 8:26-35"],
+  ["igreja", 3, "Que centurião recebeu Pedro em casa e creu?", ["Cornélio", "Júlio", "Félix", "Lísias"], "Atos 10"],
+  ["igreja", 3, "Em que ilha uma cobra picou Paulo e ele não sofreu nada?", ["Malta", "Patmos", "Creta", "Chipre"], "Atos 28:1-5"],
+  ["igreja", 4, "Que jovem caiu da janela enquanto Paulo falava?", ["Êutico", "Trófimo", "Demas", "Tíquico"], "Atos 20:9"],
+
+  ["livros", 1, "Qual livro da Bíblia tem mais capítulos?", ["Salmos", "Gênesis", "Isaías", "Mateus"], ""],
+  ["livros", 1, "Quais são os quatro evangelhos?", ["Mateus, Marcos, Lucas e João", "Mateus, Pedro, Paulo e João", "Marcos, Lucas, Atos e Romanos", "Lucas, João, Tiago e Judas"], ""],
+  ["livros", 1, "Que livro conta a saída do povo do Egito?", ["Êxodo", "Levítico", "Josué", "Rute"], ""],
+  ["livros", 2, "Quantos salmos tem o livro de Salmos?", ["150", "119", "100", "66"], ""],
+  ["livros", 2, "Qual é o último livro do Antigo Testamento?", ["Malaquias", "Zacarias", "Daniel", "Ageu"], ""],
+  ["livros", 2, "Quem escreveu o livro de Atos?", ["Lucas", "Paulo", "Pedro", "João"], "Atos 1:1"],
+  ["livros", 3, "Qual é o capítulo mais longo da Bíblia?", ["Salmo 119", "Gênesis 1", "Isaías 53", "Mateus 5"], "Salmos 119"],
+  ["livros", 3, "Qual destes livros faz parte do Pentateuco?", ["Levítico", "Josué", "Rute", "Juízes"], ""],
+
+  ["comeco", 1, "Do que Deus formou o primeiro homem?", ["Do pó da terra", "Da água do mar", "De uma pedra", "Da luz do sol"], "Gênesis 2:7"],
+  ["comeco", 1, "Quem foram os dois primeiros filhos de Adão e Eva?", ["Caim e Abel", "Jacó e Esaú", "Isaque e Ismael", "Moisés e Arão"], "Gênesis 4"],
+  ["comeco", 1, "Em que dia Deus descansou depois da criação?", ["No sétimo dia", "No primeiro dia", "No terceiro dia", "No quinto dia"], "Gênesis 2:2"],
+  ["comeco", 1, "Quantos dias e noites choveu no dilúvio?", ["40", "7", "12", "100"], "Gênesis 7:12"],
+  ["comeco", 1, "O que o povo de Babel tentou construir até o céu?", ["Uma torre", "Uma ponte", "Um barco", "Um muro"], "Gênesis 11:4"],
+  ["comeco", 2, "O que Esaú trocou com Jacó por um prato de comida?", ["O direito de filho mais velho", "A sua tenda", "O seu arco", "O seu rebanho"], "Gênesis 25:29-34"],
+  ["comeco", 2, "O que Jacó viu em sonho ligando a terra ao céu?", ["Uma escada", "Uma ponte", "Um arco-íris", "Uma torre"], "Gênesis 28:12"],
+  ["comeco", 2, "Quem foi o filho mais novo de Jacó?", ["Benjamim", "Judá", "Levi", "José"], "Gênesis 35:18"],
+  ["comeco", 3, "Que idade Abraão tinha quando Isaque nasceu?", ["100 anos", "90 anos", "75 anos", "120 anos"], "Gênesis 21:5"],
+  ["comeco", 3, "Que novo nome Jacó recebeu depois de lutar até o amanhecer?", ["Israel", "Judá", "Efraim", "Edom"], "Gênesis 32:28"],
+  ["comeco", 3, "Quem era o sogro de Jacó?", ["Labão", "Jetro", "Betuel", "Naor"], "Gênesis 29"],
+  ["comeco", 3, "De que cidade Abrão saiu com seu pai, Terá?", ["Ur dos caldeus", "Nínive", "Sodoma", "Damasco"], "Gênesis 11:31"],
+  ["comeco", 4, "Quem foi o pai de Matusalém?", ["Enoque", "Lameque", "Jarede", "Sete"], "Gênesis 5:21"],
+  ["comeco", 4, "Em que montes a arca de Noé parou?", ["Ararate", "Líbano", "Hermom", "Moriá"], "Gênesis 8:4"],
+  ["comeco", 4, "Que filho nasceu a Adão e Eva depois da morte de Abel?", ["Sete", "Enos", "Enoque", "Cainã"], "Gênesis 4:25"],
+  ["comeco", 4, "Que nome o faraó deu a José?", ["Zafenate-Paneia", "Potifar", "Beltessazar", "Azenate"], "Gênesis 41:45"],
+  ["comeco", 4, "Quantos côvados de comprimento tinha a arca de Noé?", ["300", "150", "50", "30"], "Gênesis 6:15"],
+  ["comeco", 4, "Em que caverna Abraão sepultou Sara?", ["Macpela", "Adulão", "Maquedá", "En-Gedi"], "Gênesis 23:19"],
+
+  ["povo", 1, "Quem encontrou o bebê Moisés no rio?", ["A filha do faraó", "A rainha de Sabá", "A mãe de Samuel", "A esposa de Noé"], "Êxodo 2:5"],
+  ["povo", 1, "O que Moisés ergueu quando o mar se abriu?", ["O cajado", "Uma espada", "Um escudo", "Uma bandeira"], "Êxodo 14:16"],
+  ["povo", 1, "Quantos mandamentos Deus escreveu nas tábuas de pedra?", ["10", "7", "12", "40"], "Êxodo 34:28"],
+  ["povo", 2, "Que imagem o povo adorou enquanto Moisés estava no monte?", ["Um bezerro de ouro", "Uma águia de bronze", "Um leão de prata", "Um peixe de pedra"], "Êxodo 32"],
+  ["povo", 2, "O que Gideão deixou no chão para fazer a prova do orvalho?", ["Lã de ovelha", "Um manto vermelho", "Uma espada", "Um jarro de barro"], "Juízes 6:36-40"],
+  ["povo", 2, "No deserto, para o que os mordidos por cobras olhavam e viviam?", ["Uma serpente de bronze", "Um bezerro de ouro", "A arca da aliança", "Uma coluna de sal"], "Números 21:9"],
+  ["povo", 3, "Que sogro aconselhou Moisés a dividir o trabalho com outros líderes?", ["Jetro", "Labão", "Corá", "Eli"], "Êxodo 18"],
+  ["povo", 3, "Quem segurou os braços de Moisés, junto com Arão, durante a batalha?", ["Hur", "Josué", "Calebe", "Eleazar"], "Êxodo 17:12"],
+  ["povo", 3, "Que tribo cuidava do tabernáculo?", ["Levi", "Judá", "Benjamim", "Dã"], "Números 1:50"],
+  ["povo", 3, "De que monte Moisés viu a terra prometida?", ["Nebo", "Sinai", "Carmelo", "Tabor"], "Deuteronômio 34:1"],
+  ["povo", 4, "Que juiz canhoto derrotou Eglom, rei de Moabe?", ["Eúde", "Otniel", "Jefté", "Sansão"], "Juízes 3:15-21"],
+  ["povo", 4, "Que artesão Deus escolheu para fazer as obras do tabernáculo?", ["Bezalel", "Finéias", "Jubal", "Itamar"], "Êxodo 31:2"],
+  ["povo", 4, "Quantos anos Moisés tinha quando morreu?", ["120", "110", "100", "137"], "Deuteronômio 34:7"],
+  ["povo", 4, "Quantos anos Josué tinha quando morreu?", ["110", "120", "100", "85"], "Josué 24:29"],
+  ["povo", 4, "Que filhos de Arão morreram ao oferecer fogo estranho?", ["Nadabe e Abiú", "Hofni e Fineias", "Datã e Abirão", "Eleazar e Itamar"], "Levítico 10:1-2"],
+  ["povo", 4, "Quem era o pai de Josué?", ["Num", "Jefoné", "Hur", "Anrão"], "Josué 1:1"],
+
+  ["reis", 1, "O que Davi usou para derrubar Golias?", ["Uma funda e uma pedra", "Um arco e uma flecha", "Uma lança", "Um machado"], "1 Samuel 17:49"],
+  ["reis", 1, "O que Davi fazia antes de ser rei?", ["Cuidava de ovelhas", "Pescava no mar", "Fazia tendas", "Cobrava impostos"], "1 Samuel 16:11"],
+  ["reis", 1, "Que menino ouviu Deus chamar o seu nome à noite?", ["Samuel", "Salomão", "Jonas", "Isaías"], "1 Samuel 3"],
+  ["reis", 1, "Que aves levaram comida para Elias?", ["Corvos", "Pombas", "Águias", "Codornizes"], "1 Reis 17:6"],
+  ["reis", 1, "Por que Daniel foi jogado na cova dos leões?", ["Porque orava a Deus", "Porque roubou o rei", "Porque fugiu da guerra", "Porque quebrou uma estátua"], "Daniel 6"],
+  ["reis", 1, "O que aconteceu com os três amigos de Daniel na fornalha?", ["Saíram sem se queimar", "Fugiram por um túnel", "Apagaram o fogo com água", "Foram soltos antes de entrar"], "Daniel 3"],
+  ["reis", 2, "Que filho do rei Saul era o melhor amigo de Davi?", ["Jônatas", "Absalão", "Joabe", "Urias"], "1 Samuel 18:1-3"],
+  ["reis", 2, "Que filho de Davi se rebelou e ficou preso numa árvore?", ["Absalão", "Salomão", "Amnom", "Natã"], "2 Samuel 18:9"],
+  ["reis", 2, "Quem perdeu os bens, os filhos e a saúde e continuou confiando em Deus?", ["Jó", "Ló", "Esaú", "Acabe"], "Jó 1–2"],
+  ["reis", 2, "Quem explicou a escrita que apareceu na parede do palácio?", ["Daniel", "Ezequiel", "Esdras", "Neemias"], "Daniel 5"],
+  ["reis", 2, "Quem liderou a reconstrução dos muros de Jerusalém?", ["Neemias", "Salomão", "Jeremias", "Ageu"], "Neemias 2–6"],
+  ["reis", 3, "Quantos anos Josias tinha quando começou a reinar?", ["8", "12", "16", "20"], "2 Reis 22:1"],
+  ["reis", 3, "Que rei recebeu mais quinze anos de vida depois de orar?", ["Ezequias", "Josias", "Acaz", "Manassés"], "2 Reis 20:6"],
+  ["reis", 3, "Que marido de Bate-Seba Davi mandou para a frente da batalha?", ["Urias", "Abner", "Joabe", "Nabal"], "2 Samuel 11"],
+  ["reis", 3, "Quem planejou destruir os judeus no tempo de Ester?", ["Hamã", "Mardoqueu", "Sambalate", "Tobias"], "Ester 3"],
+  ["reis", 3, "Que profeta foi jogado numa cisterna cheia de lama?", ["Jeremias", "Isaías", "Amós", "Ezequiel"], "Jeremias 38:6"],
+  ["reis", 3, "Que nome Daniel recebeu na Babilônia?", ["Beltessazar", "Sadraque", "Mesaque", "Abede-Nego"], "Daniel 1:7"],
+  ["reis", 4, "Quem foi o último rei de Judá antes da queda de Jerusalém?", ["Zedequias", "Jeoaquim", "Josias", "Ezequias"], "2 Reis 25"],
+  ["reis", 4, "Quem foi o primeiro rei de Israel, no norte, depois que o reino se dividiu?", ["Jeroboão", "Roboão", "Acabe", "Onri"], "1 Reis 12:20"],
+  ["reis", 4, "Que filho de Jônatas comia à mesa do rei Davi?", ["Mefibosete", "Isbosete", "Mica", "Ziba"], "2 Samuel 9"],
+  ["reis", 4, "Quem escrevia o que Jeremias ditava?", ["Baruque", "Geazi", "Safã", "Esdras"], "Jeremias 36:4"],
+  ["reis", 4, "Como se chamava o pai do profeta Isaías?", ["Amoz", "Hilquias", "Buzi", "Beeri"], "Isaías 1:1"],
+
+  ["jesus", 1, "Que pescador Jesus chamou para ser pescador de pessoas?", ["Pedro", "Mateus", "Nicodemos", "Zaqueu"], "Mateus 4:18-19"],
+  ["jesus", 1, "O que Jesus repartiu com os discípulos na última ceia?", ["Pão e vinho", "Peixe e mel", "Leite e queijo", "Figos e uvas"], "Mateus 26:26-28"],
+  ["jesus", 1, "O que os soldados puseram na cabeça de Jesus?", ["Uma coroa de espinhos", "Uma coroa de ouro", "Um capacete", "Um chapéu de palha"], "Mateus 27:29"],
+  ["jesus", 1, "O que Jesus lavou para ensinar os discípulos a servir?", ["Os pés deles", "As roupas deles", "Os barcos deles", "As redes deles"], "João 13:5-15"],
+  ["jesus", 2, "Quem ajudou Jesus a carregar a cruz?", ["Simão de Cirene", "José de Arimateia", "Pedro", "Barrabás"], "Lucas 23:26"],
+  ["jesus", 2, "Que preso o povo pediu para soltar no lugar de Jesus?", ["Barrabás", "Barnabé", "Bartimeu", "Malco"], "Mateus 27:21"],
+  ["jesus", 2, "Que fariseu foi conversar com Jesus à noite?", ["Nicodemos", "Gamaliel", "Caifás", "Zaqueu"], "João 3"],
+  ["jesus", 2, "Por quantas moedas de prata Judas entregou Jesus?", ["30", "12", "40", "100"], "Mateus 26:15"],
+  ["jesus", 3, "Quem pediu a Pilatos o corpo de Jesus?", ["José de Arimateia", "Simão de Cirene", "João", "Lázaro"], "Mateus 27:57-58"],
+  ["jesus", 3, "O que Mateus fazia quando Jesus o chamou?", ["Cobrava impostos", "Pescava", "Cuidava de doentes", "Fazia tendas"], "Mateus 9:9"],
+  ["jesus", 3, "Qual é o nome hebraico do lugar onde Jesus foi crucificado?", ["Gólgota", "Getsêmani", "Betesda", "Betfagé"], "João 19:17"],
+  ["jesus", 4, "Que sumo sacerdote, genro de Anás, participou do julgamento de Jesus?", ["Caifás", "Gamaliel", "Ananias", "Eli"], "João 18:13"],
+  ["jesus", 4, "Para qual aldeia iam os dois discípulos que Jesus ressuscitado acompanhou?", ["Emaús", "Betânia", "Caná", "Sicar"], "Lucas 24:13"],
+  ["jesus", 4, "Que nome Jesus deu aos irmãos Tiago e João?", ["Boanerges", "Cefas", "Dídimo", "Zelotes"], "Marcos 3:17"],
+
+  ["milagres", 1, "O que Jesus acalmou quando os discípulos estavam com medo no barco?", ["A tempestade", "Um incêndio", "Um terremoto", "Uma briga"], "Marcos 4:39"],
+  ["milagres", 1, "Na parábola, onde o homem sábio construiu a casa?", ["Sobre a rocha", "Sobre a areia", "No meio do rio", "Em cima da árvore"], "Mateus 7:24"],
+
+  ["mulheres", 1, "Que mulher foi ao túmulo de Jesus e viu que estava vazio?", ["Maria Madalena", "Ester", "Sara", "Rute"], "João 20:1"],
+  ["mulheres", 1, "Do que Deus formou Eva?", ["De uma costela de Adão", "De uma flor", "Da água do rio", "De uma pedra"], "Gênesis 2:21-22"],
+  ["mulheres", 3, "Que mulher derrotou o comandante Sísera dentro de uma tenda?", ["Jael", "Dalila", "Raabe", "Mical"], "Juízes 4:21"],
+  ["mulheres", 3, "Que rainha visitou Salomão para testar a sua sabedoria?", ["A rainha de Sabá", "Jezabel", "Atalia", "Vasti"], "1 Reis 10"],
+  ["mulheres", 3, "Que mulher de Jope fazia roupas para as viúvas e voltou a viver?", ["Dorcas", "Lídia", "Febe", "Safira"], "Atos 9:36-41"],
+  ["mulheres", 4, "Que profetisa foi consultada quando acharam o Livro da Lei, no tempo de Josias?", ["Hulda", "Débora", "Ana", "Noadia"], "2 Reis 22:14"],
+  ["mulheres", 4, "Como se chamavam as parteiras que desobedeceram ao faraó?", ["Sifrá e Puá", "Lia e Raquel", "Orfa e Rute", "Evódia e Síntique"], "Êxodo 1:15-17"],
+
+  ["igreja", 1, "O que Paulo escrevia para ensinar as igrejas?", ["Cartas", "Músicas", "Mapas", "Peças de teatro"], "Colossenses 4:16"],
+  ["igreja", 1, "O que apareceu sobre os discípulos no dia de Pentecostes?", ["Línguas como de fogo", "Um arco-íris", "Uma estrela", "Coroas de ouro"], "Atos 2:3"],
+  ["igreja", 2, "Que marido de Safira mentiu sobre a oferta?", ["Ananias", "Áquila", "Demas", "Silas"], "Atos 5"],
+  ["igreja", 3, "Em que Paulo trabalhava para se sustentar?", ["Fazendo tendas", "Pescando", "Cuidando de ovelhas", "Fazendo vasos"], "Atos 18:3"],
+  ["igreja", 3, "Qual era a profissão de Lucas?", ["Médico", "Pescador", "Soldado", "Carpinteiro"], "Colossenses 4:14"],
+  ["igreja", 4, "Que governador de Chipre creu ao ouvir Paulo?", ["Sérgio Paulo", "Gálio", "Félix", "Festo"], "Atos 13:7-12"],
+  ["igreja", 4, "Por qual escravo Paulo pediu na carta a Filemom?", ["Onésimo", "Epafras", "Tíquico", "Arquipo"], "Filemom 1:10"],
+  ["igreja", 4, "Que igreja do Apocalipse foi chamada de morna?", ["Laodiceia", "Esmirna", "Filadélfia", "Pérgamo"], "Apocalipse 3:14-16"],
+
+  ["livros", 1, "Como continua o Salmo 23: “O Senhor é o meu pastor…”?", ["“nada me faltará”", "“e eu vou cantar”", "“e o meu amigo”", "“não sentirei frio”"], "Salmos 23:1"],
+  ["livros", 1, "Quais são as duas grandes partes da Bíblia?", ["Antigo e Novo Testamento", "Reis e Profetas", "Salmos e Provérbios", "Evangelhos e Cartas"], ""],
+  ["livros", 2, "Que livro reúne conselhos de sabedoria, muitos deles de Salomão?", ["Provérbios", "Juízes", "Atos", "Números"], "Provérbios 1:1"],
+  ["livros", 3, "Que livro vem logo antes de Salmos?", ["Jó", "Ester", "Provérbios", "Neemias"], ""],
+  ["livros", 3, "Para quantas igrejas são as cartas do começo do Apocalipse?", ["7", "12", "10", "3"], "Apocalipse 2–3"],
+  ["livros", 4, "Qual é o capítulo mais curto da Bíblia?", ["Salmo 117", "Salmo 23", "Salmo 1", "Salmo 150"], "Salmos 117"],
+];
+
+/** Tudo o que o Show do Milhão sorteia em cada nível. */
+export const DO_NIVEL = Object.fromEntries(
+  ([[1, FACEIS], [2, MEDIAS], [3, DIFICEIS], [4, FINAIS]] as [Nivel, P[]][]).map(([n, base]) => [n, [...base, ...EXTRAS.filter((x) => x[1] === n).map(([, , p, ops, ref]): P => [p, ops, ref])]]),
+) as Record<Nivel, P[]>;
+
+/**
+ * Sorteia `n` perguntas do nível, primeiro as que a pessoa nunca viu.
+ * `vistas` vai da mais antiga para a mais recente: quando as novas acabam, voltam só as da metade mais antiga.
+ */
+export function sortearNivel(nivel: Nivel, n: number, vistas: string[]): P[] {
+  const todas = DO_NIVEL[nivel];
+  const jaVistas = vistas.map((v) => todas.find(([p]) => p === v)).filter((x) => x !== undefined);
+  const novas = todas.filter((x) => !jaVistas.includes(x));
+  return embaralhar([...embaralhar(novas), ...embaralhar(jaVistas.slice(0, Math.max(n, Math.ceil(jaVistas.length / 2))))].slice(0, n));
+}

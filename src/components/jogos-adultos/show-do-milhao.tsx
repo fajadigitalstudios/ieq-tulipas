@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { embaralhar, recorde } from "./catalogo";
 
-import { DIFICEIS, FACEIS, FINAIS, MEDIAS, type P } from "./banco-perguntas";
+import { sortearNivel, type Nivel, type P } from "./banco-perguntas";
 
 const PREMIOS = [1_000, 2_000, 3_000, 4_000, 5_000, 10_000, 20_000, 30_000, 40_000, 50_000, 100_000, 200_000, 300_000, 400_000, 500_000, 1_000_000];
 const TEMPO = 40;
@@ -14,12 +14,27 @@ const montar = ([p, ops, ref]: P): Q => {
   const ordem = embaralhar([0, 1, 2, 3]);
   return { p, ops: ordem.map((k) => ops[k]), certa: ordem.indexOf(0), ref };
 };
-const sortearJogo = () => [...embaralhar(FACEIS).slice(0, 5), ...embaralhar(MEDIAS).slice(0, 5), ...embaralhar(DIFICEIS).slice(0, 5), embaralhar(FINAIS)[0]];
-const reserva = () => ({ f: embaralhar(FACEIS).slice(5, 9), m: embaralhar(MEDIAS).slice(5, 9), d: embaralhar(DIFICEIS).slice(5, 9) });
+const NOMES = ["fácil", "médio", "difícil"];
+/** Perguntas que já caíram neste aparelho, da mais antiga para a mais recente. */
+const VISTAS = "show-do-milhao:vistas";
+const lerVistas = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(VISTAS) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+/** Cinco perguntas por nível, a do milhão e três de cada nível guardadas para os pulos. */
+const sortearJogo = () => {
+  const vistas = lerVistas();
+  const niveis = ([1, 2, 3] as Nivel[]).map((x) => sortearNivel(x, 8, vistas));
+  return { perguntas: [...niveis.flatMap((l) => l.slice(0, 5)), ...sortearNivel(4, 1, vistas)].map(montar), pulos: niveis.map((l) => l.slice(5)) };
+};
 
 export default function ShowDoMilhao() {
-  const [jogo, setJogo] = useState(() => sortearJogo().map(montar));
-  const [extra] = useState(reserva);
+  const [sorteio] = useState(sortearJogo);
+  const [jogo, setJogo] = useState(sorteio.perguntas);
   const [n, setN] = useState(0);
   const [escolha, setEscolha] = useState<number | null>(null);
   const [confirmar, setConfirmar] = useState<number | null>(null);
@@ -36,6 +51,14 @@ export default function ShowDoMilhao() {
     setFim({ premio, motivo });
     recorde.salvar("show_do_milhao", premio);
   };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VISTAS, JSON.stringify([...lerVistas().filter((p) => p !== q.p), q.p]));
+    } catch {
+      // Navegação privada: só não lembra o que já caiu
+    }
+  }, [q.p]);
 
   useEffect(() => {
     if (fim || escolha !== null) return;
@@ -75,9 +98,7 @@ export default function ShowDoMilhao() {
     setUsou((u) => ({ ...u, placas: true }));
   };
   const pular = () => {
-    const pool = n < 5 ? extra.f : n < 10 ? extra.m : extra.d;
-    const nova = pool.pop();
-    if (!nova) return;
+    const nova = sorteio.pulos[Math.floor(n / 5)][3 - usou.pulos];
     setJogo((j) => j.map((x, i) => (i === n ? montar(nova) : x)));
     setFora([]);
     setPlacas(null);
@@ -123,7 +144,7 @@ export default function ShowDoMilhao() {
 
         <div className="mt-4 rounded-3xl border-2 border-amarelo/60 bg-black/30 p-5 shadow-[0_0_40px_rgba(242,183,5,0.15)]">
           <p className="text-xs font-bold uppercase tracking-widest text-amarelo">
-            Pergunta {n + 1} de 16 {n === 15 && "· a pergunta do milhão"}
+            Pergunta {n + 1} de 16 · {n === 15 ? "a pergunta do milhão" : `nível ${NOMES[Math.floor(n / 5)]}`}
           </p>
           <p className="mt-2 text-xl font-bold leading-snug sm:text-2xl">{q.p}</p>
         </div>
