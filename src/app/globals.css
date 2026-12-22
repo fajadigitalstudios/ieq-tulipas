@@ -400,3 +400,19 @@ html[data-tema="escuro"] .faixa-degrade {
   .anuario-folha { left: 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .anuario-livro, .anuario .anuario-capa { transition: none; } .anuario-folha { display: none; } }
+
+/* Site traduzido: palavra comprida (alemão, russo) quebra dentro da caixa em vez de sair dela, e o menu do topo encolhe. */
+html[class*="translated-"] body { overflow-wrap: break-word; hyphens: auto; }
+html[class*="translated-"] main li { min-width: 0; }
+html[class*="translated-"] .flex-col.items-center { overflow-wrap: anywhere; }
+@media (max-width: 639px) { html[class*="translated-"] .sigla-topo { display: none; } }
+@media (max-width: 1023px) { html[class*="translated-"] .atalho-app { font-size: 11px; } html[lang="ru"] .atalho-app { font-size: 10px; } }
+html[class*="translated-"] .nav-celular a { font-size: 10px; }
+html[class*="translated-"] .petala-nome { max-width: 100%; font-size: 1.6rem; }
+html[class*="translated-"] .petala-nome + span { max-width: 88%; font-size: 0.75rem; }
+html[lang="ru"] .petala-nome { font-size: 1.15rem; }
+@media (min-width: 640px) { html[class*="translated-"] .petala-nome { font-size: 2.1rem; } html[lang="ru"] .petala-nome { font-size: 1.5rem; } }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[class*="translated-"] header nav ul { gap: 0.75rem; }
+  html[class*="translated-"] header nav a { font-size: 0.8125rem; }
+}

@@ -22,11 +22,11 @@ export function AvisoPrivacidade() {
           Ler tudo
         </Link>
       </p>
-      <div className="mt-2 flex items-center gap-2 md:mt-0">
-        <button type="button" onClick={() => guardarEscolha("nao")} className="min-h-11 flex-1 whitespace-nowrap rounded-full border-2 border-texto px-4 text-sm font-semibold">
+      <div className="mt-2 flex items-center gap-2 md:mt-0 md:shrink-0">
+        <button type="button" onClick={() => guardarEscolha("nao")} className="min-h-11 flex-1 rounded-full border-2 border-texto px-3 text-sm font-semibold">
           Só o necessário
         </button>
-        <button type="button" onClick={() => guardarEscolha("sim")} className="flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-texto px-5 text-sm font-semibold text-fundo">
+        <button type="button" onClick={() => guardarEscolha("sim")} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-texto px-3 text-sm font-semibold text-fundo">
           <Icone nome="check" className="h-4 w-4" /> Aceito
         </button>
       </div>

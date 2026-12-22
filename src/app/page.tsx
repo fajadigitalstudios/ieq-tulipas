@@ -118,7 +118,7 @@ export default async function Inicio() {
               <span className="flex min-w-0 flex-1 items-center gap-4 p-5 sm:gap-8 sm:p-8">
                 <span className="grid h-24 w-20 shrink-0 content-center rounded-3xl rounded-br-lg bg-vermelho text-center text-white sm:h-36 sm:w-32">
                   <span className="font-titulo text-5xl leading-none sm:text-7xl">{partesData(destaque.inicio).dia}</span>
-                  <span className="text-sm font-bold uppercase sm:text-lg">{partesData(destaque.inicio).mes}</span>
+                  <span translate="no" className="notranslate text-sm font-bold uppercase sm:text-lg">{partesData(destaque.inicio).mes}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <h3 className="text-balance font-titulo text-[2.6rem] leading-[0.92] tracking-wide sm:text-7xl">{destaque.titulo}</h3>
@@ -144,7 +144,7 @@ export default async function Inicio() {
                   <Link href={`/agenda/${e.slug}`} className="flex h-full items-center gap-4 rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
                     <span className="grid h-16 w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
                       <span className="font-titulo text-3xl leading-none">{d.dia}</span>
-                      <span className="text-xs font-bold uppercase">{d.mes}</span>
+                      <span translate="no" className="notranslate text-xs font-bold uppercase">{d.mes}</span>
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 block font-bold leading-snug">{e.titulo}</span>
@@ -221,7 +221,7 @@ export default async function Inicio() {
                 <li key={href}>
                   <Link href={href} className={`flex aspect-square w-full flex-col items-center justify-center gap-1 p-2 text-center transition active:scale-95 ${forma}`}>
                     <Icone nome={icone} className="h-12 w-12 sm:h-16 sm:w-16" />
-                    <span className="font-titulo text-[2.1rem] leading-none tracking-wide sm:text-5xl">{nome}</span>
+                    <span className="petala-nome font-titulo text-[2.1rem] leading-none tracking-wide sm:text-5xl">{nome}</span>
                     <span className="text-sm font-semibold leading-tight">{sub}</span>
                   </Link>
                 </li>

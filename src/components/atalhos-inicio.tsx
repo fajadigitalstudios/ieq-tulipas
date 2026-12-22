@@ -33,7 +33,7 @@ const CHEIO: Partial<Record<Tom, string>> = {
   roxo: "bg-roxo text-white [--icone-corte:var(--roxo)]",
   amarelo: "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]",
 };
-const APP = "group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight lg:text-sm";
+const APP = "atalho-app group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight lg:text-sm";
 const QUADRO = "grid h-16 w-16 place-items-center rounded-[1.6rem] rounded-br-md transition-transform group-hover:-translate-y-0.5 group-active:scale-90 sm:h-[4.5rem] sm:w-[4.5rem]";
 
 function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {

@@ -83,7 +83,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
           <div className="mt-2 flex items-start gap-4">
             <span className="grid h-24 w-20 shrink-0 content-center rounded-3xl rounded-br-lg bg-vermelho text-center text-white">
               <span className="font-titulo text-5xl leading-none">{d.dia}</span>
-              <span className="text-sm font-bold uppercase leading-tight">{d.mes}</span>
+              <span translate="no" className="notranslate text-sm font-bold uppercase leading-tight">{d.mes}</span>
               <span className="text-xs">{d.semana}</span>
             </span>
             <div className="min-w-0">

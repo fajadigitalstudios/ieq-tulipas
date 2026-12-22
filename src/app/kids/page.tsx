@@ -56,7 +56,7 @@ export default async function Kids() {
               <li key={c.slug} className="shrink-0">
                 <Link href={`/kids/${desenhos.includes(c) ? "desenhos" : "musicas"}?cat=${c.slug}`} className={`flex w-28 flex-col items-center gap-1 rounded-3xl ${c.cor} p-4 text-center shadow-lg transition active:scale-95`}>
                   <IconeKids nome={c.icone} lista={c.slug} className="h-14 w-14" />
-                  <span className="text-sm font-bold leading-tight">{c.nome}</span>
+                  <span className="max-w-full text-sm font-bold leading-tight">{c.nome}</span>
                 </Link>
               </li>
             ))}
@@ -70,7 +70,7 @@ export default async function Kids() {
               <li key={j.slug} className="shrink-0">
                 <Link href={`/kids/jogos/${j.slug}`} className={`flex w-32 flex-col rounded-3xl ${j.cor} p-4 shadow-lg transition active:scale-95`}>
                   <IconeKids nome={j.icone} className="h-16 w-16" />
-                  <span className="mt-2 text-sm font-bold leading-tight">{j.titulo}</span>
+                  <span className="mt-2 max-w-full text-sm font-bold leading-tight">{j.titulo}</span>
                   <span className="mt-1 text-xs opacity-80">{j.idade} anos</span>
                 </Link>
               </li>

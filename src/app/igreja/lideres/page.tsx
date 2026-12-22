@@ -22,9 +22,9 @@ export default async function Lideres() {
   ];
 
   return (
-    <div className={caveat.variable}>
+    <div className={`${caveat.variable} overflow-x-clip`}>
       <TopoPagina titulo="Nossos líderes" resumo="Quem serve e cuida da nossa família. Toque na capa para abrir." voltar={{ href: "/igreja", rotulo: "Igreja" }} icone="pessoas" />
-      <Container className="overflow-x-clip py-8 sm:py-12">
+      <Container className="py-8 sm:py-12">
         <Anuario pessoas={pessoas} ano={new Date().getFullYear()} />
       </Container>
     </div>

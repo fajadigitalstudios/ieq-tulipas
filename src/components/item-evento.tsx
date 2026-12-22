@@ -15,7 +15,7 @@ export function ItemEvento({ e, comData = true }: { e: EventoLista; comData?: bo
   return (
     <Link href={`/agenda/${e.slug}`} className="flex items-center gap-3 h-full rounded-3xl bg-suave p-3 transition hover:bg-linha active:scale-[0.98] sm:gap-4">
       {comData ? (
-        <span className="grid h-[4.5rem] w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
+        <span translate="no" className="notranslate grid h-[4.5rem] w-16 shrink-0 content-center rounded-2xl bg-vermelho text-center text-white">
           <span className="font-titulo text-3xl leading-none">{d.dia}</span>
           <span className="text-xs font-bold uppercase">{d.mes}</span>
           <span className="text-xs">{d.semana}</span>

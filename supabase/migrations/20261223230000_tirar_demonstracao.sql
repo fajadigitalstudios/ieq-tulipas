@@ -9,5 +9,5 @@ update public.eventos set demo = false where demo;
 update public.playlists set demo = false where demo;
 update public.planos_leitura set demo = false where demo;
 update public.devocionais set demo = false where demo;
-update public.quizzes set demo = false where demo and titulo = 'Quiz da semana';
+update public.quizzes set demo = false where demo;
 update public.kids_conteudos set demo = false where demo and titulo <> 'Música de exemplo';

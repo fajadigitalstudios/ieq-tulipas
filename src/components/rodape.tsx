@@ -18,7 +18,7 @@ const colunas = [
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 
-const CONTATO = "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-3xl rounded-br-md bg-fundo px-1 py-3 text-center text-xs font-semibold leading-tight transition hover:bg-suave active:scale-95";
+const CONTATO = "flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-3xl rounded-br-md bg-fundo px-1 py-3 text-center text-xs font-semibold leading-tight transition [overflow-wrap:anywhere] hover:bg-suave active:scale-95";
 
 export async function Rodape() {
   const [{ valor: cfg }, { valor: horarios }] = await Promise.all([configuracao<ConfigIgreja>("igreja"), configuracao<Horario[]>("horarios")]);
