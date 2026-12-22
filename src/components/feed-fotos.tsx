@@ -217,7 +217,7 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
           <li key={a.slug} className="shrink-0">
             <button type="button" onClick={() => escolher(a.slug)} className="flex w-[4.5rem] flex-col items-center gap-1">
               <Avatar capa={a.capa} ativo={escolhido === a.slug} />
-              <span className={`line-clamp-2 w-full text-center text-xs leading-tight ${escolhido === a.slug ? "font-bold" : ""}`}>{a.titulo}</span>
+              <span className={`line-clamp-2 w-full text-center text-xs leading-tight ${escolhido === a.slug ? "font-bold" : ""}`}>{a.titulo.replace(/^Cultos? de /, "")}</span>
             </button>
           </li>
         ))}
