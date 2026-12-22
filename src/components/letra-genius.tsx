@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { BotaoTocar } from "@/components/player";
 import { Icone } from "@/components/icone";
 import { BotaoFavorito } from "@/components/favoritos";
+import type { useRolagem } from "@/lib/use-rolagem";
 
 const TENTATIVAS = 4;
 const TAMANHOS = [16, 18, 20, 23, 26, 30, 35];
@@ -31,7 +32,8 @@ body{color:var(--cor,#121110);font:500 var(--tam,20px)/1.7 Inter,system-ui,-appl
 <script>(function(){var b=document.querySelector(".rg_embed_body");if(!b||b.textContent.trim().length<80){parent.postMessage({letra:"falhou"},"*");return}
 parent.postMessage({letra:"ok"},"*");new ResizeObserver(function(){parent.postMessage({letra:"altura",h:Math.ceil(document.body.getBoundingClientRect().height)},"*")}).observe(document.body)})()</script></body></html>`;
 
-export function LetraGenius({ id, titulo, artista, youtubeId }: { id: number; titulo: string; artista: string | null; youtubeId: string | null }) {
+export function LetraGenius({ id, titulo, artista, youtubeId, rolagem, fixa }: { id: number; titulo: string; artista: string | null; youtubeId: string | null; rolagem: ReturnType<typeof useRolagem>; fixa: boolean }) {
+  const { rolando, setRolando, vel, setVel } = rolagem;
   const [tentativa, setTentativa] = useState(1);
   const [estado, setEstado] = useState<"lendo" | "ok" | "falhou">("lendo");
   const [altura, setAltura] = useState(0);
@@ -87,7 +89,7 @@ export function LetraGenius({ id, titulo, artista, youtubeId }: { id: number; ti
 
   return (
     <>
-      <div className="sticky top-16 z-20 -mx-2 mt-4 flex flex-wrap items-center gap-2 rounded-3xl bg-suave p-2">
+      <div className={`${fixa ? "sticky" : "lg:sticky"} top-16 z-10 -mx-2 mt-4 flex flex-wrap items-center gap-2 rounded-3xl bg-suave p-2`}>
         {youtubeId && (
           <BotaoTocar midia={{ titulo, subtitulo: artista ?? undefined, provedor: "youtube", id: youtubeId }} rotulo={`Ouvir ${titulo}`} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
             <Icone nome="play" className="h-4 w-4" /> Ouvir
@@ -100,6 +102,15 @@ export function LetraGenius({ id, titulo, artista, youtubeId }: { id: number; ti
           A+
         </button>
         <BotaoFavorito titulo={titulo} className={botao} />
+        <button type="button" onClick={() => setRolando(!rolando)} aria-pressed={rolando} className={botao}>
+          {rolando ? "Parar de rolar" : "Rolar a letra"}
+        </button>
+        {rolando && (
+          <label className="flex min-h-11 items-center gap-2 px-2 text-sm font-semibold">
+            Velocidade
+            <input type="range" min={1} max={6} value={vel} onChange={(e) => setVel(Number(e.target.value))} className="w-24 accent-[var(--azul)]" />
+          </label>
+        )}
       </div>
       <div className="mt-6" aria-busy={estado === "lendo"}>
         {estado === "lendo" && (

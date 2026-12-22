@@ -45,7 +45,7 @@ function audio() {
   return ctx;
 }
 
-export function tocarNota(freq: number, duracao = 0.35, tipo: OscillatorType = "triangle", atraso = 0) {
+export function tocarNota(freq: number, duracao = 0.35, tipo: OscillatorType = "triangle", atraso = 0, volume = 0.25) {
   const a = audio();
   if (!a) return;
   const t = a.currentTime + atraso;
@@ -54,7 +54,7 @@ export function tocarNota(freq: number, duracao = 0.35, tipo: OscillatorType = "
   o.type = tipo;
   o.frequency.value = freq;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(volume, t + 0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
   o.connect(g).connect(a.destination);
   o.start(t);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Acordes } from "@/components/acordes";
 import { Container, Subtitulo, TopoPagina } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { ListaLouvores } from "@/components/lista-louvores";
@@ -24,21 +25,30 @@ const INSTRUMENTOS: [curso: string, icone: NomeIcone, nome: string, cor: string]
 const aba = (ativa: boolean) => `flex min-h-14 items-center justify-center rounded-[1.25rem] px-3 text-center font-bold leading-tight transition active:scale-[0.98] ${ativa ? "bg-azul text-white" : "hover:bg-linha"}`;
 
 export default async function Tocar({ searchParams }: PageProps<"/tocar">) {
-  const cursos = (await searchParams).aba === "cursos";
+  const { aba: escolhida } = await searchParams;
+  const cursos = escolhida === "cursos";
+  const treino = escolhida === "acordes";
   const louvores = (await louvoresPublicados()).filter((l) => l.genius_id || l.tem_cifra);
   return (
     <>
       <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um louvor: a letra e os acordes aparecem na mesma tela." voltar={{ href: "/", rotulo: "Início" }} />
       <Container className="py-8 sm:py-10">
-        <nav aria-label="Tocar e cantar" className="mb-8 grid max-w-2xl grid-cols-2 gap-1 rounded-3xl bg-suave p-1">
-          <Link href="/tocar" aria-current={cursos ? undefined : "page"} className={aba(!cursos)}>
+        <nav aria-label="Tocar e cantar" className="mb-8 grid max-w-3xl grid-cols-3 gap-1 max-sm:text-sm rounded-3xl bg-suave p-1">
+          <Link href="/tocar" aria-current={cursos || treino ? undefined : "page"} className={aba(!cursos && !treino)}>
             Letra e acordes
           </Link>
+          <Link href="/tocar?aba=acordes" aria-current={treino ? "page" : undefined} className={aba(treino)}>
+            Treinar acordes
+          </Link>
           <Link href="/tocar?aba=cursos" aria-current={cursos ? "page" : undefined} className={aba(cursos)}>
-            Aprender com os cursos
+            Aprender com cursos
           </Link>
         </nav>
-        {cursos ? (
+        {treino ? (
+        <div className="max-w-3xl">
+          <Acordes />
+        </div>
+        ) : cursos ? (
         <section aria-labelledby="tocar">
           <Subtitulo>
             <span id="tocar">Escolha o instrumento</span>

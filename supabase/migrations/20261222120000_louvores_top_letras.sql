@@ -109,9 +109,3 @@ on conflict (slug) do update set
   ordem = excluded.ordem,
   youtube_id = coalesce(louvores.youtube_id, excluded.youtube_id),
   genius_id = coalesce(louvores.genius_id, excluded.genius_id);
-
--- Os acordes animados vêm do Chordify: entra no aviso de privacidade
-update public.paginas set corpo = replace(corpo, '- **Genius:** letras dos louvores.', E'- **Genius:** letras dos louvores.\n- **Chordify:** acordes dos louvores, só quando você toca em "Tocar com os acordes".')
-where slug = 'privacidade' and corpo not like '%Chordify%';
-update public.paginas set corpo = replace(corpo, ' e as letras dos louvores pelo Genius.', ', as letras dos louvores pelo Genius e os acordes pelo Chordify.')
-where slug = 'termos' and corpo not like '%Chordify%';

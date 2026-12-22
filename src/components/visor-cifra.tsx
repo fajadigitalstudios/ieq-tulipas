@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BotaoTocar } from "@/components/player";
 import { Icone } from "@/components/icone";
 import { Container } from "@/components/ui";
 import { lerCifra, mudarAcorde, mudarLinha, TONS } from "@/lib/cifra";
+import { useRolagem } from "@/lib/use-rolagem";
 
 const botao = "grid h-11 min-w-11 place-items-center rounded-full border border-linha bg-fundo px-3 text-sm font-bold";
 const base = (t: string | null) => (t ? TONS.indexOf(mudarAcorde(t.replace(/m$/, ""), 12)) : -1);
@@ -15,37 +16,8 @@ export function VisorCifra({ titulo, artista, youtubeId, tomOriginal, tomPedido,
   const inicial = base(tomOriginal) >= 0 && base(tomPedido) >= 0 ? (base(tomPedido) - base(tomOriginal) + 12) % 12 : 0;
   const [n, setN] = useState(inicial);
   const [letra, setLetra] = useState(16);
-  const [rolando, setRolando] = useState(false);
-  const [vel, setVel] = useState(2);
+  const { rolando, setRolando, vel, setVel } = useRolagem();
   const linhas = useMemo(() => lerCifra(cifra), [cifra]);
-
-  // Rola a página devagar e segura a tela acesa enquanto toca
-  useEffect(() => {
-    if (!rolando) return;
-    let trava: { release(): Promise<void> } | null = null;
-    let vivo = true;
-    navigator.wakeLock
-      ?.request("screen")
-      .then((t) => {
-        if (vivo) trava = t;
-        else void t.release();
-      })
-      .catch(() => {});
-    let resto = 0;
-    const relogio = setInterval(() => {
-      resto += vel * 0.35;
-      const px = Math.floor(resto);
-      if (!px) return;
-      resto -= px;
-      window.scrollBy({ top: px, behavior: "instant" });
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) setRolando(false);
-    }, 40);
-    return () => {
-      vivo = false;
-      clearInterval(relogio);
-      trava?.release().catch(() => {});
-    };
-  }, [rolando, vel]);
 
   return (
     <Container className="max-w-3xl py-6">
