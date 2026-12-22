@@ -39,7 +39,7 @@ export function LinhaLouvor({ l, numero, obs }: { l: Louvor; numero?: number; ob
         <span className={classe}>{corpo}</span>
       )}
       {l.youtube_id && (
-        <BotaoTocar midia={{ titulo: l.titulo, subtitulo: l.artista ?? undefined, provedor: "youtube", id: l.youtube_id }} rotulo={`Ouvir ${l.titulo}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-texto transition active:scale-90">
+        <BotaoTocar midia={{ titulo: l.titulo, subtitulo: l.artista ?? undefined, provedor: "youtube", id: l.youtube_id, mini: true }} rotulo={`Ouvir ${l.titulo}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-texto transition active:scale-90">
           <Icone nome="play" className="h-5 w-5" />
         </BotaoTocar>
       )}

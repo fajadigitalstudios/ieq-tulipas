@@ -6,7 +6,7 @@ import { Icone } from "@/components/icone";
 import { CapaCurso } from "@/components/capa-curso";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
-import { matricular } from "@/lib/acoes/estudo";
+import { ComecarCurso } from "@/components/comecar-curso";
 import { inscrever } from "@/lib/acoes/participacao";
 import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
@@ -60,6 +60,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
     </div>
   );
   const podeMatricular = !matricula && c.formato === "sob_demanda";
+  const comecar = { cursoId: c.id, slug: c.slug, aula: todas[0]?.slug, logado: !!usuario, aberta: !!todas[0]?.aberta };
 
   return (
     <>
@@ -113,9 +114,15 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               </div>
             ) : (
               <div className="mt-7">
-                <a href="#inscricao" className="inline-flex min-h-12 items-center justify-center rounded-full bg-zinc-900 px-8 font-bold text-white">
-                  Quero fazer este curso
-                </a>
+                {podeMatricular ? (
+                  <ComecarCurso {...comecar} className="hidden min-h-14 items-center justify-center gap-2 rounded-full bg-zinc-900 px-8 text-lg font-bold text-white transition active:scale-[0.98] lg:inline-flex">
+                    <Icone nome="play" className="h-5 w-5" /> Começar agora
+                  </ComecarCurso>
+                ) : (
+                  <a href="#inscricao" className="inline-flex min-h-12 items-center justify-center rounded-full bg-zinc-900 px-8 font-bold text-white">
+                    Ver as turmas
+                  </a>
+                )}
                 <p className="mt-3 font-semibold">{["Grátis", "no seu ritmo", `${total} aulas`, tempo].filter(Boolean).join(", ")}</p>
               </div>
             )}
@@ -328,18 +335,10 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               <>
                 <p className="text-sm font-semibold text-apagado">Investimento</p>
                 <p className="mt-1 font-titulo text-6xl leading-none tracking-wide">Grátis</p>
-                <p className="mt-1 text-sm text-apagado">Só precisa entrar com a sua conta do site.</p>
+                <p className="mt-1 text-sm text-apagado">A primeira aula abre na hora. Para as outras, é só entrar com a sua conta.</p>
                 <div className="mt-5">
                   {c.formato === "sob_demanda" ? (
-                    usuario ? (
-                      <form action={matricular}>
-                        <input type="hidden" name="curso_id" value={c.id} />
-                        <input type="hidden" name="slug" value={c.slug} />
-                        <button className={`${botaoForm} w-full`}>Começar curso grátis</button>
-                      </form>
-                    ) : (
-                      <Botao href={`/entrar?voltar=${voltar}`} className="w-full">Entrar para começar</Botao>
-                    )
+                    <ComecarCurso {...comecar} className={`${botaoForm} inline-flex w-full items-center justify-center`}>Começar agora</ComecarCurso>
                   ) : (
                     <p className="text-apagado">Curso com turmas: escolha uma abaixo.</p>
                   )}
@@ -432,15 +431,9 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       </section>
       {podeMatricular && (
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-linha bg-fundo/95 px-4 py-3 backdrop-blur md:bottom-0 lg:hidden">
-          {usuario ? (
-            <form action={matricular} className="mx-auto max-w-xl">
-              <input type="hidden" name="curso_id" value={c.id} />
-              <input type="hidden" name="slug" value={c.slug} />
-              <button className={`${botaoForm} w-full`}>Começar curso grátis</button>
-            </form>
-          ) : (
-            <Botao href={`/entrar?voltar=${voltar}`} className="mx-auto w-full max-w-xl">Entrar para começar grátis</Botao>
-          )}
+          <div className="mx-auto max-w-xl">
+            <ComecarCurso {...comecar} className={`${botaoForm} inline-flex w-full items-center justify-center`}>Começar agora, é grátis</ComecarCurso>
+          </div>
         </div>
       )}
     </>

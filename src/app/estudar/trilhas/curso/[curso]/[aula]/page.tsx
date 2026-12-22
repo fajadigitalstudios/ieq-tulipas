@@ -7,6 +7,7 @@ import { Botao, Container, botaoForm } from "@/components/ui";
 import { tituloAula } from "@/lib/cursos";
 import { Markdown } from "@/components/markdown";
 import { PlayerYoutube } from "@/components/player-youtube";
+import { ComecarCurso } from "@/components/comecar-curso";
 import { CreditoCanal } from "@/components/credito-canal";
 
 export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso/[curso]/[aula]">) {
@@ -55,7 +56,7 @@ export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso
           </button>
         </form>
       ) : usuario ? (
-        <Botao href={base} className="w-full sm:w-auto">Matricular-se para salvar o progresso</Botao>
+        <ComecarCurso cursoId={curso.id} slug={curso.slug} aula={atual.slug} logado className={`${botaoForm} w-full sm:w-auto`}>Entrar no curso e salvar o progresso</ComecarCurso>
       ) : (
         <Botao href={`/entrar?voltar=${base}/${atual.slug}`} className="w-full sm:w-auto">Entrar para salvar o progresso</Botao>
       )}
@@ -100,10 +101,12 @@ export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso
       <Container className="max-w-4xl py-4 sm:py-8">
         {!conteudo ? (
           <div className="rounded-3xl bg-suave p-8 text-center">
-            <p className="font-titulo text-3xl tracking-wide">Aula para alunos matriculados</p>
-            <p className="mt-2 text-apagado">Faça a matrícula (é grátis) para liberar todas as aulas.</p>
+            <p className="font-titulo text-3xl tracking-wide">Falta só um toque</p>
+            <p className="mt-2 text-apagado">{usuario ? "Entre no curso, de graça, e todas as aulas abrem." : "Entre com a sua conta, de graça, para abrir todas as aulas."}</p>
             <div className="mt-4">
-              <Botao href={base}>Ver o curso</Botao>
+              <ComecarCurso cursoId={curso.id} slug={curso.slug} aula={atual.slug} logado={!!usuario} aberta={false} className={`${botaoForm} inline-flex items-center justify-center`}>
+                {usuario ? "Entrar no curso" : "Entrar com a minha conta"}
+              </ComecarCurso>
             </div>
           </div>
         ) : (

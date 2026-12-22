@@ -91,7 +91,7 @@ export function LetraGenius({ id, titulo, artista, youtubeId, rolagem, fixa }: {
     <>
       <div className={`${fixa ? "sticky" : "lg:sticky"} top-16 z-10 -mx-2 mt-4 flex flex-wrap items-center gap-2 rounded-3xl bg-suave p-2`}>
         {youtubeId && (
-          <BotaoTocar midia={{ titulo, subtitulo: artista ?? undefined, provedor: "youtube", id: youtubeId }} rotulo={`Ouvir ${titulo}`} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
+          <BotaoTocar midia={{ titulo, subtitulo: artista ?? undefined, provedor: "youtube", id: youtubeId, mini: true }} rotulo={`Ouvir ${titulo}`} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
             <Icone nome="play" className="h-4 w-4" /> Ouvir
           </BotaoTocar>
         )}

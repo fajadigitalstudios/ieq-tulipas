@@ -38,11 +38,13 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: { videoId: string; titulo: string; aulaId: string; inicio?: number; salvar: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
   const [retomou] = useState(inicio > 5);
+  const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
     let player: YTPlayer | null = null;
     let ultimo = inicio;
     let vivo = true;
+    const espera = setTimeout(() => setFalhou(true), 10000); // o YouTube não respondeu
     const guardar = () => {
       if (!salvar || !player) return;
       const t = Math.floor(player.getCurrentTime?.() ?? 0);
@@ -60,7 +62,14 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
         width: "100%",
         height: "100%",
         playerVars: { start: Math.max(0, Math.floor(inicio) - 2), rel: 0, modestbranding: 1, playsinline: 1, ...legendasYoutube() },
-        events: { onStateChange: (e: { data: number }) => e.data === 2 && guardar() },
+        events: {
+          onReady: () => {
+            clearTimeout(espera);
+            setFalhou(false);
+          },
+          onError: () => setFalhou(true),
+          onStateChange: (e: { data: number }) => e.data === 2 && guardar(),
+        },
       });
     });
     const relogio = setInterval(guardar, 10000);
@@ -68,6 +77,7 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
     window.addEventListener("pagehide", sair);
     return () => {
       vivo = false;
+      clearTimeout(espera);
       guardar();
       clearInterval(relogio);
       window.removeEventListener("pagehide", sair);
@@ -78,6 +88,11 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
   return (
     <div>
       <div ref={caixa} title={titulo} className="aspect-video overflow-hidden rounded-2xl bg-texto [&_iframe]:h-full [&_iframe]:w-full" />
+      {falhou && (
+        <p role="status" className="mt-2 font-semibold">
+          O vídeo não abriu aqui. Confira a internet ou abra o site no Chrome ou no Safari.
+        </p>
+      )}
       {retomou && <p className="mt-2 text-sm text-apagado">Continuando de onde você parou ({mmss(inicio)}).</p>}
     </div>
   );

@@ -14,6 +14,8 @@ export type Midia = {
   id?: string | null;
   url?: string | null;
   capa?: string | null;
+  /** Abre pequeno, no rodapé (louvor: o que importa é o som). */
+  mini?: boolean;
 };
 
 type Ctx = {
@@ -95,7 +97,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
 function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefObject<HTMLAudioElement | null>; aoTocar: (b: boolean) => void }) {
   const { atual, fila, indice, tocando, proxima, anterior, alternar, fechar, irPara } = usePlayer();
-  const [mini, setMini] = useState(false);
+  const [mini, setMini] = useState(!!atual?.mini);
+  const [midiaAntes, setMidiaAntes] = useState(atual);
+  const [falhou, setFalhou] = useState(false);
+  if (atual !== midiaAntes) {
+    setMidiaAntes(atual);
+    setFalhou(false);
+    if (atual?.mini) setMini(true);
+  }
   const caixa = useRef<HTMLDivElement>(null);
   // Outras telas (ex.: a Bíblia rápida) pedem para o player encolher sem parar o som
   useEffect(() => {
@@ -132,6 +141,7 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
       return;
     }
     let vivo = true;
+    const espera = setTimeout(() => setFalhou(true), 10000); // o YouTube não respondeu (rede ou navegador que bloqueia)
     carregarApi().then((API) => {
       if (!vivo || !caixa.current || yt.current) return;
       const alvo = document.createElement("div");
@@ -143,16 +153,26 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
         height: "100%",
         playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1, ...legendasYoutube() },
         events: {
+          onReady: (e: { target: YT }) => {
+            clearTimeout(espera);
+            setFalhou(false);
+            e.target.playVideo(); // o autoplay sozinho não começa no tamanho pequeno
+          },
+          onError: () => setFalhou(true),
           onStateChange: (e: { data: number }) => {
             if (e.data === 1) aoTocar(true);
             if (e.data === 2) aoTocar(false);
-            if (e.data === 0) controles.current.proxima();
+            if (e.data === 0) {
+              aoTocar(false);
+              controles.current.proxima();
+            }
           },
         },
       }) as unknown as YT;
     });
     return () => {
       vivo = false;
+      clearTimeout(espera);
     };
   }, [videoId, yt, aoTocar]);
 
@@ -210,6 +230,11 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
             </button>
           )}
         </div>
+      )}
+      {falhou && (
+        <p role="status" className="px-4 pt-3 text-sm font-semibold">
+          O som não abriu aqui. Confira a internet ou abra o site no Chrome ou no Safari.
+        </p>
       )}
       <div className={mini ? "flex items-center gap-2 p-2" : ""}>
         {/* A caixa do vídeo é sempre a mesma: só muda de tamanho, para a música não recomeçar */}

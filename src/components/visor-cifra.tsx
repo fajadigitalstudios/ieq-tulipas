@@ -50,7 +50,7 @@ export function VisorCifra({ titulo, artista, youtubeId, tomOriginal, tomPedido,
           </label>
         )}
         {youtubeId && (
-          <BotaoTocar midia={{ titulo, subtitulo: artista ?? undefined, provedor: "youtube", id: youtubeId }} className={botao.replace("grid", "flex items-center gap-2")}>
+          <BotaoTocar midia={{ titulo, subtitulo: artista ?? undefined, provedor: "youtube", id: youtubeId, mini: true }} className={botao.replace("grid", "flex items-center gap-2")}>
             <Icone nome="som" className="h-4 w-4" /> Ouvir
           </BotaoTocar>
         )}

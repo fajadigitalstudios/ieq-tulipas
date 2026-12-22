@@ -18,10 +18,13 @@ async function logado(voltar: string) {
 export async function matricular(formData: FormData) {
   const cursoId = texto(formData, "curso_id", 64);
   const slug = texto(formData, "slug", 120);
-  const { supabase, uid } = await logado(`/estudar/trilhas/curso/${slug}`);
+  const base = `/estudar/trilhas/curso/${slug}`;
+  const aula = texto(formData, "aula", 120);
+  const destino = /^[\w-]+$/.test(aula) ? `${base}/${aula}` : `${base}?matricula=ok`;
+  const { supabase, uid } = await logado(base);
   await supabase.from("matriculas").upsert({ curso_id: cursoId, user_id: uid }, { onConflict: "curso_id,user_id", ignoreDuplicates: true });
-  revalidatePath(`/estudar/trilhas/curso/${slug}`);
-  redirect(`/estudar/trilhas/curso/${slug}?matricula=ok`);
+  revalidatePath(base);
+  redirect(destino);
 }
 
 export async function concluirAula(formData: FormData) {
