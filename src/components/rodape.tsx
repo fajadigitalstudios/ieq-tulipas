@@ -14,7 +14,7 @@ import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 const colunas = [
   { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
   { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos e vídeos"], ["/contato", "Contato"]] },
-  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/tocar", "Aprenda a tocar e cantar"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
+  { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
 

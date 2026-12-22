@@ -15,7 +15,7 @@ const PRINCIPAIS: Atalho[] = [
   ["/kids", "crianca", "Kids", "roxo"],
   ["/assistir", "tela", "Mensagens", "azul"],
   ["/assistir/louvores", "musica", "Louvores", "roxo"],
-  ["/tocar", "violao", "Aprenda a tocar", "amarelo"],
+  ["/testemunhos", "aspas", "Testemunhos", "amarelo"],
   ["/oracoes", "pomba", "Orar", "vermelho"],
   ["/estudar/trilhas", "capelo", "Trilhas", "azul"],
   ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],

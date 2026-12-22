@@ -26,7 +26,6 @@ export default async function Assistir({ searchParams }: PageProps<"/assistir">)
             [
               ["/assistir/feed", "celular", "Feed vertical"],
               ["/assistir/louvores", "musica", "Playlists"],
-              ["/tocar", "violao", "Aprenda a tocar e cantar"],
               ["/agenda?tipo=culto", "calendario", "Próximos cultos"],
             ] as [string, NomeIcone, string][]
           ).map(([href, icone, r]) => (

@@ -7,7 +7,7 @@ import { Icone, Selo } from "@/components/icone";
 import { areaDoCaminho, TODAS_AS_AREAS } from "@/config/areas";
 
 type Favorito = { caminho: string; titulo: string };
-const SEM_ESTRELA = /^\/(painel|perfil|entrar|cadastro|convite|kids|avisos|buscar|certificado|contato\/mensagens|esqueci-senha|redefinir-senha|tocar\/repertorio)/;
+const SEM_ESTRELA = /^\/(painel|perfil|entrar|cadastro|convite|kids|avisos|buscar|certificado|contato\/mensagens|esqueci-senha|redefinir-senha)/;
 // O "code-verifier" fica de quem só abriu a tela de entrar: não é conta
 const temConta = () => /-auth-token(\.\d+)?=/.test(document.cookie);
 // O cliente do banco só é baixado quando a pessoa tem conta e a tela precisa dele

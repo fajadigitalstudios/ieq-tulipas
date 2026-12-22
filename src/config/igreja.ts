@@ -59,7 +59,6 @@ export const navTopo = [
   { href: "/agenda", rotulo: "Agenda" },
   { href: "/assistir", rotulo: "Assistir" },
   { href: "/estudar", rotulo: "Estudar" },
-  { href: "/tocar", rotulo: "Tocar e cantar" },
   { href: "/oracoes", rotulo: "Orações" },
   { href: "/kids", rotulo: "Kids" },
   { href: "/blog", rotulo: "Blog" },

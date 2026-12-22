@@ -15,9 +15,8 @@ const APELIDOS: Record<string, string> = {
   "/igreja/contribua": "dizimo oferta pix doar doacao contribuir",
   "/contato": "endereco telefone whatsapp onde fica como chegar mapa email",
   "/agenda": "culto horario evento programacao",
-  "/tocar": "letra letras louvor cifra violao teclado canto instrumento musica aula aprenda",
   "/kids": "crianca infantil desenho filho",
-  "/estudar/trilhas": "curso cursos certificado aula estudar",
+  "/estudar/trilhas": "curso cursos certificado aula estudar violao teclado canto instrumento",
   "/assistir": "pregacao video mensagem culto",
   "/assistir/louvores": "playlist musica ouvir",
   "/igreja/pastores": "pastor pastora markinhos milena lideranca",
@@ -48,8 +47,7 @@ export async function buscarNoSite(pergunta: string): Promise<GrupoAchados[]> {
     return palavras.every((p) => t.includes(p));
   };
   const db = await criarClienteServidor();
-  const [louvores, cursos, eventos, mensagens, grupos, planos, playlists, noticias] = await Promise.all([
-    db.from("louvores").select("slug, titulo, artista").eq("status", "publicado").not("genius_id", "is", null).order("ordem").limit(1000),
+  const [cursos, eventos, mensagens, grupos, planos, playlists, noticias] = await Promise.all([
     db.from("cursos").select("slug, titulo, subtitulo, fonte_nome").eq("status", "publicado").order("titulo").limit(1000),
     db.from("eventos").select("slug, titulo, inicio").eq("status", "publicado").eq("visibilidade", "publico").gte("inicio", new Date().toISOString()).order("inicio").limit(300),
     db.from("pregacoes").select("slug, titulo, pregador").or(noAr()).not("midia_url", "is", null).order("data", { ascending: false }).limit(1000),
@@ -72,7 +70,6 @@ export async function buscarNoSite(pergunta: string): Promise<GrupoAchados[]> {
   return [
     grupo("Bíblia", "biblia", ref ? [{ href: `/estudar/biblia/${ref.livro.slug}/${ref.capitulo}`, titulo: `${ref.livro.nome} ${ref.capitulo}` }] : []),
     grupo("Páginas", "bussola", paginas),
-    grupo("Louvores para cantar", "musica", (louvores.data ?? []).filter((l) => bate(l.titulo, l.artista)).map((l) => ({ href: `/tocar/${l.slug}`, titulo: l.titulo, detalhe: l.artista }))),
     grupo("Cursos", "capelo", (cursos.data ?? []).filter((c) => bate(c.titulo, c.subtitulo)).map((c) => ({ href: `/estudar/trilhas/curso/${c.slug}`, titulo: c.titulo, detalhe: c.fonte_nome }))),
     grupo("Agenda", "calendario", proximos.map((e) => ({ href: `/agenda/${e.slug}`, titulo: e.titulo, detalhe: quando(e.inicio) }))),
     grupo("Mensagens", "tela", (mensagens.data ?? []).filter((m) => bate(m.titulo, m.pregador)).map((m) => ({ href: `/assistir/${m.slug}`, titulo: m.titulo, detalhe: m.pregador }))),

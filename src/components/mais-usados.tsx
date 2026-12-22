@@ -8,7 +8,7 @@ import { areaDoCaminho, TODAS_AS_AREAS } from "@/config/areas";
 
 const CHAVE = "areas-mais-usadas";
 // Enquanto a pessoa ainda não usou cinco áreas, estas completam a fileira
-const PADRAO = ["/devocional", "/estudar/biblia", "/agenda", "/tocar", "/oracoes"];
+const PADRAO = ["/devocional", "/estudar/biblia", "/agenda", "/kids", "/oracoes"];
 
 const ler = () => {
   try {

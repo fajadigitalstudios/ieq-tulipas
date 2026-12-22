@@ -45,8 +45,6 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
     case "selecao":
       return v === "" ? null : v;
     case "textoLongo":
-      // Na cifra, os espaços do começo seguram o acorde em cima da sílaba
-      if (c.nome === "cifra" && typeof bruto === "string" && v) return bruto.replace(/^(?:[ \t]*\r?\n)+/, "").trimEnd();
       return v === "" ? null : v;
     case "youtube": {
       if (!v) return null;
@@ -69,8 +67,6 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       return v === "" ? null : v;
     }
     default:
-      // O código "Embed" do Genius traz o número da música; número puro também vale
-      if (c.nome === "genius_id") return v.match(/data-song-id=["']?(\d+)|songs\/(\d+)/)?.slice(1).find(Boolean) ?? (v || null);
       return v === "" ? null : v;
   }
 }
@@ -184,8 +180,6 @@ function traduzirErro(m: string, campos: Campo[] = []) {
   if (/row-level security/i.test(m)) return "Sua conta não tem permissão para isso.";
   if (/permission denied/i.test(m)) return `O banco recusou a operação (${m}). Avise o suporte técnico.`;
   if (/foreign key/i.test(m)) return "Este item está ligado a outros (ex.: aulas, inscrições). Apague ou mude esses primeiro.";
-  if (/louvores_cifra_autorizada/.test(m)) return "Para colocar a letra com cifra no site, preencha quem autorizou.";
-  if (/louvores_genius_id|type integer/.test(m)) return "Não achei o número da letra. No genius.com, abra a música, toque em Embed e copie o código inteiro.";
   if (/check constraint/i.test(m)) return "Algum valor está fora do permitido. Confira os campos.";
   return m;
 }

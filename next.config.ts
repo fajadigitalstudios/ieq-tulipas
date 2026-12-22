@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// shortcut: a CSP trava moldura, base e formulários, mas não lista os scripts (tradutor, YouTube e Genius carregam outros); listar quando o Next usar nonce em tudo
+// shortcut: a CSP trava moldura, base e formulários, mas não lista os scripts (tradutor e YouTube carregam outros); listar quando o Next usar nonce em tudo
 const SEGURANCA = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://accounts.google.com https://fuhzlyxgkxhhlwgumnad.supabase.co" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -22,8 +22,8 @@ const nextConfig: NextConfig = {
   // O FLAME virou o Grupo Missionário de Jovens.
   async redirects() {
     return [
-      // As letras ficam em "Aprenda a tocar e cantar"
-      { source: "/assistir/cifras/:resto*", destination: "/tocar/:resto*", permanent: true },
+      // A área de letras e cifras saiu do site: os links antigos caem nos louvores
+      { source: "/:area(tocar|assistir/cifras)/:resto*", destination: "/assistir/louvores", permanent: false },
       // Primeiros Passos, Escola da Palavra e Grupos viraram uma área só: Vida com Jesus
       { source: "/estudar/trilhas/:area(ministerios|grupos|vida-com-jesus)/casais", destination: "/estudar/trilhas/vida-com-jesus/familia", permanent: false },
       { source: "/estudar/trilhas/:area(ministerios|grupos)/:slug(gm-[a-z]+|mulheres-gmm)", destination: "/estudar/trilhas/vida-com-jesus/:slug", permanent: false },
