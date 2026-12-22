@@ -335,7 +335,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               <>
                 <p className="text-sm font-semibold text-apagado">Investimento</p>
                 <p className="mt-1 font-titulo text-6xl leading-none tracking-wide">Grátis</p>
-                <p className="mt-1 text-sm text-apagado">A primeira aula abre na hora. Para as outras, é só entrar com a sua conta.</p>
+                <p className="mt-1 text-sm text-apagado">A primeira aula abre na hora. Entre com a sua conta para guardar o progresso.</p>
                 <div className="mt-5">
                   {c.formato === "sob_demanda" ? (
                     <ComecarCurso {...comecar} className={`${botaoForm} inline-flex w-full items-center justify-center`}>Começar agora</ComecarCurso>
