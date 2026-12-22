@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import type { AreaMontada } from "@/lib/trilhas";
 

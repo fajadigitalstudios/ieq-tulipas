@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { bancoLivre } from "@/lib/painel";
 import { devocionalGerado } from "@/lib/devocional-dia";
-import Link from "next/link";
+import Link from "@/components/link";
 import { entidadePorSlug, entidades, novoItem } from "@/config/painel";
 import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
 import { apagarRegistro } from "@/lib/acoes/editor";

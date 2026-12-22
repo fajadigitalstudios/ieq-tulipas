@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { COLUNAS_RESUMO, categoriaNoticia, dataNoticia, minutosDeLeitura, type NoticiaResumo } from "@/lib/noticias";

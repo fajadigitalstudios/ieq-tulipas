@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Container, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { EditorDocumento } from "@/components/editor-documento";

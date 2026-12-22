@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { exigirEditor } from "@/lib/painel";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container, Subtitulo } from "@/components/ui";

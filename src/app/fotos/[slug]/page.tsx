@@ -1,7 +1,7 @@
 import { codigoYoutube } from "@/lib/youtube";
 import { IframeYoutube } from "@/components/iframe-youtube";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";

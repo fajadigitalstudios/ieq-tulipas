@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container, campo, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";

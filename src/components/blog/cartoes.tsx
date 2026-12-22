@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { categoriaNoticia, dataNoticia, type NoticiaResumo } from "@/lib/noticias";
 
 /** Chapéu colorido (categoria), no estilo dos portais de notícia. */

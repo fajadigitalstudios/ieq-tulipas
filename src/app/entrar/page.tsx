@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { entrarComSenha } from "@/lib/acoes/conta";
 import { BotaoGoogle } from "@/components/botao-google";
 import { CaixaAuth, Separador } from "@/components/caixa-auth";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { Bloco } from "@/components/painel/graficos-acessos";
 import { APARELHOS, SECOES, areaDoCursoNoPainel, juntarOrigens, nomeSecao, tempoCurto, type AcessoCurso, type AcessoPagina, type AcessoVisita } from "@/lib/acessos";

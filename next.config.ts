@@ -12,7 +12,11 @@ const SEGURANCA = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:caminho*", headers: SEGURANCA }];
+    return [
+      { source: "/:caminho*", headers: SEGURANCA },
+      // Fotos e logotipos da pasta public: o celular guarda por 1 dia e, na semana seguinte, mostra a guardada enquanto confere
+      { source: "/:pasta(marca|pastor|fotos-dia|planos|playlists|kids)/:arquivo(.*\\.(?:png|jpg|jpeg|webp|svg|mp3|m4a))", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    ];
   },
   // Renderização dinâmica clássica: as páginas leem a sessão (cookies) do Supabase.
   cacheComponents: false,
@@ -36,6 +40,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 512],
     remotePatterns: [
       { protocol: "https", hostname: "fuhzlyxgkxhhlwgumnad.supabase.co" },
       { protocol: "https", hostname: "i.ytimg.com" },
@@ -44,7 +50,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
-        loaders: ["./scripts/css-sem-camadas.cjs", "@tailwindcss/turbopack"],
+        loaders: ["./scripts/css-aparelho-antigo.cjs", "./scripts/css-sem-camadas.cjs", "@tailwindcss/turbopack"],
         as: "*.css",
       },
     },

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { entidadePorSlug, idDoRegistro, novoItem } from "@/config/painel";
 import { colunaImagem, exigirAcesso, lerLista, textoDaLista, type Registro } from "@/lib/painel";
 import { Container, Subtitulo, Vazio, campo } from "@/components/ui";

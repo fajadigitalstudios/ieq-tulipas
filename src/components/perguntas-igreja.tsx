@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { igreja } from "@/config/igreja";
 import type { ConfigIgreja } from "@/lib/dados";
 

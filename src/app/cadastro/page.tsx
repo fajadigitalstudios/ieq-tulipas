@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { NOME_COMPLETO } from "@/lib/nome";
 import { caminhoInterno } from "@/lib/destino-login";
 import { cadastrar } from "@/lib/acoes/conta";

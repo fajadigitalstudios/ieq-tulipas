@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone, Selo, type Tom } from "@/components/icone";
 import { SITUACOES_ESBOCO, type TemaEsboco } from "@/conteudo/temas-esboco";
 

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { igreja } from "@/config/igreja";
 
 /** Cabeçalho das páginas do professor (a Área Kids não usa o menu do site). */

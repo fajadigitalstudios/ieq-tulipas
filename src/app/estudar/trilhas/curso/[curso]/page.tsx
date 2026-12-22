@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { corCurso, tituloAula } from "@/lib/cursos";
 import { Icone } from "@/components/icone";

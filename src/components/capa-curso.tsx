@@ -12,7 +12,7 @@ export function CapaCurso({ slug, titulo, categoria }: { slug: string; titulo: s
       </span>
       <span className="absolute inset-0 flex flex-col p-[5cqw]">
         {/* eslint-disable-next-line @next/next/no-img-element -- logotipo pequeno, já otimizado */}
-        <img src="/marca/simbolo-branco.webp" alt="" className="h-[11cqw] w-auto self-start" />
+        <img src="/marca/simbolo-branco-p.png" alt="" className="h-[11cqw] w-auto self-start" />
         <span className="mt-[3.5cqw] block h-[0.8cqw] w-[10cqw] rounded-full bg-amarelo" />
         <span className="mt-[2cqw] text-[3.4cqw] font-bold uppercase leading-none tracking-wide text-amarelo">{depois ? antes : rotuloCapa(slug, categoria)}</span>
         <span className="mt-[2cqw] line-clamp-3 w-[60cqw] text-[6.3cqw] font-bold uppercase leading-[1.08]">{depois ?? titulo}</span>

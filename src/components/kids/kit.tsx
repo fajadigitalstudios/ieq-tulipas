@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { FRASES } from "./narracao";
 import { Icone } from "@/components/icone";

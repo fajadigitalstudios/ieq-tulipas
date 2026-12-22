@@ -77,7 +77,7 @@ export function Anuario({ pessoas, ano }: { pessoas: PessoaAnuario[]; ano: numbe
         </div>
         <button ref={capa} type="button" onClick={() => setAberto(true)} inert={aberto} className="anuario-capa flex flex-col items-center justify-between bg-zinc-900 px-6 py-10 text-center text-amarelo">
           <span className="faixa-quadrantes absolute inset-y-0 left-0 w-2" aria-hidden />
-          <Image src={igreja.marca.simboloBranco} alt="" width={940} height={667} className="h-20 w-auto" />
+          <Image src={igreja.marca.simboloBranco} alt="" width={940} height={667} sizes="120px" className="h-20 w-auto" />
           <span>
             <span className="block font-titulo text-6xl leading-[0.9] tracking-wide sm:text-7xl">Nossos líderes</span>
             <span className="mt-3 block font-titulo text-4xl leading-none tracking-wide text-white">{ano}</span>

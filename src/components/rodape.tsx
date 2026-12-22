@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios } from "@/lib/horarios";
@@ -69,7 +69,7 @@ export async function Rodape() {
       {/* Marca e contatos em uma linha só; no celular, um embaixo do outro */}
       <div className="mx-auto grid max-w-6xl gap-6 px-5 pt-12 sm:pt-16 md:grid-cols-2 md:items-center">
         <div className="flex flex-col items-center gap-3 md:items-start">
-          <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} className="logo-topo h-20 w-auto" />
+          <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} sizes="210px" className="logo-topo h-20 w-auto" />
           <SoNoInicio fora>
             <p className="text-center text-sm md:text-left">{cfg?.endereco ?? igreja.cidade}</p>
           </SoNoInicio>

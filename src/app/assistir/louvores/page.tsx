@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AvisoDemo } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { TocarPlaylist } from "@/components/clique-playlist";

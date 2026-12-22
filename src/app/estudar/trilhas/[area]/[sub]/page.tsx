@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Container } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { CartaoCurso } from "@/components/cartao-curso";

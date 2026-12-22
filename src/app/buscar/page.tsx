@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import Link from "next/link";
+import Link from "@/components/link";
 import { CaixaBusca } from "@/components/campo-busca";
 import { Icone } from "@/components/icone";
 import { Container, Titulo } from "@/components/ui";

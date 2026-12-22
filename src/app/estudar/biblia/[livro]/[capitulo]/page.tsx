@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui";
 import { LeitorBiblia } from "@/components/leitor-biblia";
@@ -93,7 +93,8 @@ export default async function CapituloBiblia({ params, searchParams }: PageProps
       </Container>
     </div>
     <Container className="max-w-3xl pb-48 pt-5 sm:pt-8">
-      {externo && (
+      {/* Só no texto corrido: por versículo, o estilo é o do próprio site */}
+      {externo && !trechos?.length && (
         <>
           <link rel="stylesheet" href="https://cdn.youversion.com/platform/1/bible.css" precedence="default" />
           <link rel="stylesheet" href={externo.fonteCss} precedence="default" />

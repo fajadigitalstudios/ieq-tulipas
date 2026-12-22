@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { JOGOS_KIDS } from "@/components/kids/catalogo";
 import { IconeKids } from "@/components/kids/icone-kids";
 

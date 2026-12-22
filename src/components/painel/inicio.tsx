@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone, type NomeIcone } from "@/components/icone";
 
 export type Acao = { href: string; icone: NomeIcone; titulo: string; texto: string; cor: string };

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { corCurso } from "@/lib/cursos";
 import { CapaCurso } from "@/components/capa-curso";
 import { duracao } from "@/lib/tempo";

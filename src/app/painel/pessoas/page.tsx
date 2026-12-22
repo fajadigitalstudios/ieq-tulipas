@@ -7,7 +7,7 @@ import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { ConvitesEditor } from "@/components/painel/convites-editor";
 import { siteUrl } from "@/lib/dados";
-import Link from "next/link";
+import Link from "@/components/link";
 
 export const metadata: Metadata = { title: "Pessoas e acessos" };
 

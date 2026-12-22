@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { igreja } from "@/config/igreja";
 import { configuracao, linkWhatsapp, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/js-aparelho-antigo.cjs",
     "start": "next start",
     "lint": "eslint"
   },
@@ -32,11 +32,11 @@
     "typescript": "^5"
   },
   "browserslist": [
-    "chrome >= 87",
-    "edge >= 88",
-    "firefox >= 78",
-    "safari >= 14",
-    "ios_saf >= 14",
-    "samsung >= 14"
+    "chrome >= 61",
+    "edge >= 79",
+    "firefox >= 60",
+    "safari >= 12",
+    "ios_saf >= 12",
+    "samsung >= 8"
   ]
 }

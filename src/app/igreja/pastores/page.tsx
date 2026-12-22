@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Icone } from "@/components/icone";
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { igreja } from "@/config/igreja";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";

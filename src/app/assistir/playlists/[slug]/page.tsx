@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AvisoDemo } from "@/components/ui";
 import { FaixasPlaylist } from "@/components/faixas-playlist";
 import { ContarVisitaPlaylist } from "@/components/clique-playlist";

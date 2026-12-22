@@ -1,9 +1,9 @@
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 
 /** Markdown simples e seguro (sem HTML): títulos ##/###, listas "- ", **negrito**, *itálico* ou _itálico_, [link](/pagina) só para dentro do site, parágrafos. */
 function inline(texto: string): ReactNode[] {
-  const partes = texto.split(/(\*\*[^*]+\*\*|\*[^*]+\*|(?<!\w)_[^_]+_(?!\w)|\[[^\]]+\]\(\/(?![/\\])[^)\s]*\))/g);
+  const partes = texto.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\b_[^_]+_\b|\[[^\]]+\]\(\/(?![/\\])[^)\s]*\))/g);
   return partes.map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**")) return <strong key={i}>{p.slice(2, -2)}</strong>;
     if (/^([*_]).+\1$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;

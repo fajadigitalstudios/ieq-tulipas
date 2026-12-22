@@ -1,5 +1,6 @@
 "use client";
 
+import Foto from "next/image";
 import { useState } from "react";
 import { Icone } from "@/components/icone";
 import { tintaArte, urlArte } from "@/lib/artes";
@@ -138,8 +139,7 @@ export function CartaoPensamento({ data, versiculo, referencia, pensamento }: { 
   return (
     <div className="mx-auto max-w-sm">
       <div className="relative isolate flex aspect-[4/5] flex-col justify-between gap-4 overflow-clip rounded-3xl p-6 text-center text-white shadow-xl">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={foto} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+        <Foto src={foto} alt="" fill priority sizes="(min-width: 440px) 384px, 90vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/55 via-black/30 to-black/75" />
         <p className="text-sm font-bold opacity-85">Pensamento do dia</p>
         <div>

@@ -6,7 +6,7 @@ import { configuracao, linkWhatsapp, type ConfigIgreja, type Horario } from "@/l
 import { agruparHorarios } from "@/lib/horarios";
 import { igreja } from "@/config/igreja";
 import { MapaChegada } from "@/components/mapa-chegada";
-import Link from "next/link";
+import Link from "@/components/link";
 import { TIPOS_CONVERSA } from "@/lib/conversas";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 

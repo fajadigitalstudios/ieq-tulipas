@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Selo } from "@/components/ui";
 import { tipoEvento } from "@/lib/eventos";
 import { Icone } from "@/components/icone";

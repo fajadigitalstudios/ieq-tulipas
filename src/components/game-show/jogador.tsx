@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { CHAVE_SESSAO, type Sessao } from "./entrar";
 import { OPCOES_GS } from "./cores";

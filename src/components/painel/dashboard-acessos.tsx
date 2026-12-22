@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { AtualizarSozinho, Barras, Bloco, Colunas, MapaHoras } from "@/components/painel/graficos-acessos";
 import { CursoDetalhado, CursosAcessados, PaginasDetalhadas, VisitasDetalhadas } from "@/components/painel/detalhes-acessos";

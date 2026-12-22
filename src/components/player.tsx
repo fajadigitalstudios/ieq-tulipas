@@ -40,7 +40,7 @@ export const usePlayer = () => {
 
 type YT = { playVideo(): void; pauseVideo(): void; loadVideoById(id: string): void; destroy(): void };
 
-export const capaYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const capaYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const capaDe = (m: Midia) => m.capa ?? (m.provedor === "youtube" && m.id ? capaYoutube(m.id) : null);
 const ehAudio = (m: Midia | null) => !!m && (m.provedor === "arquivo" || m.provedor === "url");
 

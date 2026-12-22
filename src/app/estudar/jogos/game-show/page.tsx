@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usuarioAtual } from "@/lib/auth";
 import { Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";

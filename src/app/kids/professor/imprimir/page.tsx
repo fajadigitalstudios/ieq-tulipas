@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AULAS_KIDS, aulaDe } from "@/config/aulas-kids";
 import { BotaoImprimir } from "@/components/kids/professor/botao-imprimir";
 import { FolhaAtividade, FolhaAula, FolhaDesenho } from "@/components/kids/professor/folhas";

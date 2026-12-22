@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { moverItem, tirarItem } from "@/lib/acoes/playlists";
 import { AdicionarLinks } from "@/components/painel/adicionar-links";

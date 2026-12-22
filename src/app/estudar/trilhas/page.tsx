@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Container, TopoPagina } from "@/components/ui";
 import { CartoesAreas } from "@/components/cartoes-areas";
 import { FileiraCursos } from "@/components/cartao-curso";

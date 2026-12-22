@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Markdown } from "@/components/markdown";

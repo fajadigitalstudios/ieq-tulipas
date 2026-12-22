@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone, type NomeIcone } from "@/components/icone";
 
 // Mesmas cores e ícones da lista de planos (os quatro quadrantes)

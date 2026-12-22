@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { exigirEditor } from "@/lib/painel";
 import { configuracao, type ConfigIgreja, type ConfigPix, type Horario } from "@/lib/dados";
 import { salvarCalendarioIgreja, salvarHorarios, salvarIgreja, salvarPix } from "@/lib/acoes/configuracoes";

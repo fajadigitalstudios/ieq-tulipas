@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { LeitorBiblia } from "@/components/leitor-biblia";
 import { lerMarcados } from "@/lib/acoes/biblia";

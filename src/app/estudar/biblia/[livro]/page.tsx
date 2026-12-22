@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { Container, TopoPagina } from "@/components/ui";
 import { LIVROS, livroPorSlug, totalCapitulos } from "@/lib/biblia";

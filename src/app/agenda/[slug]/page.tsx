@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { inscrever, cancelarInscricao } from "@/lib/acoes/participacao";
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
 import { linkGoogleAgenda, tipoEvento } from "@/lib/eventos";

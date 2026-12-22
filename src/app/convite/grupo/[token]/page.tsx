@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Aviso } from "@/components/aviso";
 import { CaixaAuth } from "@/components/caixa-auth";
 import { botaoForm } from "@/components/ui";

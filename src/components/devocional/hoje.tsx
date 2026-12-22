@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { PASSOS } from "@/lib/devocional-passos";
 import { semanaDe, sequenciaAtual, tulipa } from "@/lib/sequencia";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icone, Selo, type Tom } from "@/components/icone";

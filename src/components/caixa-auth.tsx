@@ -14,7 +14,7 @@ export function CaixaAuth({ titulo, subtitulo, icone, children, rodape }: { titu
               <Icone nome={icone} className="h-8 w-8" />
             </span>
           ) : (
-            <Image src={igreja.marca.oficial} alt="" width={1000} height={383} className="mx-auto h-12 w-auto sm:h-14" />
+            <Image src={igreja.marca.oficial} alt="" width={1000} height={383} sizes="150px" className="mx-auto h-12 w-auto sm:h-14" />
           )}
           <h1 className="mt-4 text-center font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{titulo}</h1>
           {subtitulo && <p className="mx-auto mt-2 max-w-xs text-center text-apagado">{subtitulo}</p>}

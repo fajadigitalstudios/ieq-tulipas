@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useMemo, useState } from "react";
 import { Icone } from "@/components/icone";
 import { useProgressoPlanos } from "@/components/devocional/progresso-planos";
@@ -27,7 +27,7 @@ const proximoDia = (lidos: number[], total: number) => {
 export function CapaPlano({ p, prioridade }: { p: ResumoBiblioteca; prioridade?: boolean }) {
   return (
     <span className="relative block aspect-[3/2] overflow-hidden rounded-2xl bg-zinc-900">
-      <Image src={p.cover} alt={`${p.title}, ${p.durationDays} dias. ${p.coverAlt}`} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={prioridade} />
+      <Image src={p.cover} alt={`${p.title}, ${p.durationDays} dias. ${p.coverAlt}`} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 72vw" className="object-cover" priority={prioridade} />
     </span>
   );
 }

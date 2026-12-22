@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import { Icone, type NomeIcone } from "@/components/icone";
 
 const AREAS: { id: string; icone: NomeIcone; nome: string; pergunta: string; versiculo: string }[] = [

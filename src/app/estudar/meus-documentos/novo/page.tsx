@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Container, TopoPagina } from "@/components/ui";
 import { Selo } from "@/components/icone";
 import { EditorDocumento } from "@/components/editor-documento";

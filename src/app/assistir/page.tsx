@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { ESTILOS_CULTO } from "@/lib/estilos-culto";
 import { filtrarMensagens, todasMensagens, type FiltroMensagens, type Mensagem } from "@/lib/mensagens";

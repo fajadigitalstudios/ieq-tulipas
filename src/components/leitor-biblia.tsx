@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { alternarFavorito, desmarcarCapitulo, desmarcarVersiculo, marcarCor, salvarNota } from "@/lib/acoes/biblia";

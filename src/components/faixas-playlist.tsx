@@ -79,7 +79,7 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
                   <span className="relative size-11 shrink-0 overflow-hidden rounded bg-white/10 sm:size-10">
                     {m.provedor === "youtube" && m.id && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={capaYoutube(m.id)} alt="" loading="lazy" className="h-full w-full scale-[1.35] object-cover" />
+                      <img src={capaYoutube(m.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
                     )}
                     {ativo && (
                       <span className="absolute inset-0 grid place-items-center bg-black/50 sm:hidden">

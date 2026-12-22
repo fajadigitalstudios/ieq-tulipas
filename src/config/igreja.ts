@@ -14,14 +14,15 @@ export const igreja = {
   slogan: "Uma família para você pertencer.",
   marca: {
     // Logotipo oficial (símbolo | coração #PrMks). Use este como padrão.
-    oficial: "/marca/logo-oficial.webp",
+    // Em PNG de propósito: o Next entrega em AVIF/WebP, e celular antigo (sem WebP) recebe com o fundo transparente.
+    oficial: "/marca/logo-oficial.png",
     oficialBranco: "/marca/logo-oficial-branco.webp",
     logo: "/marca/logo-completo.webp",
     logoBranco: "/marca/logo-completo-branco.webp",
-    simbolo: "/marca/simbolo.webp",
-    simboloBranco: "/marca/simbolo-branco.webp",
-    tulipa: "/marca/tulipa.webp",
-    tulipaBranco: "/marca/tulipa-branco.webp",
+    simbolo: "/marca/simbolo.png",
+    simboloBranco: "/marca/simbolo-branco.png",
+    tulipa: "/marca/tulipa.png",
+    tulipaBranco: "/marca/tulipa-branco.png",
     assinatura: "/marca/assinatura.webp",
     assinaturaBranco: "/marca/assinatura-branco.webp",
   },
@@ -31,11 +32,11 @@ export const igreja = {
     funcao: "Pastor da IEQ Tulipas",
     casal: "Pr. Markinhos Luxo e Pra. Milena Martins",
     fotos: [
-      { src: "/pastor/pastor-sorriso.webp", w: 704, h: 1100 },
-      { src: "/pastor/pastor-aponta.webp", w: 1049, h: 1100 },
-      { src: "/pastor/pastor-fala.webp", w: 1119, h: 1100 },
+      { src: "/pastor/pastor-sorriso.png", w: 704, h: 1100 },
+      { src: "/pastor/pastor-aponta.png", w: 1049, h: 1100 },
+      { src: "/pastor/pastor-fala.png", w: 1119, h: 1100 },
     ],
-    fotoCasal: { src: "/pastor/casal-pastoral.webp", w: 927, h: 1100 },
+    fotoCasal: { src: "/pastor/casal-pastoral.png", w: 927, h: 1100 },
   },
   // Cores dos quatro quadrantes, usadas só como acento
   acentos: {

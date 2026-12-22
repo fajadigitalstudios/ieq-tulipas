@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { igreja, navTopo } from "@/config/igreja";
 import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
@@ -24,7 +24,7 @@ export async function Cabecalho() {
       <div className="faixa-quadrantes h-1" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
-          <Image src={igreja.marca.oficial} alt="" width={1000} height={383} className="logo-topo h-7 w-auto min-[400px]:h-8 sm:h-9" priority />
+          <Image src={igreja.marca.oficial} alt="" width={1000} height={383} sizes="100px" className="logo-topo h-7 w-auto min-[400px]:h-8 sm:h-9" priority />
           <span className="sigla-topo notranslate hidden whitespace-nowrap font-titulo text-xl leading-none min-[360px]:inline min-[400px]:text-2xl tracking-wide" translate="no">{igreja.sigla}</span>
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">

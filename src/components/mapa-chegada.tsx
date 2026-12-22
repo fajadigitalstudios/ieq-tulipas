@@ -20,9 +20,10 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
   useEffect(() => {
     let vivo = true;
     let observador: IntersectionObserver | null = null;
+    let chegando: IntersectionObserver | null = null;
     const tempos: number[] = [];
 
-    import("leaflet").then((L) => {
+    const montar = () => import("leaflet").then((L) => {
       if (!vivo || !caixa.current) return;
       const celular = window.innerWidth < 640;
       const m = L.map(caixa.current, { center: BRASIL, zoom: celular ? 3 : 4, scrollWheelZoom: false, zoomControl: false, attributionControl: true });
@@ -66,6 +67,12 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
         );
       };
 
+      // No celular abre direto na igreja: o voo baixa mais de 1 MB de mapa e só roda se a pessoa tocar no botão
+      if (celular) {
+        m.setView([lat, lng], 16);
+        setFase(2);
+        return;
+      }
       observador = new IntersectionObserver(
         ([e]) => {
           if (e.isIntersecting) {
@@ -77,10 +84,20 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
       );
       observador.observe(caixa.current);
     });
+    // O programa do mapa só baixa quando a pessoa chega perto dele
+    if (caixa.current && "IntersectionObserver" in window) {
+      chegando = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        chegando?.disconnect();
+        montar();
+      }, { rootMargin: "300px" });
+      chegando.observe(caixa.current);
+    } else montar();
 
     return () => {
       vivo = false;
       observador?.disconnect();
+      chegando?.disconnect();
       tempos.forEach(clearTimeout);
       mapa.current?.remove();
       mapa.current = null;
@@ -111,7 +128,7 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
           <p className="text-xs text-zinc-600">{cidade}</p>
         </div>
         <button type="button" onClick={() => voar.current()} className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow">
-          <Icone nome="recomecar" className="h-3.5 w-3.5" /> Ver de novo
+          <Icone nome="recomecar" className="h-3.5 w-3.5" /> Ver o voo
         </button>
       </div>
       <ul className="mt-3 grid grid-cols-3 gap-2">

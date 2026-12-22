@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import Link from "next/link";
+import Link from "@/components/link";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
 import { diasSemana } from "@/config/igreja";
 import { Icone } from "@/components/icone";

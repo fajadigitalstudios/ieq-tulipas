@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import QRCode from "qrcode";
 import { criarClienteNavegador } from "@/lib/supabase/client";
 import { OPCOES_GS } from "./cores";

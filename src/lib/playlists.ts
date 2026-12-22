@@ -56,7 +56,7 @@ export async function playlistsDa(...areas: AreaPlaylist[]): Promise<Playlist[]>
 export function capaPlaylist(p: Playlist) {
   if (p.capa_url) return p.capa_url;
   const v = p.playlist_itens.find((i) => i.provedor === "youtube" && i.midia_id);
-  return v ? `https://i.ytimg.com/vi/${v.midia_id}/hqdefault.jpg` : null;
+  return v ? `https://i.ytimg.com/vi/${v.midia_id}/mqdefault.jpg` : null;
 }
 
 /** "56 músicas, cerca de 6 h 42 min" */

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { useSyncExternalStore } from "react";
 import { Icone } from "@/components/icone";
 import { EVENTO_PRIVACIDADE, guardarEscolha, lerEscolha } from "@/lib/escolha-privacidade";

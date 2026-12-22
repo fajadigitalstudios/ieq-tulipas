@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { entidades, type Entidade } from "@/config/painel";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";

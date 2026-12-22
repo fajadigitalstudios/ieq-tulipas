@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { igreja } from "@/config/igreja";
 import { Icone, type NomeIcone } from "@/components/icone";

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { ReactNode } from "react";
 import { igreja } from "@/config/igreja";
 import { configuracao, proximosEventos, type ConfigIgreja, type Horario } from "@/lib/dados";
@@ -174,7 +174,7 @@ export default async function Inicio() {
       <section className="overflow-hidden bg-areia">
         <Container className="relative grid md:min-h-[36rem] md:grid-cols-[1fr_1.05fr] md:gap-x-6">
           <div className="pt-5 md:self-end md:pb-6 md:pt-12">
-            <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} className="logo-topo hidden h-16 w-auto md:block" priority />
+            <Image src={igreja.marca.oficial} alt={igreja.nome} width={1000} height={383} sizes="170px" className="logo-topo hidden h-16 w-auto md:block" />
             <h1 className="font-titulo text-[3.6rem] leading-[0.88] tracking-wide sm:text-8xl md:mt-8 lg:text-[7.5rem]">
               Bem-vindo
               <br />à<span className="notranslate" translate="no"> {igreja.sigla}</span>

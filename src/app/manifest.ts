@@ -12,6 +12,6 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#ffffff",
     theme_color: "#0a0a0a",
     lang: "pt-BR",
-    icons: [{ src: igreja.marca.simbolo, sizes: "512x512", type: "image/webp", purpose: "any" }],
+    icons: [{ src: "/marca/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" }],
   };
 }
