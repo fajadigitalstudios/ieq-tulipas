@@ -5,7 +5,7 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { ListaLouvores } from "@/components/lista-louvores";
 import { louvoresPublicados } from "@/lib/louvores";
 
-export const metadata: Metadata = { title: "Aprenda a tocar e cantar", description: "Aulas em vídeo de cada instrumento e 100 louvores com a letra para cantar junto." };
+export const metadata: Metadata = { title: "Aprenda a tocar e cantar", description: "As 100 músicas evangélicas mais tocadas no Brasil, com a letra e os acordes na tela, e cursos em vídeo de cada instrumento." };
 
 // Os cursos em vídeo do ministério de louvor, um por instrumento
 const INSTRUMENTOS: [curso: string, icone: NomeIcone, nome: string, cor: string][] = [
@@ -21,16 +21,29 @@ const INSTRUMENTOS: [curso: string, icone: NomeIcone, nome: string, cor: string]
   ["teoria-musical", "musica", "Ler música", "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]"],
 ];
 
-export default async function Tocar() {
+const aba = (ativa: boolean) => `flex min-h-14 items-center justify-center rounded-[1.25rem] px-3 text-center font-bold leading-tight transition active:scale-[0.98] ${ativa ? "bg-azul text-white" : "hover:bg-linha"}`;
+
+export default async function Tocar({ searchParams }: PageProps<"/tocar">) {
+  const cursos = (await searchParams).aba === "cursos";
   const louvores = (await louvoresPublicados()).filter((l) => l.genius_id || l.tem_cifra);
   return (
     <>
-      <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um instrumento para aprender ou um louvor para cantar." voltar={{ href: "/", rotulo: "Início" }} />
+      <TopoPagina cor="azul" icone="violao" titulo="Aprenda a tocar e cantar" resumo="Escolha um louvor: a letra e os acordes aparecem na mesma tela." voltar={{ href: "/", rotulo: "Início" }} />
       <Container className="py-8 sm:py-10">
+        <nav aria-label="Tocar e cantar" className="mb-8 grid max-w-2xl grid-cols-2 gap-1 rounded-3xl bg-suave p-1">
+          <Link href="/tocar" aria-current={cursos ? undefined : "page"} className={aba(!cursos)}>
+            Letra e acordes
+          </Link>
+          <Link href="/tocar?aba=cursos" aria-current={cursos ? "page" : undefined} className={aba(cursos)}>
+            Aprender com os cursos
+          </Link>
+        </nav>
+        {cursos ? (
         <section aria-labelledby="tocar">
           <Subtitulo>
-            <span id="tocar">Aulas em vídeo</span>
+            <span id="tocar">Escolha o instrumento</span>
           </Subtitulo>
+          <p className="mt-1 text-apagado">Cada um abre um curso em vídeo, do começo.</p>
           <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(calc(5.5rem*var(--escala-letra)),1fr))] gap-3 sm:grid-cols-5 lg:grid-cols-10">
             {INSTRUMENTOS.map(([curso, icone, nome, cor]) => (
               <li key={curso} className="max-sm:last:col-span-full">
@@ -42,13 +55,15 @@ export default async function Tocar() {
             ))}
           </ul>
         </section>
-        <section id="louvores" aria-labelledby="cantar" className="mt-10 scroll-mt-20">
+        ) : (
+        <section id="louvores" aria-labelledby="cantar" className="scroll-mt-20">
           <Subtitulo>
-            <span id="cantar">{louvores.length} louvores para cantar</span>
+            <span id="cantar">As 100 mais tocadas no Brasil</span>
           </Subtitulo>
-          <p className="mb-4 mt-1 text-apagado">Toque no nome para ler a letra. Toque no botão redondo para ouvir.</p>
+          <p className="mb-4 mt-1 text-apagado">Toque no nome para ver a letra e os acordes. Toque no botão redondo para só ouvir.</p>
           <ListaLouvores louvores={louvores} />
         </section>
+        )}
       </Container>
     </>
   );

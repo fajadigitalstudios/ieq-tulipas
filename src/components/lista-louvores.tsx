@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BotaoTocar, capaYoutube } from "@/components/player";
 import { Icone } from "@/components/icone";
-import { campo } from "@/components/ui";
+import { campo, Subtitulo } from "@/components/ui";
 import { semAcento } from "@/lib/sem-acento";
 import type { Louvor } from "@/lib/louvores";
 
@@ -47,10 +47,15 @@ export function LinhaLouvor({ l, numero, obs }: { l: Louvor; numero?: number; ob
   );
 }
 
+const NO_RANKING = 100;
+
+/** Os 100 primeiros são as mais tocadas, com número; o resto da igreja vem depois. */
 export function ListaLouvores({ louvores }: { louvores: Louvor[] }) {
   const [busca, setBusca] = useState("");
   const q = semAcento(busca.trim());
   const lista = louvores.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => semAcento(`${l.titulo} ${l.artista ?? ""}`).includes(q));
+  const mais = lista.filter(({ n }) => n > NO_RANKING);
+  const grade = "mt-3 lg:grid lg:grid-cols-2 lg:gap-x-10";
   return (
     <>
       <label className="block">
@@ -58,11 +63,21 @@ export function ListaLouvores({ louvores }: { louvores: Louvor[] }) {
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar louvor ou cantor" className={campo} />
       </label>
       {!lista.length && <p className="mt-5 text-apagado">Esse ainda não está na nossa lista.</p>}
-      <ul className="mt-3 lg:grid lg:grid-cols-2 lg:gap-x-10">
-        {lista.map(({ l, n }) => (
+      <ul className={grade}>
+        {lista.filter(({ n }) => n <= NO_RANKING).map(({ l, n }) => (
           <LinhaLouvor key={l.id} l={l} numero={n} />
         ))}
       </ul>
+      {!!mais.length && (
+        <>
+          <Subtitulo className="mt-10">Mais louvores</Subtitulo>
+          <ul className={grade}>
+            {mais.map(({ l }) => (
+              <LinhaLouvor key={l.id} l={l} />
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }
