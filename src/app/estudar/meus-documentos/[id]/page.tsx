@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import { Container, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { EditorDocumento } from "@/components/editor-documento";
 import { Aviso } from "@/components/aviso";
@@ -17,18 +17,11 @@ export default async function Documento({ params, searchParams }: PageProps<"/es
   if (!doc) notFound();
   return (
     <>
-      <header className={doc.tipo === "esboco" ? "bg-azul-claro" : "bg-amarelo"}>
-        <Container className="max-w-3xl py-6 sm:py-10">
-          <Link href="/estudar/meus-documentos" className="text-sm font-medium text-texto/70 hover:text-texto">
-            ← Meus textos
-          </Link>
-          <p className="mt-2 text-sm font-bold text-texto/60">{doc.tipo === "esboco" ? "Esboço" : "Devocional"}</p>
-          <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{doc.titulo}</h1>
-          <Link href={`/estudar/meus-documentos/${doc.id}/imprimir`} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-texto px-6 font-semibold text-fundo sm:inline-flex">
-            <Icone nome="baixar" className="h-5 w-5" /> Ver e salvar em PDF
-          </Link>
-        </Container>
-      </header>
+      <TopoPagina titulo={doc.titulo} resumo={doc.tipo === "esboco" ? "Esboço" : "Devocional"} voltar={{ href: "/estudar/meus-documentos", rotulo: "Meus textos" }} cor="amarelo" estreito>
+        <Link href={`/estudar/meus-documentos/${doc.id}/imprimir`} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-900 px-6 font-bold text-white [--icone-corte:var(--color-zinc-900)] sm:inline-flex">
+          <Icone nome="baixar" className="h-5 w-5" /> Ver e salvar em PDF
+        </Link>
+      </TopoPagina>
       <Container className="max-w-3xl py-6 sm:py-10">
         {sp.salvo && (
           <div className="mb-6">

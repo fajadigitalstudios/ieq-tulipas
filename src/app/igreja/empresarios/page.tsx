@@ -73,21 +73,21 @@ export default async function GuiaEmpresarios({ searchParams }: PageProps<"/igre
         </form>
 
         <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Ramos">
-          <Link href={url({ ramo: null })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${!filtro ? "bg-texto text-fundo" : "border border-linha"}`}>
+          <Link href={url({ ramo: null })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${!filtro ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
             Todos
           </Link>
-          <Link href={url({ selo: soSelo ? null : "1" })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${soSelo ? "bg-vermelho text-white" : "border border-dashed border-vermelho text-vermelho"}`}>
+          <Link href={url({ selo: soSelo ? null : "1" })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${soSelo ? "bg-vermelho text-white" : "bg-suave hover:bg-linha"}`}>
             Com selo
           </Link>
           {ramosUsados.map(([k, r]) => (
-            <Link key={k} href={url({ ramo: k })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${filtro === k ? "bg-texto text-fundo" : "border border-linha"}`}>
+            <Link key={k} href={url({ ramo: k })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${filtro === k ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
               {r.rotulo}
             </Link>
           ))}
         </nav>
 
         {!lista.length ? (
-          <div className="mt-8 rounded-3xl border border-dashed border-linha p-8 text-center">
+          <div className="mt-8 rounded-[2.25rem] rounded-br-lg bg-suave p-8 text-center">
             <p className="font-semibold">{todas.length ? "Nada encontrado com esse filtro." : "O guia está começando agora."}</p>
             <p className="mt-1 text-sm text-apagado">Tem um negócio? Cadastre e a igreja publica depois de conferir.</p>
           </div>

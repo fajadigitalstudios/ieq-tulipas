@@ -28,7 +28,7 @@ export default async function MeusDocumentos() {
       </TopoPagina>
       <Container className="py-6 sm:py-10">
         {!docs?.length ? (
-          <div className="rounded-3xl border-2 border-dashed border-linha p-8 text-center">
+          <div className="rounded-[2.25rem] rounded-br-lg bg-suave p-8 text-center">
             <Icone nome="lapis" className="mx-auto h-12 w-12 text-apagado" />
             <p className="mt-3 font-semibold">Você ainda não escreveu nada.</p>
             <p className="mt-1 text-apagado">Que tal começar pelo devocional de hoje?</p>
@@ -43,7 +43,7 @@ export default async function MeusDocumentos() {
                 const esboco = d.tipo === "esboco";
                 return (
                   <li key={d.id}>
-                    <Link href={`/estudar/meus-documentos/${d.id}`} className="flex items-center gap-3 rounded-2xl border border-linha p-3 transition hover:border-texto sm:p-4">
+                    <Link href={`/estudar/meus-documentos/${d.id}`} className="flex items-center gap-3 rounded-3xl rounded-br-lg bg-suave p-3 transition hover:bg-linha active:scale-[0.98] sm:p-4">
                       <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${esboco ? "bg-azul-claro text-azul" : "bg-amarelo-claro text-amarelo-escuro"}`} aria-hidden>
                         <Icone nome={esboco ? "documento" : "livro"} className="h-6 w-6" />
                       </span>

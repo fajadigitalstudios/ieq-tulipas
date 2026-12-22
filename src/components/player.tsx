@@ -270,7 +270,7 @@ function Tocador({ yt, audio, aoTocar }: { yt: RefObject<YT | null>; audio: RefO
                   <Icone nome="proximo" className="h-5 w-5 rotate-180" />
                 </button>
               )}
-              <button onClick={alternar} aria-label={tocando ? "Pausar" : "Tocar"} className="flex h-12 w-12 items-center justify-center rounded-full bg-amarelo text-texto active:scale-95">
+              <button onClick={alternar} aria-label={tocando ? "Pausar" : "Tocar"} className="flex h-12 w-12 items-center justify-center rounded-full bg-amarelo text-zinc-900 active:scale-95">
                 <Icone nome={tocando ? "pausa" : "play"} className="h-6 w-6" />
               </button>
               {temFila && (

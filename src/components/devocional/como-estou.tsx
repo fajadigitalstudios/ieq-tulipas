@@ -23,7 +23,7 @@ export function ComoEstou({ deHoje }: { deHoje: Record<string, string> }) {
                 aria-pressed={sentimento === s.slug}
                 onClick={() => setSentimento(s.slug)}
                 className={`flex min-h-16 w-full flex-col items-start gap-2 rounded-2xl border-2 px-3 py-3 text-left font-semibold leading-tight transition min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-3 ${
-                  sentimento === s.slug ? "border-texto bg-amarelo text-zinc-900" : "border-linha hover:border-texto"
+                  sentimento === s.slug ? "border-texto bg-amarelo text-zinc-900" : "border-transparent bg-suave hover:bg-linha"
                 }`}
               >
                 <Selo nome={s.icone} tom={s.tom} tamanho="sm" />
@@ -45,7 +45,7 @@ export function ComoEstou({ deHoje }: { deHoje: Record<string, string> }) {
                   type="button"
                   aria-pressed={area === a.slug}
                   onClick={() => setArea((x) => (x === a.slug ? null : a.slug))}
-                  className={`min-h-11 rounded-full border-2 px-4 font-semibold ${area === a.slug ? "border-texto bg-texto text-fundo" : "border-linha"}`}
+                  className={`min-h-11 rounded-full border-2 px-4 font-semibold ${area === a.slug ? "border-texto bg-texto text-fundo" : "border-transparent bg-suave"}`}
                 >
                   {a.nome}
                 </button>

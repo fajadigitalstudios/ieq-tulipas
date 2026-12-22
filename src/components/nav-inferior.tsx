@@ -21,9 +21,9 @@ export function NavInferior() {
               <Link
                 href={item.href}
                 aria-current={ativo ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${ativo ? "text-texto" : "text-zinc-500"}`}
+                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${ativo ? "text-texto" : "text-apagado"}`}
               >
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${ativo ? "bg-amarelo" : ""}`}>
+                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${ativo ? "bg-amarelo text-zinc-900" : ""}`}>
                   <Icone className="h-6 w-6" />
                 </span>
                 {item.rotulo}

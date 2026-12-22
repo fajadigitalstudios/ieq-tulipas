@@ -68,7 +68,7 @@ function Pessoas({ lista, cor }: { lista: Pessoa[]; cor: Cor }) {
 /** Parte ainda sem conteúdo: avisa a visita e dá o atalho para quem cuida preencher. */
 function EmBreve({ texto, editar }: { texto: string; editar: string | null }) {
   return (
-    <p className="rounded-2xl bg-suave p-4 text-apagado">
+    <p className="rounded-3xl rounded-br-lg bg-suave p-5 text-apagado">
       {texto}
       {editar && (
         <Link href={editar} className="mt-2 block font-semibold text-texto underline underline-offset-4">
@@ -138,35 +138,33 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   return (
     <>
       <AvisoDemo mostrar={g.demo} />
-      <header className={`relative overflow-hidden ${g.foto_url ? "bg-texto text-white" : cor.forte}`}>
+      <header className={`relative overflow-hidden rounded-b-[2.25rem] rounded-br-lg ${g.foto_url ? "bg-texto text-white" : cor.forte}`}>
         {g.foto_url && <Image src={g.foto_url} alt="" fill priority sizes="100vw" className="object-cover opacity-45" />}
-        <Container className="relative py-10 sm:py-14">
-          <Link href="/igreja/grupos" className="text-sm font-semibold opacity-80">
-            ← Grupos
+        <Container className="relative pb-8 pt-3 sm:pb-12 sm:pt-6">
+          <Link href="/igreja/grupos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ Grupos
           </Link>
-          <div className="mt-4 flex items-center gap-4">
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/90 sm:h-20 sm:w-20">
-              <Icone nome={iconeDoGrupo(g)} className={`h-9 w-9 sm:h-11 sm:w-11 ${cor.texto}`} />
-            </span>
+          <div className="mt-2 flex items-end gap-4">
+            <Icone nome={iconeDoGrupo(g)} className="order-last ml-auto h-16 w-16 shrink-0 sm:h-32 sm:w-32" />
             <div className="min-w-0">
-              <p className="text-sm font-bold opacity-80">{TIPOS_GRUPO[g.tipo] ?? "Grupo"}</p>
-              <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{g.nome}</h1>
+              <p className="font-semibold">{TIPOS_GRUPO[g.tipo] ?? "Grupo"}</p>
+              <h1 className="text-balance break-words font-titulo text-[2.9rem] leading-[0.9] tracking-wide sm:text-7xl">{g.nome}</h1>
             </div>
           </div>
-          {g.proposito && <p className="mt-4 max-w-2xl text-lg opacity-95">{g.proposito}</p>}
+          {g.proposito && <p className="mt-4 max-w-2xl text-lg font-medium leading-snug">{g.proposito}</p>}
           <div className="mt-5 flex flex-wrap gap-2 text-sm font-semibold">
             {g.dia_semana != null && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-texto">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-zinc-900">
                 <Icone nome="calendario" className="h-4 w-4" /> {diasSemana[g.dia_semana]} {g.horario}
               </span>
             )}
             {g.local && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-texto">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-zinc-900">
                 <Icone nome="pino" className="h-4 w-4" /> {g.local}
               </span>
             )}
             {g.instagram && (
-              <a href={g.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-texto">
+              <a href={g.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-zinc-900">
                 <Icone nome="instagram" className="h-4 w-4" /> Instagram
               </a>
             )}
@@ -250,7 +248,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             {culto ? (
               <ItemEvento e={culto} />
             ) : semanal ? (
-              <Link href="/igreja" className="flex items-center gap-4 rounded-2xl border border-linha p-4 transition hover:border-texto">
+              <Link href="/igreja" className="flex items-center gap-4 rounded-3xl rounded-br-lg bg-suave p-4 transition hover:bg-linha active:scale-[0.98]">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${cor.claro} ${cor.texto}`}>
                   <Icone nome="igreja" className="h-6 w-6" />
                 </span>
@@ -385,7 +383,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             <Bloco titulo="Devocionais" id="devocionais">
               <div className="space-y-3">
                 {devocionais.map((d, i) => (
-                  <details key={d.id} open={i === 0} className="rounded-2xl border border-linha p-4 open:bg-suave">
+                  <details key={d.id} open={i === 0} className="rounded-3xl rounded-br-lg bg-suave p-4">
                     <summary className="cursor-pointer font-bold">{d.titulo}</summary>
                     <Markdown texto={d.texto} className="mt-3" />
                   </details>
@@ -399,7 +397,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               <ul className="grid gap-2 sm:grid-cols-2">
                 {materiais.map((m) => (
                   <li key={m.id}>
-                    <a href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-linha p-3 transition hover:border-texto">
+                    <a href={m.url ?? "#"} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-3xl rounded-br-lg bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cor.claro} ${cor.texto}`}>
                         <Icone nome="baixar" className="h-5 w-5" />
                       </span>
@@ -430,7 +428,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
         <aside id="participar" className="h-fit scroll-mt-24 rounded-3xl bg-suave p-6 lg:sticky lg:top-16">
           <h2 className="font-titulo text-3xl tracking-wide">Quero participar</h2>
           {whats && (
-            <a href={whats} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-texto">
+            <a href={whats} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803d] px-5 font-semibold text-white">
               <Icone nome="whatsapp" className="h-5 w-5" /> Chamar no WhatsApp
             </a>
           )}

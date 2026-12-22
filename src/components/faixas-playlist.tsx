@@ -40,7 +40,7 @@ export function FaixasPlaylist({ itens, duracoes, fonteUrl }: { itens: Midia[]; 
           type="button"
           onClick={() => (daqui ? alternar() : tocarLista(itens, 0))}
           aria-label={tocandoDaqui ? "Pausar" : "Tocar a playlist"}
-          className="flex size-14 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition hover:scale-105 active:scale-95 sm:size-16"
+          className="flex size-14 items-center justify-center rounded-full bg-amarelo text-zinc-900 shadow-xl transition hover:scale-105 active:scale-95 sm:size-16"
         >
           <Icone nome={tocandoDaqui ? "pausa" : "play"} className={`h-7 w-7 ${tocandoDaqui ? "" : "ml-1"}`} />
         </button>

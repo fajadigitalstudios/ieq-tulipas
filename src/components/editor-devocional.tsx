@@ -13,7 +13,7 @@ const vazio: Devocional = { tema: "", base: "", introducao: "", versiculos: [], 
 function Passo({ n, titulo, feito, id }: { n: number; titulo: string; feito?: boolean; id?: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold ${feito ? "bg-amarelo text-texto" : "bg-texto text-fundo"}`} aria-hidden>
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold ${feito ? "bg-amarelo text-zinc-900" : "bg-texto text-fundo"}`} aria-hidden>
         {feito ? "✓" : n}
       </span>
       {id ? (

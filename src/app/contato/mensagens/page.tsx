@@ -42,7 +42,7 @@ export default async function MinhasConversas() {
       {!data?.length ? (
         <p className="mt-2 text-apagado">Nenhuma ainda.</p>
       ) : (
-        <ul className="notranslate mt-3 divide-y divide-linha rounded-3xl border border-linha" translate="no">
+        <ul className="notranslate mt-3 divide-y divide-linha border-y border-linha" translate="no">
           {data.map((c) => (
             <li key={c.id}>
               <Link href={`/contato/mensagens/${c.id}`} className="flex items-center gap-3 p-4">

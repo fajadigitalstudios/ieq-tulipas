@@ -1,12 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 
-/** Markdown simples e seguro (sem HTML): títulos ##/###, listas "- ", **negrito**, *itálico*, [link](/pagina) só para dentro do site, parágrafos. */
+/** Markdown simples e seguro (sem HTML): títulos ##/###, listas "- ", **negrito**, *itálico* ou _itálico_, [link](/pagina) só para dentro do site, parágrafos. */
 function inline(texto: string): ReactNode[] {
-  const partes = texto.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(\/(?![/\\])[^)\s]*\))/g);
+  const partes = texto.split(/(\*\*[^*]+\*\*|\*[^*]+\*|(?<!\w)_[^_]+_(?!\w)|\[[^\]]+\]\(\/(?![/\\])[^)\s]*\))/g);
   return partes.map((p, i) => {
     if (p.startsWith("**") && p.endsWith("**")) return <strong key={i}>{p.slice(2, -2)}</strong>;
-    if (p.startsWith("*") && p.endsWith("*") && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>;
+    if (/^([*_]).+\1$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
     const link = /^\[([^\]]+)\]\((\/[^)]*)\)$/.exec(p);
     if (link) return <Link key={i} href={link[2]} className="font-semibold underline underline-offset-2">{link[1]}</Link>;
     return <Fragment key={i}>{p}</Fragment>;

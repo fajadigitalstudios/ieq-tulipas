@@ -36,7 +36,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
           <p className="mt-3 max-w-2xl font-medium sm:text-lg">
             Escolha um pedido, toque em <strong>Vou orar</strong> e, quando terminar, toque de novo para marcar <strong>Já orei</strong>. Ninguém ora sozinho aqui.
           </p>
-          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 [&>div]:flex [&>div]:flex-row-reverse [&>div]:items-baseline [&>div]:gap-2 [&_dd]:font-titulo [&_dd]:text-4xl [&_dd]:leading-none [&_dt]:font-semibold">
+          {!!pedidos?.length && <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 [&>div]:flex [&>div]:flex-row-reverse [&>div]:items-baseline [&>div]:gap-2 [&_dd]:font-titulo [&_dd]:text-4xl [&_dd]:leading-none [&_dt]:font-semibold">
             <div>
               <dt>orando agora</dt>
               <dd>{totalOrando}</dd>
@@ -47,9 +47,9 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
             </div>
             <div>
               <dt>pedidos</dt>
-              <dd>{pedidos?.length ?? 0}</dd>
+              <dd>{pedidos.length}</dd>
             </div>
-          </dl>
+          </dl>}
           <a href="#enviar" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-zinc-900 lg:hidden">
             <Icone nome="lapis" className="h-5 w-5" /> Pedir oração
           </a>
@@ -98,9 +98,9 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
           )}
         </section>
 
-        <aside id="enviar" className="h-fit scroll-mt-20 rounded-[2.25rem] rounded-br-lg bg-white p-5 text-zinc-900 sm:p-6 lg:sticky lg:top-24">
+        <aside id="enviar" className="h-fit scroll-mt-20 rounded-[2.25rem] rounded-br-lg bg-suave p-5 text-texto sm:p-6 lg:sticky lg:top-24">
           <h2 className="font-titulo text-3xl tracking-wide">Pedir oração</h2>
-          <p className="mt-1 text-sm text-zinc-600">Seu pedido passa pela equipe de intercessão antes de aparecer no mural.</p>
+          <p className="mt-1 text-sm text-apagado">Seu pedido passa pela equipe de intercessão antes de aparecer no mural.</p>
           {sp.ok && (
             <div className="mt-3">
               <Aviso tipo="ok">Recebemos seu pedido. Estamos orando com você.</Aviso>
@@ -120,12 +120,12 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="anonimo" /> Mostrar sem meu nome
               </label>
-              <p className="text-xs text-zinc-500">Desmarcando o mural, só a equipe de oração lê. Se for por outra pessoa, peça a permissão dela antes de contar algo de saúde ou da família.</p>
+              <p className="text-sm text-apagado">Desmarcando o mural, só a equipe de oração lê. Se for por outra pessoa, peça a permissão dela antes de contar algo de saúde ou da família.</p>
               <button className={`${botaoForm} w-full`}>Enviar pedido</button>
             </form>
           ) : (
             <div className="mt-4">
-              <p className="mb-3 text-zinc-600">Entre para enviar seu pedido com segurança.</p>
+              <p className="mb-3 text-apagado">Entre para enviar seu pedido com segurança.</p>
               <Botao href="/entrar?voltar=/oracoes">Entrar</Botao>
             </div>
           )}

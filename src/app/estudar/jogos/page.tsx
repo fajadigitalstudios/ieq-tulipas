@@ -19,18 +19,17 @@ export default async function Jogos() {
 
   return (
     <>
-      <header className="relative overflow-hidden bg-zinc-950 text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(109,40,217,0.55),transparent_55%),radial-gradient(circle_at_90%_100%,rgba(214,40,40,0.45),transparent_50%)]" aria-hidden />
-        <Container className="relative py-8 sm:py-12">
-          <Link href="/estudar" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Estudar
+      <header className="rounded-b-[2.25rem] rounded-br-lg bg-roxo text-white">
+        <Container className="pb-7 pt-3 sm:pb-12 sm:pt-6">
+          <Link href="/estudar" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ Estudar
           </Link>
-          <h1 className="mt-2 font-titulo text-6xl leading-none tracking-wide sm:text-8xl">Jogos bíblicos</h1>
-          <p className="mt-2 max-w-xl text-white/80">Fliperama, perguntas e desafios. Jogue, entre no ranking e chame a turma para o Game Show.</p>
+          <h1 className="font-titulo text-6xl leading-[0.9] tracking-wide sm:text-8xl">Jogos bíblicos</h1>
+          <p className="mt-2 max-w-xl font-medium">Fliperama, perguntas e desafios. Jogue, entre no ranking e chame a turma para o Game Show.</p>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link href="/estudar/jogos/game-show" className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-amarelo to-orange-500 p-5 text-zinc-900 shadow-xl transition hover:-translate-y-1 sm:p-6">
-              <span className="text-xs font-black uppercase tracking-[0.25em]">Ao vivo, em grupo</span>
+            <Link href="/estudar/jogos/game-show" className="group relative overflow-hidden rounded-[2.25rem] rounded-br-lg bg-amarelo p-5 text-zinc-900 transition active:scale-[0.98] sm:p-6">
+              <span className="font-semibold">Ao vivo, em grupo</span>
               <span className="mt-1 block font-titulo text-5xl leading-none tracking-wide">Game Show</span>
               <span className="mt-2 block max-w-sm text-sm font-semibold">Pergunta no telão, cada um responde pelo celular. Para célula, culto de jovens e família.</span>
               <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 font-bold text-white">
@@ -38,25 +37,25 @@ export default async function Jogos() {
               </span>
               <Icone nome="trofeu" className="absolute -bottom-4 -right-4 h-36 w-36 opacity-20 transition group-hover:rotate-6" />
             </Link>
-            <Link href="/estudar/jogos/show-do-milhao" className="group relative overflow-hidden rounded-3xl bg-linear-to-br from-indigo-700 to-violet-950 p-5 shadow-xl ring-1 ring-white/15 transition hover:-translate-y-1 sm:p-6">
-              <span className="text-xs font-black uppercase tracking-[0.25em] text-amarelo">Novo</span>
+            <Link href="/estudar/jogos/show-do-milhao" className="group relative overflow-hidden rounded-[2.25rem] rounded-br-lg bg-azul p-5 transition active:scale-[0.98] sm:p-6">
+              <span className="font-semibold">Novo</span>
               <span className="mt-1 block font-titulo text-5xl leading-none tracking-wide">Show do Milhão Bíblico</span>
-              <span className="mt-2 block max-w-sm text-sm text-white/80">16 perguntas, ajudas e o prêmio máximo esperando por você.</span>
+              <span className="mt-2 block max-w-sm text-sm font-semibold">16 perguntas, ajudas e o prêmio máximo esperando por você.</span>
               <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-amarelo px-5 font-bold text-zinc-900">
                 <Icone nome="play" className="h-4 w-4" /> Jogar
               </span>
             </Link>
           </div>
-          <Link href="/estudar/jogos/karaoke" className="group relative mt-3 flex items-center gap-4 overflow-hidden rounded-3xl bg-linear-to-r from-fuchsia-700 to-orange-600 p-5 shadow-xl transition hover:-translate-y-1 sm:p-6">
+          <Link href="/estudar/jogos/karaoke" className="group relative mt-3 flex items-center gap-4 overflow-hidden rounded-[2.25rem] rounded-br-lg bg-vermelho p-5 transition active:scale-[0.98] sm:p-6">
             <Icone nome="danca" className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />
             <span>
-              <span className="text-xs font-black uppercase tracking-[0.25em]">Novo</span>
+              <span className="font-semibold">Novo</span>
               <span className="block font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Karaokê gospel</span>
               <span className="mt-1 block text-sm font-semibold">Escolha o estilo, suba no palco e cante com a letra na tela.</span>
             </span>
           </Link>
           {quiz && (
-            <Link href={`/estudar/quiz/${quiz.id}`} className="mt-3 flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm backdrop-blur hover:bg-white/15">
+            <Link href={`/estudar/quiz/${quiz.id}`} className="mt-3 flex items-center gap-3 min-h-12 rounded-full bg-black/20 px-5 hover:bg-black/30">
               <Icone nome="estrela" className="h-5 w-5 text-amarelo" />
               <span>
                 <strong>Desafio da semana:</strong> {quiz.titulo}

@@ -57,7 +57,7 @@ export default async function SouNovo() {
 
         <li className="overflow-hidden rounded-[2.25rem] rounded-br-lg bg-suave">
           <div className="flex items-center gap-3 bg-azul p-4 text-white sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-azul">2</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-zinc-900">2</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Fale com a gente</span>
               <span className="text-sm">Tire dúvidas antes de vir, sem compromisso.</span>
@@ -90,7 +90,7 @@ export default async function SouNovo() {
 
         <li className="overflow-hidden rounded-[2.25rem] rounded-br-lg bg-suave">
           <div className="flex items-center gap-3 bg-roxo p-4 text-white sm:p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-roxo">3</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-titulo text-2xl text-zinc-900">3</span>
             <span>
               <span className="block font-titulo text-2xl leading-none tracking-wide sm:text-3xl">Dê os primeiros passos</span>
               <span className="text-sm">Para conhecer a fé e a família.</span>

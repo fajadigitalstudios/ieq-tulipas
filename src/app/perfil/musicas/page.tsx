@@ -17,13 +17,13 @@ export default async function MinhasMusicas() {
 
   return (
     <div className="bg-[#121212] text-white">
-      <header className="bg-linear-to-b from-roxo to-[color-mix(in_srgb,var(--color-roxo)_55%,#121212)]">
+      <header className="bg-roxo">
         <div className="mx-auto max-w-6xl px-5 pb-6 pt-4 sm:pb-8">
           <Link href="/perfil" className="inline-flex items-center gap-1 rounded-full bg-black/30 px-3 py-1.5 text-sm font-semibold hover:bg-black/50">
             ← Perfil
           </Link>
           <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:items-end sm:gap-7">
-            <span className="flex aspect-square w-48 shrink-0 items-center justify-center rounded-md bg-linear-to-br from-roxo via-azul to-vermelho shadow-[0_8px_40px_rgba(0,0,0,.55)] sm:w-56">
+            <span className="flex aspect-square w-48 shrink-0 items-center justify-center rounded-[2.25rem] rounded-br-lg bg-vermelho sm:w-56">
               <svg viewBox="0 0 24 24" className="h-20 w-20 text-white" fill="currentColor" aria-hidden>
                 <path d="M12 20.5c-4-3.1-8.5-6.6-8.5-11.2C3.5 6.1 5.9 4 8.5 4c1.6 0 2.8.8 3.5 2 .7-1.2 1.9-2 3.5-2 2.6 0 5 2.1 5 5.3 0 4.6-4.5 8.1-8.5 11.2z" />
               </svg>
@@ -38,7 +38,7 @@ export default async function MinhasMusicas() {
           </div>
         </div>
       </header>
-      <section className="bg-linear-to-b from-[color-mix(in_srgb,var(--color-roxo)_25%,#121212)] to-[#121212] to-[260px]">
+      <section className="bg-[#121212]">
         <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-5">
           {musicas.length ? (
             <FaixasPlaylist itens={musicas} duracoes={musicas.map(() => null)} />

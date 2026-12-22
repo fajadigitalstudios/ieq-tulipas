@@ -18,7 +18,7 @@ const ORDEM_TEMAS: Tema[] = ["novos", "quadrangular", "historias", "profecias", 
 export const metadata: Metadata = { title: "Planos de leitura" };
 
 // Alterna os quatro quadrantes, com o ícone do símbolo de cada um
-const cores = ["bg-vermelho-claro text-vermelho", "bg-amarelo-claro text-amarelo-escuro", "bg-azul-claro text-azul", "bg-roxo-claro text-roxo"];
+const cores = ["bg-vermelho text-white", "bg-amarelo text-zinc-900", "bg-azul text-white", "bg-roxo text-white"];
 const icones: NomeIcone[] = ["cruz", "pomba", "calice", "coroa"];
 
 /** Plano em destaque: a campanha em andamento, o Natal em dezembro, a Páscoa em março/abril ou a Bíblia em um ano. */
@@ -61,34 +61,34 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
   return (
     <>
       <AvisoDemo mostrar={(planos ?? []).some((p) => p.demo)} />
-      <header className="bg-zinc-950 text-white">
-        <Container className="pb-6 pt-5 sm:pb-10 sm:pt-8">
-          <Link href="/estudar/biblia" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Bíblia
+      <header className="rounded-b-[2.25rem] rounded-br-lg bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]">
+        <Container className="pb-7 pt-3 sm:pb-12 sm:pt-6">
+          <Link href="/estudar/biblia" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ Bíblia
           </Link>
           <div className="mt-3">
             <BannerAvante hoje={dataHoje} />
           </div>
           <h1 className="mt-8 font-titulo text-5xl leading-none tracking-wide sm:text-7xl">Planos de leitura</h1>
-          <p className="mt-1 text-white/70">{usuario ? "Um pouco por dia. Seu progresso fica salvo." : "Um pouco por dia. Entre na conta para salvar o progresso."}</p>
+          <p className="mt-2 font-medium">{usuario ? "Um pouco por dia. Seu progresso fica salvo." : "Um pouco por dia. Entre na conta para salvar o progresso."}</p>
 
           <Link href={`/estudar/planos/b/${destaque.id}`} className="relative mt-5 block overflow-hidden rounded-3xl active:scale-[0.99]">
             <CapaPlano p={destaque} prioridade />
-            <span className="absolute left-3 top-3 rounded-full bg-amarelo px-3 py-1 text-sm font-bold text-zinc-900">
+            <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-zinc-900">
               {campanha ? "Campanha agora" : "Em destaque"}
             </span>
           </Link>
-          <Link href={`/estudar/planos/b/${destaque.id}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-amarelo font-semibold text-zinc-900 hover:brightness-95">
+          <Link href={`/estudar/planos/b/${destaque.id}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-zinc-900 font-bold text-white">
             <Icone nome="livro" className="h-5 w-5" /> Ver o plano · {destaque.durationDays} dias
           </Link>
         </Container>
       </header>
       <Container className="space-y-10 py-6 sm:py-10">
         <nav aria-label="Atalhos" className="grid grid-cols-4 gap-2 sm:max-w-xl">
-          <Atalho href={hoje ? `/estudar/planos/tema/${hoje.plano.slug}?dia=${hoje.dia.n}` : "/devocional"} icone="calendario" nome="Leitura de hoje" cor="bg-amarelo-claro text-amarelo-escuro" />
-          <Atalho href="/estudar/planos/b/biblia-em-365-dias" icone="biblia" nome="Bíblia em 1 ano" cor="bg-azul-claro text-azul" />
-          <Atalho href={`/estudar/planos?cat=${encodeURIComponent("Campanhas Quadrangular")}#biblioteca`} icone="chama" nome="Campanhas" cor="bg-vermelho-claro text-vermelho" />
-          <Atalho href="/devocional" icone="coracao" nome="Devocional" cor="bg-roxo-claro text-roxo" />
+          <Atalho href={hoje ? `/estudar/planos/tema/${hoje.plano.slug}?dia=${hoje.dia.n}` : "/devocional"} icone="calendario" nome="Leitura de hoje" cor="bg-amarelo text-zinc-900" />
+          <Atalho href="/estudar/planos/b/biblia-em-365-dias" icone="biblia" nome="Bíblia em 1 ano" cor="bg-azul text-white" />
+          <Atalho href={`/estudar/planos?cat=${encodeURIComponent("Campanhas Quadrangular")}#biblioteca`} icone="chama" nome="Campanhas" cor="bg-vermelho text-white" />
+          <Atalho href="/devocional" icone="coracao" nome="Devocional" cor="bg-roxo text-white" />
         </nav>
         {hoje && (
           <Link href={`/estudar/planos/tema/${hoje.plano.slug}?dia=${hoje.dia.n}`} className="flex items-center gap-4 rounded-3xl bg-suave p-4 active:scale-[0.99]">
@@ -124,10 +124,10 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
             const pct = p.dias ? Math.round((feito / p.dias) * 100) : 0;
             return (
               <li key={p.slug}>
-                <Link href={`/estudar/planos/${p.slug}`} className="flex h-full gap-4 rounded-2xl border border-linha p-4 transition hover:border-texto">
-                  <span className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${cores[i % cores.length]}`}>
+                <Link href={`/estudar/planos/${p.slug}`} className="flex h-full gap-4 rounded-3xl rounded-br-lg bg-suave p-4 transition hover:bg-linha active:scale-[0.98]">
+                  <span className={`flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl ${cores[i % cores.length]}`}>
                     <Icone nome={icones[i % icones.length]} className="h-6 w-6" />
-                    <span className="mt-0.5 text-[10px] font-bold uppercase">{p.dias} dias</span>
+                    <span className="mt-0.5 text-xs font-bold">{p.dias} dias</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     {p.livro && <span className="text-sm font-bold text-apagado">{p.livro}</span>}
@@ -135,7 +135,7 @@ export default async function Planos({ searchParams }: PageProps<"/estudar/plano
                     {p.descricao && <span className="mt-0.5 line-clamp-2 block text-sm text-apagado">{p.descricao}</span>}
                     {feito > 0 && (
                       <span className="mt-2 block">
-                        <span className="block h-2 overflow-hidden rounded-full bg-suave">
+                        <span className="block h-2 overflow-hidden rounded-full bg-linha">
                           <span className="block h-full rounded-full bg-amarelo" style={{ width: `${pct}%` }} />
                         </span>
                         <span className="mt-1 block text-xs font-semibold text-amarelo-escuro">

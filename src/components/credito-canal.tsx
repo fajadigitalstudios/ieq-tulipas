@@ -3,7 +3,7 @@ export function CreditoCanal({ canal, canalUrl, videoId }: { canal: string | nul
   if (!canal) return null;
   const link = "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold";
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-linha p-4">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl rounded-br-lg bg-suave p-4">
       <p className="text-sm">
         <span className="text-apagado">Conteúdo e créditos: </span>
         {canalUrl ? (

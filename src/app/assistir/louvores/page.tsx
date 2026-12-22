@@ -33,7 +33,7 @@ function Cartao({ p }: { p: Playlist }) {
         <TocarPlaylist slug={p.slug}
           lista={p.playlist_itens.map(paraMidia)}
           rotulo={`Tocar ${p.titulo}`}
-          className="absolute bottom-2 right-2 flex size-12 items-center justify-center rounded-full bg-amarelo text-texto shadow-xl transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus:translate-y-0 sm:focus:opacity-100"
+          className="absolute bottom-2 right-2 flex size-12 items-center justify-center rounded-full bg-amarelo text-zinc-900 shadow-xl transition sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus:translate-y-0 sm:focus:opacity-100"
         >
           <Icone nome="play" className="ml-0.5 h-6 w-6" />
         </TocarPlaylist>

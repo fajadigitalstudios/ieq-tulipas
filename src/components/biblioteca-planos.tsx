@@ -210,7 +210,7 @@ export function ListaDias({ id, dias }: { id: string; dias: { day: number; title
   const prog = useProgressoPlanos();
   const lidos = new Set(prog.lidos[`b:${id}`] ?? []);
   return (
-    <ol className="divide-y divide-linha rounded-2xl border border-linha">
+    <ol className="divide-y divide-linha border-y border-linha">
       {dias.map((d) => {
         const lido = lidos.has(d.day);
         return (

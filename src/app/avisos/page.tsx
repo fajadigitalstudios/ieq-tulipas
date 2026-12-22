@@ -37,7 +37,7 @@ export default async function Avisos() {
           <Vazio>Nenhum aviso por enquanto. Quando o seu grupo marcar uma reunião, ela aparece aqui.</Vazio>
         </div>
       ) : (
-        <ul className="mt-6 divide-y divide-linha rounded-2xl border border-linha">
+        <ul className="mt-6 divide-y divide-linha border-y border-linha">
           {avisos.map((a) => (
             <li key={a.id}>
               <Link href={a.link ?? "/avisos"} className={`flex gap-3 p-4 ${a.lido_em ? "" : "bg-amarelo-claro/60"}`}>

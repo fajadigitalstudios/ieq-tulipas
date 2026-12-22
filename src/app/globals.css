@@ -25,6 +25,10 @@
   --roxo-claro: #efe8fc;
   --verde-claro: #e3f5e9;
   --verde-escuro: #15803d;
+  /* Tom usado só em letra e ícone, para dar leitura no fundo escuro */
+  --vermelho-tinta: #d62828;
+  --azul-tinta: #1d4ed8;
+  --roxo-tinta: #6d28d9;
 }
 
 @theme inline {
@@ -39,6 +43,9 @@
   --color-azul: var(--azul);
   --color-roxo: var(--roxo);
   --color-verde: var(--verde);
+  --text-color-vermelho: var(--vermelho-tinta);
+  --text-color-azul: var(--azul-tinta);
+  --text-color-roxo: var(--roxo-tinta);
   --color-vermelho-claro: var(--vermelho-claro);
   --color-amarelo-claro: var(--amarelo-claro);
   --color-amarelo-escuro: var(--amarelo-escuro);
@@ -239,6 +246,9 @@ font[style] { background: transparent !important; box-shadow: none !important; }
   --roxo-claro: #2a1b45;
   --verde-claro: #12301d;
   --verde-escuro: #4ade80;
+  --vermelho-tinta: #ff7b78;
+  --azul-tinta: #8fb0ff;
+  --roxo-tinta: #c0a1ff;
   background-color: var(--fundo);
   color: var(--texto);
 }
@@ -263,6 +273,9 @@ html[data-tema="escuro"] {
   --roxo-claro: #2a1b45;
   --verde-claro: #12301d;
   --verde-escuro: #4ade80;
+  --vermelho-tinta: #ff7b78;
+  --azul-tinta: #8fb0ff;
+  --roxo-tinta: #c0a1ff;
 }
 html[data-tema="escuro"] .logo-topo { filter: invert(1); }
 /* No rodapé grafite o vermelho some: horários e ícones ficam amarelos */
@@ -285,6 +298,9 @@ html[data-tema="escuro"] :is(section, header, footer).bg-texto {
   --roxo-claro: #efe8fc;
   --verde-claro: #e3f5e9;
   --verde-escuro: #15803d;
+  --vermelho-tinta: #d62828;
+  --azul-tinta: #1d4ed8;
+  --roxo-tinta: #6d28d9;
 }
 
 /*

@@ -6,12 +6,14 @@ import { AvisoDemo, Container, TopoPagina } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import type { Database } from "@/lib/supabase/database.types";
 
+const NOME: Record<Nivel, string> = { local: "IEQ Tulipas", regional: "Nossa região", estadual: "São Paulo", nacional: "Brasil", mundial: "Mundo" };
+
 type Nivel = Database["public"]["Enums"]["nivel_historia"];
 const NIVEIS: Nivel[] = ["local", "regional", "estadual", "nacional", "mundial"];
 
 export async function generateMetadata({ params }: PageProps<"/igreja/historia/[nivel]">) {
   const { nivel } = await params;
-  return { title: `História — ${nivel}` };
+  return { title: `Nossa história: ${NOME[nivel as Nivel] ?? ""}` };
 }
 
 export default async function NivelHistoria({ params }: PageProps<"/igreja/historia/[nivel]">) {
@@ -62,9 +64,9 @@ export default async function NivelHistoria({ params }: PageProps<"/igreja/histo
             </ul>
           </div>
         )}
-        <nav className="mt-12 flex justify-between gap-4 border-t border-linha pt-6 font-semibold">
-          {i > 0 ? <Link href={`/igreja/historia/${NIVEIS[i - 1]}`}>← {NIVEIS[i - 1]}</Link> : <span />}
-          {i < NIVEIS.length - 1 && <Link href={`/igreja/historia/${NIVEIS[i + 1]}`}>{NIVEIS[i + 1]} →</Link>}
+        <nav className="mt-12 flex flex-wrap justify-between gap-3 [&_a]:inline-flex [&_a]:min-h-12 [&_a]:items-center [&_a]:rounded-full [&_a]:bg-suave [&_a]:px-5 [&_a]:font-bold" aria-label="Outros níveis da história">
+          {i > 0 ? <Link href={`/igreja/historia/${NIVEIS[i - 1]}`}>‹ {NOME[NIVEIS[i - 1]]}</Link> : <span />}
+          {i < NIVEIS.length - 1 && <Link href={`/igreja/historia/${NIVEIS[i + 1]}`}>{NOME[NIVEIS[i + 1]]} ›</Link>}
         </nav>
       </Container>
     </>

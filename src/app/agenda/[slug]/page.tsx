@@ -55,17 +55,17 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
   return (
     <>
       <AvisoDemo mostrar={e.demo} />
-      <header className="relative overflow-hidden bg-linear-to-br from-zinc-950 via-zinc-900 to-roxo/45 text-white">
+      <header className={`relative overflow-hidden rounded-b-[2.25rem] rounded-br-lg ${e.imagem_url ? "bg-zinc-900 text-white" : "bg-areia"}`}>
         {e.imagem_url && <Image src={e.imagem_url} alt="" fill priority sizes="100vw" className="object-cover opacity-30" />}
-        <Container className="relative py-6 sm:py-12">
-          <Link href="/agenda" className="text-sm font-semibold text-white/80 hover:text-white">
-            ← Agenda
+        <Container className="relative pb-8 pt-3 sm:pb-12 sm:pt-6">
+          <Link href="/agenda" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ Agenda
           </Link>
-          <div className="mt-4 flex items-start gap-4">
-            <span className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl bg-white text-center text-zinc-900 sm:w-20">
-              <span className="w-full bg-vermelho py-0.5 text-sm font-bold text-white">{d.mes}</span>
-              <span className="font-titulo text-4xl leading-tight sm:text-5xl">{d.dia}</span>
-              <span className="-mt-1 pb-1 text-[11px] font-semibold uppercase text-zinc-500">{d.semana}</span>
+          <div className="mt-2 flex items-start gap-4">
+            <span className="grid h-24 w-20 shrink-0 content-center rounded-3xl rounded-br-lg bg-vermelho text-center text-white">
+              <span className="font-titulo text-5xl leading-none">{d.dia}</span>
+              <span className="text-sm font-bold uppercase leading-tight">{d.mes}</span>
+              <span className="text-xs">{d.semana}</span>
             </span>
             <div className="min-w-0">
               <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${t.cor}`}>
@@ -93,9 +93,9 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
               <Markdown texto={e.descricao} />
             </div>
           )}
-          <ul className="mb-6 divide-y divide-linha rounded-2xl border border-linha">
-            <li className="flex items-center gap-3 p-4">
-              <Icone nome="calendario" className="h-6 w-6 text-roxo" />
+          <ul className="mb-6 divide-y divide-linha border-y border-linha">
+            <li className="flex items-center gap-3 py-4">
+              <Icone nome="calendario" className="h-7 w-7" />
               <span>
                 <span className="block font-semibold first-letter:uppercase">{rotuloDia(e.inicio)}</span>
                 <span className="text-sm text-apagado">
@@ -106,8 +106,8 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             </li>
             {e.local && (
               <li>
-                <a href={mapa!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
-                  <Icone nome="pino" className="h-6 w-6 text-vermelho" />
+                <a href={mapa!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4 hover:bg-suave">
+                  <Icone nome="pino" className="h-7 w-7" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{e.local}</span>
                     <span className="text-sm text-apagado">Abrir no mapa</span>
@@ -118,8 +118,8 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
             )}
             {est === "em_breve" && (
               <li>
-                <a href={linkGoogleAgenda(e, `${siteUrl()}${voltar}`)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 hover:bg-suave">
-                  <Icone nome="sino" className="h-6 w-6 text-amarelo-escuro" />
+                <a href={linkGoogleAgenda(e, `${siteUrl()}${voltar}`)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 py-4 hover:bg-suave">
+                  <Icone nome="sino" className="h-7 w-7" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">Salvar na minha agenda</span>
                     <span className="text-sm text-apagado">Google Agenda, com lembrete</span>
@@ -140,12 +140,12 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
           {albuns?.map((a) => {
             const capa = a.capa_url ?? a.primeira[0]?.url;
             return (
-              <Link key={a.slug} href={`/fotos/${a.slug}`} className="mt-6 flex items-center gap-4 rounded-2xl bg-zinc-950 p-3 text-white transition hover:-translate-y-0.5">
+              <Link key={a.slug} href={`/fotos/${a.slug}`} className="mt-6 flex items-center gap-4 rounded-3xl rounded-br-lg bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
                 <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-white/10">
                   {capa && <Image src={capa} alt="" fill sizes="96px" className="object-cover" />}
                 </span>
                 <span className="flex-1">
-                  <span className="block text-sm font-bold text-amarelo"><Icone nome="camera" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Fotos</span>
+                  <span className="block text-sm font-bold"><Icone nome="camera" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Fotos</span>
                   <span className="block font-semibold">{a.titulo}</span>
                 </span>
                 <span className="text-2xl" aria-hidden>›</span>
@@ -155,7 +155,7 @@ export default async function Evento({ params, searchParams }: PageProps<"/agend
         </div>
 
         {e.vagas != null && (
-          <aside className="order-first h-fit rounded-3xl bg-suave p-5 sm:p-6 lg:sticky lg:top-24 lg:order-none">
+          <aside className="order-first h-fit rounded-[2.25rem] rounded-br-lg bg-suave p-5 sm:p-6 lg:sticky lg:top-24 lg:order-none">
             <h2 className="font-titulo text-3xl tracking-wide">Inscrição</h2>
             <p className="text-apagado">{e.vagas} vagas</p>
             {msg && <div className="mt-3"><Aviso tipo={msg[1]}>{msg[0]}</Aviso></div>}

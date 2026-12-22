@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { ICONE_CURSO, corCurso, tituloAula } from "@/lib/cursos";
+import { corCurso, tituloAula } from "@/lib/cursos";
 import { Icone } from "@/components/icone";
 import { CapaCurso } from "@/components/capa-curso";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -50,7 +50,6 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
   const quem = c.instrutor_nome || c.fonte_nome || "IEQ Tulipas";
   // "O que você vai aprender": os módulos (ou as primeiras aulas, quando o curso tem um módulo só)
   const aprender = ((modulos?.length ?? 0) > 1 ? (modulos ?? []).map((m) => m.titulo) : todas.map((a) => tituloAula(a.titulo))).slice(0, 8);
-  const icone = ICONE_CURSO[c.categoria_comunidade ?? ""] ?? "capelo";
   const capa = (
     <div className={`relative aspect-video overflow-hidden bg-linear-to-br ${corCurso(c.slug)}`}>
       {c.capa_url ? (
@@ -65,31 +64,28 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
   return (
     <>
       <AvisoDemo mostrar={c.demo} />
-      {/* Abertura no estilo landing: grande, escura, com os temas do curso */}
-      <header className={`relative overflow-hidden bg-linear-to-br ${onde?.area.cor ?? "from-roxo to-zinc-950"} text-white`}>
-        <span className="pointer-events-none absolute -right-16 -top-10 opacity-10" aria-hidden>
-          <Icone nome={onde?.sub.icone ?? icone} className="h-80 w-80" />
-        </span>
-        <Container className="relative grid gap-8 py-8 sm:py-14 lg:grid-cols-[1fr_400px] lg:items-center">
+      {/* Abertura na cor da área, com os temas do curso */}
+      <header className={`rounded-b-[2.25rem] rounded-br-lg ${onde?.area.liso ?? "bg-roxo text-white"}`}>
+        <Container className="grid gap-8 pb-8 pt-4 sm:py-14 lg:grid-cols-[1fr_400px] lg:items-center">
           <div className="min-w-0">
-            <nav className="flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-white/70" aria-label="Caminho">
-              <Link href="/estudar/trilhas" className="hover:text-white">Trilhas</Link>
+            <nav className="flex flex-wrap items-center gap-x-1.5 text-sm font-bold" aria-label="Caminho">
+              <Link href="/estudar/trilhas" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Trilhas</Link>
               {onde && (
                 <>
                   <span aria-hidden>›</span>
-                  <Link href={`/estudar/trilhas/${onde.area.id}`} className="hover:text-white">{onde.area.nome}</Link>
+                  <Link href={`/estudar/trilhas/${onde.area.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{onde.area.nome}</Link>
                   <span aria-hidden>›</span>
-                  <Link href={`/estudar/trilhas/${onde.area.id}/${onde.sub.id}`} className="hover:text-white">{onde.sub.titulo}</Link>
+                  <Link href={`/estudar/trilhas/${onde.area.id}/${onde.sub.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{onde.sub.titulo}</Link>
                 </>
               )}
             </nav>
-            <h1 className="mt-6 break-words text-4xl font-light leading-[1.05] tracking-tight sm:text-6xl">{c.titulo}</h1>
-            {c.subtitulo && <p className="mt-4 max-w-xl text-lg font-semibold leading-snug text-white/90 sm:text-xl">{c.subtitulo}</p>}
+            <h1 className="mt-2 text-balance break-words font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl">{c.titulo}</h1>
+            {c.subtitulo && <p className="mt-4 max-w-xl text-lg font-semibold leading-snug sm:text-xl">{c.subtitulo}</p>}
             {aprender.length > 0 && (
               <ul className="mt-6 flex flex-wrap gap-2">
                 {aprender.slice(0, 5).map((t, i) => (
-                  <li key={`${i}-${t}`} className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-white/25 px-3 py-1.5 text-xs text-white/85 sm:text-sm">
-                    <Icone nome="check" className="h-3.5 w-3.5 shrink-0 text-amarelo" />
+                  <li key={`${i}-${t}`} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/60 px-3 py-1.5 text-sm font-semibold text-zinc-900">
+                    <Icone nome="check" className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{t}</span>
                   </li>
                 ))}
@@ -101,30 +97,30 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               </div>
             )}
             {matricula ? (
-              <div className="mt-7 max-w-md rounded-2xl bg-white/10 p-4 backdrop-blur">
+              <div className="mt-7 max-w-md rounded-3xl rounded-br-lg bg-white/60 p-4 text-zinc-900">
                 <p className="flex justify-between text-sm font-semibold">
                   <span>Seu progresso</span>
                   <span>{feitas.size} de {total} aulas</span>
                 </p>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
-                  <div className="h-full bg-amarelo" style={{ width: `${total ? (feitas.size / total) * 100 : 0}%` }} />
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/15">
+                  <div className="h-full bg-zinc-900" style={{ width: `${total ? (feitas.size / total) * 100 : 0}%` }} />
                 </div>
                 {continuar && (
-                  <Link href={`${voltar}/${continuar.slug}`} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-amarelo px-6 font-bold text-zinc-900">
+                  <Link href={`${voltar}/${continuar.slug}`} className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-zinc-900 px-6 font-bold text-white">
                     <Icone nome="play" className="h-4 w-4" /> {feitas.size || progresso.length ? "Continuar de onde parei" : "Começar a primeira aula"}
                   </Link>
                 )}
               </div>
             ) : (
               <div className="mt-7">
-                <a href="#inscricao" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amarelo px-8 font-bold text-zinc-900 hover:brightness-95">
+                <a href="#inscricao" className="inline-flex min-h-12 items-center justify-center rounded-full bg-zinc-900 px-8 font-bold text-white">
                   Quero fazer este curso
                 </a>
-                <p className="mt-2 text-sm text-white/70">{["Grátis", "no seu ritmo", `${total} aulas`, tempo].filter(Boolean).join(" · ")}</p>
+                <p className="mt-3 font-semibold">{["Grátis", "no seu ritmo", `${total} aulas`, tempo].filter(Boolean).join(", ")}</p>
               </div>
             )}
           </div>
-          <div className="hidden overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/20 lg:block">{capa}</div>
+          <div className="hidden overflow-hidden rounded-[2.25rem] rounded-br-lg lg:block">{capa}</div>
         </Container>
       </header>
 
@@ -153,7 +149,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
         <Container className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="overflow-hidden rounded-2xl lg:hidden">{capa}</div>
-            <h2 className="mt-6 text-3xl font-light leading-tight tracking-tight sm:text-4xl lg:mt-0">{c.subtitulo ?? c.titulo}</h2>
+            <h2 className="mt-6 font-titulo text-4xl leading-none tracking-wide sm:text-5xl lg:mt-0">{c.subtitulo ?? c.titulo}</h2>
             {c.descricao && (
               <div className="mt-4 text-apagado">
                 <Markdown texto={c.descricao} />
@@ -161,14 +157,14 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
             )}
           </div>
           <div className="space-y-6">
-            <div className="border-l-4 border-amarelo pl-4">
-              <h3 className="text-xl font-light">Para quem é esse curso</h3>
-              <p className="mt-1 text-sm text-apagado">
+            <div>
+              <h3 className="text-xl font-bold">Para quem é esse curso</h3>
+              <p className="mt-1 text-apagado">
                 {onde ? `${onde.area.texto} Faz parte da trilha ${onde.area.nome}, em ${onde.sub.titulo}.` : "Para toda a comunidade: membros, visitantes e quem quiser aprender."}
               </p>
             </div>
-            <div className="border-l-4 border-linha pl-4">
-              <h3 className="text-xl font-light">Antes de começar</h3>
+            <div>
+              <h3 className="text-xl font-bold">Antes de começar</h3>
               {c.pre_requisitos ? (
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-apagado">
                   {c.pre_requisitos
@@ -187,17 +183,16 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
         </Container>
       </section>
 
-      {/* O que você vai aprender: cartões que deslizam */}
+      {/* O que você vai aprender */}
       {aprender.length > 0 && (
-        <section className="bg-zinc-950 py-10 text-white sm:py-16">
+        <section className="py-6 sm:py-10">
           <Container>
-            <h2 className="text-3xl font-light tracking-tight sm:text-4xl">O que você vai aprender</h2>
-            <p className="mt-2 max-w-xl text-white/70">Passo a passo, do básico ao que você vai usar no dia a dia.</p>
-            <ul className="-mx-5 mt-6 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+            <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">O que você vai aprender</h2>
+            <p className="mt-2 max-w-xl text-apagado">Passo a passo, do básico ao que você vai usar no dia a dia.</p>
+            <ul className="mt-5 grid gap-x-10 sm:grid-cols-2">
               {aprender.map((t, i) => (
-                <li key={`${i}-${t}`} className="flex min-h-44 w-[75%] shrink-0 snap-start flex-col rounded-2xl border border-white/15 bg-white/5 p-5 sm:w-auto">
-                  <span className="text-sm font-bold text-amarelo">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="mt-auto text-lg font-light leading-snug">{t}</span>
+                <li key={`${i}-${t}`} className="flex items-start gap-3 border-b border-linha py-3 font-semibold">
+                  <Icone nome="check" className="mt-0.5 h-5 w-5 shrink-0" /> {t}
                 </li>
               ))}
             </ul>
@@ -208,7 +203,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       {/* Conteúdo: módulo por módulo */}
       <section id="conteudo" className="scroll-mt-32 py-10 sm:py-16">
         <Container className="max-w-4xl">
-          <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Conteúdo</h2>
+          <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Conteúdo</h2>
           <p className="mt-2 text-apagado">
             {modulos?.length ?? 0} {(modulos?.length ?? 0) === 1 ? "módulo" : "módulos"} · {total} aulas{tempo ? ` · ${tempo} no total` : ""}
           </p>
@@ -217,9 +212,9 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               const doModulo = [...m.aulas].sort((a, b) => a.ordem - b.ordem);
               const seg = doModulo.reduce((n, a) => n + (a.duracao_seg ?? 0), 0);
               return (
-                <details key={m.id} open={mi === 0} className="group overflow-hidden rounded-2xl border border-linha">
+                <details key={m.id} open={mi === 0} className="group overflow-hidden rounded-3xl rounded-br-lg bg-suave">
                   <summary className="flex cursor-pointer list-none items-start gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                    <span className="font-titulo text-3xl leading-none text-apagado">{String(mi + 1).padStart(2, "0")}</span>
+                    <span className="font-titulo text-3xl leading-none text-apagado">{mi + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold leading-snug">{(modulos?.length ?? 0) > 1 ? m.titulo : c.titulo}</span>
                       <span className="mt-0.5 block text-sm font-semibold text-apagado">
@@ -228,14 +223,14 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                     </span>
                     <Icone nome="mais" className="mt-1 h-5 w-5 shrink-0 transition group-open:rotate-45" />
                   </summary>
-                  <ul className="divide-y divide-linha border-t border-linha">
+                  <ul className="divide-y divide-linha border-t-2 border-fundo">
                     {doModulo.map((a) => {
                       const pode = a.aberta || matricula;
                       const n = todas.findIndex((x) => x.id === a.id) + 1;
                       const feita = feitas.has(a.id);
                       const corpo = (
                         <>
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${feita ? "bg-texto text-amarelo" : pode ? "bg-suave" : "bg-suave text-apagado"}`}>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${feita ? "bg-texto text-amarelo" : pode ? "bg-fundo" : "bg-fundo text-apagado"}`}>
                             {feita ? <Icone nome="check" className="h-4 w-4" /> : pode ? n : <Icone nome="cadeado" className="h-3.5 w-3.5" />}
                           </span>
                           <span className="min-w-0 flex-1">
@@ -250,7 +245,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                       return (
                         <li key={a.id}>
                           {pode ? (
-                            <Link href={`${voltar}/${a.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-suave sm:px-5">
+                            <Link href={`${voltar}/${a.slug}`} className="flex items-center gap-3 px-4 py-3 hover:bg-linha sm:px-5">
                               {corpo}
                             </Link>
                           ) : (
@@ -268,14 +263,14 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       </section>
 
       {/* Com quem você vai aprender */}
-      <section className="border-t border-linha py-10 sm:py-16">
+      <section className="py-6 sm:py-10">
         <Container className="grid gap-6 sm:grid-cols-[1fr_2fr] sm:items-center">
-          <h2 className="text-3xl font-light leading-tight tracking-tight sm:text-4xl">
+          <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">
             Com quem
             <br className="hidden sm:block" /> você vai aprender
           </h2>
-          <div className="flex items-start gap-4 rounded-3xl bg-suave p-5 sm:p-6">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-texto text-amarelo" aria-hidden>
+          <div className="flex items-start gap-4">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-areia [--icone-corte:var(--areia)]" aria-hidden>
               <Icone nome="usuario" className="h-8 w-8" />
             </span>
             <div className="min-w-0">
@@ -288,11 +283,11 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       </section>
 
       {/* Inscrição: tudo o que vem no curso */}
-      <section id="inscricao" className="scroll-mt-32 bg-zinc-950 py-10 text-white sm:py-16">
+      <section id="inscricao" className="scroll-mt-32 bg-zinc-900 py-10 text-white [--icone-corte:var(--color-zinc-900)] sm:py-16">
         <Container className="grid gap-8 lg:grid-cols-2 lg:items-center">
           <div>
-            <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Comece hoje, no seu tempo</h2>
-            <p className="mt-2 text-white/70">Um presente da IEQ Tulipas para você e para a comunidade.</p>
+            <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Comece hoje, no seu tempo</h2>
+            <p className="mt-2 text-zinc-300">Um presente da IEQ Tulipas para você e para a comunidade.</p>
             <ul className="mt-6 space-y-2.5">
               {[
                 `${total} aulas em vídeo${tempo ? ` · ${tempo}` : ""}`,
@@ -307,7 +302,7 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               ))}
             </ul>
           </div>
-          <div className="rounded-3xl bg-fundo p-6 text-texto shadow-2xl sm:p-8">
+          <div className="rounded-[2.25rem] rounded-br-lg bg-fundo p-6 text-texto sm:p-8">
             {matricula ? (
               <>
                 <p className="text-sm font-semibold text-apagado">Você já está matriculado</p>
@@ -386,8 +381,8 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       {/* Formato */}
       <section id="formato" className="scroll-mt-32 py-10 sm:py-16">
         <Container>
-          <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Formato</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Formato</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
             {(
               [
                 ["tela", c.formato === "presencial" ? "Encontros presenciais" : "100% online"],
@@ -398,8 +393,8 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
                 ["pessoas", "Feito pela igreja local"],
               ] as const
             ).map(([i, t]) => (
-              <li key={t} className="flex flex-col gap-3 rounded-2xl border border-linha p-4 sm:p-5">
-                <Icone nome={i} className="h-7 w-7" />
+              <li key={t} className="flex items-center gap-3">
+                <Icone nome={i} className="h-8 w-8 shrink-0" />
                 <span className="font-semibold leading-snug">{t}</span>
               </li>
             ))}
@@ -408,9 +403,9 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
       </section>
 
       {/* Perguntas frequentes */}
-      <section id="perguntas" className="scroll-mt-32 border-t border-linha py-10 sm:py-16">
+      <section id="perguntas" className="scroll-mt-32 py-10 sm:py-16">
         <Container className="max-w-4xl">
-          <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Perguntas frequentes</h2>
+          <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Perguntas frequentes</h2>
           <div className="mt-6 divide-y divide-linha border-y border-linha">
             {[
               ["Quanto custa?", "Nada. Todos os cursos das Trilhas são gratuitos, para membros, visitantes e toda a comunidade."],
@@ -418,14 +413,13 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
               ["Posso parar e continuar depois?", "Pode. O site lembra a última aula que você assistiu, no celular ou no computador."],
               ["Vou receber certificado?", prova ? "Sim. Ao terminar todas as aulas, você faz a prova final e recebe o certificado da IEQ Tulipas." : "Este curso ainda não tem prova final. Os cursos com certificado mostram isso na página."],
               ["Qual a próxima etapa?", onde ? `Continue em ${onde.sub.titulo}, dentro da trilha ${onde.area.nome}, ou conheça as outras trilhas.` : "Conheça as outras trilhas e escolha o seu próximo passo."],
-            ].map(([p, r], i) => (
+            ].map(([p, r]) => (
               <details key={p} className="group py-1">
                 <summary className="flex cursor-pointer list-none items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
-                  <span className="text-sm font-bold text-apagado">{String(i + 1).padStart(2, "0")}</span>
                   <span className="flex-1 text-lg font-semibold leading-snug">{p}</span>
                   <Icone nome="mais" className="h-5 w-5 shrink-0 transition group-open:rotate-45" />
                 </summary>
-                <p className="pb-4 pl-9 text-apagado">{r}</p>
+                <p className="pb-4 text-apagado">{r}</p>
               </details>
             ))}
           </div>

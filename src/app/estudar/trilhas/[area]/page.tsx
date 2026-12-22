@@ -34,7 +34,7 @@ export default async function AreaTrilha({ params }: PageProps<"/estudar/trilhas
 
   return (
     <>
-      <header className={area.liso}>
+      <header className={`rounded-b-[2.25rem] rounded-br-lg ${area.liso}`}>
         <Container className="grid grid-cols-1 gap-8 py-7 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-12">
           <div>
             <nav className="text-sm font-semibold" aria-label="Caminho">

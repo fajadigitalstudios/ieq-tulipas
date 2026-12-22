@@ -34,7 +34,7 @@ export function AvisoEntrou() {
   return (
     <div role="status" className="fixed inset-x-3 bottom-24 z-[900] mx-auto max-w-md animate-[surgir_.35s_ease-out] rounded-2xl bg-texto p-4 text-fundo shadow-2xl md:bottom-6">
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amarelo text-texto">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amarelo text-zinc-900">
           <Icone nome={tipo === "saiu" ? "ola" : "coracao"} className="h-5 w-5" />
         </span>
         <div className="flex-1">

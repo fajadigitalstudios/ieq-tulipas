@@ -19,7 +19,7 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
   const { tocarLista, atual } = usePlayer();
   const todas = categorias.flatMap((c) => c.itens);
   const lista = cat === "todas" ? todas : (categorias.find((c) => c.slug === cat)?.itens ?? []);
-  const abas = [{ slug: "todas", nome: todasNome, icone: "estrela" as NomeIcone, cor: "bg-amarelo text-texto" }, ...categorias];
+  const abas = [{ slug: "todas", nome: todasNome, icone: "estrela" as NomeIcone, cor: "bg-amarelo text-zinc-900" }, ...categorias];
 
   return (
     <div>

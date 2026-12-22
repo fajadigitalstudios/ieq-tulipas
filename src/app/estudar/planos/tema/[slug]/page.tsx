@@ -49,7 +49,7 @@ export default async function PlanoTema({ params, searchParams }: PageProps<"/es
           </p>
           <h2 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dia.titulo}</h2>
 
-          <section className="mt-6 rounded-3xl border border-linha p-5 sm:p-7">
+          <section className="mt-6 rounded-[2.25rem] rounded-br-lg bg-suave p-5 sm:p-7">
             <h3 className="font-titulo text-2xl tracking-wide">Leitura: {trecho?.titulo ?? dia.passagem}</h3>
             {trecho && ref && m ? (
               <LeitorBiblia usfm={ref.livro.usfm} livroNome={ref.livro.nome} capitulo={ref.capitulo} versao={VERSAO_LIVRE.sigla} logado={m.logado} iniciais={m.marcados} caminho={`/estudar/planos/tema/${plano.slug}?dia=${n}`}>

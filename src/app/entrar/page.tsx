@@ -28,7 +28,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
         <div className="text-center">
           <p className="font-semibold">Ainda não tem conta?</p>
           <p className="mt-1 text-sm text-apagado">É grátis e leva menos de um minuto.</p>
-          <Link href={voltar === "/" ? "/cadastro" : `/cadastro?voltar=${encodeURIComponent(voltar)}`} className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-amarelo font-semibold text-texto hover:brightness-95">
+          <Link href={voltar === "/" ? "/cadastro" : `/cadastro?voltar=${encodeURIComponent(voltar)}`} className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-amarelo font-semibold text-zinc-900 hover:brightness-95">
             Criar minha conta
           </Link>
         </div>

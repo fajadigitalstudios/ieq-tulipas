@@ -39,7 +39,6 @@ export default async function Blog({ searchParams }: PageProps<"/blog">) {
       <div className="border-b border-linha bg-fundo">
         <Container className="flex items-end justify-between gap-4 pt-6 pb-3">
           <div>
-            <p className="text-sm font-black text-vermelho">IEQ Tulipas</p>
             <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">{cat ? categoriaNoticia(cat)[1] : "Notícias"}</h1>
           </div>
           <p className="hidden text-sm text-apagado sm:block">{new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p>

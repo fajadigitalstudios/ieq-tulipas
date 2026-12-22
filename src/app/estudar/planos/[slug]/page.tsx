@@ -40,11 +40,11 @@ export default async function Plano({ params }: PageProps<"/estudar/planos/[slug
         {!dias?.length ? (
           <Vazio>As leituras deste plano estão sendo preparadas.</Vazio>
         ) : (
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {dias.map((d) => {
               const feito = feitos.has(d.dia);
               return (
-                <li key={d.dia} className={`rounded-2xl border p-4 ${feito ? "border-texto bg-suave" : "border-linha"}`}>
+                <li key={d.dia} className="border-b border-linha py-3">
                   <p className="text-sm font-bold text-apagado">Dia {d.dia}</p>
                   <p className="font-semibold">{d.leituras.join(", ")}</p>
                   {d.reflexao && <p className="mt-1 text-sm text-apagado">{d.reflexao}</p>}
@@ -53,7 +53,7 @@ export default async function Plano({ params }: PageProps<"/estudar/planos/[slug
                       <input type="hidden" name="plano_id" value={p.id} />
                       <input type="hidden" name="slug" value={p.slug} />
                       <input type="hidden" name="dia" value={d.dia} />
-                      <button className="text-sm font-semibold underline underline-offset-4">{feito ? "✓ Lido (desmarcar)" : "Marcar como lido"}</button>
+                      <button className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold ${feito ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>{feito ? "✓ Lido (desmarcar)" : "Marcar como lido"}</button>
                     </form>
                   )}
                 </li>

@@ -30,20 +30,18 @@ export default async function SubgrupoTrilha({ params }: PageProps<"/estudar/tri
 
   return (
     <>
-      <header className="secao-escura">
-        <Container className="py-8 sm:py-12">
-          <nav className="text-sm font-semibold text-apagado" aria-label="Caminho">
-            <Link href="/estudar/trilhas" className="hover:text-texto">Trilhas</Link> <span aria-hidden>›</span>{" "}
-            <Link href={`/estudar/trilhas/${a.id}`} className="hover:text-texto">{a.nome}</Link>
+      <header className={`rounded-b-[2.25rem] rounded-br-lg ${a.liso}`}>
+        <Container className="pb-8 pt-4 sm:pb-12">
+          <nav className="text-sm font-bold" aria-label="Caminho">
+            <Link href="/estudar/trilhas" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Trilhas</Link> <span aria-hidden>›</span>{" "}
+            <Link href={`/estudar/trilhas/${a.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{a.nome}</Link>
           </nav>
-          <div className="mt-5 flex items-center gap-4">
-            <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${s.claro} ${s.textoCor}`} aria-hidden>
-              <Icone nome={s.icone} className="h-8 w-8" />
-            </span>
-            <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{s.titulo}</h1>
+          <div className="mt-2 flex items-end gap-4">
+            <Icone nome={s.icone} className="order-last ml-auto h-16 w-16 shrink-0 sm:h-28 sm:w-28" />
+            <h1 className="min-w-0 text-balance break-words font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl">{s.titulo}</h1>
           </div>
-          {s.texto && <p className="mt-3 max-w-2xl text-apagado sm:text-lg">{s.texto}</p>}
-          <p className="mt-4 text-sm font-semibold text-apagado">
+          {s.texto && <p className="mt-3 max-w-2xl font-medium sm:text-lg">{s.texto}</p>}
+          <p className="mt-4 text-sm font-semibold">
             {s.cursos.length ? [`${s.cursos.length} curso${s.cursos.length > 1 ? "s" : ""}`, aulas ? `${aulas} aulas` : null, minutos ? duracao(minutos * 60) : null].filter(Boolean).join(" · ") : "Cursos em preparação"}
           </p>
         </Container>

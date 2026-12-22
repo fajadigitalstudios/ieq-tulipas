@@ -53,7 +53,7 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
             {[p.pregador, dataSimples(p.data)].filter(Boolean).join(" · ")}
             {p.passagem_principal && <> · {p.passagem_principal}</>}
           </p>
-          <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          <div className="mt-4 flex flex-wrap gap-2">
             {temVideo && (
               <BotaoTocar midia={{ titulo: p.titulo, subtitulo: p.pregador ?? undefined, provedor: "youtube", id: p.midia_id }} className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-texto px-5 text-sm font-semibold text-fundo">
                 <IconePlay className="h-4 w-4" /> Ouvir no mini player

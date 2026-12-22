@@ -81,13 +81,13 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
               const feito = feitosHoje.includes(p.id);
               return (
                 <li key={p.id}>
-                  <Link href={`/devocional/${atual.slug}?passo=${p.id}`} className="flex min-h-16 items-center gap-4 rounded-2xl border border-linha bg-fundo p-3 transition hover:-translate-y-0.5 hover:shadow-sm">
+                  <Link href={`/devocional/${atual.slug}?passo=${p.id}`} className="flex min-h-16 items-center gap-4 rounded-3xl rounded-br-lg bg-suave p-3 transition hover:bg-linha active:scale-[0.98]">
                     <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${p.cor}`}>
                       <Icone nome={p.icone} className="h-6 w-6" />
                     </span>
                     <span className="flex-1 text-lg font-semibold">{p.nome}</span>
                     <span
-                      className={`grid h-8 w-8 place-items-center rounded-full ${feito ? "bg-emerald-500 text-white" : "border-2 border-linha"}`}
+                      className={`grid h-8 w-8 place-items-center rounded-full ${feito ? "bg-emerald-500 text-white" : "border-2 border-apagado"}`}
                       aria-label={feito ? "Feito" : "A fazer"}
                     >
                       {feito && (
@@ -131,7 +131,7 @@ export function HojeDevocional({ hoje, atual, anteriores }: { hoje: string; atua
       {!!anteriores.length && (
         <section>
           <h2 className="font-titulo text-3xl tracking-wide">Dias anteriores</h2>
-          <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
+          <ul className="mt-3 divide-y divide-linha border-y border-linha">
             {anteriores.map((d) => {
               const feitos = prog.passos[d.data]?.length ?? 0;
               return (

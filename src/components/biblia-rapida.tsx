@@ -84,7 +84,7 @@ export function BibliaRapida({ principal, refs }: { principal: string | null; re
         <section className="mt-8">
           <h2 className="font-titulo text-3xl tracking-wide">Referências bíblicas</h2>
           <p className="text-sm text-apagado">Toque para ler o versículo.</p>
-          <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
+          <ul className="mt-3 divide-y divide-linha border-y border-linha">
             {refs.map((r) => (
               <li key={r.id}>
                 <button type="button" onClick={() => abrir(r.referencia)} className="flex w-full gap-4 p-4 text-left hover:bg-suave">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Container } from "@/components/ui";
+import { Container, TopoPagina } from "@/components/ui";
 import { Selo } from "@/components/icone";
 import { EditorDocumento } from "@/components/editor-documento";
 import { EditorDevocional } from "@/components/editor-devocional";
@@ -39,12 +39,12 @@ export default async function NovoDocumento({ searchParams }: PageProps<"/estuda
   if (!modo) {
     corpo = (
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href={`${aqui}&modo=livre`} className="flex flex-col gap-3 rounded-3xl border-2 border-linha p-5 transition hover:-translate-y-0.5 hover:border-texto">
+        <Link href={`${aqui}&modo=livre`} className="flex flex-col gap-3 rounded-[2.25rem] rounded-br-lg bg-suave p-5 transition hover:bg-linha active:scale-[0.98]">
           <Selo nome="lapis" tom="amarelo" />
           <strong className="font-titulo text-3xl leading-none tracking-wide">Montar livre</strong>
           <span className="text-apagado">Você escreve do seu jeito e escolhe os versículos na Bíblia.</span>
         </Link>
-        <Link href={`${aqui}&modo=tema`} className="flex flex-col gap-3 rounded-3xl border-2 border-linha p-5 transition hover:-translate-y-0.5 hover:border-texto">
+        <Link href={`${aqui}&modo=tema`} className="flex flex-col gap-3 rounded-[2.25rem] rounded-br-lg bg-suave p-5 transition hover:bg-linha active:scale-[0.98]">
           <Selo nome="bussola" tom="azul" />
           <strong className="font-titulo text-3xl leading-none tracking-wide">Montar por tema</strong>
           <span className="text-apagado">Diga o que você está vivendo e receba temas com pontos de pregação e versículos para começar.</span>
@@ -89,25 +89,23 @@ export default async function NovoDocumento({ searchParams }: PageProps<"/estuda
 
   return (
     <>
-      <header className={tipo === "esboco" ? "bg-azul-claro" : "bg-amarelo"}>
-        <Container className="max-w-3xl py-6 sm:py-10">
-          <Link href={modo ? aqui : "/estudar/meus-documentos"} className="text-sm font-medium text-texto/70 hover:text-texto">
-            ← {modo ? "Voltar" : "Meus textos"}
-          </Link>
-          <h1 className="mt-1 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{tipo === "esboco" ? "Montar meu esboço" : "Montar meu devocional"}</h1>
-          <p className="mt-2 text-sm text-texto/75">
-            {!modo
-              ? "Como você quer começar?"
-              : modo === "tema" && !tema
-                ? "Escolha o que você está vivendo e veja temas prontos para usar de base."
-                : tema
-                  ? "A base já está pronta. Agora é só completar do seu jeito e salvar."
-                  : tipo === "esboco"
-                    ? "Organize a ideia, a passagem e os pontos principais."
-                    : "4 passos: tema, versículos, anotações e oração. Depois é só salvar em PDF."}
-          </p>
-        </Container>
-      </header>
+      <TopoPagina
+        titulo={tipo === "esboco" ? "Montar meu esboço" : "Montar meu devocional"}
+        resumo={
+          !modo
+            ? "Como você quer começar?"
+            : modo === "tema" && !tema
+              ? "Escolha o que você está vivendo e veja temas prontos para usar de base."
+              : tema
+                ? "A base já está pronta. Agora é só completar do seu jeito e salvar."
+                : tipo === "esboco"
+                  ? "Organize a ideia, a passagem e os pontos principais."
+                  : "4 passos: tema, versículos, anotações e oração. Depois é só salvar em PDF."
+        }
+        voltar={modo ? { href: aqui, rotulo: "Voltar" } : { href: "/estudar/meus-documentos", rotulo: "Meus textos" }}
+        cor="amarelo"
+        estreito
+      />
       <Container className="max-w-3xl py-6 sm:py-10">{corpo}</Container>
     </>
   );

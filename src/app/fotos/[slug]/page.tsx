@@ -37,13 +37,13 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
   return (
     <>
       <AvisoDemo mostrar={a.demo} />
-      <header className="bg-zinc-950 text-white">
+      <header className="rounded-b-[2.25rem] rounded-br-lg bg-areia">
         <Container className="py-6 sm:py-10">
-          <Link href="/fotos" className="text-sm font-medium text-white/70 hover:text-white">
-            ← Fotos e vídeos
+          <Link href="/fotos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ Fotos e vídeos
           </Link>
-          <h1 className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-6xl">{a.titulo}</h1>
-          <p className="mt-2 text-sm text-white/70">
+          <h1 className="mt-2 text-balance font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl">{a.titulo}</h1>
+          <p className="mt-2 font-medium">
             {[a.data && dataSimples(a.data), `${fotos.length} ${fotos.length === 1 ? "foto" : "fotos"}`].filter(Boolean).join(" · ")}
           </p>
           {a.descricao && <p className="mt-3 max-w-2xl text-white/85">{a.descricao}</p>}

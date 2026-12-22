@@ -28,7 +28,7 @@ const PARTICIPE: Bloco[] = [
 
 function Blocos({ itens }: { itens: Bloco[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
       {itens.map(([href, icone, titulo, texto, tom]) => (
         <li key={href} className="odd:last:col-span-2 lg:odd:last:col-span-1">
           <Link href={href} className={`flex h-full min-h-36 flex-col justify-between gap-3 p-4 transition active:scale-[0.97] sm:p-5 ${FOLHA} ${tons[tom].cartao} ${tom === "escuro" ? "[--icone-corte:var(--texto)]" : ""}`}>

@@ -9,7 +9,7 @@ import { IconeKids } from "@/components/kids/icone-kids";
 
 export const metadata: Metadata = { title: "Área Kids" };
 
-const cores = ["bg-vermelho", "bg-amarelo text-texto", "bg-azul", "bg-roxo"];
+const cores = ["bg-vermelho", "bg-amarelo text-zinc-900", "bg-azul", "bg-roxo"];
 const icones: Record<string, NomeIcone> = { historia: "biblia", video: "tela", musica: "musica", jogo: "quebraCabeca" };
 
 /** Área Kids: sem cadastro de criança, sem anúncios, sem links para fora. */

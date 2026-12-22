@@ -96,7 +96,7 @@ export function MapaChegada({ lat, lng, endereco, cidade, mapaUrl }: Props) {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-3xl border border-linha">
+      <div className="relative overflow-hidden rounded-[2.25rem] rounded-br-lg">
         <div ref={caixa} className="h-[340px] w-full bg-azul-claro sm:h-[440px]" role="img" aria-label={`Mapa: ${endereco}, ${cidade}`} />
         <div className="pointer-events-none absolute left-3 top-3 z-[500] flex gap-1.5">
           {FASES.map((f, i) => (
