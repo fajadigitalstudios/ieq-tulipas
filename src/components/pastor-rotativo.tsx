@@ -22,8 +22,8 @@ export function PastorRotativo({ fotos, nome, funcao, className = "" }: { fotos:
 
   return (
     <div className={`relative ${className}`} onMouseEnter={() => setPausado(true)} onMouseLeave={() => setPausado(false)}>
-      {/* Símbolo oficial em marca d'água: aparece dos dois lados do pastor sem disputar com ele */}
-      <Image src={igreja.marca.simbolo} alt="" width={942} height={666} sizes="(min-width: 768px) 620px, 100vw" className="logo-topo absolute left-1/2 top-[8%] w-full max-w-none -translate-x-1/2 opacity-[0.13] md:top-[12%] md:w-[108%]" />
+      {/* Logotipo oficial em marca d'água: símbolo de um lado do pastor, coração #PrMks do outro */}
+      <Image src={igreja.marca.oficial} alt="" width={1000} height={383} sizes="(min-width: 768px) 760px, 108vw" className="logo-topo absolute left-1/2 top-[14%] w-[108%] max-w-none -translate-x-1/2 opacity-[0.13] md:top-[19%] md:w-[122%]" />
       <div className="absolute inset-0">
         {fotos.map((f, i) => (
           <Image
