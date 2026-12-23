@@ -68,6 +68,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavInferior />
           <Tradutor />
           <ContadorAcessos />
+          {/* Central da Fajã: soma visitas e cliques, sem código no aparelho. Área Kids e páginas pessoais ficam de fora; em orações e testemunhos, os cliques também */}
+          {process.env.VERCEL_ENV === "production" && (
+            <script defer src="https://faja-central.fajadigital.workers.dev/c.js" data-fora="/painel,/convite,/kids,/perfil,/entrar,/cadastro,/certificado,/auth,/redefinir-senha,/esqueci-senha" data-sem-clique="/oracoes,/testemunhos,/contato" />
+          )}
           <MarcarUso />
         </PlayerProvider>
         </CurtidasProvider>
