@@ -47,8 +47,6 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
-  // Import só na hora: o passo é do build
-  compiler: { runAfterProductionCompile: async (info) => (await import("./scripts/js-aparelho-antigo.cjs")).default(info) },
   turbopack: {
     rules: {
       "*.css": {

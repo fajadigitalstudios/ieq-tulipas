@@ -1,9 +1,10 @@
 /**
  * Roda antes de tudo, escrito em JavaScript antigo de propósito: dá ao navegador velho (Chrome 61+, iOS 12+)
  * o que o site usa e ele não tem. Em aparelho novo cada linha só confere e segue.
+ * Sem "globalThis" (Chrome < 71, iOS < 12.2), os arquivos do Next que chegaram antes deste script falharam: são pedidos de novo.
  */
 export const SCRIPT_APARELHO_ANTIGO = `(function(){var w=window,d=document,S=String.prototype,H=HTMLElement.prototype;
-if(typeof globalThis==="undefined")w.globalThis=w;
+if(typeof globalThis==="undefined"){w.globalThis=w;[].forEach.call(d.querySelectorAll('script[src*="/_next/static/"]'),function(v){var n=d.createElement("script");n.src=v.getAttribute("src");n.async=false;d.head.appendChild(n)})}
 if(!w.queueMicrotask)w.queueMicrotask=function(f){Promise.resolve().then(f)};
 if(!S.replaceAll)S.replaceAll=function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(typeof b==="function"?b(a):b)};
 if(!S.at)S.at=function(n){n=Math.trunc(n)||0;return this[n<0?this.length+n:n]};
