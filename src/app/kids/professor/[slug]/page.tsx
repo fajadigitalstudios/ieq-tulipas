@@ -9,7 +9,8 @@ import { Icone, type NomeIcone } from "@/components/icone";
 export const generateStaticParams = () => AULAS_KIDS.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: PageProps<"/kids/professor/[slug]">): Promise<Metadata> {
-  return { title: `${aulaDe((await params).slug)?.titulo ?? "Aula"} · Professor do Kids` };
+  const aula = aulaDe((await params).slug);
+  return { title: `${aula?.titulo ?? "Aula"} · Aula bíblica infantil`, description: aula && `Aula bíblica infantil pronta: ${aula.titulo} (${aula.texto}). Roteiro de 40 minutos, desenho para pintar e atividade para imprimir. Grátis.` };
 }
 
 const FOLHAS: [string, NomeIcone, string][] = [

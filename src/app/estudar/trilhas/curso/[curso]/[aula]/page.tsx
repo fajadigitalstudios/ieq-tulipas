@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/c
   const { curso, aula } = await params;
   const supabase = await criarClienteServidor();
   const { data } = await supabase.from("aulas").select("titulo, cursos!inner(titulo)").eq("slug", aula).eq("cursos.slug", curso).maybeSingle();
-  return { title: data ? `${tituloAula(data.titulo)} · ${data.cursos.titulo}` : "Aula" };
+  return { title: data ? `${tituloAula(data.titulo)} · ${data.cursos.titulo}` : "Aula", description: data ? `Aula em vídeo do curso online grátis ${data.cursos.titulo}: ${tituloAula(data.titulo)}.` : undefined };
 }
 
 export default async function Aula({ params }: PageProps<"/estudar/trilhas/curso/[curso]/[aula]">) {

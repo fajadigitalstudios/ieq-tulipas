@@ -5,7 +5,7 @@ import { CartoesAreas } from "@/components/cartoes-areas";
 import { FileiraCursos } from "@/components/cartao-curso";
 import { montarTrilhas, porProcura } from "@/lib/trilhas";
 
-export const metadata: Metadata = { title: "Trilhas de formação", description: "Cursos grátis da IEQ Tulipas em quatro áreas: Vida com Jesus, Ministérios, Empreendedorismo e Cidadania." };
+export const metadata: Metadata = { title: "Cursos online grátis com certificado", description: "Cursos grátis em vídeo: vida cristã, ministérios, música, idiomas, finanças, MEI, profissões e cidadania. Os que têm prova final dão certificado." };
 
 export default async function Trilhas() {
   const areas = await montarTrilhas();

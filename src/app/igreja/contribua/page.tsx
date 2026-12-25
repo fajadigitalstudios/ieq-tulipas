@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { configuracao, type ConfigPix } from "@/lib/dados";
 import { Container, EmConstrucao, TopoPagina } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Contribua", description: "Dízimos e ofertas para a obra da Igreja do Evangelho Quadrangular Tulipas, em Jundiaí." };
+export const metadata: Metadata = { title: "Dízimos e ofertas", description: "Dízimos e ofertas para a obra da Igreja do Evangelho Quadrangular Tulipas, em Jundiaí." };
 
 export default async function Contribua() {
   const { valor: pix } = await configuracao<ConfigPix>("pix");

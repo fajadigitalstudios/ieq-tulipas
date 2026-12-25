@@ -13,7 +13,8 @@ const NIVEIS: Nivel[] = ["local", "regional", "estadual", "nacional", "mundial"]
 
 export async function generateMetadata({ params }: PageProps<"/igreja/historia/[nivel]">) {
   const { nivel } = await params;
-  return { title: `Nossa história: ${NOME[nivel as Nivel] ?? ""}` };
+  const nome = NOME[nivel as Nivel] ?? "";
+  return { title: `História da Igreja Quadrangular: ${nome}`, description: `A história da Igreja do Evangelho Quadrangular: ${nome}. Contada pela IEQ Tulipas, em Jundiaí.` };
 }
 
 export default async function NivelHistoria({ params }: PageProps<"/igreja/historia/[nivel]">) {

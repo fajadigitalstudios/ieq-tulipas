@@ -15,7 +15,7 @@ import { hojeIgreja } from "@/lib/devocional";
 
 const ORDEM_TEMAS: Tema[] = ["novos", "quadrangular", "historias", "profecias", "vida"];
 
-export const metadata: Metadata = { title: "Planos de leitura", description: "Planos de leitura da Bíblia, por tema ou em um ano, no site da IEQ Tulipas." };
+export const metadata: Metadata = { title: "Plano de leitura da Bíblia: 1 ano, 100 dias e temas", description: "Planos de leitura bíblica grátis: a Bíblia em 365 ou 100 dias, Novo Testamento em 90, Salmos, Provérbios e temas como ansiedade, família e perdão." };
 
 // Alterna os quatro quadrantes, com o ícone do símbolo de cada um
 const cores = ["bg-vermelho text-white", "bg-amarelo text-zinc-900", "bg-azul text-white", "bg-roxo text-white"];

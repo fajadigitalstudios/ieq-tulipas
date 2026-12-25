@@ -5,7 +5,7 @@ import { Container } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { EntrarNaSala } from "@/components/game-show/entrar";
 
-export const metadata: Metadata = { title: "Game Show", description: "Quiz bíblico ao vivo: a pergunta aparece no telão e todos respondem pelo celular." };
+export const metadata: Metadata = { title: "Quiz bíblico ao vivo para grupos · Game Show", description: "Quiz bíblico grátis para células, jovens e escola bíblica: a pergunta aparece no telão e todos respondem pelo celular." };
 
 const PASSOS: [NomeIcone, string, string][] = [
   ["tela", "Quem apresenta abre a sala", "Num computador ou TV ligado ao projetor. Aparece um código de 4 letras e um QR Code."],

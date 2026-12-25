@@ -5,7 +5,7 @@ import { Container } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { CATEGORIAS_JOGO, JOGOS_ADULTOS } from "@/components/jogos-adultos/catalogo";
 
-export const metadata: Metadata = { title: "Jogos bíblicos", description: "Fliperama, Show do Milhão bíblico, quiz, memória e Game Show ao vivo." };
+export const metadata: Metadata = { title: "Jogos bíblicos online e grátis", description: "Jogue de graça no celular ou no computador: Show do Milhão bíblico, quiz, memória, Arca de Noé, mahjong e Game Show ao vivo para o seu grupo." };
 export const revalidate = 60;
 
 export default async function Jogos() {

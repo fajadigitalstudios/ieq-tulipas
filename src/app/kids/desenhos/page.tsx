@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TvKids } from "@/components/kids/tv-kids";
 import { categoriasKids } from "@/lib/kids-musicas";
 
-export const metadata: Metadata = { title: "Desenhos · Área Kids" };
+export const metadata: Metadata = { title: "Desenhos bíblicos para crianças", description: "Desenhos cristãos e histórias da Bíblia em vídeo para crianças assistirem, sem cadastro." };
 
 export default async function DesenhosKids({ searchParams }: PageProps<"/kids/desenhos">) {
   const { cat } = await searchParams;

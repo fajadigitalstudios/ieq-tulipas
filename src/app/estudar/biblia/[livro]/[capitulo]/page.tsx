@@ -21,7 +21,10 @@ import {
 export async function generateMetadata({ params }: PageProps<"/estudar/biblia/[livro]/[capitulo]">): Promise<Metadata> {
   const p = await params;
   const livro = livroPorSlug(p.livro);
-  return { title: livro ? `${livro.nome} ${p.capitulo} · Bíblia` : "Bíblia" };
+  if (!livro) return { title: "Bíblia" };
+  // Quem procura escreve "Salmo 91", no singular
+  const nome = `${livro.slug === "salmos" ? "Salmo" : livro.nome} ${p.capitulo}`;
+  return { title: `${nome} · Bíblia online`, description: `Leia e ouça ${nome} completo na Bíblia online e grátis, com marcação de versículos.` };
 }
 
 export default async function CapituloBiblia({ params, searchParams }: PageProps<"/estudar/biblia/[livro]/[capitulo]">) {

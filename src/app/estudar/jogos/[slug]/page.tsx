@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/estudar/jogos/[slug]">) {
   const { slug } = await params;
   const j = JOGOS_ADULTOS.find((x) => x.slug === slug);
-  return { title: j ? `${j.titulo} · Jogos bíblicos` : "Jogo", description: j?.resumo };
+  return { title: j ? `${j.titulo} · Jogo bíblico online` : "Jogo", description: j && `${j.resumo} Jogo bíblico grátis, no celular ou no computador.` };
 }
 
 export default async function PaginaJogo({ params }: PageProps<"/estudar/jogos/[slug]">) {

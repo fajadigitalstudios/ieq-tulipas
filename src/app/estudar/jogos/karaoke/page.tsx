@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Karaoke } from "@/components/karaoke";
 
-export const metadata: Metadata = { title: "Karaokê gospel", description: "Escolha o estilo, suba no palco e cante louvores com a letra na tela." };
+export const metadata: Metadata = { title: "Karaokê gospel online", description: "Karaokê gospel grátis: escolha o estilo, suba no palco e cante louvores com a letra na tela." };
 
 export default async function PaginaKaraoke() {
   const db = await criarClienteServidor();

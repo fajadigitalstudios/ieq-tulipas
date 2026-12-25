@@ -6,7 +6,7 @@ import { DesenhoLinha } from "@/components/kids/professor/folhas";
 import { MolduraProfessor } from "@/components/kids/professor/moldura";
 import { Icone } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Professor do Kids", description: "Aulas bíblicas prontas, desenhos para pintar e atividades para imprimir." };
+export const metadata: Metadata = { title: "Aulas bíblicas infantis prontas para imprimir", description: "Aulas de 40 minutos para o ministério infantil e a escola bíblica, com roteiro, desenho para pintar e folha de atividades. Grátis para imprimir." };
 
 export default function ProfessorKids() {
   const paraPintar = DESENHOS.filter((d) => d.slug !== "livre");

@@ -8,7 +8,7 @@ import { configuracao, proximosEventos, linkWhatsapp, type ConfigIgreja, type Ho
 import { agruparHorarios, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Sou novo: horários e como chegar", description: "Primeira vez na IEQ Tulipas? Veja os dias de culto, o endereço em Jundiaí, o que esperar e as perguntas mais comuns." };
+export const metadata: Metadata = { title: "Primeira visita à igreja: horários e como chegar", description: "Primeira vez na IEQ Tulipas? Veja os dias de culto, o endereço em Jundiaí, o que esperar e as perguntas mais comuns." };
 
 const dia = (d: string) => (/^(Segunda|Terça|Quarta|Quinta|Sexta)$/.test(d) ? `${d}-feira` : d);
 

@@ -5,7 +5,7 @@ import { Container, TopoPagina } from "@/components/ui";
 import { igreja } from "@/config/igreja";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Nossos líderes", description: "O anuário dos líderes da IEQ Tulipas, em Jundiaí: foto, nome e o que cada pessoa faz na igreja." };
+export const metadata: Metadata = { title: "Líderes da Igreja Quadrangular Tulipas", description: "O anuário dos líderes da IEQ Tulipas, em Jundiaí: foto, nome e o que cada pessoa faz na igreja." };
 
 /** Letra de mão das frases, só nesta página. */
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: "600" });

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "@/components/link";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { DadosGoogle } from "@/components/dados-google";
 import { AvisoDemo, Container } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { BotaoCompartilhar } from "@/components/compartilhar";
@@ -35,6 +36,18 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
 
   return (
     <>
+      {temVideo && !p.demo && (
+        <DadosGoogle
+          dados={{
+            "@type": "VideoObject",
+            name: p.titulo,
+            description: p.resumo ?? p.titulo,
+            thumbnailUrl: `https://i.ytimg.com/vi/${p.midia_id}/hqdefault.jpg`,
+            uploadDate: p.data,
+            embedUrl: `https://www.youtube.com/embed/${p.midia_id}`,
+          }}
+        />
+      )}
       <AvisoDemo mostrar={p.demo} />
       <Container className="grid gap-6 pb-10 pt-0 sm:gap-10 sm:pt-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0">

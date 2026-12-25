@@ -7,7 +7,7 @@ import { lerCapitulo, LIVROS } from "@/lib/biblia";
 import { removerFavorito } from "@/lib/acoes/biblia";
 import { CORES_BIBLIA } from "@/lib/biblia-cores";
 
-export const metadata: Metadata = { title: "Meus favoritos · Bíblia" };
+export const metadata: Metadata = { title: "Meus favoritos · Bíblia", robots: { index: false } };
 
 export default async function FavoritosBiblia() {
   const supabase = await criarClienteServidor();

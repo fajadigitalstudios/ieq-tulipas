@@ -3,7 +3,7 @@ import Link from "@/components/link";
 import { JOGOS_KIDS } from "@/components/kids/catalogo";
 import { IconeKids } from "@/components/kids/icone-kids";
 
-export const metadata: Metadata = { title: "Jogos · Área Kids" };
+export const metadata: Metadata = { title: "Jogos bíblicos infantis online e grátis", description: "Jogos bíblicos para crianças a partir de 3 anos: pintar, memória, quebra-cabeça, labirinto e mais. Sem anúncios e sem cadastro." };
 
 export default function JogosKids() {
   return (

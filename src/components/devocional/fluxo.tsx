@@ -204,52 +204,49 @@ export function FluxoDevocional({
         </div>
       )}
 
-      {etapa === "devocional" && (
-        <div className="flex min-h-full flex-col bg-fundo text-texto">
-          <div className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
-            <Topo titulo={tituloPassagem} aoFechar={fechar} caminho={caminho} textoCompartilhar={dev.titulo} />
+      {/* Reflexão e oração já vêm na página, escondidas até a vez delas: o Google e as IAs leem o texto inteiro */}
+      <div hidden={etapa !== "devocional"} className="flex min-h-full flex-col bg-fundo text-texto">
+        <div className="sticky top-0 z-10 bg-fundo/95 backdrop-blur">
+          <Topo titulo={tituloPassagem} aoFechar={fechar} caminho={caminho} textoCompartilhar={dev.titulo} />
+        </div>
+        <article className="mx-auto w-full max-w-2xl flex-1 px-6 pb-6 pt-4">
+          <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dev.titulo}</h1>
+          <div className="mt-4 flex items-center gap-2">
+            <BotaoOuvir texto={`${dev.titulo}. ${dev.texto}`} />
+            {trocarFonte}
           </div>
-          <article className="mx-auto w-full max-w-2xl flex-1 px-6 pb-6 pt-4">
-            <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{dev.titulo}</h1>
-            <div className="mt-4 flex items-center gap-2">
-              <BotaoOuvir texto={`${dev.titulo}. ${dev.texto}`} />
-              {trocarFonte}
+          <Markdown texto={dev.texto} className={`mt-6 leading-relaxed ${fonte}`} />
+        </article>
+        <div className="sticky bottom-0 bg-fundo/95 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+          <button type="button" onClick={() => concluir("devocional")} className="mx-auto flex min-h-14 w-full max-w-2xl items-center justify-center rounded-full bg-texto font-semibold text-fundo">
+            Concluir devocional
+          </button>
+        </div>
+      </div>
+
+      <div hidden={etapa !== "oracao"} className="relative flex min-h-full flex-col bg-zinc-950 text-white">
+        {dev.capa_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={dev.capa_url} loading="lazy" alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
+        ) : (
+          <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.55),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(242,183,5,0.25),transparent_55%)]" aria-hidden />
+        )}
+        <div className="relative flex min-h-full flex-1 flex-col">
+          <Topo titulo="Oração" aoFechar={fechar} caminho={caminho} textoCompartilhar={dev.oracao.split("\n")[0]} escuro />
+          <div className="mx-auto w-full max-w-2xl flex-1 px-7 py-8">
+            <Icone nome="pomba" className="h-10 w-10 text-amarelo" />
+            <Markdown texto={dev.oracao} className={`mt-4 leading-relaxed ${fonte}`} />
+          </div>
+          <div className="mx-auto w-full max-w-2xl space-y-3 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="flex justify-center">
+              <BotaoOuvir texto={dev.oracao} escuro />
             </div>
-            <Markdown texto={dev.texto} className={`mt-6 leading-relaxed ${fonte}`} />
-          </article>
-          <div className="sticky bottom-0 bg-fundo/95 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-            <button type="button" onClick={() => concluir("devocional")} className="mx-auto flex min-h-14 w-full max-w-2xl items-center justify-center rounded-full bg-texto font-semibold text-fundo">
-              Concluir devocional
+            <button type="button" onClick={() => concluir("oracao")} className="flex min-h-14 w-full items-center justify-center rounded-full bg-white font-semibold text-zinc-900">
+              Amém · Concluir oração
             </button>
           </div>
         </div>
-      )}
-
-      {etapa === "oracao" && (
-        <div className="relative flex min-h-full flex-col bg-zinc-950 text-white">
-          {dev.capa_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={dev.capa_url} alt="" className="fixed inset-0 h-full w-full object-cover opacity-45" />
-          ) : (
-            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.55),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(242,183,5,0.25),transparent_55%)]" aria-hidden />
-          )}
-          <div className="relative flex min-h-full flex-1 flex-col">
-            <Topo titulo="Oração" aoFechar={fechar} caminho={caminho} textoCompartilhar={dev.oracao.split("\n")[0]} escuro />
-            <div className="mx-auto w-full max-w-2xl flex-1 px-7 py-8">
-              <Icone nome="pomba" className="h-10 w-10 text-amarelo" />
-              <Markdown texto={dev.oracao} className={`mt-4 leading-relaxed ${fonte}`} />
-            </div>
-            <div className="mx-auto w-full max-w-2xl space-y-3 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-              <div className="flex justify-center">
-                <BotaoOuvir texto={dev.oracao} escuro />
-              </div>
-              <button type="button" onClick={() => concluir("oracao")} className="flex min-h-14 w-full items-center justify-center rounded-full bg-white font-semibold text-zinc-900">
-                Amém · Concluir oração
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </div>
 
       {etapa === "fim" && semProgresso && <FimExtra titulo={dev.titulo} />}
       {etapa === "fim" && !semProgresso && <Comemoracao dev={dev} prog={prog} pedirLembrete={pedirLembrete} aoLembrar={() => setPedirLembrete(false)} />}

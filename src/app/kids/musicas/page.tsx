@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TvKids } from "@/components/kids/tv-kids";
 import { categoriasKids } from "@/lib/kids-musicas";
 
-export const metadata: Metadata = { title: "Músicas · Área Kids" };
+export const metadata: Metadata = { title: "Músicas infantis cristãs", description: "Músicas cristãs para crianças cantarem e dançarem, reunidas num lugar só, sem cadastro." };
 
 export default async function MusicasKids({ searchParams }: PageProps<"/kids/musicas">) {
   const { cat } = await searchParams;

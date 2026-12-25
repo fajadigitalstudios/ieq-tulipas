@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/devocional/como-estou/[sentimento]">) {
   const { sentimento } = await params;
   const s = sentimentoPorSlug(sentimento);
-  return { title: s ? `${s.titulo} · Devocional` : "Devocional", description: s?.pensamento };
+  return { title: s ? `Devocional para quem está ${s.nome.toLowerCase()}` : "Devocional", description: s && `${s.titulo} (${s.passagem}). ${s.pensamento} Com versículo, reflexão e oração.` };
 }
 
 export default async function DevocionalSentimento({ params, searchParams }: PageProps<"/devocional/como-estou/[sentimento]">) {

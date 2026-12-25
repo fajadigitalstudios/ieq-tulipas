@@ -5,7 +5,7 @@ import { CaixaAuth } from "@/components/caixa-auth";
 import { Icone } from "@/components/icone";
 import { botaoForm, campo } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Recuperar senha" };
+export const metadata: Metadata = { title: "Recuperar senha", robots: { index: false } };
 
 export default async function EsqueciSenha({ searchParams }: PageProps<"/esqueci-senha">) {
   const sp = await searchParams;

@@ -16,7 +16,7 @@ async function achar(area: string, sub: string) {
 export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/[area]/[sub]">) {
   const { area, sub } = await params;
   const r = await achar(area, sub);
-  return { title: r ? `${r.s.titulo} · ${r.a.nome}` : "Trilhas", description: r?.s.texto ?? r?.a.texto };
+  return { title: r ? `${r.s.titulo}: cursos grátis` : "Trilhas", description: r?.s.texto ?? r?.a.texto };
 }
 
 export default async function SubgrupoTrilha({ params }: PageProps<"/estudar/trilhas/[area]/[sub]">) {

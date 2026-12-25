@@ -7,7 +7,7 @@ import { categoriasKids } from "@/lib/kids-musicas";
 import type { NomeIcone } from "@/components/icone";
 import { IconeKids } from "@/components/kids/icone-kids";
 
-export const metadata: Metadata = { title: "Área Kids", description: "Músicas, desenhos, jogos bíblicos e aulas para crianças, sem anúncios e sem cadastro. Da IEQ Tulipas." };
+export const metadata: Metadata = { title: "Bíblia para crianças: músicas, desenhos e jogos", description: "Músicas cristãs, desenhos, jogos bíblicos e aulas para crianças. Grátis, sem anúncios e sem cadastro." };
 
 const cores = ["bg-vermelho", "bg-amarelo text-zinc-900", "bg-azul", "bg-roxo"];
 const icones: Record<string, NomeIcone> = { historia: "biblia", video: "tela", musica: "musica", jogo: "quebraCabeca" };

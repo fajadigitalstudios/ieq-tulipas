@@ -7,7 +7,7 @@ import { Container, TopoPagina, FOLHA } from "@/components/ui";
 import { ItemEvento } from "@/components/item-evento";
 import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Conheça a igreja", description: "Conheça a Igreja do Evangelho Quadrangular Tulipas, em Jundiaí: história, pastores, valores, grupos e no que cremos." };
+export const metadata: Metadata = { title: "Igreja evangélica em Jundiaí: conheça a nossa", description: "Conheça a Igreja do Evangelho Quadrangular Tulipas, igreja evangélica no Jardim das Tulipas, em Jundiaí: história, pastores, valores e grupos." };
 
 type Bloco = [string, NomeIcone, string, string, Tom];
 const CONHECA: Bloco[] = [

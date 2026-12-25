@@ -7,7 +7,7 @@ import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
 import { dataCurta } from "@/lib/tempo";
 
-export const metadata: Metadata = { title: "Quarto de Guerra · Pedidos de oração", description: "Envie seu pedido de oração e ore por outras pessoas com a IEQ Tulipas, em Jundiaí." };
+export const metadata: Metadata = { title: "Pedido de oração online · Quarto de Guerra", description: "Faça seu pedido de oração online e ore por outras pessoas com a IEQ Tulipas, igreja evangélica em Jundiaí." };
 
 const BOTAO: Record<string, { rotulo: string; classe: string }> = {
   nada: { rotulo: "Vou orar", classe: "border-white/30 bg-white/10 hover:bg-white/20" },

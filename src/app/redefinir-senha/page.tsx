@@ -5,7 +5,7 @@ import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
 
-export const metadata: Metadata = { title: "Nova senha" };
+export const metadata: Metadata = { title: "Nova senha", robots: { index: false } };
 
 export default async function RedefinirSenha({ searchParams }: PageProps<"/redefinir-senha">) {
   const sp = await searchParams;

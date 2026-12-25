@@ -5,7 +5,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container, TopoPagina } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Downloads", description: "Materiais para baixar: projeto de vida, guias e estudos da IEQ Tulipas." };
+export const metadata: Metadata = { title: "Materiais cristãos grátis para baixar", description: "Materiais para baixar: projeto de vida, guias e estudos da IEQ Tulipas." };
 
 const iconeDe = (url: string | null): NomeIcone => (url?.match(/youtu/) ? "play" : url?.match(/\.(jpe?g|png|webp)(\?|$)/i) ? "imagem" : "documento");
 

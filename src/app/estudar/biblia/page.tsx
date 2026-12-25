@@ -10,7 +10,7 @@ import Image from "next/image";
 import { Icone } from "@/components/icone";
 import { BIBLIOTECA } from "@/conteudo/biblioteca";
 
-export const metadata: Metadata = { title: "Bíblia online", description: "Leia a Bíblia online, marque favoritos e continue de onde parou, no site da IEQ Tulipas." };
+export const metadata: Metadata = { title: "Bíblia online para ler e ouvir", description: "Leia e ouça a Bíblia online e grátis, livro por livro. Marque versículos favoritos e continue de onde parou." };
 
 const statusLicenca: Record<string, [string, "verde" | "amarelo" | "zinc"]> = {
   verificada: ["Disponível", "verde"],

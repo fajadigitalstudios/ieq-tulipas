@@ -10,7 +10,7 @@ import { CampoSenha } from "@/components/campo-senha";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { BotaoGoogle } from "@/components/botao-google";
 
-export const metadata: Metadata = { title: "Criar conta" };
+export const metadata: Metadata = { title: "Criar conta", robots: { index: false } };
 
 const erros: Record<string, string> = {
   nome: "Escreva o seu nome completo: nome e sobrenome.",

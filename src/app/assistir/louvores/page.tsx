@@ -6,7 +6,7 @@ import { TocarPlaylist } from "@/components/clique-playlist";
 import { semAcento } from "@/lib/sem-acento";
 import { maisClicadas, AREAS, capaPlaylist, paraMidia, playlistsDa, resumoPlaylist, textoSobre, type Playlist } from "@/lib/playlists";
 
-export const metadata: Metadata = { title: "Playlists", description: "Playlists de louvor com curadoria da comunidade IEQ Tulipas." };
+export const metadata: Metadata = { title: "Playlists de louvor e adoração", description: "Playlists de louvor e adoração para ouvir em casa, no caminho e no culto, escolhidas pela comunidade da IEQ Tulipas." };
 
 function Capa({ p, className = "" }: { p: Playlist; className?: string }) {
   const capa = capaPlaylist(p);

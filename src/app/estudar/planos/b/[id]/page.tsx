@@ -18,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/estudar/planos/b/[id]">) {
   const { id } = await params;
   const p = planoBiblioteca(id);
-  return { title: p ? `${p.title} · Plano de leitura` : "Plano de leitura", description: p?.description };
+  return { title: p ? `${p.title} · Plano de leitura` : "Plano de leitura", description: p && `Plano de leitura bíblica grátis de ${p.durationDays} dias. ${p.description}` };
 }
 
 function Voltar({ href, rotulo, claro }: { href: string; rotulo: string; claro?: boolean }) {

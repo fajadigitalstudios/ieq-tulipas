@@ -7,7 +7,7 @@ import { Icone } from "@/components/icone";
 import { Aviso } from "@/components/aviso";
 import { dataCurta } from "@/lib/tempo";
 
-export const metadata: Metadata = { title: "Testemunhos", description: "Testemunhos de quem faz parte da Igreja Quadrangular Tulipas, em Jundiaí." };
+export const metadata: Metadata = { title: "Testemunhos de fé", description: "Testemunhos de quem viveu o agir de Deus, contados por quem faz parte da Igreja Quadrangular Tulipas, em Jundiaí." };
 
 export default async function Testemunhos({ searchParams }: PageProps<"/testemunhos">) {
   const sp = await searchParams;

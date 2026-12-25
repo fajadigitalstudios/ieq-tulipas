@@ -10,7 +10,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/kids/jogos/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const jogo = JOGOS_KIDS.find((j) => j.slug === slug);
-  return { title: jogo ? `${jogo.titulo} · Área Kids` : "Área Kids" };
+  return { title: jogo ? `${jogo.titulo} · Jogo bíblico infantil` : "Área Kids", description: jogo && `${jogo.titulo}: jogo bíblico para crianças a partir de ${parseInt(jogo.idade)} anos. ${jogo.historia}. Grátis, sem anúncios e sem cadastro.` };
 }
 
 export default async function PaginaJogoKids({ params }: PageProps<"/kids/jogos/[slug]">) {

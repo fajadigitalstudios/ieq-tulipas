@@ -7,7 +7,7 @@ import { Aviso } from "@/components/aviso";
 import { botaoForm, campo } from "@/components/ui";
 import { CampoSenha } from "@/components/campo-senha";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Entrar", robots: { index: false } };
 
 const erros: Record<string, string> = {
   credenciais: "E-mail ou senha incorretos.",

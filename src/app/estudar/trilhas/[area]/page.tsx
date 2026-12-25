@@ -13,7 +13,7 @@ const FOLHA = "rounded-[2.25rem] rounded-br-lg";
 export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/[area]">) {
   const { area } = await params;
   const a = areaTrilha(area);
-  return { title: a ? `${a.nome} · Trilhas` : "Trilhas", description: a?.texto };
+  return { title: a ? `${a.nome} · Cursos grátis` : "Trilhas", description: a?.texto };
 }
 
 /** Página de convite de uma área: a promessa, o curso mais procurado em destaque e, abaixo, tema por tema. */

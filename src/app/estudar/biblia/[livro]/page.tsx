@@ -10,7 +10,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/estudar/biblia/[livro]">): Promise<Metadata> {
   const livro = livroPorSlug((await params).livro);
-  return { title: livro ? `${livro.nome} · Bíblia` : "Bíblia" };
+  return { title: livro ? `${livro.nome} · Bíblia online` : "Bíblia", description: livro && `Leia e ouça ${livro.nome} na Bíblia online e grátis. Capítulos: ${totalCapitulos(livro)}.` };
 }
 
 export default async function LivroBiblia({ params }: PageProps<"/estudar/biblia/[livro]">) {

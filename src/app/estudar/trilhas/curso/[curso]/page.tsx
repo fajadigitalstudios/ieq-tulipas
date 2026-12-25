@@ -8,6 +8,9 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { ComecarCurso } from "@/components/comecar-curso";
 import { inscrever } from "@/lib/acoes/participacao";
+import { DadosGoogle } from "@/components/dados-google";
+import { igreja } from "@/config/igreja";
+import { siteUrl } from "@/lib/dados";
 import { AvisoDemo, Botao, Container, Selo, botaoForm } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
 import { Aviso } from "@/components/aviso";
@@ -15,11 +18,16 @@ import { CreditoCanal } from "@/components/credito-canal";
 import { dataLonga, duracao, hora } from "@/lib/tempo";
 import { montarTrilhas, ondeFica } from "@/lib/trilhas";
 
+/** O instrumento vem primeiro: "Violão para o louvor", como as pessoas procuram. */
+const nomeBuscado = (titulo: string) => titulo.replace(/^Trilha do Ministério de Louvor — (.+)$/, "$1 para o louvor");
+
 export async function generateMetadata({ params }: PageProps<"/estudar/trilhas/curso/[curso]">) {
   const { curso } = await params;
   const supabase = await criarClienteServidor();
   const { data } = await supabase.from("cursos").select("titulo, subtitulo").eq("slug", curso).maybeSingle();
-  return { title: data?.titulo ?? "Curso", description: data?.subtitulo ?? undefined };
+  if (!data) return { title: "Curso" };
+  const nome = nomeBuscado(data.titulo);
+  return { title: `${nome}: curso online grátis`, description: `Curso online grátis de ${nome}, em vídeo. ${data.subtitulo ?? ""}`.trim() };
 }
 
 export default async function Curso({ params, searchParams }: PageProps<"/estudar/trilhas/curso/[curso]">) {
@@ -64,6 +72,20 @@ export default async function Curso({ params, searchParams }: PageProps<"/estuda
 
   return (
     <>
+      {!c.demo && (
+        <DadosGoogle
+          dados={{
+            "@type": "Course",
+            name: nomeBuscado(c.titulo),
+            description: c.subtitulo ?? c.titulo,
+            url: `${siteUrl()}/estudar/trilhas/curso/${c.slug}`,
+            inLanguage: "pt-BR",
+            isAccessibleForFree: true,
+            provider: { "@type": "Church", "@id": `${siteUrl()}/#igreja`, name: igreja.nome, url: siteUrl() },
+            ...(quem !== "IEQ Tulipas" && { creator: { "@type": "Organization", name: quem } }),
+          }}
+        />
+      )}
       <AvisoDemo mostrar={c.demo} />
       {/* Abertura na cor da área, com os temas do curso */}
       <header className={`rounded-b-[2.25rem] rounded-br-lg ${onde?.area.liso ?? "bg-roxo text-white"}`}>

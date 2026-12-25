@@ -18,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/estudar/planos/tema/[slug]">) {
   const { slug } = await params;
   const p = planoPorSlug(slug);
-  return { title: p ? `${p.titulo} · Plano de leitura` : "Plano de leitura", description: p?.descricao };
+  return { title: p ? `${p.titulo} · Devocional de ${p.dias.length} dias` : "Plano de leitura", description: p && `${p.descricao} Com leitura, reflexão e oração em cada dia.` };
 }
 
 export default async function PlanoTema({ params, searchParams }: PageProps<"/estudar/planos/tema/[slug]">) {

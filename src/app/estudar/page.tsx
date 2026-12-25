@@ -6,7 +6,7 @@ import { Container, TopoPagina, FOLHA } from "@/components/ui";
 import { CartaoCurso } from "@/components/cartao-curso";
 import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Estudar a Bíblia", description: "Bíblia, planos de leitura, cursos grátis e jogos bíblicos da IEQ Tulipas." };
+export const metadata: Metadata = { title: "Estudar a Bíblia online e de graça", description: "Bíblia para ler e ouvir, planos de leitura, cursos grátis e jogos bíblicos: tudo para estudar a Palavra no seu ritmo, no site da IEQ Tulipas." };
 
 const AREAS: [string, NomeIcone, string, string, Tom][] = [
   ["/estudar/trilhas", "capelo", "Trilhas", "Com prova e certificado", "roxo"],

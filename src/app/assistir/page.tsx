@@ -8,7 +8,7 @@ import { dataSimples } from "@/lib/tempo";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { Icone, type NomeIcone } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Pregações e mensagens", description: "Assista às mensagens da IEQ Tulipas, com os pontos principais e os versículos de cada pregação." };
+export const metadata: Metadata = { title: "Pregações em vídeo e mensagens bíblicas", description: "Assista às pregações da IEQ Tulipas, com os pontos principais e os versículos de cada mensagem." };
 
 /** Com poucas mensagens o filtro só atrapalha: ele aparece a partir daqui. */
 const MINIMO_FILTRO = 6;

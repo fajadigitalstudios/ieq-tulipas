@@ -7,7 +7,7 @@ import { palavraDoDia } from "@/conteudo/palavras-sentimento";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Devocional · O que estou sentindo", description: "Responda duas perguntas e receba um devocional para o que você está sentindo." };
+export const metadata = { title: "Devocional para ansiedade, medo, tristeza e mais", description: "Diga como você está se sentindo e receba um devocional para este momento, com versículo, reflexão e oração. De ansioso a grato, com palavra nova a cada dia." };
 
 export default function PaginaComoEstou() {
   const hoje = hojeIgreja();

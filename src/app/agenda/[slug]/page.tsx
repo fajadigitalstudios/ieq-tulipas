@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/agenda/[slug]">) 
   const imagem = data?.arte_url ?? data?.imagem_url;
   return {
     title: data ? `${data.titulo}, ${dataLonga(data.inicio)}` : "Evento",
-    ...(data?.descricao && { description: data.descricao.slice(0, 160) }),
+    ...(data && { description: data.descricao?.slice(0, 160) || `${data.titulo}: ${dataLonga(data.inicio)}, às ${hora(data.inicio)}, na Igreja Quadrangular Tulipas, em Jundiaí. Veja o endereço e como chegar.` }),
     ...(imagem && { openGraph: { title: data?.titulo, images: [imagem] } }),
   };
 }

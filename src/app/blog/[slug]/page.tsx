@@ -6,6 +6,9 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { COLUNAS_RESUMO, categoriaNoticia, dataNoticia, minutosDeLeitura, type NoticiaResumo } from "@/lib/noticias";
 import { CartaoNoticia } from "@/components/blog/cartoes";
 import { BotaoCompartilhar } from "@/components/compartilhar";
+import { DadosGoogle } from "@/components/dados-google";
+import { igreja } from "@/config/igreja";
+import { siteUrl } from "@/lib/dados";
 import { Markdown } from "@/components/markdown";
 import { Container } from "@/components/ui";
 
@@ -36,6 +39,21 @@ export default async function Noticia({ params }: PageProps<"/blog/[slug]">) {
 
   return (
     <article>
+      {!rascunho && (
+        <DadosGoogle
+          dados={{
+            "@type": "BlogPosting",
+            headline: n.titulo,
+            description: n.linha_fina ?? undefined,
+            image: n.capa_url ?? undefined,
+            datePublished: n.publicado_em ?? n.criado_em,
+            url: `${siteUrl()}/blog/${n.slug}`,
+            inLanguage: "pt-BR",
+            author: n.autor_nome ? { "@type": "Person", name: n.autor_nome } : { "@type": "Church", name: igreja.nome, url: siteUrl() },
+            publisher: { "@type": "Church", "@id": `${siteUrl()}/#igreja`, name: igreja.nome, url: siteUrl() },
+          }}
+        />
+      )}
       {rascunho && <p className="bg-amarelo-claro py-2 text-center text-sm font-semibold text-zinc-900">Prévia: esta notícia ainda não está publicada ({n.status}).</p>}
       <Container className="max-w-3xl pt-6 sm:pt-10">
         <nav className="flex items-center gap-2 text-sm font-bold">
