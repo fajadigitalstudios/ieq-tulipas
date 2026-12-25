@@ -39,7 +39,7 @@ export async function Cabecalho() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-1.5 min-[400px]:gap-2">
+        <div className="flex items-center gap-1 min-[400px]:gap-2">
           <BotaoTema className="hidden h-10 w-10 place-items-center rounded-full border border-linha sm:grid" />
           <SeletorIdioma compacto />
           {usuario?.eEquipe && (

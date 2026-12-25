@@ -7,7 +7,7 @@ import { Icone, Selo, type Tom } from "@/components/icone";
 import { AREAS, type Atalho } from "@/config/areas";
 import { BotaoTema, ControleLetra } from "@/components/tema";
 
-// Os 15 mais usados na tela; o 16º é o "Mais", com tudo do site
+// 14 na tela + "Mais". Com 3 ou 5 colunas fecham 15 lugares; com 4, o "Mais" ocupa dois e fecha 16: a última linha nunca sobra
 const PRINCIPAIS: Atalho[] = [
   ["/devocional", "livro", "Devocional", "ouro"],
   ["/estudar/biblia", "biblia", "Bíblia", "vermelho"],
@@ -22,7 +22,6 @@ const PRINCIPAIS: Atalho[] = [
   ["/agenda", "calendario", "Agenda", "amarelo"],
   ["/estudar/jogos", "controle", "Jogos", "azul"],
   ["/fotos", "camera", "Fotos e vídeos", "roxo"],
-  ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
   ["/igreja/contribua", "coracao", "Contribua", "amarelo"],
 ];
 
@@ -33,7 +32,7 @@ const CHEIO: Partial<Record<Tom, string>> = {
   roxo: "bg-roxo text-white [--icone-corte:var(--roxo)]",
   amarelo: "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]",
 };
-const APP = "atalho-app group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight lg:text-sm";
+const APP = "atalho-app group flex w-full flex-col items-center gap-2 rounded-2xl text-center text-xs font-semibold leading-tight @min-[30em]:text-sm";
 const QUADRO = "grid h-16 w-16 place-items-center rounded-[1.6rem] rounded-br-md transition-transform group-hover:-translate-y-0.5 group-active:scale-90 sm:h-[4.5rem] sm:w-[4.5rem]";
 
 function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {
@@ -46,7 +45,7 @@ function Icone16({ a, onClick }: { a: Atalho; onClick?: () => void }) {
   );
 }
 
-/** Acesso rápido da página inicial: 15 atalhos + "Mais", que abre tudo o que o site tem. */
+/** Acesso rápido da página inicial: 14 atalhos + "Mais", que abre tudo o que o site tem. */
 export function AtalhosInicio() {
   const [aberto, setAberto] = useState(false);
 
@@ -63,7 +62,8 @@ export function AtalhosInicio() {
 
   return (
     <>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(4.6rem*var(--escala-letra)),1fr))] gap-x-1 gap-y-5 sm:grid-cols-[repeat(auto-fit,minmax(max(11.2%,calc(5rem*var(--escala-letra))),1fr))] lg:grid-cols-4">
+      <div className="@container text-base">
+      <ul className="grid grid-cols-3 gap-x-1 gap-y-5 @min-[19em]:grid-cols-4 @min-[24em]:grid-cols-5">
         {PRINCIPAIS.map(([href, icone, rotulo, tom]) => (
           <li key={href}>
             <Link href={href} className={APP}>
@@ -74,15 +74,16 @@ export function AtalhosInicio() {
             </Link>
           </li>
         ))}
-        <li>
+        <li className="@min-[19em]:col-span-2 @min-[24em]:col-span-1">
           <button type="button" onClick={() => setAberto(true)} aria-haspopup="dialog" className={APP}>
-            <span className={`${QUADRO} bg-texto text-fundo [--icone-corte:var(--texto)]`} aria-hidden>
+            <span className={`${QUADRO} @min-[19em]:w-[calc(100%-1rem)] @min-[24em]:w-16 @min-[24em]:sm:w-[4.5rem] bg-texto text-fundo [--icone-corte:var(--texto)]`} aria-hidden>
               <Icone nome="mais" className="h-8 w-8 sm:h-9 sm:w-9" />
             </span>
             Mais
           </button>
         </li>
       </ul>
+      </div>
 
       {aberto &&
         createPortal(
