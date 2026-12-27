@@ -1,6 +1,9 @@
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { TODAS_AS_AREAS } from "@/config/areas";
 import type { NomeIcone } from "@/components/icone";
+import { BIBLIOTECA } from "@/conteudo/biblioteca";
+import { PLANOS } from "@/conteudo/devocionais";
+import { SENTIMENTOS } from "@/conteudo/sentimentos";
 import { noAr } from "@/lib/mensagens";
 import { lerReferencia } from "@/lib/referencia";
 import { semAcento } from "@/lib/sem-acento";
@@ -21,7 +24,7 @@ const APELIDOS: Record<string, string> = {
   "/assistir/louvores": "playlist musica ouvir",
   "/igreja/pastores": "pastor pastora markinhos milena lideranca",
   "/igreja/lideres": "lider lideranca anuario equipe diretoria cargo",
-  "/igreja/doutrina": "doutrina crenca fe",
+  "/igreja/doutrina": "doutrina crenca fe batismo santa ceia",
   "/igreja/grupos": "ministerio celula jovens mulheres homens casais",
   "/sou-novo": "visitante primeira vez conhecer",
   "/fotos": "galeria foto",
@@ -54,7 +57,7 @@ export async function buscarNoSite(pergunta: string): Promise<GrupoAchados[]> {
     db.from("pregacoes").select("slug, titulo, pregador").or(noAr()).not("midia_url", "is", null).order("data", { ascending: false }).limit(1000),
     db.from("grupos").select("slug, nome, proposito").eq("status", "publicado").order("ordem"),
     db.from("planos_leitura").select("slug, titulo, descricao").order("ordem"),
-    db.from("playlists").select("slug, titulo").eq("status", "publicado").order("titulo"),
+    db.from("playlists").select("slug, titulo, playlist_itens!inner(id)").eq("status", "publicado").order("titulo").limit(1, { referencedTable: "playlist_itens" }),
     db.from("noticias").select("slug, titulo, linha_fina").eq("status", "publicado").order("publicado_em", { ascending: false }).limit(300),
   ]);
 
@@ -75,7 +78,12 @@ export async function buscarNoSite(pergunta: string): Promise<GrupoAchados[]> {
     grupo("Agenda", "calendario", proximos.map((e) => ({ href: `/agenda/${e.slug}`, titulo: e.titulo, detalhe: quando(e.inicio) }))),
     grupo("Mensagens", "tela", (mensagens.data ?? []).filter((m) => bate(m.titulo, m.pregador)).map((m) => ({ href: `/assistir/${m.slug}`, titulo: m.titulo, detalhe: m.pregador }))),
     grupo("Grupos", "pessoas", (grupos.data ?? []).filter((g) => bate(g.nome, g.proposito)).map((g) => ({ href: `/igreja/grupos/${g.slug}`, titulo: g.nome }))),
-    grupo("Planos de leitura", "marcador", (planos.data ?? []).filter((p) => bate(p.titulo, p.descricao)).map((p) => ({ href: `/estudar/planos/${p.slug}`, titulo: p.titulo }))),
+    grupo("Como você está", "coracao", SENTIMENTOS.filter((s) => bate(s.nome, s.titulo, s.pensamento)).map((s) => ({ href: `/devocional/como-estou/${s.slug}`, titulo: s.nome, detalhe: s.titulo }))),
+    grupo("Planos de leitura", "marcador", [
+      ...(planos.data ?? []).filter((p) => bate(p.titulo, p.descricao)).map((p) => ({ href: `/estudar/planos/${p.slug}`, titulo: p.titulo })),
+      ...PLANOS.filter((p) => bate(p.titulo, p.slug)).map((p) => ({ href: `/estudar/planos/tema/${p.slug}`, titulo: p.titulo })),
+      ...BIBLIOTECA.filter((p) => bate(p.title, p.id, p.description)).map((p) => ({ href: `/estudar/planos/b/${p.id}`, titulo: p.title })),
+    ]),
     grupo("Playlists", "som", (playlists.data ?? []).filter((p) => bate(p.titulo)).map((p) => ({ href: `/assistir/playlists/${p.slug}`, titulo: p.titulo }))),
     grupo("Blog", "editar", (noticias.data ?? []).filter((n) => bate(n.titulo, n.linha_fina)).map((n) => ({ href: `/blog/${n.slug}`, titulo: n.titulo }))),
   ].filter((g) => g.itens.length);

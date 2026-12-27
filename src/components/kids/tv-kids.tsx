@@ -40,7 +40,7 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
       </div>
 
       {lista.length > 1 && (
-        <button onClick={() => tocarLista(lista, 0)} className="mt-3 inline-flex min-h-14 items-center gap-2 rounded-full bg-white px-6 text-lg font-bold text-roxo shadow-lg active:scale-95">
+        <button onClick={() => tocarLista(lista, 0)} className="mt-3 inline-flex min-h-14 items-center gap-2 rounded-full bg-white px-6 text-lg font-bold text-[#6d28d9] shadow-lg active:scale-95">
           <Icone nome="play" className="h-6 w-6" /> Tocar {todasNome.toLowerCase()}
         </button>
       )}

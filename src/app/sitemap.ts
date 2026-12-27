@@ -22,7 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Só o que foge dos cultos da semana, que são todos iguais
     db.from("eventos").select("slug").eq("status", "publicado").eq("visibilidade", "publico").eq("demo", false).not("slug", "like", "culto-2%").gte("inicio", new Date().toISOString()).limit(200),
     db.from("pregacoes").select("slug").or(noAr()).limit(1000),
-    db.from("playlists").select("slug").eq("status", "publicado").in("area", ["louvor", "videos"]).limit(200),
+    // Playlist sem música fica fora
+    db.from("playlists").select("slug, playlist_itens!inner(id)").eq("status", "publicado").in("area", ["louvor", "videos"]).limit(1, { referencedTable: "playlist_itens" }).limit(200),
     montarTrilhas().then((data) => ({ data })),
   ]);
   return [

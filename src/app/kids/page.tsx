@@ -30,12 +30,12 @@ export default async function Kids() {
           <Link href="/kids/musicas" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-vermelho p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <IconeKids nome="musica" className="kids-balancar h-20 w-20 sm:h-28 sm:w-28" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Músicas</span>
-            <span className="mt-1 text-sm font-semibold opacity-90">{totalMusicas} para cantar</span>
+            <span className="mt-1 text-sm font-semibold">{totalMusicas} para cantar</span>
           </Link>
           <Link href="/kids/desenhos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-azul p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <IconeKids nome="tela" className="kids-balancar h-20 w-20 sm:h-28 sm:w-28 [animation-delay:-.6s]" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Desenhos</span>
-            <span className="mt-1 text-sm font-semibold opacity-90">{totalDesenhos} para assistir</span>
+            <span className="mt-1 text-sm font-semibold">{totalDesenhos} para assistir</span>
           </Link>
           <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-zinc-900 shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <IconeKids nome="controle" className="kids-balancar h-20 w-20 sm:h-28 sm:w-28 [animation-delay:-1.2s]" />
@@ -45,7 +45,7 @@ export default async function Kids() {
           <Link href="/kids/jogos/pintar" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-roxo p-4 text-center shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <IconeKids nome="lapis" className="kids-balancar h-20 w-20 sm:h-28 sm:w-28 [animation-delay:-1.8s]" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Pintar</span>
-            <span className="mt-1 text-sm font-semibold opacity-90">e desenhar</span>
+            <span className="mt-1 text-sm font-semibold">e desenhar</span>
           </Link>
         </div>
 
@@ -71,7 +71,7 @@ export default async function Kids() {
                 <Link href={`/kids/jogos/${j.slug}`} className={`flex w-32 flex-col rounded-3xl ${j.cor} p-4 shadow-lg transition active:scale-95`}>
                   <IconeKids nome={j.icone} className="h-16 w-16" />
                   <span className="mt-2 max-w-full text-sm font-bold leading-tight">{j.titulo}</span>
-                  <span className="mt-1 text-xs opacity-80">{j.idade} anos</span>
+                  <span className="mt-1 text-xs font-semibold">{j.idade} anos</span>
                 </Link>
               </li>
             ))}
