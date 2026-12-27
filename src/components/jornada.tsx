@@ -41,6 +41,12 @@ export function Jornada({ passos, whatsapp }: { passos: Passo[]; whatsapp?: stri
 
   const proximo = passos.find((p) => !feitos.includes(p.id));
   const whats = linkWhats(whatsapp, `Olá! Vim pelo site da IEQ Tulipas. ${momento ? MOMENTOS[momento].whats : "Estou começando com Jesus"} e quero alguém da igreja para caminhar comigo.`);
+  const batismo = linkWhats(whatsapp, "Olá! Vim pelo site da IEQ Tulipas. Quero me batizar nas águas. Como eu faço?");
+  const botaoBatismo = batismo && (
+    <a href={batismo} target="_blank" rel="noopener noreferrer" className={`${PASTILHA} bg-verde text-white`}>
+      <Icone nome="whatsapp" className="h-6 w-6" /> Quero me batizar
+    </a>
+  );
 
   return (
     <>
@@ -57,9 +63,12 @@ export function Jornada({ passos, whatsapp }: { passos: Passo[]; whatsapp?: stri
       <p aria-live="polite" className={momento ? "mt-5 text-lg leading-relaxed" : ""}>{momento && MOMENTOS[momento].fala}</p>
 
       {whats && (
-        <a href={whats} target="_blank" rel="noopener noreferrer" className={`${PASTILHA} mt-5 w-full bg-verde text-white sm:w-auto`}>
-          <Icone nome="whatsapp" className="h-6 w-6" /> Quero alguém comigo
-        </a>
+        <div className="mt-5 grid gap-2 sm:flex">
+          <a href={whats} target="_blank" rel="noopener noreferrer" className={`${PASTILHA} bg-verde text-white`}>
+            <Icone nome="whatsapp" className="h-6 w-6" /> Quero alguém comigo
+          </a>
+          {botaoBatismo}
+        </div>
       )}
 
       <div className="mt-12 flex items-end justify-between gap-4">
@@ -83,6 +92,7 @@ export function Jornada({ passos, whatsapp }: { passos: Passo[]; whatsapp?: stri
                 <h3 className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">{i + 1}. {p.titulo}</h3>
                 <p className="mt-2 leading-relaxed sm:text-lg">{p.texto}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
+                  {p.id === "batismo" && botaoBatismo}
                   {p.links.map(([href, rotulo]) => (
                     <Link key={href} href={href} className={`${PASTILHA} bg-texto text-fundo`}>{rotulo}</Link>
                   ))}

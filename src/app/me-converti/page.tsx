@@ -23,7 +23,7 @@ const PASSOS: Passo[] = [
   { id: "devocional", icone: "livro", titulo: "Faça um devocional", texto: "É um encontro de 10 minutos por dia: um trecho da Bíblia, um pensamento e uma oração. O plano de 21 dias foi feito para quem está começando.", links: [["/estudar/planos/tema/primeiros-passos-na-fe", "Começar os 21 dias"], ["/devocional/como-fazer", "Como fazer"]] },
   { id: "culto", icone: "igreja", titulo: "Venha ao culto", texto: "É onde a gente canta, ouve a Palavra e ora junto. Venha como está. Se for a primeira vez, veja antes como é e como chegar.", links: [["/sou-novo", "Minha primeira visita"]] },
   { id: "grupo", icone: "pessoas", titulo: "Ache a sua turma", texto: "Nos grupos você faz amigos e tira dúvidas sem vergonha. Tem para crianças, adolescentes, jovens, mulheres e homens.", links: [["/igreja/grupos", "Ver os grupos"]] },
-  { id: "batismo", icone: "pomba", titulo: "Entenda o batismo", texto: "O batismo nas águas mostra por fora o que Jesus já fez por dentro. Leia o plano de uma semana e, quando quiser dar esse passo, fale com os pastores.", links: [["/estudar/planos/tema/batismo-e-santa-ceia", "Entender em 7 dias"]] },
+  { id: "batismo", icone: "pomba", titulo: "Entenda o batismo", texto: "O batismo nas águas mostra por fora o que Jesus já fez por dentro. Leia o plano de uma semana e, quando quiser dar esse passo, avise a igreja pelo botão.", links: [["/estudar/planos/tema/batismo-e-santa-ceia", "Entender em 7 dias"]] },
   { id: "estudar", icone: "capelo", titulo: "Estude com a igreja", texto: "Com a base firme, siga aprendendo. Conheça o Discipulado Quadrangular aqui embaixo e os cursos em vídeo, que são grátis.", links: [["/estudar/trilhas/vida-com-jesus", "Ver os cursos"]] },
 ];
 
