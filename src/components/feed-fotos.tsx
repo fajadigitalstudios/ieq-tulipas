@@ -196,7 +196,7 @@ export function FeedFotos({ albuns, inicial, instagram }: { albuns: AlbumFeed[];
         <li className="shrink-0">
           <button type="button" onClick={() => escolher(null)} className="flex w-[4.5rem] flex-col items-center gap-1">
             <span className={`grid h-16 w-16 place-items-center rounded-full p-[3px] ${!escolhido ? "bg-linear-to-tr from-amarelo via-vermelho to-roxo" : "bg-linha"}`}>
-              <span className="grid h-full w-full place-items-center rounded-full border-2 border-fundo bg-texto text-amarelo">
+              <span className="grid h-full w-full place-items-center rounded-full border-2 border-fundo bg-zinc-900 text-amarelo">
                 <Icone nome="camera" className="h-6 w-6" />
               </span>
             </span>

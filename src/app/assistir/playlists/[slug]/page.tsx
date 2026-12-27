@@ -34,7 +34,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
       <ContarVisitaPlaylist slug={p.slug} />
       <AvisoDemo mostrar={p.demo} texto="Playlist de demonstração." />
       {/* Topo com a cor da capa, como no Spotify */}
-      <header style={{ background: `linear-gradient(180deg, ${cor} 0%, color-mix(in srgb, ${cor} 80%, black) 100%)` }} className={escuro ? "text-texto" : "text-white"}>
+      <header style={{ background: `linear-gradient(180deg, ${cor} 0%, color-mix(in srgb, ${cor} 80%, black) 100%)` }} className={escuro ? "text-zinc-900" : "text-white"}>
         <div className="mx-auto max-w-6xl px-5 pb-6 pt-4 sm:pb-8">
           <Link href="/assistir/louvores" className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold ${escuro ? "bg-black/10 hover:bg-black/20" : "bg-black/30 hover:bg-black/50"}`}>
             ← Playlists
@@ -55,7 +55,7 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
               <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-sm">
                 {p.curador && (
                   <>
-                    <span className="flex size-6 items-center justify-center rounded-full bg-texto font-titulo text-sm text-amarelo" aria-hidden>
+                    <span className="flex size-6 items-center justify-center rounded-full bg-zinc-900 font-titulo text-sm text-amarelo" aria-hidden>
                       {p.curador.charAt(0)}
                     </span>
                     <strong className="mr-1">{p.curador}</strong>

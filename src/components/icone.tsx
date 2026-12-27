@@ -36,7 +36,7 @@ export const tons: Record<Tom, { selo: string; cartao: string; destaque: string 
   roxo: { selo: "bg-roxo-claro text-roxo", cartao: "bg-roxo-claro", destaque: "text-roxo" },
   // Fora dos quadrantes: só na trilha de Empreendedorismo
   verde: { selo: "bg-verde-claro text-verde-escuro", cartao: "bg-verde-claro", destaque: "text-verde-escuro" },
-  escuro: { selo: "bg-texto text-amarelo [--icone-corte:var(--texto)]", cartao: "bg-texto text-fundo", destaque: "text-amarelo" },
+  escuro: { selo: "bg-zinc-900 text-amarelo [--icone-corte:#18181b]", cartao: "bg-texto text-fundo", destaque: "text-amarelo" },
   ouro: { selo: "bg-amarelo text-zinc-900 [--icone-corte:var(--amarelo)]", cartao: "bg-amarelo text-zinc-900", destaque: "text-zinc-900" },
   neutro: { selo: "bg-suave text-texto [--icone-corte:var(--suave)]", cartao: "bg-suave", destaque: "text-texto" },
 };

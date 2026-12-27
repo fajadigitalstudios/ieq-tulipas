@@ -87,7 +87,7 @@ Traga. Durante o culto elas podem ficar na Área Kids com a equipe. Durante a se
 
 Na página [Lembretes](/lembretes) você escolhe com quanto tempo quer ser avisado: meia hora, uma hora, duas horas ou um dia antes. Os cultos entram na agenda do seu celular, com alarme.
 
-A gente se vê no domingo.', '/fotos-dia/26.jpg', 'cultos', false, 'publicado', '2026-12-27 08:00-03', null),
+A gente se vê no domingo.', '/fotos-dia/26.jpg', 'cultos', false, 'publicado', now() - interval '5 minutes', null),
 ('lembretes-no-celular-devocional-e-cultos', 'Novidade: o celular agora lembra você do devocional e do culto', 'Escolha o que quer receber e em que horário. Tudo começa desligado, e você liga só o que ajudar.', 'A gente começa o ano querendo ler a Bíblia todo dia. Aí vem a rotina. Para ajudar, o site ganhou uma página de [Lembretes](/lembretes).
 
 ## O que dá para ligar
@@ -110,7 +110,7 @@ Volte à página e desligue. Leva alguns segundos.
 
 > “Pela manhã ouvirás a minha voz, ó Senhor; pela manhã me apresentarei a ti, e vigiarei.” Salmo 5:3
 
-[Ligar meus lembretes](/lembretes)', '/fotos-dia/02.jpg', 'igreja', false, 'publicado', '2026-12-27 07:00-03', null),
+[Ligar meus lembretes](/lembretes)', '/fotos-dia/02.jpg', 'igreja', false, 'publicado', now() - interval '10 minutes', null),
 ('ler-a-biblia-em-2027-por-onde-comecar', 'Quer ler a Bíblia em 2027? Comece pequeno e comece hoje', 'Planos de um ano, de 100 dias e de 90 dias, e um jeito simples de não desistir em fevereiro.', 'Muita gente tenta ler a Bíblia inteira em janeiro e para no meio de Levítico. O problema quase nunca é falta de vontade. É começar grande demais.
 
 ## Escolha um tamanho que cabe no seu dia
@@ -132,11 +132,11 @@ Se você nunca leu, um bom começo é um Evangelho. Marcos é o mais curto dos q
 
 ## Cansou a vista?
 
-A [Bíblia do site](/estudar/biblia) lê em voz alta. Coloque para ouvir enquanto lava a louça ou dirige.
+A [Bíblia do site](/estudar/biblia) lê em voz alta. Coloque para ouvir enquanto lava a louça ou arruma a casa.
 
 > “Lâmpada para os meus pés é tua palavra, e luz para o meu caminho.” Salmo 119:105
 
-Se nunca fez um devocional, veja [como fazer, em 5 passos](/devocional/como-fazer), com um exemplo pronto.', '/fotos-dia/17.jpg', 'estudos', false, 'publicado', '2026-12-26 09:00-03', null),
+Se nunca fez um devocional, veja [como fazer, em 5 passos](/devocional/como-fazer), com um exemplo pronto.', '/fotos-dia/17.jpg', 'estudos', false, 'publicado', now() - interval '15 minutes', null),
 ('cursos-gratis-da-ieq-tulipas', '100 cursos grátis para aprender sem sair de casa', 'Música, Bíblia, finanças, negócios e trabalho. Quase todos têm prova e certificado no final.', 'A igreja reuniu **100 cursos em vídeo**, todos de graça, nas [Trilhas](/estudar/trilhas). São mais de mil aulas, feitas por professores e instituições que publicam no YouTube e organizadas em sequência.
 
 ## O que tem para aprender
@@ -150,7 +150,7 @@ Se nunca fez um devocional, veja [como fazer, em 5 passos](/devocional/como-faze
 
 1. Crie a sua conta no site.
 2. Escolha o curso e assista no seu ritmo. O site guarda onde você parou.
-3. No fim, faça a prova. Com 70% de acerto, o certificado sai na hora, com o seu nome e a carga horária.
+3. No fim, faça a prova. Passou, o certificado sai na hora, com o seu nome e a carga horária.
 
 Errou? Pode refazer. Só três cursos bem curtos não têm prova nem certificado.
 
@@ -158,7 +158,7 @@ Errou? Pode refazer. Só três cursos bem curtos não têm prova nem certificado
 
 São cursos livres. Servem para aprender e para mostrar que você estudou, mas não substituem um diploma escolar ou profissional.
 
-[Escolher um curso](/estudar/trilhas)', '/fotos-dia/38.jpg', 'estudos', false, 'publicado', '2026-12-25 09:00-03', null),
+[Escolher um curso](/estudar/trilhas)', '/fotos-dia/38.jpg', 'estudos', false, 'publicado', now() - interval '20 minutes', null),
 ('karaoke-gospel-na-sua-reuniao', 'Karaokê gospel: chame a família e solte a voz', 'São 98 louvores em português, em dez estilos, da Harpa Cristã ao rock. A letra aparece na tela.', 'Sabe aquela noite em que a família está reunida e ninguém sabe o que fazer? Abra o [Karaokê gospel](/estudar/jogos/karaoke) na televisão.
 
 São **98 louvores em português**, separados em dez estilos: adoração, louvor animado, pentecostal, sertanejo, forró, pagode, rock, rap, Harpa Cristã e clássicos.
@@ -177,7 +177,7 @@ O jogo pode usar o microfone do aparelho para marcar pontos. O navegador pede a 
 - **Sorteio de estilo:** quem gosta de rock canta forró.
 - **Intervalo com perguntas:** entre uma música e outra, jogue o [Show do Milhão Bíblico](/estudar/jogos/show-do-milhao).
 
-> “Cantai ao Senhor um cântico novo, cantai ao Senhor, todos os moradores da terra.” Salmo 96:1', '/fotos-dia/49.jpg', 'jovens', false, 'publicado', '2026-12-24 09:00-03', null),
+> “Cantai ao Senhor um cântico novo, cantai ao Senhor, todos os moradores da terra.” Salmo 96:1', '/fotos-dia/49.jpg', 'jovens', false, 'publicado', now() - interval '25 minutes', null),
 ('ferias-com-as-criancas-e-a-biblia', 'Férias em casa: a Bíblia também é brincadeira', 'Desenhos para imprimir, músicas e jogos no espaço Kids, sem anúncio e sem cadastro.', 'As crianças estão de férias, e o dia ficou comprido. O espaço [Kids](/kids) ajuda a preencher uma parte dele com coisa boa.
 
 ## Uma tarde pronta
@@ -185,7 +185,7 @@ O jogo pode usar o microfone do aparelho para marcar pontos. O navegador pede a 
 1. **Escolha uma história.** Em [aulas prontas](/kids/professor) há Noé e a arca, Davi e Golias, Daniel e os leões, Jonas e outras.
 2. **Leia junto.** Cada aula mostra a passagem da Bíblia.
 3. **Imprima o desenho** e deixe pintar enquanto vocês conversam.
-4. **Termine com uma [música](/kids/musicas)** e uma oração curta. A criança pode orar com as palavras dela.
+4. **Termine com uma** [música](/kids/musicas) e uma oração curta. A criança pode orar com as palavras dela.
 
 Está sem impressora? Os [jogos](/kids/jogos) funcionam no celular.
 
@@ -193,7 +193,7 @@ Está sem impressora? Os [jogos](/kids/jogos) funcionam no celular.
 
 A área Kids não pede cadastro de criança, não mostra propaganda e não leva para fora do site. Mesmo assim, fique por perto. A melhor parte é brincar junto.
 
-> “Instrui o menino no caminho em que deve andar, e até quando envelhecer não se desviará dele.” Provérbios 22:6', '/fotos-dia/34.jpg', 'kids', false, 'publicado', '2026-12-23 09:00-03', null),
+> “Instrui o menino no caminho em que deve andar, e até quando envelhecer não se desviará dele.” Provérbios 22:6', '/fotos-dia/34.jpg', 'kids', false, 'publicado', now() - interval '30 minutes', null),
 ('quem-somos-igreja-quadrangular', 'Por que “Quadrangular”? Os quatro lados da nossa fé', 'O nome nasceu em 1922, em uma tenda nos Estados Unidos, e fala de quatro retratos de Jesus.', 'Muita gente passa na frente da igreja e pergunta o que quer dizer “Quadrangular”. A resposta está em Jesus.
 
 Em 1922, em Oakland, nos Estados Unidos, a evangelista **Aimee Semple McPherson** pregava sobre a visão do profeta Ezequiel: seres com quatro rostos, de homem, leão, boi e águia. Nos quatro, ela enxergou quatro retratos de Jesus.
@@ -213,7 +213,7 @@ O estudo [No que crê a Igreja Quadrangular](/igreja/doutrina) traz a visão de 
 
 > “Jesus Cristo é o mesmo ontem, e hoje, e eternamente.” Hebreus 13:8
 
-E a melhor forma de conhecer é vir. Veja os [horários dos cultos](/agenda).', '/fotos-dia/05.jpg', 'igreja', false, 'publicado', '2026-12-22 09:00-03', null)
+E a melhor forma de conhecer é vir. Veja os [horários dos cultos](/agenda).', '/fotos-dia/05.jpg', 'igreja', false, 'publicado', now() - interval '35 minutes', null)
 on conflict (slug) do nothing;
 
 -- A matéria do site novo continua sendo a manchete (é a única com destaque), com o que mudou desde então
