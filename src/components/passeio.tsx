@@ -224,7 +224,7 @@ export function Passeio() {
           <button type="button" aria-label="Fechar o passeio" onClick={fechar} className="grid h-11 w-11 place-items-center rounded-full transition active:scale-90"><Icone nome="fechar" className="h-6 w-6" /></button>
           </div>
           <div key={cena} className="flex flex-1 flex-col px-6 pt-2">
-            <div className="grid flex-1 place-items-center py-2 [@media(max-height:720px)]:[zoom:0.75] [@media(max-height:600px)]:[zoom:0.55]" aria-hidden>{c.arte}</div>
+            <div className="grid flex-1 place-items-center py-2 [@media(min-height:601px)_and_(max-height:720px)]:[zoom:0.75] [@media(max-height:600px)]:[zoom:0.55]" aria-hidden>{c.arte}</div>
             <div aria-live="polite">
               <h2 className="passeio-sobe text-balance font-titulo text-[2.9rem] leading-[0.92] tracking-wide">{c.titulo}</h2>
               <p style={vez(0)} className="passeio-sobe mt-2 text-lg font-medium leading-snug">{c.texto}</p>
