@@ -19,6 +19,7 @@ const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][
       ["/estudar/meus-documentos/novo?tipo=devocional", "livro", "Devocional"],
       ["/testemunhos", "aspas", "Testemunhos"],
       ["/estudar/biblia", "biblia", "Bíblia"],
+      ["/estudar/planos", "marcador", "Planos de leitura"],
     ],
   },
   {

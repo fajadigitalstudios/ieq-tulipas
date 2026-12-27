@@ -6,9 +6,7 @@ import { ContinuarLendo } from "@/components/biblia-extras";
 import { LIVROS, VERSAO_LIVRE, totalCapitulos } from "@/lib/biblia";
 import { cookies } from "next/headers";
 import { EscolhaModoBiblia, type ModoBiblia } from "@/components/modo-biblia";
-import Image from "next/image";
 import { Icone } from "@/components/icone";
-import { BIBLIOTECA } from "@/conteudo/biblioteca";
 
 export const metadata: Metadata = { title: "Bíblia online para ler e ouvir", description: "Leia e ouça a Bíblia online e grátis, livro por livro. Marque versículos favoritos e continue de onde parou." };
 
@@ -102,12 +100,6 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
         </form>
         {typeof nao === "string" && <p role="alert" className="mt-3 font-bold">Não encontrei “{nao}”. Tente o nome do livro e o capítulo, ex.: Romanos 8.</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          <a href="#livros" className={PASTILHA_TOPO}>
-            <Icone nome="biblia" className="h-5 w-5" /> Escolher o livro
-          </a>
-          <Link href="/estudar/planos" className={PASTILHA_TOPO}>
-            <Icone nome="marcador" className="h-5 w-5" /> {BIBLIOTECA.length} planos de leitura
-          </Link>
           <Link href="/estudar/biblia/favoritos" className={PASTILHA_TOPO}>
             <Icone nome="estrela" className="h-5 w-5" /> Favoritos e anotações
           </Link>
@@ -115,24 +107,7 @@ export default async function Biblia({ searchParams }: PageProps<"/estudar/bibli
         <ContinuarLendo />
       </TopoPagina>
       <Container className="max-w-5xl py-4 sm:py-8">
-        <section className="mt-2">
-          <div className="flex items-end justify-between gap-3">
-            <h2 className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">Planos de leitura</h2>
-            <Link href="/estudar/planos" className="min-h-10 px-1 text-sm font-semibold text-amarelo-escuro">
-              Ver todos ({BIBLIOTECA.length})
-            </Link>
-          </div>
-          <ul className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
-            {["biblia-em-365-dias", "salmos", "quatro-evangelhos", "ansiedade-e-paz", "proverbios", "jesus"].map((id) => BIBLIOTECA.find((p) => p.id === id)).filter((p) => p !== undefined).map((p) => (
-              <li key={p.id} className="w-[70%] max-w-[16rem] shrink-0 snap-start">
-                <Link href={`/estudar/planos/b/${p.id}`} className="relative block aspect-[3/2] overflow-hidden rounded-2xl bg-zinc-900 active:scale-[0.98]">
-                  <Image src={p.cover} alt={`${p.title}, ${p.durationDays} dias`} fill sizes="16rem" className="object-cover" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <div id="livros" className="mt-6 max-w-md scroll-mt-24 sm:mt-8">
+        <div id="livros" className="mt-2 max-w-md scroll-mt-24">
           <EscolhaModoBiblia atual={modo} />
         </div>
         {modo === "visual" ? (

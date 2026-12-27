@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { criarClienteNavegador } from "@/lib/supabase/client";
 import { legendasYoutube } from "@/lib/idioma-site";
 
 export type YTPlayer = { getCurrentTime(): number; getPlayerState(): number; destroy(): void; loadVideoById(id: string): void };
@@ -12,6 +11,9 @@ declare global {
     onYouTubeIframeAPIReady?: () => void;
   }
 }
+
+// O tocador de músicas usa este arquivo em todas as páginas: a biblioteca do banco (70 KB) só baixa na aula
+const banco = () => import("@/lib/supabase/client");
 
 let carregando: Promise<YTGlobal> | null = null;
 export function carregarApi(): Promise<YTGlobal> {
@@ -44,13 +46,16 @@ export function PlayerYoutube({ videoId, titulo, aulaId, inicio = 0, salvar }: {
     let player: YTPlayer | null = null;
     let ultimo = inicio;
     let vivo = true;
+    if (salvar) banco().catch(() => {}); // já baixada, a posição também salva ao sair da página
     const espera = setTimeout(() => setFalhou(true), 10000); // o YouTube não respondeu
     const guardar = () => {
       if (!salvar || !player) return;
       const t = Math.floor(player.getCurrentTime?.() ?? 0);
       if (Math.abs(t - ultimo) < 3) return;
       ultimo = t;
-      void criarClienteNavegador().rpc("salvar_posicao", { p_aula: aulaId, p_seg: t });
+      banco()
+        .then((m) => m.criarClienteNavegador().rpc("salvar_posicao", { p_aula: aulaId, p_seg: t }))
+        .catch(() => {});
     };
     carregarApi().then((YT) => {
       if (!vivo || !caixa.current) return;

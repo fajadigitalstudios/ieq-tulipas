@@ -46,7 +46,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   const atalhos: [string, NomeIcone, string, string, Tom][] = [
     ["/perfil/cursos", "capelo", "Meus cursos", cursosAtivos ? `${cursosAtivos} em andamento` : "Progresso e certificados", "azul"],
     ["/estudar/meus-documentos", "documento", "Devocionais e esboços", "Só você vê", "amarelo"],
-    ["/estudar/planos", "folha", "Planos de leitura", "Leia a Bíblia toda", "amarelo"],
+    ["/estudar/biblia", "biblia", "Bíblia", "Ler e ouvir, livro por livro", "vermelho"],
+    ["/estudar/planos", "folha", "Planos de leitura", "Um pouco por dia", "amarelo"],
     ["/perfil/musicas", "musica", "Minhas músicas", "Sua playlist de curtidas", "roxo"],
     ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],

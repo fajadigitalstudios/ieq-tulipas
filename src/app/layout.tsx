@@ -20,7 +20,8 @@ import { ContadorAcessos } from "@/components/contador-acessos";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import { SCRIPT_APARELHO_ANTIGO } from "@/lib/aparelho-antigo";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+// Sem preload: esperar por ela segurava a primeira tela em quase 1 s no celular lento; o texto abre na letra do aparelho e troca
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"], preload: false });
 const bebas = Bebas_Neue({ variable: "--font-bebas", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {

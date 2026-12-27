@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { criarClienteNavegador } from "@/lib/supabase/client";
 
 type Pergunta = { id: string; enunciado: string; opcoes: string[] };
 type Resultado = { pergunta_id: string; acertou: boolean; correta: number; explicacao: string | null; referencia: string | null };
@@ -15,7 +14,9 @@ export function Quiz({ quizId, perguntas, depois, minimo }: { quizId: string; pe
   async function corrigir() {
     setEnviando(true);
     setErro(null);
-    const { data, error } = await criarClienteNavegador().rpc("corrigir_quiz", { p_quiz: quizId, p_respostas: respostas });
+    const { data, error } = await import("@/lib/supabase/client")
+      .then((m) => m.criarClienteNavegador().rpc("corrigir_quiz", { p_quiz: quizId, p_respostas: respostas }))
+      .catch(() => ({ data: null, error: true })); // sem internet na hora de baixar
     setEnviando(false);
     if (error) return setErro("Não foi possível corrigir agora. Tente de novo.");
     setResultado(Object.fromEntries((data ?? []).map((r) => [r.pergunta_id, r as Resultado])));
