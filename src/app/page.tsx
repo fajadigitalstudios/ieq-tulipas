@@ -278,37 +278,6 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Guia de empresários: os ramos que já têm negócio no guia */}
-      <section className="pt-10 sm:pt-14">
-        <Container>
-          <div className={`grid gap-6 bg-areia p-6 text-texto sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12 ${FOLHA}`}>
-            <div>
-              <h2 className="flex items-center gap-3 text-balance font-titulo text-[2.6rem] leading-[0.95] tracking-wide sm:text-6xl">
-                <Icone nome="loja" className="h-12 w-12 shrink-0 sm:h-16 sm:w-16" /> Compre de quem é daqui
-              </h2>
-              <p className="mt-3 sm:text-lg">Negócios e serviços da nossa gente e do bairro, no guia de empresários.</p>
-              <div className="mt-5 flex flex-wrap gap-2.5">
-                <Link href="/igreja/empresarios" className={`${PASTILHA} bg-texto text-fundo`}>
-                  Ver o guia
-                </Link>
-                <Link href="/igreja/empresarios/meu" className={`${PASTILHA} border-2 border-texto`}>
-                  Divulgar meu negócio
-                </Link>
-              </div>
-            </div>
-            <ul className="flex flex-wrap gap-2">
-              {ramos.map(([k, r]) => (
-                <li key={k}>
-                  <Link href={`/igreja/empresarios?ramo=${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fundo px-4 font-semibold transition [--icone-corte:var(--fundo)] hover:bg-linha active:scale-95">
-                    <Icone nome={r.icone} className="h-5 w-5" /> {r.rotulo}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Container>
-      </section>
-
       {/* Assistir e ouvir */}
       <section className="pt-12 sm:pt-16">
         <Container className="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-8 [&>*]:min-w-0">
@@ -496,6 +465,37 @@ export default async function Inicio() {
           </Container>
         </section>
       )}
+
+      {/* Guia de empresários: os ramos que já têm negócio no guia */}
+      <section className="pt-10 sm:pt-14">
+        <Container>
+          <div className={`grid gap-6 bg-areia p-6 text-texto sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-12 ${FOLHA}`}>
+            <div>
+              <h2 className="flex items-center gap-3 text-balance font-titulo text-[2.6rem] leading-[0.95] tracking-wide sm:text-6xl">
+                <Icone nome="loja" className="h-12 w-12 shrink-0 sm:h-16 sm:w-16" /> Compre de quem é daqui
+              </h2>
+              <p className="mt-3 sm:text-lg">Negócios e serviços da nossa gente e do bairro, no guia de empresários.</p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link href="/igreja/empresarios" className={`${PASTILHA} bg-texto text-fundo`}>
+                  Ver o guia
+                </Link>
+                <Link href="/igreja/empresarios/meu" className={`${PASTILHA} border-2 border-texto`}>
+                  Divulgar meu negócio
+                </Link>
+              </div>
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {ramos.map(([k, r]) => (
+                <li key={k}>
+                  <Link href={`/igreja/empresarios?ramo=${k}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-fundo px-4 font-semibold transition [--icone-corte:var(--fundo)] hover:bg-linha active:scale-95">
+                    <Icone nome={r.icone} className="h-5 w-5" /> {r.rotulo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }

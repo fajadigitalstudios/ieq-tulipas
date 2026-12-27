@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { DadosGoogle } from "@/components/dados-google";
-import { Icone } from "@/components/icone";
 import { Jornada, type Passo } from "@/components/jornada";
 import { Container, TopoPagina } from "@/components/ui";
 import { igreja } from "@/config/igreja";
@@ -85,10 +84,7 @@ export default async function MeConverti() {
           <ol className="mt-4 list-decimal space-y-1 pl-6 sm:columns-2 sm:gap-10">
             {LICOES.map((l) => <li key={l}>{l}</li>)}
           </ol>
-          <a href="https://loja.sgmbrasil.com.br/discipulado-quadrangular-aluno-vol1" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-fundo transition active:scale-95">
-            Ver na loja oficial <Icone nome="externo" className="h-5 w-5" />
-          </a>
-          <p className="mt-3 text-sm">O livro é vendido pela loja da Secretaria de Missões, não por este site. Antes de comprar, fale com a igreja.</p>
+          <p className="mt-5 text-lg font-bold">Quer estudar com este livro? Fale com a igreja.</p>
         </section>
 
         <h2 className={H2}>Dúvidas de quem está começando</h2>

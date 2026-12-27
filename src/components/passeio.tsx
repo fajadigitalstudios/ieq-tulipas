@@ -197,7 +197,7 @@ export function Passeio() {
 
   return (
     <section aria-label="Passeio pelo site" className={`mx-auto flex w-full max-w-md flex-col transition-colors duration-500 sm:relative sm:h-[41rem] sm:rounded-[2.25rem] sm:rounded-br-lg ${cena < 0 ? `min-h-[27rem] rounded-[2.25rem] rounded-br-lg ${PRETO}` : `max-sm:fixed max-sm:inset-0 max-sm:z-[90] max-sm:max-w-none max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:pb-[env(safe-area-inset-bottom)] ${c.cor}`}`} data-parado={!tocando}>
-      <audio ref={audio} src="/marca/passeio.mp3" loop preload="none" />
+      <audio ref={audio} src="/marca/passeio-gospel.mp3" loop preload="none" />
       {cena < 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 p-7 text-center">
           <span className="grid grid-cols-2 gap-1.5" aria-hidden>
