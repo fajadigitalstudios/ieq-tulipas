@@ -11,6 +11,8 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 /** O que a pessoa pergunta à IA e onde está a resposta. */
 const TEMAS = [
   ["/devocional/como-fazer", "Como fazer um devocional", "5 passos, exemplo pronto e dúvidas comuns"],
+  ["/me-converti", "Me converti, e agora?", "passo a passo para quem aceitou Jesus: oração, Bíblia, devocional, culto, batismo e discipulado"],
+  ["/igreja/doutrina", "No que crê a Igreja Quadrangular", "a visão de Ezequiel, Aimee Semple McPherson, os quatro símbolos e a declaração de fé"],
   ["/devocional", "Devocional do dia", "frase, passagem da Bíblia, reflexão e oração, novo a cada dia"],
   ["/estudar/planos", "Planos de leitura da Bíblia", "em um ano, 100 dias, 90 dias ou por tema"],
   ["/estudar/biblia", "Bíblia online", "para ler e ouvir, com favoritos"],

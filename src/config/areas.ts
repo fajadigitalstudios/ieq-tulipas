@@ -51,6 +51,8 @@ export const AREAS: { titulo: string; itens: Atalho[] }[] = [
     titulo: "Primeira vez aqui",
     itens: [
       ["/sou-novo", "ola", "Sou novo", "amarelo"],
+      ["/me-converti", "coroa", "Me converti", "roxo"],
+      ["/passeio", "bussola", "Conheça o site", "azul"],
       ["/contato", "pino", "Contato e endereço", "neutro"],
     ],
   },

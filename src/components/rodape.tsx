@@ -9,11 +9,12 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { EmailContexto, WhatsContexto } from "@/components/whats-contexto";
 import { BotaoCookies } from "@/components/aviso-privacidade";
 import { FaleConosco } from "@/components/fale-conosco";
+import { InstalarApp } from "@/components/instalar-app";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
   { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/lideres", "Nossos líderes"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
-  { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos e vídeos"], ["/contato", "Contato"]] },
+  { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/me-converti", "Me converti, e agora?"], ["/passeio", "Conheça o site"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos e vídeos"], ["/contato", "Contato"]] },
   { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
 ];
@@ -118,6 +119,7 @@ export async function Rodape() {
           ))}
         </div>
       </nav>
+      <InstalarApp />
       <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed md:text-left">
         © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica.
         <span className="mt-1 flex justify-center gap-4 md:mt-0 md:inline-flex md:pl-3">

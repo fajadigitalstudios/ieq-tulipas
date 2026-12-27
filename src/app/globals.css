@@ -406,3 +406,16 @@ html[lang="ru"] .petala-nome { font-size: 1.15rem; }
   html[class*="translated-"] header nav ul { gap: 0.75rem; }
   html[class*="translated-"] header nav a { font-size: 0.8125rem; }
 }
+
+/* Passeio pelo site (/passeio): as peças entram em sequência e a barra marca o tempo da cena */
+.passeio-pula { animation: passeio-pula 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
+.passeio-sobe { animation: surgir 0.6s ease-out backwards; }
+.passeio-risca { transform-origin: left; animation: passeio-encher 0.6s ease-out backwards; }
+.passeio-onda { animation: passeio-onda 0.8s ease-in-out infinite alternate; }
+.passeio-barra { animation: passeio-encher 7s linear forwards; }
+[data-parado="true"] :is(.passeio-barra, .passeio-onda) { animation-play-state: paused; }
+@keyframes passeio-pula { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes passeio-encher { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes passeio-onda { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+/* Sem movimento: a pessoa passa as cenas no botão */
+@media (prefers-reduced-motion: reduce) { .passeio-pula, .passeio-sobe, .passeio-risca, .passeio-onda, .passeio-barra { animation: none; } }

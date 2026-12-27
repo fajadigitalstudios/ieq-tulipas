@@ -115,6 +115,19 @@ export default async function Igreja() {
         </Container>
       </section>
 
+      <section className="pb-6 sm:pb-10">
+        <Container className="grid gap-4 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
+          <h2 className="text-balance font-titulo text-5xl leading-[0.95] tracking-wide sm:text-6xl">A igreja do Jardim das Tulipas</h2>
+          <div className="space-y-4 text-lg leading-relaxed">
+            <p>
+              A <span className="notranslate" translate="no">{igreja.sigla}</span> fica no Jardim das Tulipas, em Jundiaí, e está de portas abertas para as famílias do bairro e de toda a região: crianças, jovens, casais e quem já tem muita estrada com Jesus.
+            </p>
+            <p>Nos cultos a gente canta, ouve a Bíblia e ora junto. Durante a semana, a vida continua nos grupos, nas casas e na ajuda de um para o outro.</p>
+            <p>Você não precisa entender de igreja, conhecer alguém nem ter roupa especial. Venha como está. O bairro é seu, e esta casa também.</p>
+          </div>
+        </Container>
+      </section>
+
       {!!eventos.length && (
         <section className="py-6 sm:py-10">
           <Container>

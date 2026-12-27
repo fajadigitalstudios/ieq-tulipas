@@ -11,7 +11,7 @@ const POR_PAGINA = 4;
 
 function Retrato({ p }: { p: PessoaAnuario }) {
   return (
-    <li className="min-w-0 text-center">
+    <li className="min-w-0 text-center last:odd:col-span-2 last:odd:mx-auto last:odd:w-[calc(50%-0.5rem)]">
       <div className="relative mx-auto aspect-[4/5] w-full max-w-44 overflow-hidden border-4 border-white bg-[#8f9aa3] shadow-[0_1px_4px_rgba(28,25,22,.35)]">
         {p.foto ? <Image src={p.foto} alt={p.nome} fill sizes="176px" className="object-cover object-top" /> : <Icone nome="usuario" className="absolute inset-x-0 bottom-0 mx-auto h-4/5 w-4/5 text-white/70" />}
       </div>

@@ -233,6 +233,15 @@ export default async function Inicio() {
           </div>
           <nav aria-label="Acesso rápido">
             <AtalhosInicio />
+            <Link href="/passeio" className="mt-7 flex min-h-14 items-center gap-3 rounded-full bg-zinc-900 py-2 pl-2 pr-5 font-bold leading-tight text-white transition active:scale-[0.98]">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-amarelo text-zinc-900" aria-hidden>
+                <Icone nome="play" className="h-6 w-6" />
+              </span>
+              <span className="flex-1">Conheça o site em um minuto</span>
+              <span className="text-2xl" aria-hidden>
+                ›
+              </span>
+            </Link>
           </nav>
         </Container>
       </section>
@@ -252,6 +261,22 @@ export default async function Inicio() {
           </Container>
         </section>
       )}
+
+      {/* Quem está começando com Jesus */}
+      <section className="pt-10 sm:pt-14">
+        <Container>
+          <Link href="/me-converti" className={`flex flex-col gap-5 bg-roxo p-6 text-white transition [--icone-corte:var(--roxo)] active:scale-[0.98] sm:flex-row sm:items-center sm:justify-between sm:p-10 ${FOLHA}`}>
+            <span className="flex items-start justify-between gap-4 sm:items-center sm:gap-8">
+              <span>
+                <h2 className="text-balance font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl">Me converti, e agora?</h2>
+                <span className="mt-3 block text-lg font-medium leading-snug">Quero conhecer mais Jesus. Um passo a passo para orar, ler a Bíblia e crescer na fé.</span>
+              </span>
+              <Icone nome="coroa" className="h-14 w-14 shrink-0 sm:order-first sm:h-24 sm:w-24" />
+            </span>
+            <span className={`${PASTILHA} shrink-0 bg-white px-8 text-zinc-900`}>Dar o primeiro passo</span>
+          </Link>
+        </Container>
+      </section>
 
       {/* Guia de empresários: os ramos que já têm negócio no guia */}
       <section className="pt-10 sm:pt-14">
@@ -399,7 +424,7 @@ export default async function Inicio() {
             </span>
             <Image src={igreja.pastor.fotoCasal.src} alt={igreja.pastor.casal} width={igreja.pastor.fotoCasal.w} height={igreja.pastor.fotoCasal.h} sizes="(min-width: 640px) 400px, 80vw" className="mx-auto mt-5 w-[78%] max-w-96 self-end sm:w-[92%]" />
           </Link>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(calc(6.3rem*var(--escala-letra)),1fr))] gap-3 lg:grid-cols-1">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-1">
             {(
               [
                 ["/igreja/lideres", "pessoas", "Nossos líderes"],
