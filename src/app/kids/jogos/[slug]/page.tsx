@@ -15,9 +15,11 @@ export async function generateMetadata({ params }: PageProps<"/kids/jogos/[slug]
 
 export default async function PaginaJogoKids({ params }: PageProps<"/kids/jogos/[slug]">) {
   const { slug } = await params;
-  if (!JOGOS_KIDS.some((j) => j.slug === slug)) notFound();
+  const jogo = JOGOS_KIDS.find((j) => j.slug === slug);
+  if (!jogo) notFound();
   return (
     <div className="min-h-dvh bg-linear-to-b from-azul to-roxo pb-12 text-white">
+      <h1 className="sr-only">{jogo.titulo}</h1>
       <JogoKids slug={slug} />
     </div>
   );

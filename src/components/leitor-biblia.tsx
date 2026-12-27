@@ -346,7 +346,7 @@ export function LeitorBiblia({ children, usfm, livroNome, capitulo, versao, loga
                           router.push(destino);
                         });
                       }}
-                      className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-4 text-sm font-semibold text-texto disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center rounded-full bg-amarelo px-4 text-sm font-semibold text-zinc-900 disabled:opacity-50"
                     >
                       ✚ Começar devocional
                     </button>

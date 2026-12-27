@@ -37,7 +37,7 @@ export default async function Kids() {
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Desenhos</span>
             <span className="mt-1 text-sm font-semibold opacity-90">{totalDesenhos} para assistir</span>
           </Link>
-          <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-texto shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
+          <Link href="/kids/jogos" className="flex aspect-square flex-col items-center justify-center rounded-[2rem] bg-amarelo p-4 text-center text-zinc-900 shadow-xl ring-4 ring-white/20 transition active:scale-95 sm:aspect-auto sm:py-10">
             <IconeKids nome="controle" className="kids-balancar h-20 w-20 sm:h-28 sm:w-28 [animation-delay:-1.2s]" />
             <span className="mt-2 font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Jogos</span>
             <span className="mt-1 text-sm font-semibold opacity-80">{JOGOS_KIDS.length} para brincar</span>

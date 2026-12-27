@@ -121,7 +121,7 @@ export default async function Playlists({ searchParams }: PageProps<"/assistir/l
         )}
 
         {destaque && (
-          <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-texto" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #121212) 100%)` }}>
+          <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-zinc-900" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #121212) 100%)` }}>
             <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
               <Link href={`/assistir/playlists/${destaque.slug}`} className="mx-auto block w-48 shrink-0 sm:mx-0 sm:w-56">
                 <Capa p={destaque} />
@@ -134,7 +134,7 @@ export default async function Playlists({ searchParams }: PageProps<"/assistir/l
                 {destaque.descricao && <p className="mt-2 max-w-xl text-sm opacity-80 sm:text-base">{destaque.descricao}</p>}
                 <p className="mt-1 text-sm font-semibold">{[destaque.curador && `De ${destaque.curador}`, resumoPlaylist(destaque)].filter(Boolean).join(" · ")}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <TocarPlaylist slug={destaque.slug} lista={destaque.playlist_itens.map(paraMidia)} rotulo={`Tocar ${destaque.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-6 font-bold text-amarelo shadow-xl transition hover:scale-105 active:scale-95">
+                  <TocarPlaylist slug={destaque.slug} lista={destaque.playlist_itens.map(paraMidia)} rotulo={`Tocar ${destaque.titulo}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-zinc-900 px-6 font-bold text-amarelo shadow-xl transition hover:scale-105 active:scale-95">
                     <Icone nome="play" className="h-5 w-5" /> Tocar
                   </TocarPlaylist>
                   <Link href={`/assistir/playlists/${destaque.slug}`} className={`inline-flex min-h-12 items-center rounded-full border-2 px-5 font-semibold ${escuro ? "border-texto/40 hover:border-texto" : "border-white/40 hover:border-white"}`}>

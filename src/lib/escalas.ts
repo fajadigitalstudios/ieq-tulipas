@@ -1,3 +1,5 @@
+import { alarme, carimbo, horaBrasilia, limpo } from "@/lib/ics";
+
 /** Escala de um grupo: quem serve em cada função num dia. */
 
 export type Linha = { funcao: string; nome: string; user_id: string | null };
@@ -55,32 +57,20 @@ export function textoEscala(e: DadosEscala) {
   ].join("\n");
 }
 
-const limpo = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
-/** Compromisso para a agenda do celular, que avisa um dia antes e no dia (sem hora marcada: às 9h e às 8h). */
-export function icsEscala(e: { id: string; titulo: string; data: string; hora: string | null; grupo: string; funcoes: string[]; observacao: string | null }, link: string, agora = new Date()) {
-  const d = e.data.replaceAll("-", "");
-  const h = e.hora?.slice(0, 5).replace(":", "");
+/** Compromisso para a agenda do celular, que avisa um dia antes e no dia: 3 horas antes, sem tocar antes das 7h (sem hora marcada: às 9h e às 8h). */
+export function eventoEscala(e: { id: string; titulo: string; data: string; hora: string | null; grupo: string; funcoes: string[]; observacao: string | null }, link: string, agora = new Date()) {
   const dia = new Date(`${e.data}T12:00:00Z`);
   dia.setUTCDate(dia.getUTCDate() + 1);
-  const seguinte = dia.toISOString().slice(0, 10).replaceAll("-", "");
-  const alarme = (quando: string, texto: string) => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${limpo(texto)}`, `TRIGGER:${quando}`, "END:VALARM"];
   const funcoes = e.funcoes.filter(Boolean).join(", ");
+  const [h, m] = (e.hora ?? "0:0").split(":").map(Number);
   return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//IEQ Tulipas//Escala//PT-BR",
-    "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
     `UID:escala-${e.id}@ieq-tulipas`,
-    `DTSTAMP:${agora.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`,
-    // Brasília é UTC-3 o ano todo desde 2019
-    ...(h ? [`DTSTART:${new Date(`${e.data}T${e.hora!.slice(0, 5)}:00-03:00`).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`, "DURATION:PT2H"] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${seguinte}`]),
+    `DTSTAMP:${carimbo(agora)}`,
+    ...(e.hora ? [`DTSTART:${carimbo(horaBrasilia(e.data, e.hora))}`, "DURATION:PT2H"] : [`DTSTART;VALUE=DATE:${e.data.replaceAll("-", "")}`, `DTEND;VALUE=DATE:${dia.toISOString().slice(0, 10).replaceAll("-", "")}`]),
     `SUMMARY:${limpo(`Escala: ${funcoes || e.grupo}`)}`,
     `DESCRIPTION:${limpo([e.titulo, e.grupo, e.observacao].filter(Boolean).join("\n") + `\n${link}`)}`,
     `URL:${link}`,
-    ...alarme(h ? "-P1D" : "-PT15H", `Amanhã você está na escala: ${funcoes || e.grupo}`),
-    ...alarme(h ? "-PT3H" : "PT8H", `Hoje você está na escala: ${funcoes || e.grupo}`),
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ].join("\r\n");
+    ...alarme(e.hora ? "-P1D" : "-PT15H", `Amanhã você está na escala: ${funcoes || e.grupo}`),
+    ...alarme(e.hora ? `-PT${Math.min(180, Math.max(60, h * 60 + m - 420))}M` : "PT8H", `Hoje você está na escala: ${funcoes || e.grupo}`),
+  ];
 }

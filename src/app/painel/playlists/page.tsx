@@ -17,7 +17,7 @@ export default async function PainelPlaylists({ searchParams }: PageProps<"/pain
   await exigirEditor();
   const sp = await searchParams;
   const db = await criarClienteServidor();
-  const { data } = await db.from("playlists").select("id, slug, titulo, area, icone, capa_url, status, playlist_itens(midia_id, provedor, ordem)").order("criado_em", { ascending: false });
+  const { data } = await db.from("playlists").select("id, slug, titulo, area, icone, capa_url, status, playlist_itens(midia_id, provedor, ordem)").order("ordem");
   const todas = data ?? [];
   const nova = todas.find((p) => p.id === sp.nova);
   const n = Number(sp.n) || 0;

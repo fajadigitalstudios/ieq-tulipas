@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { Container, TopoPagina, Vazio } from "@/components/ui";
 import { usuarioAtual } from "@/lib/auth";
@@ -36,7 +37,9 @@ export default async function MinhasEscalas() {
             ))}
           </ul>
         )}
-        {!!data?.length && <p className="mt-2 text-sm text-apagado">Na agenda, o celular avisa um dia antes e no dia, mesmo com o site fechado.</p>}
+        <p className="mt-6">
+          Quer que toda escala nova entre sozinha na sua agenda? <Link href="/lembretes" className="font-bold underline underline-offset-4">Ligar lembretes</Link>
+        </p>
       </Container>
     </>
   );

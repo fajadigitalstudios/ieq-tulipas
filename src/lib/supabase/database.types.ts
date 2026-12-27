@@ -62,6 +62,24 @@ export type Database = {
         Update: { escala_id?: string; funcao?: string; id?: string; nome?: string; ordem?: number; user_id?: string | null }
         Relationships: [{ foreignKeyName: "escala_itens_escala_id_fkey"; columns: ["escala_id"]; isOneToOne: false; referencedRelation: "escalas"; referencedColumns: ["id"] }]
       }
+      aparelhos: {
+        Row: { auth: string; criado_em: string; endpoint: string; p256dh: string; user_id: string }
+        Insert: { auth: string; criado_em?: string; endpoint: string; p256dh: string; user_id: string }
+        Update: { auth?: string; criado_em?: string; endpoint?: string; p256dh?: string; user_id?: string }
+        Relationships: []
+      }
+      chave_avisos: {
+        Row: { id: boolean; publica: string | null }
+        Insert: { id?: boolean; publica?: string | null }
+        Update: { id?: boolean; publica?: string | null }
+        Relationships: []
+      }
+      lembretes: {
+        Row: { cultos: boolean; cultos_minutos: number; devocional: boolean; devocional_hora: string; escalas: boolean; token: string; user_id: string }
+        Insert: { cultos?: boolean; cultos_minutos?: number; devocional?: boolean; devocional_hora?: string; escalas?: boolean; user_id?: string }
+        Update: { cultos?: boolean; cultos_minutos?: number; devocional?: boolean; devocional_hora?: string; escalas?: boolean; user_id?: string }
+        Relationships: []
+      }
       avisos: {
         Row: { criado_em: string; escala_id: string | null; evento_id: string | null; id: string; link: string | null; lido_em: string | null; texto: string | null; titulo: string; user_id: string }
         Insert: { criado_em?: string; escala_id?: string | null; evento_id?: string | null; id?: string; link?: string | null; lido_em?: string | null; texto?: string | null; titulo: string; user_id: string }
@@ -2661,6 +2679,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      escalas_da_agenda: { Args: { p_token: string }; Returns: Json }
+      salvar_aparelho: { Args: { p_auth: string; p_endpoint: string; p_p256dh: string }; Returns: undefined }
       monta_repertorio: { Args: never; Returns: boolean }
       ver_repertorio: { Args: { p_codigo: string }; Returns: Json }
       painel_paginas: { Args: { p_aparelho?: string; p_dias?: number; p_secao?: string }; Returns: Json }

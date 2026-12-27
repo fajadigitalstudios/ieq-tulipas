@@ -18,7 +18,7 @@ export function PainelNav({ itens }: { itens: [string, string, string][] /* [lin
               href={href}
               aria-current={ativo(href) ? "page" : undefined}
               ref={ativo(href) ? (el) => el?.scrollIntoView({ inline: "nearest", block: "nearest" }) : undefined}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${ativo(href) ? "bg-amarelo text-texto" : "hover:bg-zinc-800"}`}
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition ${ativo(href) ? "bg-amarelo text-zinc-900" : "hover:bg-zinc-800"}`}
             >
               <Icone nome={emoji as NomeIcone} className="h-4 w-4" />
               {r}

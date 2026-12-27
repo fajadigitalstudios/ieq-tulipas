@@ -3,6 +3,9 @@ import Link from "@/components/link";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { PaginaCms } from "@/components/pagina-cms";
 import { Container } from "@/components/ui";
+import { DadosGoogle } from "@/components/dados-google";
+import { igreja } from "@/config/igreja";
+import { siteUrl } from "@/lib/dados";
 
 export const metadata: Metadata = {
   title: "No que crê a Igreja Quadrangular",
@@ -169,6 +172,8 @@ export default function Doutrina() {
   );
 
   return (
+    <>
+    <DadosGoogle dados={{ "@type": "Article", headline: metadata.title, description: metadata.description, url: `${siteUrl()}/igreja/doutrina`, image: `${siteUrl()}/opengraph-image.png`, inLanguage: "pt-BR", author: { "@type": "Church", "@id": `${siteUrl()}/#igreja`, name: igreja.nome, url: siteUrl() } }} />
     <PaginaCms icone="cruz" slug="doutrina" voltar={{ href: "/igreja", rotulo: "Igreja" }} antes={visao} tituloTexto="O Evangelho Quadrangular">
       <h2 className={`${H2} mt-12`}>Mais da nossa fé</h2>
       <dl className="mt-5 space-y-5 text-lg leading-relaxed">
@@ -212,5 +217,6 @@ export default function Doutrina() {
       </ul>
       <p className="mt-4 text-sm text-apagado">Este estudo resume as fontes com as nossas palavras.</p>
     </PaginaCms>
+    </>
   );
 }

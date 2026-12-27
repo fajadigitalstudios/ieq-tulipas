@@ -6,6 +6,7 @@ import { Cabecalho } from "@/components/cabecalho";
 import { CampoBusca } from "@/components/campo-busca";
 import { AvisoPrivacidade } from "@/components/aviso-privacidade";
 import { MarcarUso } from "@/components/mais-usados";
+import { CaminhoGoogle } from "@/components/caminho-google";
 import { Rodape } from "@/components/rodape";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {process.env.VERCEL_ENV === "production" && (
             <script defer src="https://faja-central.fajadigital.workers.dev/c.js" data-fora="/painel,/convite,/kids,/perfil,/entrar,/cadastro,/certificado,/auth,/redefinir-senha,/esqueci-senha" data-sem-clique="/oracoes,/testemunhos,/contato,/me-converti" />
           )}
+          <CaminhoGoogle url={siteUrl()} />
           <MarcarUso />
         </PlayerProvider>
         </CurtidasProvider>

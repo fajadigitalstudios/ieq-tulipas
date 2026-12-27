@@ -43,7 +43,7 @@ export function JanelaBoasVindas({ nome }: { nome: string }) {
           <p className="mt-2 font-semibold">Vamos pra cima, sempre! Conte com a gente.</p>
           <p className="mt-1 text-sm text-apagado">Com carinho, Pr. Markinhos e Pra. Milena</p>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
-            <button ref={botao} type="button" onClick={fechar} className="min-h-12 rounded-full bg-amarelo px-5 font-semibold text-texto sm:col-span-2">
+            <button ref={botao} type="button" onClick={fechar} className="min-h-12 rounded-full bg-amarelo px-5 font-semibold text-zinc-900 sm:col-span-2">
               Amém, vamos juntos!
             </button>
             <Link href="/sou-novo" onClick={fechar} className="flex min-h-11 items-center justify-center rounded-full border border-linha px-4 text-sm font-semibold">

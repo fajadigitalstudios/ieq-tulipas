@@ -8,7 +8,7 @@ import { siteUrl } from "@/lib/dados";
 const TITULO = "Como fazer um devocional: passo a passo simples";
 const RESUMO = "Aprenda a fazer um devocional diário em 5 passos: escolher a hora, ler a Bíblia, pensar no texto, orar e anotar. Com exemplo pronto e dúvidas comuns.";
 
-export const metadata: Metadata = { title: TITULO, description: RESUMO, openGraph: { type: "article" } };
+export const metadata: Metadata = { title: TITULO, description: RESUMO };
 
 const LINK = "font-semibold underline underline-offset-4";
 const H2 = "mt-12 font-titulo text-4xl leading-none tracking-wide sm:text-5xl";

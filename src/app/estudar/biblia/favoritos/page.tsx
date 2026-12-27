@@ -60,7 +60,7 @@ export default async function FavoritosBiblia() {
                   </div>
                   {i.texto && (
                     <p className="mt-2 text-apagado">
-                      <Link href={`/estudar/meus-documentos/novo?${new URLSearchParams({ tipo: "devocional", ref: `${i.livro.nome} ${i.capitulo}:${i.versiculo}`, texto: i.texto })}`} className="float-right ml-3 rounded-full bg-amarelo px-3 py-1 text-xs font-semibold text-texto">✚ Devocional</Link>
+                      <Link href={`/estudar/meus-documentos/novo?${new URLSearchParams({ tipo: "devocional", ref: `${i.livro.nome} ${i.capitulo}:${i.versiculo}`, texto: i.texto })}`} className="float-right ml-3 rounded-full bg-amarelo px-3 py-1 text-xs font-semibold text-zinc-900">✚ Devocional</Link>
                       “{i.texto}” <span className="text-xs">(Bíblia Livre)</span>
                     </p>
                   )}

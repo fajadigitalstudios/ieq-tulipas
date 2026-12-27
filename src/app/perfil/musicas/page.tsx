@@ -46,7 +46,7 @@ export default async function MinhasMusicas() {
             <div className="py-12 text-center">
               <p className="text-xl font-bold">Sua playlist começa com um coração</p>
               <p className="mx-auto mt-2 max-w-md text-white/60">Enquanto ouve, toque no ♡ da música (na lista ou no player). Ela vem parar aqui, e você ouve quando quiser.</p>
-              <Link href="/assistir/louvores" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-amarelo px-6 font-bold text-texto">
+              <Link href="/assistir/louvores" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-amarelo px-6 font-bold text-zinc-900">
                 Ver playlists de louvores
               </Link>
             </div>

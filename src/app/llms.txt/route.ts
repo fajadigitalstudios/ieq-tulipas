@@ -21,17 +21,20 @@ const TEMAS = [
   ["/kids", "Área para crianças", "músicas, desenhos e jogos bíblicos, sem anúncios e sem cadastro"],
   ["/kids/professor", "Aulas bíblicas infantis", "prontas para imprimir, com desenho e atividade"],
   ["/oracoes", "Pedido de oração", "envio online e oração uns pelos outros"],
+  ["/lembretes", "Lembretes no celular", "aviso ou agenda com o devocional do dia, os cultos e as escalas"],
+  ["/estudar/jogos/karaoke", "Karaokê gospel", "louvores evangélicos em português, com letra na tela"],
   ["/sou-novo", "Primeira visita", "horários, endereço e como chegar"],
 ];
 
 /** Resumo do site em texto simples para as IAs (ChatGPT, Claude, Gemini, Perplexity). */
 export async function GET() {
   const db = await criarClienteServidor();
-  const [{ valor: cfg }, { valor: horarios, demo }, { data: grupos }, { data: cursos }] = await Promise.all([
+  const [{ valor: cfg }, { valor: horarios, demo }, { data: grupos }, { data: cursos }, { data: noticias }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     db.from("grupos").select("slug, nome").eq("status", "publicado").order("ordem"),
     db.from("cursos").select("slug, titulo").eq("status", "publicado").order("titulo").limit(1000),
+    db.from("noticias").select("slug, titulo, linha_fina").eq("status", "publicado").order("publicado_em", { ascending: false }).limit(30),
   ]);
   const url = siteUrl();
   const texto = `# ${igreja.nome}
@@ -67,6 +70,9 @@ ${AULAS_KIDS.map((a) => `- [${a.titulo}](${url}/kids/professor/${a.slug}): ${a.t
 
 ## Páginas
 ${TODAS_AS_AREAS.filter(([h]) => h !== "/estudar/meus-documentos").map(([h, , nome]) => `- [${nome}](${url}${h})`).join("\n")}
+
+## Blog da igreja
+${(noticias ?? []).map((n) => `- [${n.titulo}](${url}/blog/${n.slug}): ${n.linha_fina ?? ""}`).join("\n")}
 
 ## Grupos e ministérios
 ${(grupos ?? []).map((g) => `- [${g.nome}](${url}/igreja/grupos/${g.slug})`).join("\n")}

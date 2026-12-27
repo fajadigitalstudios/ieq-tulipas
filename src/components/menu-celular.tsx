@@ -105,7 +105,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
             <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 pb-28">
               {/* Conta */}
               <Link href={nome ? "/perfil" : "/entrar"} onClick={fechar} className="flex items-center gap-3 rounded-2xl bg-texto p-4 text-fundo">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-2xl text-texto" aria-hidden>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-2xl text-zinc-900" aria-hidden>
                   {nome ? nome.charAt(0).toUpperCase() : <Icone nome="usuario" className="h-6 w-6" />}
                 </span>
                 <span className="min-w-0 flex-1">

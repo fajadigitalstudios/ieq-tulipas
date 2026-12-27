@@ -8,7 +8,7 @@ import { nomeCompleto } from "@/lib/nome";
 import { caminhoInterno, destinoDepoisDeEntrar } from "@/lib/destino-login";
 
 /** Data da versão dos termos e da política que a pessoa aceitou ao criar a conta. Mude junto com os textos. */
-const VERSAO_TERMOS = "2026-12-22";
+const VERSAO_TERMOS = "2026-12-27";
 
 const texto = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 

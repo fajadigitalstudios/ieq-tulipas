@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "@/components/link";
 
-/** Markdown simples e seguro (sem HTML): títulos ##/###, listas "- ", **negrito**, *itálico* ou _itálico_, [link](/pagina) só para dentro do site, parágrafos. */
+/** Markdown simples e seguro (sem HTML): títulos ##/###, listas "- " e "1. ", **negrito**, *itálico* ou _itálico_, [link](/pagina) só para dentro do site, parágrafos. */
 function inline(texto: string): ReactNode[] {
   const partes = texto.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\b_[^_]+_\b|\[[^\]]+\]\(\/(?![/\\])[^)\s]*\))/g);
   return partes.map((p, i) => {
@@ -27,6 +27,15 @@ export function Markdown({ texto, className = "" }: { texto: string | null | und
                 <li key={j}>{inline(l.slice(2))}</li>
               ))}
             </ul>
+          );
+        }
+        if (linhas.every((l) => /^\d+\. /.test(l))) {
+          return (
+            <ol key={i} className="list-decimal space-y-2 pl-6">
+              {linhas.map((l, j) => (
+                <li key={j}>{inline(l.replace(/^\d+\. /, ""))}</li>
+              ))}
+            </ol>
           );
         }
         return (

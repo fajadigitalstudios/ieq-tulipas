@@ -70,7 +70,7 @@ export default async function Album({ params }: PageProps<"/fotos/[slug]">) {
 
       {a.album_url && (
         <Container className="py-6">
-          <a href={a.album_url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amarelo px-6 font-semibold text-texto hover:brightness-95">
+          <a href={a.album_url} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-amarelo px-6 font-semibold text-zinc-900 hover:brightness-95">
             <Icone nome="imagem" className="h-5 w-5" /> Ver todas as fotos do álbum completo <Icone nome="externo" className="h-4 w-4" />
           </a>
         </Container>

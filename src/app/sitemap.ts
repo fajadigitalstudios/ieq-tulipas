@@ -34,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SENTIMENTOS.map((s) => `/devocional/como-estou/${s.slug}`),
     ...BIBLIOTECA.map((p) => `/estudar/planos/b/${p.id}`),
     ...PLANOS.map((p) => `/estudar/planos/tema/${p.slug}`),
+    "/lembretes",
     "/downloads/projeto-de-vida",
     "/estudar/jogos/game-show",
     "/estudar/jogos/karaoke",

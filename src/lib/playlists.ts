@@ -27,7 +27,7 @@ export type Playlist = {
 /** Cor de fundo dos botões do Kids (só as cores da marca). */
 export const corKids: Record<string, string> = {
   vermelho: "bg-vermelho text-white",
-  amarelo: "bg-amarelo text-texto",
+  amarelo: "bg-amarelo text-zinc-900",
   azul: "bg-azul text-white",
   roxo: "bg-roxo text-white",
   escuro: "bg-zinc-900 text-white",

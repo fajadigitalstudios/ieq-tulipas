@@ -1,3 +1,4 @@
+import Link from "@/components/link";
 import { noAr } from "@/lib/mensagens";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -56,6 +57,9 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
       </nav>
 
       <Container className="py-6 sm:py-10">
+        <Link href="/lembretes" className="mb-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-amarelo px-5 font-bold text-zinc-900 transition active:scale-95">
+          <Icone nome="sino" className="h-5 w-5" /> Quero ser lembrado dos cultos
+        </Link>
         {!dias.size && <Vazio>Nenhum evento por enquanto.</Vazio>}
         <div className="space-y-6 sm:space-y-8">
           {[...dias.values()].map((lista) => (

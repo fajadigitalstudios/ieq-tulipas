@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "@/components/link";
 import { Icone } from "@/components/icone";
+import { HORAS } from "@/lib/lembretes";
 
-const HORAS = Array.from({ length: 36 }, (_, i) => {
-  const t = 5 * 60 + i * 30;
-  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-});
 export const CHAVE_LEMBRETE = "devocional-lembrete";
 
 function linkGoogle(hora: string) {
@@ -17,7 +15,7 @@ function linkGoogle(hora: string) {
   const url = `${window.location.origin}/devocional`;
   const q = new URLSearchParams({
     action: "TEMPLATE",
-    text: "Devocional do dia 🙏",
+    text: "Devocional do dia",
     details: `Seu momento com Deus: frase, passagem, devocional e oração.\n${url}`,
     dates: `${hoje}T${p(h)}${p(m)}00/${hoje}T${p(Math.floor(fim / 60) % 24)}${p(fim % 60)}00`,
     ctz: "America/Sao_Paulo",
@@ -71,6 +69,9 @@ export function LembreteDevocional({ aoTerminar, escuro = false }: { aoTerminar?
         <a href={`/devocional/lembrete?hora=${hora}`} onClick={salvar} className="flex min-h-12 items-center justify-center rounded-full border border-current/25 px-5 font-semibold">
           Outra agenda (iPhone e outros)
         </a>
+        <Link href="/lembretes" className="flex min-h-11 items-center justify-center font-semibold underline underline-offset-4">
+          Lembrar também dos cultos
+        </Link>
       </div>
     </div>
   );

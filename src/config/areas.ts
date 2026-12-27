@@ -13,6 +13,7 @@ export const AREAS: { titulo: string; itens: Atalho[] }[] = [
       ["/oracoes", "pomba", "Orar", "escuro"],
       ["/estudar/meus-documentos", "editar", "Meus esboços", "ouro"],
       ["/testemunhos", "aspas", "Testemunhos", "vermelho"],
+      ["/lembretes", "sino", "Lembretes", "ouro"],
       ["/downloads", "baixar", "Downloads", "azul"],
     ],
   },

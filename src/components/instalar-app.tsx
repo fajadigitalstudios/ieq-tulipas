@@ -9,7 +9,7 @@ let pedido: PedidoInstalar | null = null;
 // O navegador avisa uma vez só, logo que a página abre: guarda para a hora do toque
 if (typeof window !== "undefined") window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pedido = e as PedidoInstalar; });
 
-function passosDoAparelho() {
+export function passosDoAparelho() {
   const a = navigator.userAgent;
   if (/Instagram|FBAN|FBAV/.test(a)) return ["Toque nos três pontinhos no alto da tela.", "Escolha abrir no navegador.", "Volte ao fim da página e toque aqui de novo."];
   if (/iPhone|iPad/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1)) return ["Toque em Compartilhar, o quadrado com a seta para cima.", "Role a lista e escolha Adicionar à Tela de Início.", "Toque em Adicionar. O ícone aparece junto dos seus aplicativos."];
@@ -30,7 +30,7 @@ export function InstalarApp() {
     <section aria-label="Baixar o aplicativo" className="mx-auto mb-8 max-w-6xl px-5 [@media(display-mode:standalone)]:hidden">
       <div className="flex flex-col gap-4 rounded-[2.25rem] rounded-br-lg bg-zinc-900 p-5 text-white sm:flex-row sm:items-center sm:p-7">
         <div className="flex items-center gap-4 sm:flex-1">
-          <Image src="/marca/icone-512.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl bg-white" />
+          <Image src="/marca/icone-app-512.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl" />
           <div>
             <p className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">A igreja no seu celular</p>
             <p className="mt-1 text-sm">Grátis e sem ocupar quase nada de espaço.</p>

@@ -9,7 +9,7 @@ import { configuracao, siteUrl, type ConfigIgreja } from "@/lib/dados";
 const TITULO = "Me converti, e agora? Primeiros passos com Jesus";
 const RESUMO = "Aceitou Jesus e não sabe por onde começar? Veja o passo a passo para novos convertidos: como orar, ler a Bíblia, fazer devocional, se batizar e crescer na fé.";
 
-export const metadata: Metadata = { title: TITULO, description: RESUMO, openGraph: { type: "article" } };
+export const metadata: Metadata = { title: TITULO, description: RESUMO };
 
 const H2 = "mt-14 font-titulo text-4xl leading-none tracking-wide sm:text-5xl";
 const LINK = "font-semibold underline underline-offset-4";

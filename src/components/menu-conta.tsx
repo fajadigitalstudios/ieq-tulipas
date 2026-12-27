@@ -54,7 +54,7 @@ export function MenuConta({ nome, eEquipe }: { nome: string; eEquipe?: boolean }
         aria-label={`Sua conta, ${nome}`}
         className="flex h-10 items-center gap-2 rounded-full bg-texto pl-1 pr-1 text-sm font-semibold text-fundo sm:pr-3"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amarelo font-titulo text-xl text-texto" aria-hidden>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amarelo font-titulo text-xl text-zinc-900" aria-hidden>
           {nome.charAt(0).toUpperCase()}
         </span>
         <span className="hidden max-w-28 truncate sm:inline">{nome}</span>

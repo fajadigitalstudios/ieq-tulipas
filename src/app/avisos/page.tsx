@@ -25,6 +25,9 @@ export default async function Avisos() {
         <div>
           <Subtitulo>Avisos</Subtitulo>
           <p className="mt-1 text-apagado">Reuniões e recados dos grupos e ministérios de que você participa.</p>
+          <Link href="/lembretes" className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
+            <Icone nome="sino" className="h-5 w-5" /> Receber na tela do celular
+          </Link>
         </div>
         {novos > 0 && (
           <form action={marcarAvisosLidos}>

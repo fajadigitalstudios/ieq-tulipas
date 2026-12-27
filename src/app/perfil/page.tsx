@@ -51,7 +51,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
     ["/perfil/escalas", "calendario", "Minhas escalas", "Os dias em que você serve", "neutro"],
-    ["/avisos", "sino", "Avisos", "Recados da igreja para você", "amarelo"],
+    ["/avisos", "envelope", "Avisos", "Recados da igreja para você", "amarelo"],
+    ["/lembretes", "sino", "Lembretes", "Devocional, cultos e escalas", "amarelo"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
   ];
 

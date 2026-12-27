@@ -15,7 +15,9 @@ export default async function Certificado({ params }: PageProps<"/certificado/[c
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ieq-tulipas.vercel.app";
   const url = `${site}/certificado/${c.codigo}`;
   const qr = await QRCode.toDataURL(url, { margin: 0, width: 160 });
-  const horas = Math.max(1, Math.round((c.carga_horaria_min ?? 0) / 60));
+  const min = c.carga_horaria_min ?? 0;
+  const horas = Math.round(min / 60);
+  const carga = min < 60 ? `${min} minutos` : `${horas} ${horas === 1 ? "hora" : "horas"}`;
 
   return (
     <div className="certificado-pagina bg-suave px-4 py-10 print:bg-white print:p-0">
@@ -35,7 +37,7 @@ export default async function Certificado({ params }: PageProps<"/certificado/[c
             <p className="text-sm text-zinc-600 sm:text-base">Certificamos que</p>
             <p className="my-2 font-titulo text-3xl tracking-wide text-amber-800 sm:text-5xl">{c.nome}</p>
             <p className="mx-auto max-w-2xl text-sm text-zinc-700 sm:text-lg">
-              concluiu o curso <strong>{c.curso}</strong>, com carga horária de {horas} {horas === 1 ? "hora" : "horas"}, e foi aprovado(a) na prova final com nota {c.nota}%.
+              concluiu o curso <strong>{c.curso}</strong>{min > 0 && `, com carga horária de ${carga},`} e foi aprovado(a) na prova final com nota {c.nota}%.
             </p>
             {c.fonte_nome && <p className="mt-2 text-xs text-zinc-500 sm:text-sm">Aulas em vídeo: {c.fonte_nome} (YouTube)</p>}
           </div>
