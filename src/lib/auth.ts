@@ -1,10 +1,11 @@
+import { cache } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type Papel = Database["public"]["Enums"]["papel"];
 
-/** Pessoa logada (ou null) com perfil e papéis. */
-export async function usuarioAtual() {
+/** Pessoa logada (ou null) com perfil e papéis. O cache vale só dentro da mesma página: topo e conteúdo perguntam uma vez só. */
+export const usuarioAtual = cache(async () => {
   const supabase = await criarClienteServidor();
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims?.sub;
@@ -49,6 +50,6 @@ export async function usuarioAtual() {
     /** Editor do blog: escreve notícias que o super admin aprova. Super admin e editor geral também cuidam do blog. */
     eBlog: eAdmin || lista.includes("editor") || lista.includes("blog"),
   };
-}
+});
 
 export type Usuario = NonNullable<Awaited<ReturnType<typeof usuarioAtual>>>;

@@ -10,6 +10,7 @@ import { EmailContexto, WhatsContexto } from "@/components/whats-contexto";
 import { BotaoCookies } from "@/components/aviso-privacidade";
 import { FaleConosco } from "@/components/fale-conosco";
 import { InstalarApp } from "@/components/instalar-app";
+import { AtualizarApp } from "@/components/atualizar-app";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
@@ -120,6 +121,7 @@ export async function Rodape() {
         </div>
       </nav>
       <InstalarApp />
+      <AtualizarApp />
       <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed md:text-left">
         © {new Date().getFullYear()} <span className="notranslate" translate="no">{igreja.nome}</span>. Feito com Tessalônica.
         <span className="mt-1 flex justify-center gap-4 md:mt-0 md:inline-flex md:pl-3">

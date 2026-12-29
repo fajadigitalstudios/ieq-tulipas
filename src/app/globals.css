@@ -419,3 +419,7 @@ html[lang="ru"] .petala-nome { font-size: 1.15rem; }
 @keyframes passeio-onda { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
 /* Sem movimento: a pessoa passa as cenas no botão */
 @media (prefers-reduced-motion: reduce) { .passeio-pula, .passeio-sobe, .passeio-risca, .passeio-onda, .passeio-barra { animation: none; } }
+
+/* Sinal de que o toque funcionou, enquanto a página nova chega */
+.barra-carregando { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 2000; background: var(--vermelho); transform-origin: left; animation: barra-carregando 4s cubic-bezier(0.1, 0.7, 0.3, 1) both; pointer-events: none; }
+@keyframes barra-carregando { from { transform: scaleX(0.12); } to { transform: scaleX(0.95); } }

@@ -45,10 +45,10 @@ export async function assinar(endpoint: string, chave: { publica: string; privad
 }
 
 /** Manda e devolve o código da resposta. 404 e 410: a pessoa tirou a permissão ou o aplicativo. */
-export async function enviar(a: Aparelho, mensagem: string, autorizacao: string) {
+export async function enviar(a: Aparelho, mensagem: string, autorizacao: string, ttl = 3600) {
   const r = await fetch(a.endpoint, {
     method: "POST",
-    headers: { Authorization: autorizacao, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "3600", Urgency: "high" },
+    headers: { Authorization: autorizacao, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: String(ttl), Urgency: "high" },
     body: await cifrar(a, mensagem),
     signal: AbortSignal.timeout(8000),
   });

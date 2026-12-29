@@ -10,6 +10,8 @@ const SEGURANCA = [
 ];
 
 const nextConfig: NextConfig = {
+  // O aplicativo compara com /versao para saber se está atualizado
+  env: { NEXT_PUBLIC_VERSAO: process.env.VERCEL_GIT_COMMIT_SHA ?? "local" },
   poweredByHeader: false,
   async headers() {
     return [

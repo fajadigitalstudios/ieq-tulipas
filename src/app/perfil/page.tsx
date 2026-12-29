@@ -7,12 +7,23 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { sair, salvarPerfil } from "@/lib/acoes/conta";
 import { Container, Selo, botaoForm, campo } from "@/components/ui";
 import { MeusFavoritos } from "@/components/favoritos";
+import { MusicasPerfil } from "@/components/musicas-perfil";
 import { MaisUsados } from "@/components/mais-usados";
 import { Aviso } from "@/components/aviso";
-import { Icone, tons, type NomeIcone, type Tom } from "@/components/icone";
+import { Icone, Selo as SeloIcone, type NomeIcone, type Tom } from "@/components/icone";
+import { lerCapitulo, LIVROS } from "@/lib/biblia";
 import { dataCurta, hora, partesData } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Meu perfil" };
+
+/** "JHN.3.16" vira nome, endereço e, se pedir, o texto (Bíblia Livre). */
+async function versiculo(referencia: string, versao: string | null, comTexto: boolean) {
+  const [usfm, c, v] = referencia.split(".");
+  const livro = LIVROS.find((l) => l.usfm === usfm);
+  if (!livro) return null;
+  const texto = comTexto ? (await lerCapitulo(livro, Number(c)))?.find(([n]) => n === Number(v))?.[1] : null;
+  return { nome: `${livro.nome} ${c}:${v}`, href: `/estudar/biblia/${livro.slug}/${c}${versao && versao !== "NVI" ? `?v=${versao}` : ""}#v${v}`, texto };
+}
 
 const ESTADO_PEDIDO: Record<string, [string, "verde" | "amarelo" | "zinc"]> = {
   aprovado: ["No mural", "verde"],
@@ -25,7 +36,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   if (!usuario) redirect("/entrar?voltar=/perfil");
 
   const supabase = await criarClienteServidor();
-  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }, { data: favoritos }] = await Promise.all([
+  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }, { data: favoritos }, { data: marcados }, { data: curtidas, count: totalMusicas }] = await Promise.all([
     supabase
       .from("inscricoes")
       .select("id, status, eventos(slug, titulo, inicio), turmas(nome, inicio, cursos(slug, titulo))")
@@ -36,6 +47,8 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     supabase.from("matriculas").select("curso_id, concluido_em").eq("user_id", usuario.id),
     supabase.from("oracoes").select("id, texto, status, visibilidade, oramos, criado_em").eq("autor_id", usuario.id).order("criado_em", { ascending: false }).limit(5),
     supabase.from("favoritos").select("caminho, titulo").order("criado_em").limit(60),
+    supabase.from("biblia_favoritos").select("referencia, versao").order("criado_em", { ascending: false }).limit(1000),
+    supabase.from("musicas_curtidas").select("midia_id, titulo, artista", { count: "exact" }).order("criado_em", { ascending: false }).limit(50),
   ]);
 
   const nome = usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "bem-vindo";
@@ -43,25 +56,27 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   const cursosAtivos = (matriculas ?? []).filter((m) => !m.concluido_em).length;
   const cursosFeitos = (matriculas ?? []).length - cursosAtivos;
 
+  // O mesmo versículo pode ter cor e anotação separadas: conta uma vez só
+  const refs = [...new Map((marcados ?? []).map((m) => [m.referencia, m.versao])).entries()];
+  const versiculos = (await Promise.all(refs.slice(0, 3).map(([ref, versao], i) => versiculo(ref, versao, i === 0)))).filter((v) => v !== null);
+
   const atalhos: [string, NomeIcone, string, string, Tom][] = [
-    ["/perfil/cursos", "capelo", "Meus cursos", cursosAtivos ? `${cursosAtivos} em andamento` : "Progresso e certificados", "azul"],
+    ["/perfil/cursos", "capelo", "Meus cursos", [cursosAtivos && `${cursosAtivos} em andamento`, cursosFeitos && `${cursosFeitos} ${cursosFeitos === 1 ? "concluído" : "concluídos"}`].filter(Boolean).join(", ") || "Progresso e certificados", "azul"],
     ["/estudar/meus-documentos", "documento", "Devocionais e esboços", "Só você vê", "amarelo"],
     ["/estudar/biblia", "biblia", "Bíblia", "Ler e ouvir, livro por livro", "vermelho"],
     ["/estudar/planos", "folha", "Planos de leitura", "Um pouco por dia", "amarelo"],
-    ["/perfil/musicas", "musica", "Minhas músicas", "Sua playlist de curtidas", "roxo"],
-    ["/estudar/biblia/favoritos", "marcador", "Favoritos da Bíblia", "Versículos e anotações", "vermelho"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
     ["/perfil/escalas", "calendario", "Minhas escalas", "Os dias em que você serve", "neutro"],
-    ["/avisos", "envelope", "Avisos", "Recados da igreja para você", "amarelo"],
-    ["/lembretes", "sino", "Lembretes", "Devocional, cultos e escalas", "amarelo"],
+    ["/avisos", "envelope", "Recados", "O que a igreja mandou para você", "amarelo"],
+    ["/lembretes", "sino", "Avisos no celular", "Ligar, desligar e lembretes", "amarelo"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
   ];
 
   return (
     <>
       <header className="rounded-b-[2.25rem] rounded-br-lg bg-areia">
-        <Container className="flex items-center gap-4 py-6 sm:py-10">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-4xl text-zinc-900 sm:h-20 sm:w-20 sm:text-5xl" aria-hidden>
+        <Container className="flex items-center gap-4 py-4 sm:py-10">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amarelo font-titulo text-4xl text-zinc-900 sm:h-20 sm:w-20 sm:text-5xl" aria-hidden>
             {inicial}
           </span>
           <div className="min-w-0">
@@ -78,26 +93,45 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
         </Container>
       </header>
 
-      <Container className="grid gap-8 py-6 sm:py-10 lg:grid-cols-[1fr_340px] lg:gap-10">
+      <Container className="grid gap-8 py-4 sm:py-10 lg:grid-cols-[1fr_340px] lg:gap-10">
         <div className="min-w-0 space-y-8">
           {sp.senha && <Aviso tipo="ok">Senha alterada.</Aviso>}
           {sp.salvo && <Aviso tipo="ok">Dados salvos.</Aviso>}
           {sp.erro === "nome" && <Aviso tipo="erro">Escreva o seu nome completo: nome e sobrenome.</Aviso>}
 
-          <MaisUsados />
+          {/* O que a pessoa mais procura aqui: o versículo e a música */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <section aria-labelledby="meus-versiculos" className="flex flex-col rounded-[2.25rem] rounded-br-lg bg-amarelo p-5 text-zinc-900 [--icone-corte:var(--amarelo)]">
+              <h2 id="meus-versiculos" className="flex items-center gap-3 font-titulo text-3xl leading-none tracking-wide">
+                <Icone nome="marcador" className="h-8 w-8" /> Meus versículos
+              </h2>
+              {versiculos.length ? (
+                <div className="my-3 flex-1 md:my-4">
+                  <Link href={versiculos[0].href} className="block">
+                    {versiculos[0].texto && <span className="line-clamp-2 text-lg md:line-clamp-4 font-semibold leading-snug">“{versiculos[0].texto}”</span>}
+                    <span className="mt-1 block font-bold underline underline-offset-4">{versiculos[0].nome}</span>
+                  </Link>
+                  {versiculos.length > 1 && (
+                    <ul className="mt-3 hidden flex-wrap gap-2 md:flex">
+                      {versiculos.slice(1).map((v) => (
+                        <li key={v.nome}>
+                          <Link href={v.href} className="inline-flex min-h-11 items-center rounded-full border-2 border-zinc-900 px-4 font-bold">{v.nome}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                <p className="my-4 flex-1">Na Bíblia, toque num versículo e guarde. Ele aparece aqui.</p>
+              )}
+              <Link href={versiculos.length ? "/estudar/biblia/favoritos" : "/estudar/biblia"} className="flex min-h-12 items-center justify-center rounded-full bg-zinc-900 px-5 font-bold text-white">
+                {versiculos.length ? (refs.length > 3 ? `Ver os ${refs.length} versículos` : "Ver versículos e anotações") : "Abrir a Bíblia"}
+              </Link>
+            </section>
+            <MusicasPerfil total={totalMusicas ?? 0} musicas={(curtidas ?? []).map((m) => ({ provedor: "youtube", id: m.midia_id, titulo: m.titulo, subtitulo: m.artista ?? undefined }))} />
+          </div>
 
-          {(cursosAtivos > 0 || cursosFeitos > 0) && (
-            <dl className="grid grid-cols-2 gap-3">
-              <div>
-                <dt className="font-semibold text-apagado">Estudando</dt>
-                <dd className="font-titulo text-4xl leading-none">{cursosAtivos}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-apagado">Concluídos</dt>
-                <dd className="flex items-center gap-2 font-titulo text-4xl leading-none"><Icone nome="medalha" className="h-7 w-7 text-amarelo-escuro" /> {cursosFeitos}</dd>
-              </div>
-            </dl>
-          )}
+          <MaisUsados />
 
           {usuario.eEquipe && (
             <Link href="/painel" className="flex items-center gap-4 rounded-3xl rounded-br-lg bg-zinc-900 p-4 text-white [--icone-corte:var(--color-zinc-900)]">
@@ -114,15 +148,16 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
 
           <section>
             <h2 className="mb-3 font-titulo text-3xl tracking-wide">Meu espaço</h2>
-            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <ul className="grid gap-x-8 md:grid-cols-2">
               {atalhos.map(([href, icone, titulo, texto, tom]) => (
-                <li key={href}>
-                  <Link href={href} className={`flex h-full flex-col justify-between gap-3 rounded-[1.75rem] rounded-br-lg p-4 transition active:scale-[0.97] ${tons[tom].cartao}`}>
-                    <Icone nome={icone} className={`h-8 w-8 ${tons[tom].destaque}`} />
-                    <span>
+                <li key={href} className="border-b border-linha">
+                  <Link href={href} className="flex min-h-16 items-center gap-4 py-2 transition active:scale-[0.98]">
+                    <SeloIcone nome={icone} tom={tom} tamanho="sm" />
+                    <span className="min-w-0 flex-1">
                       <span className="block font-bold leading-tight">{titulo}</span>
-                      <span className="mt-0.5 block text-sm leading-snug">{texto}</span>
+                      <span className="block text-sm leading-snug text-apagado">{texto}</span>
                     </span>
+                    <span className="text-2xl text-apagado" aria-hidden>›</span>
                   </Link>
                 </li>
               ))}

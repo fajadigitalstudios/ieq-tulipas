@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { noAr } from "@/lib/mensagens";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
@@ -24,9 +25,13 @@ export type ConfigIgreja = {
 export type Horario = { dia: number; hora: string; nome: string };
 export type ConfigPix = { ativo: boolean; recebedor: string | null; chave: string | null; cidade: string | null; copia_e_cola: string | null };
 
-export async function configuracao<T = Json>(chave: string): Promise<{ valor: T | null; demo: boolean }> {
+// Página e rodapé pedem a mesma configuração: na mesma visita, vai uma vez só ao banco
+const lerConfiguracao = cache(async (chave: string) => {
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("configuracoes").select("valor, demo").eq("chave", chave).maybeSingle();
+  return (await supabase.from("configuracoes").select("valor, demo").eq("chave", chave).maybeSingle()).data;
+});
+export async function configuracao<T = Json>(chave: string): Promise<{ valor: T | null; demo: boolean }> {
+  const data = await lerConfiguracao(chave);
   return { valor: (data?.valor as T) ?? null, demo: data?.demo ?? false };
 }
 

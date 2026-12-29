@@ -10,16 +10,13 @@ export const metadata: Metadata = { title: "Lembretes do devocional e dos cultos
 export default async function PaginaLembretes() {
   const u = await usuarioAtual();
   const db = u ? await criarClienteServidor() : null;
-  const [salvo, chave] = await Promise.all([
-    db?.from("lembretes").select("devocional, devocional_hora, cultos, cultos_minutos, escalas, token").maybeSingle(),
-    db?.from("chave_avisos").select("publica").maybeSingle(),
-  ]);
+  const salvo = await db?.from("lembretes").select("devocional, devocional_hora, cultos, cultos_minutos, escalas, token").maybeSingle();
   const { token = null, ...l } = salvo?.data ?? { ...SEM_LEMBRETES, token: null };
   return (
     <>
       <TopoPagina estreito cor="amarelo" titulo="Lembretes" resumo="Ligue só o que você quiser. Nada chega sem você pedir." icone="sino" />
       <Container className="max-w-3xl py-8">
-        <Lembretes logado={!!u} inicial={{ ...l, devocional_hora: l.devocional_hora.slice(0, 5) }} token={token} chave={chave?.data?.publica ?? null} />
+        <Lembretes logado={!!u} inicial={{ ...l, devocional_hora: l.devocional_hora.slice(0, 5) }} token={token} />
       </Container>
     </>
   );

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
@@ -16,6 +17,8 @@ import { siteUrl } from "@/lib/dados";
 import { Tradutor } from "@/components/tradutor";
 import { BoasVindas } from "@/components/boas-vindas";
 import { AvisoEntrou } from "@/components/aviso-entrou";
+import { ConviteAvisos } from "@/components/convite-avisos";
+import { AtualizarSozinho } from "@/components/atualizar-app";
 import { ContadorAcessos } from "@/components/contador-acessos";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import { SCRIPT_APARELHO_ANTIGO } from "@/lib/aparelho-antigo";
@@ -63,11 +66,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Rodape />
           </ForaDoKids>
           <ForaDoKids>
-            <BoasVindas />
+            {/* À parte: a página aparece sem esperar por ela */}
+            <Suspense fallback={null}><BoasVindas /></Suspense>
             <AvisoEntrou />
             <AvisoPrivacidade />
+            <ConviteAvisos />
           </ForaDoKids>
           <NavInferior />
+          <AtualizarSozinho />
           <Tradutor />
           <ContadorAcessos />
           {/* Central da Fajã: soma visitas e cliques, sem código no aparelho. Área Kids e páginas pessoais ficam de fora; em orações e testemunhos, os cliques também */}

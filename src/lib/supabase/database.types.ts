@@ -63,9 +63,9 @@ export type Database = {
         Relationships: [{ foreignKeyName: "escala_itens_escala_id_fkey"; columns: ["escala_id"]; isOneToOne: false; referencedRelation: "escalas"; referencedColumns: ["id"] }]
       }
       aparelhos: {
-        Row: { auth: string; criado_em: string; endpoint: string; p256dh: string; user_id: string }
-        Insert: { auth: string; criado_em?: string; endpoint: string; p256dh: string; user_id: string }
-        Update: { auth?: string; criado_em?: string; endpoint?: string; p256dh?: string; user_id?: string }
+        Row: { auth: string; criado_em: string; endpoint: string; p256dh: string; ultima_novidade: number; user_id: string | null }
+        Insert: { auth: string; criado_em?: string; endpoint: string; p256dh: string; ultima_novidade?: number; user_id?: string | null }
+        Update: { auth?: string; criado_em?: string; endpoint?: string; p256dh?: string; ultima_novidade?: number; user_id?: string | null }
         Relationships: []
       }
       chave_avisos: {
@@ -2680,6 +2680,7 @@ export type Database = {
     }
     Functions: {
       escalas_da_agenda: { Args: { p_token: string }; Returns: Json }
+      tirar_aparelho: { Args: { p_endpoint: string }; Returns: undefined }
       salvar_aparelho: { Args: { p_auth: string; p_endpoint: string; p_p256dh: string }; Returns: undefined }
       monta_repertorio: { Args: never; Returns: boolean }
       ver_repertorio: { Args: { p_codigo: string }; Returns: Json }

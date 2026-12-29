@@ -17,14 +17,22 @@ export async function salvarLembretes(l: Lembretes): Promise<{ token: string } |
   return error ? { erro: "Não consegui guardar. Tente de novo." } : { token: data.token };
 }
 
+/** Com ou sem conta: sem conta, o aparelho recebe só as novidades da igreja. */
 export async function ligarAparelho(endpoint: string, p256dh: string, auth: string): Promise<boolean> {
-  const { db, id } = await eu();
-  if (!id) return false;
+  const db = await criarClienteServidor();
   const { error } = await db.rpc("salvar_aparelho", { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth });
   return !error;
 }
 
 export async function desligarAparelho(endpoint: string) {
-  const { db, id } = await eu();
-  if (id) await db.from("aparelhos").delete().eq("endpoint", endpoint);
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("tirar_aparelho", { p_endpoint: endpoint });
+  if (error) throw new Error("não desligou");
+}
+
+/** A parte pública da assinatura dos avisos: o celular precisa dela para aceitar. */
+export async function chaveAvisos() {
+  const db = await criarClienteServidor();
+  const { data } = await db.from("chave_avisos").select("publica").maybeSingle();
+  return data?.publica ?? null;
 }

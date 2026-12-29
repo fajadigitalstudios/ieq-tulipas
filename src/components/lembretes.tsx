@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "@/components/link";
 import { Icone } from "@/components/icone";
 import { passosDoAparelho } from "@/components/instalar-app";
-import { desligarAparelho, ligarAparelho, salvarLembretes } from "@/lib/acoes/lembretes";
+import { salvarLembretes } from "@/lib/acoes/lembretes";
+import { avisosLigados, desligarAvisos, ligarAvisos, noIphone, registrarAparelho, temAviso } from "@/lib/avisos-aparelho";
 import { ANTES, caminhoAgenda, HORAS, type Lembretes as Escolhas } from "@/lib/lembretes";
 
-const temAviso = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-const noIphone = () => /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const nada = () => () => {};
 /** false no servidor e na primeira pintura; depois, o que o aparelho responder. */
 const useAparelho = (f: () => boolean) => useSyncExternalStore(nada, f, () => false);
@@ -34,15 +33,16 @@ function Chave({ ligado, mudar, titulo, texto, children }: { ligado: boolean; mu
   );
 }
 
-export function Lembretes({ logado, inicial, token: tokenSalvo, chave }: { logado: boolean; inicial: Escolhas; token: string | null; chave: string | null }) {
+export function Lembretes({ logado, inicial, token: tokenSalvo }: { logado: boolean; inicial: Escolhas; token: string | null }) {
   const [l, setL] = useState(inicial);
   const [token, setToken] = useState(tokenSalvo);
   const [recado, setRecado] = useState("");
+  const [recadoTela, setRecadoTela] = useState("");
   const [passos, setPassos] = useState<string[] | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const suporta = useAparelho(temAviso);
   const iphone = useAparelho(noIphone);
-  const permitido = useAparelho(() => temAviso() && Notification.permission === "granted" && localStorage.getItem("avisos-ligados") === "1");
+  const permitido = useAparelho(avisosLigados);
   const [ligadoAgora, setLigadoAgora] = useState<boolean | null>(null);
   const ligado = ligadoAgora ?? permitido;
 
@@ -60,44 +60,26 @@ export function Lembretes({ logado, inicial, token: tokenSalvo, chave }: { logad
     }
   };
 
+  // Quem aceitou os avisos sem conta e depois entrou: junta este celular à conta, para os lembretes dela chegarem
+  useEffect(() => {
+    if (logado && permitido) registrarAparelho().catch(() => {});
+  }, [logado, permitido]);
+
   const ligar = async () => {
     if (!suporta) return setPassos(iphone ? [...passosDoAparelho(), "Abra a igreja pelo ícone novo e volte aqui em Lembretes."] : ["Este navegador não mostra avisos. Abra o site no Chrome, ou use a agenda do celular, aqui embaixo."]);
     setOcupado(true);
-    setRecado("");
-    try {
-      if ((await Notification.requestPermission()) !== "granted") return setRecado("O celular não deixou. Libere os avisos deste site nas configurações do navegador.");
-      if (!chave) return setRecado("Os avisos na tela ainda estão sendo preparados. Tente de novo daqui a pouco.");
-      await navigator.serviceWorker.register("/sw.js");
-      const reg = await navigator.serviceWorker.ready;
-      const s = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave }));
-      const k = s.toJSON().keys;
-      if (!k || !(await ligarAparelho(s.endpoint, k.p256dh, k.auth))) throw new Error("não guardou");
-      localStorage.setItem("avisos-ligados", "1");
-      setLigadoAgora(true);
-      await reg.showNotification("Tudo certo!", { body: "É assim que o seu lembrete vai aparecer.", icon: "/marca/icone-app-512.png", data: "/lembretes" });
-    } catch {
-      setRecado("Não consegui ligar os avisos. Confira a internet e tente de novo.");
-    } finally {
-      setOcupado(false);
-    }
+    const erro = await ligarAvisos();
+    setRecadoTela(erro ?? "");
+    if (!erro) setLigadoAgora(true);
+    setOcupado(false);
   };
 
   const desligar = async () => {
     setOcupado(true);
-    try {
-      const s = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
-      if (s) {
-        await desligarAparelho(s.endpoint);
-        await s.unsubscribe();
-      }
-      localStorage.removeItem("avisos-ligados");
-      setLigadoAgora(false);
-      setRecado("Avisos desligados neste aparelho.");
-    } catch {
-      setRecado("Não consegui desligar. Tente de novo.");
-    } finally {
-      setOcupado(false);
-    }
+    const erro = await desligarAvisos();
+    if (!erro) setLigadoAgora(false);
+    setRecadoTela(erro ?? "Avisos desligados neste aparelho.");
+    setOcupado(false);
   };
 
   const agenda = caminhoAgenda(l, token);
@@ -109,8 +91,32 @@ export function Lembretes({ logado, inicial, token: tokenSalvo, chave }: { logad
 
   return (
     <div className="space-y-10">
+      <section aria-labelledby="tela">
+        <h2 id="tela" className="font-titulo text-4xl leading-none tracking-wide">1. Avisos na tela do celular</h2>
+        <p className="mt-2">O devocional do dia, às 7h, cada matéria nova do blog, cada culto novo para assistir e cada evento novo na agenda. Não precisa de conta.</p>
+        {ligado ? (
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <p className="font-bold">Ligado neste aparelho.</p>
+            <button type="button" disabled={ocupado} onClick={desligar} className={`${botao} border-2 border-texto disabled:opacity-60`}>Desligar aqui</button>
+          </div>
+        ) : (
+          <button type="button" disabled={ocupado} onClick={ligar} className={`${botao} mt-4 w-full bg-texto text-fundo disabled:opacity-60 sm:w-fit`}>
+            <Icone nome="sino" className="h-5 w-5" /> {ocupado ? "Ligando..." : "Ligar avisos neste celular"}
+          </button>
+        )}
+        <p role="status" className="mt-2 font-semibold">{recadoTela}</p>
+        <div aria-live="polite">
+          {passos && (
+            <>
+              {iphone && <p className="mt-4 font-bold">No iPhone, primeiro coloque a igreja na tela inicial:</p>}
+              <ol className="mt-2 list-decimal space-y-1.5 pl-6">{passos.map((p) => <li key={p}>{p}</li>)}</ol>
+            </>
+          )}
+        </div>
+      </section>
+
       <section aria-labelledby="o-que">
-        <h2 id="o-que" className="mb-5 font-titulo text-4xl leading-none tracking-wide">1. O que você quer lembrar</h2>
+        <h2 id="o-que" className="mb-5 font-titulo text-4xl leading-none tracking-wide">2. Lembrar na hora certa</h2>
         <ul className="divide-y divide-linha">
           <Chave ligado={l.devocional} mudar={(devocional) => mudar({ devocional })} titulo="Devocional do dia" texto="Todos os dias, no horário que você escolher">
             <label className="flex items-center gap-3 font-semibold">
@@ -143,7 +149,7 @@ export function Lembretes({ logado, inicial, token: tokenSalvo, chave }: { logad
       </section>
 
       <section aria-labelledby="agenda">
-        <h2 id="agenda" className="font-titulo text-4xl leading-none tracking-wide">2. Na agenda do celular</h2>
+        <h2 id="agenda" className="font-titulo text-4xl leading-none tracking-wide">3. Na agenda do celular</h2>
         <p className="mt-2">Os dias entram na agenda que você já usa, com alarme. Funciona mesmo com o site fechado.</p>
         {agenda ? (
           <>
@@ -170,31 +176,6 @@ export function Lembretes({ logado, inicial, token: tokenSalvo, chave }: { logad
         ) : (
           <p className="mt-4 rounded-[1.75rem] rounded-br-lg bg-suave p-5">Ligue alguma opção acima para o botão aparecer.</p>
         )}
-      </section>
-
-      <section aria-labelledby="tela">
-        <h2 id="tela" className="font-titulo text-4xl leading-none tracking-wide">3. Na tela do celular</h2>
-        <p className="mt-2">Um aviso da igreja aparece na tela na hora certa, como os dos seus aplicativos.</p>
-        {!logado ? (
-          <Link href="/entrar?voltar=/lembretes" className={`${botao} mt-4 bg-texto text-fundo sm:w-fit`}>Entrar para receber avisos</Link>
-        ) : ligado ? (
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <p className="font-bold">Ligado neste aparelho.</p>
-            <button type="button" disabled={ocupado} onClick={desligar} className={`${botao} border-2 border-texto disabled:opacity-60`}>Desligar aqui</button>
-          </div>
-        ) : (
-          <button type="button" disabled={ocupado} onClick={ligar} className={`${botao} mt-4 w-full bg-texto text-fundo disabled:opacity-60 sm:w-fit`}>
-            <Icone nome="sino" className="h-5 w-5" /> {ocupado ? "Ligando..." : "Ligar avisos neste celular"}
-          </button>
-        )}
-        <div aria-live="polite">
-          {passos && (
-            <>
-              {iphone && <p className="mt-4 font-bold">No iPhone, primeiro coloque a igreja na tela inicial:</p>}
-              <ol className="mt-2 list-decimal space-y-1.5 pl-6">{passos.map((p) => <li key={p}>{p}</li>)}</ol>
-            </>
-          )}
-        </div>
       </section>
     </div>
   );

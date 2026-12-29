@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     chave = nova;
   }
 
-  const fila: (Aparelho & { aviso: object })[] = await banco("rpc/reservar_lembretes", { method: "POST", body: "{}" });
+  const fila: (Aparelho & { aviso: object; ttl?: number })[] = await banco("rpc/reservar_lembretes", { method: "POST", body: "{}" });
   const autorizacoes = new Map<string, Promise<string>>();
   let enviados = 0;
   for (let i = 0; i < fila.length; i += 40) {
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
         const origem = new URL(a.endpoint).origin;
         if (!autorizacoes.has(origem)) autorizacoes.set(origem, assinar(a.endpoint, chave, SITE));
         try {
-          const codigo = await enviar(a, JSON.stringify(a.aviso), await autorizacoes.get(origem)!);
+          const codigo = await enviar(a, JSON.stringify(a.aviso), await autorizacoes.get(origem)!, a.ttl);
           if (codigo === 404 || codigo === 410) await banco(`aparelhos?endpoint=eq.${encodeURIComponent(a.endpoint)}`, { method: "DELETE" });
           else if (codigo >= 400) console.error("aviso recusado", origem, codigo);
           else enviados++;
