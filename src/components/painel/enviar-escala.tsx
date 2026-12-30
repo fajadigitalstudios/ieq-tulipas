@@ -55,6 +55,7 @@ async function desenhar(tela: HTMLCanvasElement, e: DadosEscala, valeu: () => bo
     funcao: medir(fonte.texto, funcao, colunaNome - M - 30),
     nomes: nomes.flatMap((n) => medir(fonte.nome, n, L - M - colunaNome)),
   }));
+  if (e.materiais.length) itens.push({ funcao: medir(fonte.texto, e.materiais.some((m) => m.tipo !== "musica") ? "Para ver antes" : "Músicas", colunaNome - M - 30), nomes: e.materiais.flatMap((m) => medir(fonte.nome, m.detalhe ? `${m.titulo} (${m.detalhe})` : m.titulo, L - M - colunaNome)) });
   const obs = e.observacao ? e.observacao.split("\n").flatMap((o) => medir(fonte.texto, o, L - 2 * M)) : [];
   const altItem = (i: (typeof itens)[number]) => Math.max(i.funcao.length, i.nomes.length) * 54 + 36;
   const altura = 220 + blocos.reduce((s, b) => s + b.linhas.length * b.alt, 0) + 40 + itens.reduce((s, i) => s + altItem(i), 0) + (obs.length ? obs.length * 52 + 50 : 0) + 60;
@@ -104,10 +105,10 @@ async function desenhar(tela: HTMLCanvasElement, e: DadosEscala, valeu: () => bo
 const botao = "flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-bold transition active:scale-[0.98]";
 
 /** Imagem e texto da escala, prontos para mandar no WhatsApp. */
-export function EnviarEscala({ escala }: { escala: DadosEscala }) {
+export function EnviarEscala({ escala, link }: { escala: DadosEscala; link: string }) {
   const tela = useRef<HTMLCanvasElement>(null);
   const [recado, setRecado] = useState("");
-  const texto = textoEscala(escala);
+  const texto = textoEscala(escala, link);
 
   useEffect(() => {
     let vivo = true;
@@ -149,7 +150,7 @@ export function EnviarEscala({ escala }: { escala: DadosEscala }) {
       <h2 id="enviar" className="font-titulo text-4xl leading-none tracking-wide">
         Enviar para o grupo
       </h2>
-      <p className="mt-1 text-apagado">Vai o que está salvo. Mudou algum nome? Salve antes.</p>
+      <p className="mt-1 text-apagado">Vai o que está salvo: pessoas, músicas, links e orientações. Mudou algo? Salve antes.</p>
       <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,20rem)_1fr] sm:items-start">
         <canvas ref={tela} role="img" aria-label={texto.replaceAll("*", "")} className="block w-full rounded-xl border border-linha bg-white" />
         <div className="grid gap-2">
@@ -157,7 +158,7 @@ export function EnviarEscala({ escala }: { escala: DadosEscala }) {
             <Icone nome="imagem" className="h-5 w-5" /> Enviar imagem
           </button>
           <a href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noopener noreferrer" className={`${botao} bg-suave hover:bg-linha`}>
-            Mandar texto no WhatsApp
+            Mandar tudo no WhatsApp
           </a>
           <button type="button" onClick={copiar} className={`${botao} bg-suave hover:bg-linha`}>
             Copiar texto

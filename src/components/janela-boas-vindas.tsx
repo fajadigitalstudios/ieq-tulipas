@@ -49,8 +49,8 @@ export function JanelaBoasVindas({ nome }: { nome: string }) {
             <Link href="/sou-novo" onClick={fechar} className="flex min-h-11 items-center justify-center rounded-full border border-linha px-4 text-sm font-semibold">
               Sou novo aqui
             </Link>
-            <Link href="/igreja/grupos" onClick={fechar} className="flex min-h-11 items-center justify-center rounded-full border border-linha px-4 text-sm font-semibold">
-              Conhecer os grupos
+            <Link href="/perfil/grupos" onClick={fechar} className="flex min-h-11 items-center justify-center rounded-full border border-linha px-4 text-sm font-semibold">
+              Já sou de um grupo
             </Link>
           </div>
         </div>

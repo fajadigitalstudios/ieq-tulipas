@@ -4,6 +4,7 @@ import { igreja, navTopo } from "@/config/igreja";
 import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
 import { AvisoEscala } from "@/components/aviso-escala";
+import { LigarAoCelular } from "@/components/avisos-escala";
 import { MenuCelular } from "@/components/menu-celular";
 import { MenuConta } from "@/components/menu-conta";
 import { BotaoTema } from "@/components/tema";
@@ -25,7 +26,7 @@ export async function Cabecalho() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
           <Image src={igreja.marca.oficial} alt="" width={1000} height={383} sizes="100px" className="logo-topo h-7 w-auto min-[400px]:h-8 sm:h-9" priority />
-          <span className="sigla-topo notranslate hidden whitespace-nowrap font-titulo text-xl leading-none min-[360px]:inline min-[400px]:text-2xl tracking-wide" translate="no">{igreja.sigla}</span>
+          <span className={`sigla-topo notranslate hidden whitespace-nowrap font-titulo text-xl leading-none min-[400px]:text-2xl tracking-wide ${avisos ? "min-[440px]:inline" : "min-[360px]:inline"}`} translate="no">{igreja.sigla}</span>
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">
           {/* Em lista: solto, o tradutor junta os links numa frase só */}
@@ -65,6 +66,7 @@ export async function Cabecalho() {
       </div>
     </header>
     {usuario && <AvisoEscala userId={usuario.id} />}
+    {usuario && <LigarAoCelular conta={usuario.id} />}
     </>
   );
 }

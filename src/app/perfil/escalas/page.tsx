@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "@/components/link";
 import { Icone } from "@/components/icone";
+import { ReceberNoCelular } from "@/components/avisos-escala";
 import { Container, TopoPagina, Vazio } from "@/components/ui";
 import { usuarioAtual } from "@/lib/auth";
 import { hojeChave } from "@/lib/calendario";
@@ -15,7 +16,7 @@ export default async function MinhasEscalas() {
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/perfil/escalas");
   const db = await criarClienteServidor();
-  const { data } = await db.from("escalas").select("id, titulo, data, hora, observacao, grupos(nome), escala_itens!inner(funcao)").eq("escala_itens.user_id", u.id).gte("data", hojeChave()).order("data").order("hora").limit(40);
+  const { data } = await db.from("escalas").select("id, titulo, data, hora, grupos(nome), escala_itens!inner(funcao)").eq("escala_itens.user_id", u.id).gte("data", hojeChave()).order("data").order("hora").limit(40);
   return (
     <>
       <TopoPagina estreito titulo="Minhas escalas" resumo="Os dias em que você vai servir." voltar={{ href: "/perfil", rotulo: "Meu perfil" }} />
@@ -29,7 +30,9 @@ export default async function MinhasEscalas() {
                 <h2 className="font-titulo text-3xl leading-none tracking-wide">{quandoEscala(e.data, e.hora)}</h2>
                 <p className="mt-2 text-lg font-bold">{[...new Set(e.escala_itens.map((i) => i.funcao).filter(Boolean))].join(", ") || "Na equipe"}</p>
                 <p className="text-apagado">{[e.grupos?.nome, e.titulo].filter(Boolean).join(" · ")}</p>
-                {e.observacao && <p className="mt-2 whitespace-pre-line">{e.observacao}</p>}
+                <Link href={`/perfil/escalas/${e.id}`} className="mr-2 mt-3 inline-flex min-h-12 items-center rounded-full bg-amarelo px-5 font-bold text-zinc-900">
+                  Ver detalhes
+                </Link>
                 <a href={`/perfil/escalas/agenda?id=${e.id}`} className="mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
                   <Icone nome="calendario" className="h-5 w-5" /> Colocar na agenda do celular
                 </a>
@@ -37,7 +40,11 @@ export default async function MinhasEscalas() {
             ))}
           </ul>
         )}
+        <ReceberNoCelular />
         <p className="mt-6">
+          Falta dizer de qual grupo você é? <Link href="/perfil/grupos" className="font-bold underline underline-offset-4">Meus grupos</Link>
+        </p>
+        <p className="mt-3">
           Quer que toda escala nova entre sozinha na sua agenda? <Link href="/lembretes" className="font-bold underline underline-offset-4">Ligar lembretes</Link>
         </p>
       </Container>

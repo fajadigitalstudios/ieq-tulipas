@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
 import { Aviso } from "@/components/aviso";
+import { ReceberNoCelular } from "@/components/avisos-escala";
 import { CaixaAuth } from "@/components/caixa-auth";
 import { botaoForm } from "@/components/ui";
 import { entrarNoGrupo } from "@/lib/acoes/convites";
@@ -32,6 +33,7 @@ export default async function ConviteDoGrupo({ params, searchParams }: PageProps
         <Link href="/perfil/escalas" className={`${botaoForm} flex w-full items-center justify-center`}>
           Ver minhas escalas
         </Link>
+        <ReceberNoCelular />
       </CaixaAuth>
     );
   const voltar = encodeURIComponent(`/convite/grupo/${token}`);

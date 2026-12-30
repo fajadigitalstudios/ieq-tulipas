@@ -11,7 +11,7 @@ export default async function PaginaLembretes() {
   const u = await usuarioAtual();
   const db = u ? await criarClienteServidor() : null;
   const salvo = await db?.from("lembretes").select("devocional, devocional_hora, cultos, cultos_minutos, escalas, token").maybeSingle();
-  const { token = null, ...l } = salvo?.data ?? { ...SEM_LEMBRETES, token: null };
+  const { token = null, ...l } = salvo?.data ?? { ...SEM_LEMBRETES, escalas: !!u, token: null };
   return (
     <>
       <TopoPagina estreito cor="amarelo" titulo="Lembretes" resumo="Ligue só o que você quiser. Nada chega sem você pedir." icone="sino" />

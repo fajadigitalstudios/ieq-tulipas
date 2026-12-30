@@ -60,3 +60,19 @@ export async function entrarNoGrupo(f: FormData) {
   revalidatePath("/", "layout");
   redirect(`/convite/grupo/${token}${error ? "?erro=1" : ""}`);
 }
+
+/** Líder ou vice aceita (ou não) quem disse que é do grupo. */
+export async function responderPedido(f: FormData) {
+  const grupo = String(f.get("grupo") ?? "");
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("responder_pedido_grupo", { p_grupo: grupo, p_pessoa: String(f.get("pessoa") ?? ""), p_aceitar: f.get("aceitar") === "1" });
+  voltarParaEscala(grupo, error);
+}
+
+/** A pessoa diz que é do grupo (o líder confirma) ou sai dele. */
+export async function mudarMeuGrupo(f: FormData) {
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc(f.get("sair") ? "sair_do_grupo" : "pedir_grupo", { p_grupo: String(f.get("grupo") ?? "") });
+  revalidatePath("/perfil/grupos");
+  redirect(`/perfil/grupos${error ? "?erro=1" : ""}`);
+}

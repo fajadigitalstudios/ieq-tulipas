@@ -1,16 +1,31 @@
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 import { EnviarLink } from "@/components/painel/enviar-link";
 import { botaoForm } from "@/components/ui";
-import { criarConviteGrupo, tirarDoGrupo } from "@/lib/acoes/convites";
+import { criarConviteGrupo, responderPedido, tirarDoGrupo } from "@/lib/acoes/convites";
 
 type Pessoa = { user_id: string; nome: string; funcao: string };
 
 /** Quem é do grupo e o convite para entrar. São estes nomes que aparecem na hora de montar a escala. */
-export function PessoasGrupo({ grupo, pessoas, convite }: { grupo: { id: string; nome: string }; pessoas: Pessoa[]; convite: string | null }) {
+export function PessoasGrupo({ grupo, pessoas, pedidos, convite }: { grupo: { id: string; nome: string }; pessoas: Pessoa[]; pedidos: { user_id: string; nome: string }[]; convite: string | null }) {
   return (
     <section id="pessoas" className="mt-12 scroll-mt-32">
       <h2 className="font-titulo text-3xl tracking-wide">Pessoas do grupo</h2>
-      <p className="mt-1 text-apagado">Mande o convite no WhatsApp. Quem entra aparece na sua lista e recebe o aviso quando for escalado. Quem não tem conta, você só escreve o nome na escala.</p>
+      <p className="mt-1 text-apagado">Quem entra aparece na sua lista e recebe o aviso quando for escalado. A pessoa entra pelo convite ou pede pelo site e você aceita. Quem não tem conta, você só escreve o nome na escala.</p>
+      {!!pedidos.length && (
+        <ul aria-label="Querem entrar" className="mt-4 space-y-2">
+          {pedidos.map((p) => (
+            <li key={p.user_id} className="rounded-3xl rounded-br-lg bg-amarelo p-4 text-zinc-900">
+              <p className="font-bold">{p.nome} quer entrar</p>
+              <form action={responderPedido} className="mt-2 flex gap-2">
+                <input type="hidden" name="grupo" value={grupo.id} />
+                <input type="hidden" name="pessoa" value={p.user_id} />
+                <button name="aceitar" value="1" className="min-h-12 rounded-full bg-zinc-900 px-5 font-bold text-white">Aceitar<span className="sr-only"> {p.nome}</span></button>
+                <button name="aceitar" value="0" className="min-h-12 rounded-full border-2 border-zinc-900 px-5 font-bold">Não é do grupo<span className="sr-only">: {p.nome}</span></button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
       {convite && <EnviarLink url={convite} texto={`Paz! Entre no grupo ${grupo.nome} no site da IEQ Tulipas para receber os avisos da escala. O link vale por 30 dias:`} />}
       <form action={criarConviteGrupo} className="mt-3">
         <input type="hidden" name="grupo" value={grupo.id} />
@@ -36,7 +51,7 @@ export function PessoasGrupo({ grupo, pessoas, convite }: { grupo: { id: string;
           ))}
         </ul>
       ) : (
-        <p className="mt-4 font-semibold">Ninguém entrou pelo convite ainda.</p>
+        <p className="mt-4 font-semibold">Ninguém entrou no grupo ainda.</p>
       )}
     </section>
   );

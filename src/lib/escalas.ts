@@ -3,7 +3,9 @@ import { alarme, carimbo, horaBrasilia, limpo } from "@/lib/ics";
 /** Escala de um grupo: quem serve em cada função num dia. */
 
 export type Linha = { funcao: string; nome: string; user_id: string | null };
-export type DadosEscala = { titulo: string; data: string; hora: string | null; observacao: string | null; grupo: string; linhas: Linha[] };
+/** O que a equipe precisa ver antes: música (com tom), link ou arquivo guardado na pasta fechada do grupo. */
+export type Material = { tipo: "musica" | "link" | "arquivo"; titulo: string; detalhe?: string; url?: string; arquivo?: string };
+export type DadosEscala = { titulo: string; data: string; hora: string | null; observacao: string | null; grupo: string; linhas: Linha[]; materiais: Material[] };
 
 const MISSIONARIO = ["Louvor", "Pregação", "Oração", "Dinâmica"];
 /** Ponto de partida de cada ministério. O líder renomeia, e a próxima escala começa com os nomes dele. */
@@ -18,6 +20,7 @@ const FUNCOES: Record<string, string[]> = {
 export const funcoesPadrao = (slug: string, tipo: string) => FUNCOES[slug] ?? (tipo === "grupo_missionario" ? MISSIONARIO : ["Responsável", "Auxílio"]);
 
 export const LIMITE_LINHAS = 60;
+export const LIMITE_MATERIAIS = 30;
 type EscalaDoMes = { id: string; titulo: string; data: string; hora: string | null };
 type ItemDoMes<E> = { chave: string; titulo: string; data: string; hora: string | null; escala: E | null };
 
@@ -58,7 +61,11 @@ export function juntarFuncoes(linhas: Linha[]): [funcao: string, nomes: string[]
   return [...mapa.values()];
 }
 
-export function textoEscala(e: DadosEscala) {
+/** Mensagem pronta para o WhatsApp, com tudo o que a pessoa precisa. */
+export function textoEscala(e: DadosEscala, link?: string) {
+  const nome = (m: Material) => (m.detalhe ? `${m.titulo} (${m.detalhe})` : m.titulo);
+  const musicas = e.materiais.filter((m) => m.tipo === "musica");
+  const outros = e.materiais.filter((m) => m.tipo !== "musica");
   const quando = quandoEscala(e.data, e.hora);
   return [
     `*Escala: ${e.grupo}*`,
@@ -66,7 +73,10 @@ export function textoEscala(e: DadosEscala) {
     quando.charAt(0).toLocaleUpperCase("pt-BR") + quando.slice(1),
     "",
     ...juntarFuncoes(e.linhas).map(([f, nomes]) => (f ? `*${f}:* ${nomes.join(", ")}` : nomes.join(", "))),
-    ...(e.observacao ? ["", e.observacao] : []),
+    ...(musicas.length ? ["", "*Músicas*", ...musicas.map((m, i) => `${i + 1}. ${nome(m)}${m.url ? `\n${m.url}` : ""}`)] : []),
+    ...(outros.length ? ["", "*Para ver antes*", ...outros.map((m) => (m.url ? `${nome(m)}\n${m.url}` : `${nome(m)}: arquivo no site`))] : []),
+    ...(e.observacao ? ["", "*Orientações*", e.observacao] : []),
+    ...(link ? ["", `Ver a escala no site: ${link}`] : []),
   ].join("\n");
 }
 

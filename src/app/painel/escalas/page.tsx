@@ -19,10 +19,10 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   const sp = await searchParams;
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/painel/escalas");
-  if (!u.eEditor && !u.gruposEscala.length) redirect("/painel?sem_permissao=1");
+  if (!u.eAdmin && !u.gruposEscala.length) redirect("/painel?sem_permissao=1");
   const db = await criarClienteServidor();
   let q = db.from("grupos").select("id, nome").neq("tipo", "igreja").order("ordem");
-  if (!u.eEditor) q = q.in("id", u.gruposEscala);
+  if (!u.eAdmin) q = q.in("id", u.gruposEscala);
   const { data: grupos } = await q;
   const g = grupos?.find((x) => x.id === sp.grupo) ?? grupos?.[0];
   if (!g) return <Container className="py-10"><Vazio>Nenhum grupo.</Vazio></Container>;
@@ -30,11 +30,12 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   const mes = mesValido(sp.mes);
   const hoje = hojeChave();
   const proximoMes = somarMes(mes, 1);
-  const [{ data: escalas }, { data: eventos }, { data: pessoas }, { data: convite }] = await Promise.all([
+  const [{ data: escalas }, { data: eventos }, { data: pessoas }, { data: convite }, { data: pedidos }] = await Promise.all([
     db.from("escalas").select("id, titulo, data, hora, escala_itens(funcao, nome, user_id)").eq("grupo_id", g.id).gte("data", `${mes}-01`).lt("data", `${proximoMes}-01`).order("data").order("hora"),
     db.from("eventos").select("id, titulo, inicio").eq("status", "publicado").gte("inicio", `${mes}-01T00:00:00-03:00`).lt("inicio", `${proximoMes}-01T00:00:00-03:00`).order("inicio"),
     db.rpc("membros_do_grupo", { p_grupo: g.id }),
     db.rpc("convite_do_grupo", { p_grupo: g.id, p_novo: false }),
+    db.rpc("pedidos_do_grupo", { p_grupo: g.id }),
   ]);
   const aqui = (m: string, extra = "") => `/painel/escalas?grupo=${g.id}&mes=${m}${extra}`;
   const lista = cultosComEscala((eventos ?? []).map((e) => ({ id: e.id, titulo: e.titulo, data: chaveDia(e.inicio), hora: hora(e.inicio) })), escalas ?? []);
@@ -55,6 +56,12 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
         <EscolherGrupo grupos={grupos!} atual={g.id} mes={mes} />
       ) : (
         <p className="mt-4 text-lg font-bold">{g.nome}</p>
+      )}
+
+      {!!pedidos?.length && (
+        <a href="#pessoas" className="mt-4 flex min-h-12 items-center gap-3 rounded-3xl rounded-br-lg bg-amarelo px-5 py-3 font-bold text-zinc-900">
+          {pedidos.length === 1 ? `${pedidos[0].nome} quer entrar no grupo` : `${pedidos.length} pessoas querem entrar no grupo`}
+        </a>
       )}
 
       <div className="mt-6 flex items-center justify-between">
@@ -85,7 +92,7 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
         </details>
       )}
 
-      <PessoasGrupo grupo={g} pessoas={pessoas ?? []} convite={convite ? `${siteUrl()}/convite/grupo/${convite}` : null} />
+      <PessoasGrupo pedidos={pedidos ?? []} grupo={g} pessoas={pessoas ?? []} convite={convite ? `${siteUrl()}/convite/grupo/${convite}` : null} />
     </Container>
   );
 }

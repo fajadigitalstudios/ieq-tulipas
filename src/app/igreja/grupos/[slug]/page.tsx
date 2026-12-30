@@ -435,6 +435,11 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
 
         <aside id="participar" className="h-fit scroll-mt-24 rounded-3xl bg-suave p-6 lg:sticky lg:top-16">
           <h2 className="font-titulo text-3xl tracking-wide">Quero participar</h2>
+          {g.tipo !== "igreja" && (
+            <Link href="/perfil/grupos" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full border-2 border-texto px-5 font-semibold">
+              Já sou deste grupo
+            </Link>
+          )}
           {whats && (
             <a href={whats} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#15803d] px-5 font-semibold text-white">
               <Icone nome="whatsapp" className="h-5 w-5" /> Chamar no WhatsApp

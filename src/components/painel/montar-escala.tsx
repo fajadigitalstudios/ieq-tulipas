@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
+import { MateriaisEscala } from "@/components/painel/materiais-escala";
 import { EnviarEscala } from "@/components/painel/enviar-escala";
 import { botaoForm, campo } from "@/components/ui";
 import { salvarEscala, type Resposta } from "@/lib/acoes/escalas";
@@ -16,10 +17,12 @@ const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""
 const ficha = "min-h-12 rounded-full px-4 font-semibold";
 
 /** Montar tocando: toca na função, toca na pessoa e a próxima função vazia já se abre. */
-export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: Pessoa[]; copia: { titulo: string; data: string; linhas: Linha[] } | null }) {
+export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, site }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: Pessoa[]; copia: { titulo: string; data: string; linhas: Linha[] } | null; site: string }) {
   const [id, setId] = useState(idInicial);
   const [cab, setCab] = useState({ titulo: inicial.titulo, data: inicial.data, hora: inicial.hora?.slice(0, 5) ?? "", observacao: inicial.observacao ?? "" });
   const [linhas, setLinhas] = useState(() => inicial.linhas.map(editavel));
+  const [materiais, setMateriais] = useState(inicial.materiais);
+  const [subindo, setSubindo] = useState(false);
   const [salva, setSalva] = useState<DadosEscala | null>(idInicial ? inicial : null);
   const [mudou, setMudou] = useState(false);
   const [aberta, setAberta] = useState<number | null>(null);
@@ -41,7 +44,8 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }
     if ("id" in resposta) {
       setId(resposta.id);
       setLinhas(resposta.linhas.map(editavel));
-      setSalva({ ...cab, hora: cab.hora || null, observacao: cab.observacao || null, grupo: inicial.grupo, linhas: resposta.linhas });
+      setSalva({ ...cab, hora: cab.hora || null, observacao: cab.observacao || null, grupo: inicial.grupo, linhas: resposta.linhas, materiais: resposta.materiais });
+      setMateriais(resposta.materiais);
       setMudou(false);
       setAberta(null);
       window.history.replaceState(null, "", `/painel/escalas/montar?id=${resposta.id}`);
@@ -83,6 +87,7 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }
         <input type="hidden" name="data" value={cab.data} />
         <input type="hidden" name="hora" value={cab.hora} />
         <input type="hidden" name="linhas" value={JSON.stringify(linhas.map(({ funcao, nome, email, user_id }) => ({ funcao, nome, email, user_id })))} />
+        <input type="hidden" name="materiais" value={JSON.stringify(materiais)} />
 
         {mudarCulto ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
@@ -181,17 +186,19 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }
         </ol>
         {linhas.length < LIMITE_LINHAS && <NovaFuncao usadas={[...new Set(linhas.map((l) => l.funcao).filter(Boolean))]} criar={(funcao) => { trocar([...linhas, editavel({ funcao, nome: "", user_id: null })]); andou.current = linhas.length; setAberta(linhas.length); }} />}
 
+        <MateriaisEscala grupo={grupoId} itens={materiais} mudar={(m) => { setMateriais(m); setMudou(true); }} subindo={subindo} setSubindo={setSubindo} />
+
         <label className="mt-6 block text-sm font-semibold">
-          Recado para a equipe (se quiser)
-          <textarea name="observacao" rows={3} maxLength={500} value={cab.observacao} onChange={(e) => { setCab({ ...cab, observacao: e.target.value }); setMudou(true); }} className={`${campo} mt-1`} />
+          Orientações para a equipe (se quiser)
+          <textarea name="observacao" rows={4} maxLength={1500} placeholder="Horário do ensaio, roupa, o que levar" value={cab.observacao} onChange={(e) => { setCab({ ...cab, observacao: e.target.value }); setMudou(true); }} className={`${campo} mt-1`} />
         </label>
         <div className="mt-4 space-y-2">
           {r && "erro" in r && <Aviso tipo="erro">{r.erro}</Aviso>}
-          {r && "id" in r && !salvando && !mudou && <Aviso tipo="ok">Escala salva. Quem tem conta no site já recebeu o aviso.</Aviso>}
+          {r && "id" in r && !salvando && !mudou && <Aviso tipo="ok">Escala salva. Quem tem conta vê o alerta ao abrir o site, e no celular se ligou os avisos.</Aviso>}
           {r && "id" in r && r.semConta.length > 0 && <Aviso tipo="info">Sem conta confirmada no site: {r.semConta.join(", ")}. Ficou só o nome na escala.</Aviso>}
         </div>
-        <button disabled={salvando} className={`${botaoForm} mt-4 w-full`}>
-          {salvando ? "Salvando…" : "Salvar escala"}
+        <button disabled={salvando || subindo} className={`${botaoForm} mt-4 w-full`}>
+          {subindo ? "Esperando o arquivo…" : salvando ? "Salvando…" : "Salvar escala"}
         </button>
         {salva && !mudou && (
           <Link href={`/painel/escalas?grupo=${grupoId}&mes=${cab.data.slice(0, 7)}`} className="mt-2 flex min-h-12 items-center justify-center rounded-full border-2 border-texto px-5 font-bold">
@@ -199,7 +206,7 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }
           </Link>
         )}
       </form>
-      {salva && <EnviarEscala escala={salva} />}
+      {salva && id && <EnviarEscala escala={salva} link={`${site}/perfil/escalas/${id}`} />}
     </>
   );
 }

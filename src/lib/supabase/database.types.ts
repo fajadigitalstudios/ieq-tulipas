@@ -51,7 +51,7 @@ export type Database = {
         Relationships: []
       }
       escalas: {
-        Row: { atualizado_em: string; criado_por: string | null; data: string; grupo_id: string; hora: string | null; id: string; observacao: string | null; titulo: string }
+        Row: { atualizado_em: string; criado_por: string | null; data: string; grupo_id: string; hora: string | null; id: string; materiais: Json; observacao: string | null; titulo: string }
         Insert: { atualizado_em?: string; criado_por?: string | null; data: string; grupo_id: string; hora?: string | null; id?: string; observacao?: string | null; titulo: string }
         Update: { atualizado_em?: string; criado_por?: string | null; data?: string; grupo_id?: string; hora?: string | null; id?: string; observacao?: string | null; titulo?: string }
         Relationships: [{ foreignKeyName: "escalas_grupo_id_fkey"; columns: ["grupo_id"]; isOneToOne: false; referencedRelation: "grupos"; referencedColumns: ["id"] }]
@@ -2773,10 +2773,14 @@ export type Database = {
       convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      pedir_grupo: { Args: { p_grupo: string }; Returns: undefined }
+      sair_do_grupo: { Args: { p_grupo: string }; Returns: undefined }
+      pedidos_do_grupo: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }
+      responder_pedido_grupo: { Args: { p_aceitar: boolean; p_grupo: string; p_pessoa: string }; Returns: undefined }
       tirar_do_grupo: { Args: { p_grupo: string; p_pessoa: string }; Returns: undefined }
       pessoas_da_escala: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }
       salvar_escala: {
-        Args: { p_data: string; p_grupo: string; p_hora: string | null; p_id: string | null; p_itens: Json; p_observacao: string | null; p_titulo: string }
+        Args: { p_data: string; p_grupo: string; p_hora: string | null; p_id: string | null; p_itens: Json; p_materiais?: Json; p_observacao: string | null; p_titulo: string }
         Returns: Json
       }
       definir_lider: {

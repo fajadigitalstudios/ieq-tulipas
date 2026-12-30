@@ -67,6 +67,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     ["/estudar/planos", "folha", "Planos de leitura", "Um pouco por dia", "amarelo"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
     ["/perfil/escalas", "calendario", "Minhas escalas", "Os dias em que você serve", "neutro"],
+    ["/perfil/grupos", "pessoas", "Meus grupos", "Onde você serve ou participa", "neutro"],
     ["/avisos", "envelope", "Recados", "O que a igreja mandou para você", "amarelo"],
     ["/lembretes", "sino", "Avisos no celular", "Ligar, desligar e lembretes", "amarelo"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],

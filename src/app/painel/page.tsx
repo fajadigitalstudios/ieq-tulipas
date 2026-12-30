@@ -27,6 +27,10 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const { count: noticiasPend } = usuario?.eEditor ? await supabase.from("noticias").select("id", { count: "exact", head: true }).eq("status", "pendente") : { count: 0 };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
+  // Quem disse "sou deste grupo" e espera a liderança
+  let qPedidos = supabase.from("grupo_membros").select("grupo_id").eq("status", "pendente");
+  if (!usuario?.eAdmin) qPedidos = qPedidos.in("grupo_id", usuario?.gruposEscala ?? []);
+  const { data: pedidos } = usuario?.eAdmin || usuario?.gruposEscala.length ? await qPedidos : { data: [] };
   const agenda = editor || !!usuario?.eSecretaria || !!usuario?.eLider;
   const moderador = !!usuario?.eAdmin || !!usuario?.papeis.includes("moderador");
   const papeisTexto = [
@@ -47,7 +51,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   // O que se faz toda semana: um toque e já abre a tela de criar
   const acoes: Acao[] = [
-    ...(!editor && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
+    ...(!usuario?.eAdmin && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "bg-vermelho-claro" }] : []),
     ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
@@ -62,6 +66,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   ];
 
   const esperando: Espera[] = [
+    { href: `/painel/escalas?grupo=${pedidos?.[0]?.grupo_id}#pessoas`, icone: "ola" as const, titulo: "Pessoas dizendo que são do grupo", numero: pedidos?.length ?? 0 },
     ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Mensagens da linha privada", numero: conversasNovas ?? 0 }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Datas da agenda para aprovar", numero: agendaPendente ?? 0 }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos para aprovar", numero: pendentes }] : []),
@@ -74,7 +79,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const resto: Atalho[] = [
     ...(agenda ? [{ href: "/painel/conteudo/eventos", icone: "lista" as const, titulo: "Cultos e eventos marcados" }] : []),
     ...(agendaLivre ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Calendário do ano" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }, { href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos" }] : []),
+    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários" }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto" }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }] : []),
     ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Linha privada" }] : []),
