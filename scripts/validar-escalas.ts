@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { completarLinhas, eventoEscala, funcoesPadrao, juntarFuncoes, textoEscala } from "../src/lib/escalas";
+import { cultosComEscala, eventoEscala, faltando, funcoesPadrao, juntarFuncoes, textoEscala } from "../src/lib/escalas";
 
 const l = (funcao: string, nome: string) => ({ funcao, nome, user_id: null });
 assert.deepEqual(juntarFuncoes([l("Voz", "Ana"), l("Violão", ""), l("voz ", " Bia "), l("", "Léo")]), [["Voz", ["Ana", "Bia"]], ["", ["Léo"]]]);
 assert.equal(textoEscala({ titulo: "Culto", data: "2026-12-27", hora: "19:00:00", observacao: null, grupo: "Louvor", linhas: [l("Voz", "Ana")] }), "*Escala: Louvor*\nCulto\nDomingo, 27 de dezembro, 19h00\n\n*Voz:* Ana");
-assert.equal(completarLinhas([]).length, 12);
-assert.equal(completarLinhas(Array(60).fill(l("a", "b"))).length, 60);
+const k = (id: string, titulo: string, hora: string) => ({ id, titulo, data: "2027-01-03", hora });
+const mesmoDia = cultosComEscala([k("m", "Manhã", "08:30"), k("n", "Noite", "19:00"), k("s", "Santa Ceia", "20:00")], [k("e2", "Noite", "19:00:00"), k("e3", "Santa Ceia", "18:00:00"), k("e4", "Ensaio", "07:00:00")]);
+// A de fora da agenda entra no lugar certo; o culto que mudou de hora ainda acha a sua escala; a manhã fica sem
+assert.deepEqual(mesmoDia.map((x) => [x.titulo, x.escala?.id ?? null]), [["Ensaio", "e4"], ["Manhã", null], ["Noite", "e2"], ["Santa Ceia", "e3"]]);
+assert.equal(faltando([l("Voz", "Ana"), l("Voz", " ")]), 1);
 assert.equal(funcoesPadrao("gm-homens", "grupo_missionario")[1], "Pregação");
 const base = { id: "1", titulo: "Culto, noite", data: "2026-12-31", grupo: "Louvor", funcoes: ["Voz"], observacao: null };
 const com = eventoEscala({ ...base, hora: "22:00:00" }, "https://x").join("\r\n");

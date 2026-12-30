@@ -7,7 +7,7 @@ import { Container } from "@/components/ui";
 import { apagarEscala } from "@/lib/acoes/escalas";
 import { usuarioAtual } from "@/lib/auth";
 import { hojeChave } from "@/lib/calendario";
-import { funcoesPadrao } from "@/lib/escalas";
+import { funcoesPadrao, type Linha } from "@/lib/escalas";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Montar escala" };
@@ -26,29 +26,46 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
   if (!grupoId) redirect("/painel/escalas");
   if (!u.eEditor && !u.gruposEscala.includes(grupoId)) redirect("/painel?sem_permissao=1");
 
-  const [{ data: g }, { data: pessoas }, { data: ultima }] = await Promise.all([
+  const [{ data: g }, { data: contas }, { data: outras }] = await Promise.all([
     db.from("grupos").select("nome, slug, tipo").eq("id", grupoId).maybeSingle(),
     db.rpc("pessoas_da_escala", { p_grupo: grupoId }),
-    // Escala nova começa com as funções da última, para o líder não renomear toda vez
-    e ? Promise.resolve({ data: null }) : db.from("escalas").select("escala_itens(funcao, ordem)").eq("grupo_id", grupoId).order("atualizado_em", { ascending: false }).order("ordem", { referencedTable: "escala_itens" }).limit(1).maybeSingle(),
+    db.from("escalas").select("id, titulo, data, atualizado_em, escala_itens(funcao, nome, user_id, ordem)").eq("grupo_id", grupoId).order("data", { ascending: false }).order("ordem", { referencedTable: "escala_itens" }).limit(30),
   ]);
   if (!g) notFound();
-  const anteriores = ultima?.escala_itens.map((i) => i.funcao).filter(Boolean) ?? [];
+  const anteriores = (outras ?? []).filter((x) => x.id !== id);
+  // Quem não tem conta, mas já foi escalado, também vira nome para tocar
+  const nomes = new Map((contas ?? []).map((p) => [p.nome.toLocaleLowerCase("pt-BR"), 1]));
+  const pessoas: { user_id: string | null; nome: string }[] = [...(contas ?? [])];
+  for (const { nome, user_id } of anteriores.flatMap((x) => x.escala_itens)) {
+    const chave = nome.trim().toLocaleLowerCase("pt-BR");
+    if (!chave || user_id || nomes.has(chave)) continue;
+    nomes.set(chave, 1);
+    pessoas.push({ user_id: null, nome: nome.trim() });
+  }
+  pessoas.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const texto = (v: unknown, r: RegExp) => (typeof v === "string" && r.test(v) ? v : null);
   const data = e?.data ?? texto(sp.dia, /^\d{4}-\d{2}-\d{2}$/) ?? hojeChave();
-  const linhas = e ? e.escala_itens.map(({ funcao, nome, user_id }) => ({ funcao, nome, user_id })) : (anteriores.length ? anteriores : funcoesPadrao(g.slug, g.tipo)).map((funcao) => ({ funcao, nome: "", user_id: null }));
+  const titulo = e?.titulo ?? (typeof sp.titulo === "string" ? sp.titulo.slice(0, 120) : "");
+  const limpa = (l: Linha[]): Linha[] => l.map(({ funcao, nome, user_id }) => ({ funcao, nome, user_id }));
+  // Escala nova começa com as funções da última que o líder mexeu
+  const recente = [...anteriores].sort((a, b) => b.atualizado_em.localeCompare(a.atualizado_em))[0]?.escala_itens.map((i) => i.funcao).filter(Boolean) ?? [];
+  const linhas = e ? limpa(e.escala_itens) : (recente.length ? recente : funcoesPadrao(g.slug, g.tipo)).map((funcao) => ({ funcao, nome: "", user_id: null }));
+  // Para copiar: de preferência a do mesmo culto (domingo de manhã copia domingo de manhã)
+  const comGente = anteriores.filter((x) => x.escala_itens.some((i) => i.nome));
+  const copia = comGente.find((x) => x.titulo === titulo) ?? comGente[0];
 
   return (
     <Container className="max-w-3xl py-8 sm:py-10">
       <Link href={`/painel/escalas?grupo=${grupoId}&mes=${data.slice(0, 7)}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-        ← Calendário da escala
+        ← Cultos do mês
       </Link>
       <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide">Escala: {g.nome}</h1>
       <MontarEscala
         id={e?.id ?? null}
         grupoId={grupoId}
-        pessoas={pessoas ?? []}
-        inicial={{ titulo: e?.titulo ?? (typeof sp.titulo === "string" ? sp.titulo.slice(0, 120) : ""), data, hora: e ? e.hora : texto(sp.hora, /^\d{2}:\d{2}$/), observacao: e?.observacao ?? null, grupo: g.nome, linhas }}
+        pessoas={pessoas}
+        copia={copia ? { titulo: copia.titulo, data: copia.data, linhas: limpa(copia.escala_itens) } : null}
+        inicial={{ titulo, data, hora: e ? e.hora : texto(sp.hora, /^\d{2}:\d{2}$/), observacao: e?.observacao ?? null, grupo: g.nome, linhas }}
       />
       {e && (
         <form action={apagarEscala} className="mt-10">

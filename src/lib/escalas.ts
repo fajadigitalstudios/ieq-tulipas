@@ -18,11 +18,24 @@ const FUNCOES: Record<string, string[]> = {
 export const funcoesPadrao = (slug: string, tipo: string) => FUNCOES[slug] ?? (tipo === "grupo_missionario" ? MISSIONARIO : ["Responsável", "Auxílio"]);
 
 export const LIMITE_LINHAS = 60;
-/** Completa a tabela com linhas em branco para preencher. */
-export function completarLinhas(linhas: Linha[], minimo = 12): Linha[] {
-  const falta = Math.min(LIMITE_LINHAS, Math.max(minimo, linhas.length + 2)) - linhas.length;
-  return [...linhas, ...Array.from({ length: Math.max(0, falta) }, () => ({ funcao: "", nome: "", user_id: null }))];
+type EscalaDoMes = { id: string; titulo: string; data: string; hora: string | null };
+type ItemDoMes<E> = { chave: string; titulo: string; data: string; hora: string | null; escala: E | null };
+
+/** O mês em lista: cada culto com a sua escala, mais as escalas de dias fora da agenda. */
+export function cultosComEscala<E extends EscalaDoMes>(cultos: { id: string; titulo: string; data: string; hora: string }[], escalas: E[]): ItemDoMes<E>[] {
+  const livres = [...escalas];
+  // Primeiro casa pelo horário; o nome só vale para quem sobrou (culto que mudou de hora)
+  const pegar = (igual: (e: E) => boolean) => {
+    const i = livres.findIndex(igual);
+    return i < 0 ? null : livres.splice(i, 1)[0];
+  };
+  const achadas = cultos.map((k) => pegar((e) => e.data === k.data && e.hora?.slice(0, 5) === k.hora));
+  const itens = cultos.map((k, i) => ({ chave: k.id, titulo: k.titulo, data: k.data, hora: k.hora, escala: achadas[i] ?? pegar((e) => e.data === k.data && e.titulo === k.titulo) }));
+  return [...itens, ...livres.map((e) => ({ chave: e.id, titulo: e.titulo, data: e.data, hora: e.hora, escala: e }))].sort((a, b) => `${a.data}${a.hora ?? ""}`.localeCompare(`${b.data}${b.hora ?? ""}`));
 }
+
+/** Funções que ainda estão sem ninguém. */
+export const faltando = (itens: { nome: string }[]) => itens.filter((i) => !i.nome.trim()).length;
 
 /** "domingo, 27 de dezembro" + "19h00" */
 export function quandoEscala(data: string, hora: string | null) {

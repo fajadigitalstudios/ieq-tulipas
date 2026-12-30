@@ -1,137 +1,273 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import Link from "@/components/link";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/aviso";
+import { Icone } from "@/components/icone";
 import { EnviarEscala } from "@/components/painel/enviar-escala";
 import { botaoForm, campo } from "@/components/ui";
 import { salvarEscala, type Resposta } from "@/lib/acoes/escalas";
-import { completarLinhas, LIMITE_LINHAS, type DadosEscala, type Linha } from "@/lib/escalas";
+import { faltando, LIMITE_LINHAS, quandoEscala, type DadosEscala, type Linha } from "@/lib/escalas";
 
-type Editavel = Linha & { email: string; pedir: boolean };
-const editavel = (l: Linha): Editavel => ({ ...l, email: "", pedir: false });
-const celula = "min-h-11 w-full min-w-0 rounded-lg border border-linha bg-fundo px-3 text-base focus:border-texto";
+type Pessoa = { user_id: string | null; nome: string };
+type Editavel = Linha & { email: string };
+const editavel = (l: Linha): Editavel => ({ ...l, email: "" });
+const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const ficha = "min-h-12 rounded-full px-4 font-semibold";
 
-/** Tabela da escala: função e pessoa. Os nomes das funções são de quem monta. */
-export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: { user_id: string; nome: string }[] }) {
+/** Montar tocando: toca na função, toca na pessoa e a próxima função vazia já se abre. */
+export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: Pessoa[]; copia: { titulo: string; data: string; linhas: Linha[] } | null }) {
   const [id, setId] = useState(idInicial);
   const [cab, setCab] = useState({ titulo: inicial.titulo, data: inicial.data, hora: inicial.hora?.slice(0, 5) ?? "", observacao: inicial.observacao ?? "" });
-  const [linhas, setLinhas] = useState(() => completarLinhas(inicial.linhas).map(editavel));
+  const [linhas, setLinhas] = useState(() => inicial.linhas.map(editavel));
   const [salva, setSalva] = useState<DadosEscala | null>(idInicial ? inicial : null);
-  const [foco, setFoco] = useState<number | null>(null);
-  // Nome repetido não liga sozinho: aí precisa do e-mail
-  const porNome = useMemo(() => {
-    const m = new Map<string, string | null>();
-    for (const p of pessoas) m.set(p.nome.toLocaleLowerCase("pt-BR"), m.has(p.nome.toLocaleLowerCase("pt-BR")) ? null : p.user_id);
-    return m;
-  }, [pessoas]);
+  const [mudou, setMudou] = useState(false);
+  const [aberta, setAberta] = useState<number | null>(null);
+  const [mudarCulto, setMudarCulto] = useState(!inicial.titulo);
+  const botoes = useRef<(HTMLButtonElement | null)[]>([]);
+  const andou = useRef<number | null>(null);
+
+  // Depois do toque numa pessoa, o foco segue para a função que se abriu
+  useEffect(() => {
+    if (andou.current === null) return;
+    const b = botoes.current[andou.current];
+    andou.current = null;
+    b?.focus({ preventScroll: true });
+    b?.scrollIntoView({ block: "center" });
+  }, [aberta]);
 
   const [r, enviar, salvando] = useActionState(async (_: Resposta | null, f: FormData) => {
     const resposta = await salvarEscala(f);
     if ("id" in resposta) {
       setId(resposta.id);
-      setLinhas(completarLinhas(resposta.linhas).map(editavel));
+      setLinhas(resposta.linhas.map(editavel));
       setSalva({ ...cab, hora: cab.hora || null, observacao: cab.observacao || null, grupo: inicial.grupo, linhas: resposta.linhas });
+      setMudou(false);
+      setAberta(null);
       window.history.replaceState(null, "", `/painel/escalas/montar?id=${resposta.id}`);
     }
     return resposta;
   }, null);
-  const mudar = (i: number, m: Partial<Editavel>) => setLinhas((ls) => ls.map((l, k) => (k === i ? { ...l, ...m } : l)));
+
+  const trocar = (novas: Editavel[]) => {
+    setLinhas(novas);
+    setMudou(true);
+  };
+  const mudar = (i: number, m: Partial<Editavel>) => trocar(linhas.map((l, k) => (k === i ? { ...l, ...m } : l)));
+  const seguir = (i: number, atuais: Editavel[]) => {
+    const vazia = (l: Editavel, k: number) => k !== i && !l.nome.trim();
+    const depois = atuais.findIndex((l, k) => k > i && vazia(l, k));
+    const proxima = depois >= 0 ? depois : atuais.findIndex(vazia);
+    andou.current = proxima >= 0 ? proxima : i;
+    setAberta(proxima >= 0 ? proxima : null);
+  };
+  const escolher = (i: number, p: Pessoa) => {
+    const novas = linhas.map((l, k) => (k === i ? { ...l, nome: p.nome, user_id: p.user_id, email: "" } : l));
+    trocar(novas);
+    seguir(i, novas);
+  };
+  // Nome repetido no grupo não liga sozinho: aí precisa do toque ou do e-mail
+  const contaDe = (nome: string) => {
+    const iguais = pessoas.filter((p) => p.user_id && simples(p.nome) === simples(nome));
+    return iguais.length === 1 ? iguais[0].user_id : null;
+  };
+  const falta = faltando(linhas);
+  const ninguem = linhas.every((l) => !l.nome.trim());
 
   return (
     <>
-      <form action={enviar} className="mt-6">
+      <form action={enviar} className="mt-5">
         <input type="hidden" name="id" value={id ?? ""} />
         <input type="hidden" name="grupo" value={grupoId} />
+        <input type="hidden" name="titulo" value={cab.titulo} />
+        <input type="hidden" name="data" value={cab.data} />
+        <input type="hidden" name="hora" value={cab.hora} />
         <input type="hidden" name="linhas" value={JSON.stringify(linhas.map(({ funcao, nome, email, user_id }) => ({ funcao, nome, email, user_id })))} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-          <label className="col-span-2 text-sm font-semibold sm:col-span-1">
-            Culto ou evento
-            <input name="titulo" required maxLength={120} value={cab.titulo} onChange={(e) => setCab({ ...cab, titulo: e.target.value })} className={`${campo} mt-1`} />
-          </label>
-          <label className="text-sm font-semibold">
-            Dia
-            <input name="data" type="date" required value={cab.data} onChange={(e) => setCab({ ...cab, data: e.target.value })} className={`${campo} mt-1 px-3`} />
-          </label>
-          <label className="text-sm font-semibold">
-            Horário
-            <input name="hora" type="time" value={cab.hora} onChange={(e) => setCab({ ...cab, hora: e.target.value })} className={`${campo} mt-1 px-3`} />
-          </label>
-        </div>
 
-        <p className="mt-6 text-apagado">Toque no nome da função para trocar. Em Pessoa, escolha quem é do grupo ou escreva o nome de quem não tem conta no site.</p>
-        <div aria-hidden className="mt-4 grid grid-cols-[2fr_3fr] gap-2 text-sm font-bold">
-          <span>Função</span>
-          <span>Pessoa</span>
-        </div>
-        <ol className="mt-1 space-y-2">
-          {linhas.map((l, i) => (
-            <li key={i} className="grid grid-cols-[2fr_3fr] gap-x-2 gap-y-1">
-              <input aria-label={`Função da linha ${i + 1}`} maxLength={60} value={l.funcao} onChange={(e) => mudar(i, { funcao: e.target.value })} className={`${celula} font-semibold`} />
-              <input
-                aria-label={`Pessoa da linha ${i + 1}${l.funcao ? `, ${l.funcao}` : ""}`}
-                onFocus={() => setFoco(i)}
-                autoComplete="off"
-                maxLength={80}
-                value={l.nome}
-                onChange={(e) => mudar(i, { nome: e.target.value, user_id: porNome.get(e.target.value.trim().toLocaleLowerCase("pt-BR")) ?? null })}
-                className={celula}
-              />
-              {foco === i && !l.user_id && !l.pedir && <Sugestoes pessoas={pessoas.filter((p) => porNome.get(p.nome.toLocaleLowerCase("pt-BR")))} texto={l.nome} escolher={(p) => mudar(i, p)} />}
-              {l.nome.trim() && (
-                <div className="col-start-2">
-                  {l.pedir ? (
-                    <input type="email" autoFocus aria-label={`E-mail de ${l.nome}`} placeholder="E-mail da conta no site" maxLength={200} value={l.email} onChange={(e) => mudar(i, { email: e.target.value })} className={celula} />
-                  ) : l.user_id ? (
-                    <span className="block text-sm font-semibold">Vai receber o aviso</span>
-                  ) : (
-                    <button type="button" onClick={() => mudar(i, { pedir: true })} className="min-h-11 text-sm font-semibold underline underline-offset-4">
-                      Colocar e-mail para avisar
-                    </button>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-        {linhas.length < LIMITE_LINHAS && (
-          <button type="button" onClick={() => setLinhas([...linhas, editavel({ funcao: "", nome: "", user_id: null })])} className="mt-3 min-h-11 rounded-full bg-suave px-5 font-bold hover:bg-linha">
-            Mais uma linha
+        {mudarCulto ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+            <label className="col-span-2 text-sm font-semibold sm:col-span-1">
+              Culto ou evento
+              <input required maxLength={120} value={cab.titulo} onChange={(e) => { setCab({ ...cab, titulo: e.target.value }); setMudou(true); }} className={`${campo} mt-1`} />
+            </label>
+            <label className="text-sm font-semibold">
+              Dia
+              <input type="date" required value={cab.data} onChange={(e) => { setCab({ ...cab, data: e.target.value }); setMudou(true); }} className={`${campo} mt-1 px-3`} />
+            </label>
+            <label className="text-sm font-semibold">
+              Horário
+              <input type="time" value={cab.hora} onChange={(e) => { setCab({ ...cab, hora: e.target.value }); setMudou(true); }} className={`${campo} mt-1 px-3`} />
+            </label>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-3 rounded-3xl rounded-br-lg bg-areia px-5 py-3">
+            <p>
+              <span className="block text-lg font-bold leading-snug">{cab.titulo}</span>
+              <span className="block first-letter:uppercase">{quandoEscala(cab.data, cab.hora || null)}</span>
+            </p>
+            <button type="button" onClick={() => setMudarCulto(true)} className="min-h-11 shrink-0 font-semibold underline underline-offset-4">
+              Mudar
+            </button>
+          </div>
+        )}
+
+        {!id && copia && ninguem && (
+          <button type="button" onClick={() => { trocar(copia.linhas.map(editavel)); setAberta(null); }} className="mt-3 flex min-h-16 w-full items-center gap-3 rounded-3xl rounded-br-lg bg-amarelo px-5 py-3 text-left text-zinc-900 transition [--icone-corte:var(--amarelo)] active:scale-[0.98]">
+            <Icone nome="lista" className="h-7 w-7 shrink-0" />
+            <span>
+              <span className="block font-bold">Copiar a última escala</span>
+              <span className="block text-sm">{copia.titulo}, {quandoEscala(copia.data, null)}</span>
+            </span>
           </button>
         )}
+
+        <p className="mt-6 font-semibold" role="status">{falta ? `Falta escolher ${falta} ${falta === 1 ? "pessoa" : "pessoas"}. Toque na função.` : linhas.length ? "Todas as funções têm gente." : "Coloque a primeira função."}</p>
+        <ol className="mt-2 space-y-2">
+          {linhas.map((l, i) => {
+            const nome = l.nome.trim();
+            const abrir = aberta === i;
+            return (
+              <li key={i} className={`rounded-3xl rounded-br-lg ${abrir ? "bg-suave ring-2 ring-texto" : "bg-suave"}`}>
+                <button type="button" ref={(b) => { botoes.current[i] = b; }} aria-expanded={abrir} onClick={() => setAberta(abrir ? null : i)} className="flex min-h-16 w-full items-center gap-3 px-5 py-2 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm">{l.funcao || "Função sem nome"}</span>
+                    <span className={`block break-words text-lg leading-snug ${nome ? "font-bold" : "font-semibold text-apagado"}`}>{nome || "Escolher pessoa"}</span>
+                    {l.user_id && <span className="block text-sm">Recebe o aviso no site</span>}
+                  </span>
+                  <Icone nome={nome ? "check" : "mais"} className="h-6 w-6 shrink-0" />
+                </button>
+                {abrir && (
+                  <div className="space-y-4 px-5 pb-5">
+                    <Pessoas pessoas={pessoas} atual={l} jaEsta={(p) => linhas.some((x, k) => k !== i && simples(x.nome) === simples(p.nome))} escolher={(p) => escolher(i, p)} />
+                    <label className="block text-sm font-semibold">
+                      {pessoas.length ? "Ou escreva outro nome" : "Escreva o nome"}
+                      <span className="mt-1 flex gap-2">
+                        <input autoComplete="off" maxLength={80} value={l.nome} onChange={(e) => mudar(i, { nome: e.target.value, user_id: contaDe(e.target.value) })} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (nome) seguir(i, linhas); } }} className={`${campo} min-w-0`} />
+                        <button type="button" disabled={!nome} onClick={() => seguir(i, linhas)} className={`${ficha} shrink-0 bg-texto text-fundo disabled:opacity-50`}>
+                          Pronto
+                        </button>
+                      </span>
+                    </label>
+                    <details>
+                      <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">Mais opções</summary>
+                      <div className="space-y-3 pt-1">
+                        <label className="block text-sm font-semibold">
+                          Nome da função
+                          <input maxLength={60} value={l.funcao} onChange={(e) => mudar(i, { funcao: e.target.value })} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} className={`${campo} mt-1`} />
+                        </label>
+                        {nome && !l.user_id && (
+                          <label className="block text-sm font-semibold">
+                            E-mail da conta no site, para a pessoa receber o aviso
+                            <input type="email" maxLength={200} value={l.email} onChange={(e) => mudar(i, { email: e.target.value })} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} className={`${campo} mt-1`} />
+                          </label>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                          {nome && (
+                            <button type="button" onClick={() => mudar(i, { nome: "", user_id: null, email: "" })} className={`${ficha} border-2 border-texto`}>
+                              Tirar a pessoa
+                            </button>
+                          )}
+                          <button type="button" onClick={() => { trocar(linhas.filter((_, k) => k !== i)); setAberta(null); }} className={`${ficha} border-2 border-texto`}>
+                            Tirar esta função
+                          </button>
+                        </div>
+                      </div>
+                    </details>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {linhas.length < LIMITE_LINHAS && <NovaFuncao usadas={[...new Set(linhas.map((l) => l.funcao).filter(Boolean))]} criar={(funcao) => { trocar([...linhas, editavel({ funcao, nome: "", user_id: null })]); andou.current = linhas.length; setAberta(linhas.length); }} />}
+
         <label className="mt-6 block text-sm font-semibold">
           Recado para a equipe (se quiser)
-          <textarea name="observacao" rows={3} maxLength={500} value={cab.observacao} onChange={(e) => setCab({ ...cab, observacao: e.target.value })} className={`${campo} mt-1`} />
+          <textarea name="observacao" rows={3} maxLength={500} value={cab.observacao} onChange={(e) => { setCab({ ...cab, observacao: e.target.value }); setMudou(true); }} className={`${campo} mt-1`} />
         </label>
         <div className="mt-4 space-y-2">
           {r && "erro" in r && <Aviso tipo="erro">{r.erro}</Aviso>}
-          {r && "id" in r && !salvando && <Aviso tipo="ok">Escala salva. Quem tem conta no site já recebeu o aviso.</Aviso>}
+          {r && "id" in r && !salvando && !mudou && <Aviso tipo="ok">Escala salva. Quem tem conta no site já recebeu o aviso.</Aviso>}
           {r && "id" in r && r.semConta.length > 0 && <Aviso tipo="info">Sem conta confirmada no site: {r.semConta.join(", ")}. Ficou só o nome na escala.</Aviso>}
         </div>
-        <button disabled={salvando} className={`${botaoForm} mt-4 w-full sm:w-auto`}>
+        <button disabled={salvando} className={`${botaoForm} mt-4 w-full`}>
           {salvando ? "Salvando…" : "Salvar escala"}
         </button>
+        {salva && !mudou && (
+          <Link href={`/painel/escalas?grupo=${grupoId}&mes=${cab.data.slice(0, 7)}`} className="mt-2 flex min-h-12 items-center justify-center rounded-full border-2 border-texto px-5 font-bold">
+            Montar o próximo culto
+          </Link>
+        )}
       </form>
       {salva && <EnviarEscala escala={salva} />}
     </>
   );
 }
 
-const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-/** Nomes do grupo para tocar, logo abaixo da linha. A lista do próprio navegador some em alguns celulares. */
-function Sugestoes({ pessoas, texto, escolher }: { pessoas: { user_id: string; nome: string }[]; texto: string; escolher: (p: { user_id: string; nome: string }) => void }) {
-  const busca = simples(texto.trim());
-  const achados = pessoas.filter((p) => simples(p.nome).split(" ").some((parte) => parte.startsWith(busca)) || simples(p.nome).startsWith(busca)).slice(0, 12);
-  if (!achados.length) return null;
+/** As pessoas do grupo em fichas. Com muita gente, aparece a busca. */
+function Pessoas({ pessoas, atual, jaEsta, escolher }: { pessoas: Pessoa[]; atual: Linha; jaEsta: (p: Pessoa) => boolean; escolher: (p: Pessoa) => void }) {
+  const [busca, setBusca] = useState("");
+  if (!pessoas.length) return null;
+  const achadas = pessoas.filter((p) => simples(p.nome).includes(simples(busca)));
   return (
-    <ul aria-label="Pessoas do grupo" className="col-span-2 flex flex-wrap gap-2 py-1">
-      {achados.map((p) => (
-        <li key={p.user_id}>
-          <button type="button" onClick={() => escolher({ user_id: p.user_id, nome: p.nome })} className="min-h-11 rounded-full bg-suave px-4 font-semibold hover:bg-linha">
-            {p.nome}
+    <div>
+      {pessoas.length > 15 && <input type="search" aria-label="Procurar pessoa" placeholder="Procurar pessoa" value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={(e) => e.key === "Enter" && e.preventDefault()} className={`${campo} mb-3`} />}
+      <ul aria-label="Pessoas do grupo" className="flex max-h-80 flex-wrap gap-2 overflow-y-auto p-0.5">
+        {achadas.map((p) => {
+          const esta = p.user_id ? p.user_id === atual.user_id : !atual.user_id && simples(p.nome) === simples(atual.nome);
+          return (
+            <li key={p.user_id ?? p.nome}>
+              <button type="button" aria-pressed={esta} onClick={() => escolher(p)} className={`${ficha} text-left ${esta ? "bg-texto text-fundo" : "bg-fundo"}`}>
+                {p.nome}
+                {jaEsta(p) && <span className="font-normal"> (já está)</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!achadas.length && <p>Ninguém com esse nome.</p>}
+    </div>
+  );
+}
+
+/** Repetir uma função (mais uma voz) é um toque; função nova, escreve o nome. */
+function NovaFuncao({ usadas, criar }: { usadas: string[]; criar: (funcao: string) => void }) {
+  const [aberto, setAberto] = useState(false);
+  const [nome, setNome] = useState("");
+  const pronta = (f: string) => {
+    if (!f.trim()) return;
+    criar(f.trim());
+    setNome("");
+    setAberto(false);
+  };
+  if (!aberto)
+    return (
+      <button type="button" onClick={() => setAberto(true)} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-texto px-5 font-bold">
+        <Icone nome="mais" className="h-5 w-5" /> Mais uma função
+      </button>
+    );
+  return (
+    <div className="mt-3 space-y-3 rounded-3xl rounded-br-lg bg-suave p-5">
+      {!!usadas.length && (
+        <ul aria-label="Repetir uma função" className="flex flex-wrap gap-2">
+          {usadas.map((f) => (
+            <li key={f}>
+              <button type="button" onClick={() => pronta(f)} className={`${ficha} bg-fundo`}>
+                {f}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="block text-sm font-semibold">
+        {usadas.length ? "Ou escreva outra função" : "Nome da função"}
+        <span className="mt-1 flex gap-2">
+          <input autoComplete="off" maxLength={60} value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); pronta(nome); } }} className={`${campo} min-w-0`} />
+          <button type="button" disabled={!nome.trim()} onClick={() => pronta(nome)} className={`${ficha} shrink-0 bg-texto text-fundo disabled:opacity-50`}>
+            Pronto
           </button>
-        </li>
-      ))}
-    </ul>
+        </span>
+      </label>
+    </div>
   );
 }
