@@ -77,7 +77,7 @@ function Quadro({ href, icone, cor, children }: { href: string; icone: NomeIcone
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }, { data: negocios }] = await Promise.all([
+  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }, { data: negocios }, { data: cultoChomneq }] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(20),
@@ -90,6 +90,7 @@ export default async function Inicio() {
     // A estrela do calendário do painel. Depois que o evento passa, o destaque sai sozinho
     supabase.from("eventos").select("*").eq("destaque", true).eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).limit(1).maybeSingle(),
     supabase.from("empresas").select("ramo").eq("status", "publicado"),
+    supabase.from("eventos").select("slug, inicio, grupos!inner(slug)").eq("grupos.slug", "chomneq").eq("tipo", "culto").eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).order("inicio").limit(1).maybeSingle(),
   ]);
 
   const proximo = proximoCulto(horarios, eventos);
@@ -275,6 +276,35 @@ export default async function Inicio() {
             </span>
             <span className={`${PASTILHA} shrink-0 bg-white px-8 text-zinc-900`}>Dar o primeiro passo</span>
           </Link>
+        </Container>
+      </section>
+
+      {/* CHOMNEQ: a data entra sozinha quando o culto do grupo é marcado no painel */}
+      <section className="pt-10 sm:pt-14">
+        <Container>
+          <div className={`grid gap-5 bg-zinc-900 p-6 text-white [--icone-corte:#18181b] sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12 ${FOLHA}`}>
+            <div>
+              <h2 className="flex items-center gap-3 font-titulo text-6xl leading-none tracking-wide sm:text-8xl">
+                <Icone nome="trofeu" className="h-12 w-12 shrink-0 text-amarelo sm:h-20 sm:w-20" /> CHOMNEQ
+              </h2>
+              <p className="mt-3 text-lg font-medium leading-snug">Homens e mulheres de negócios unidos pela fé e pelo propósito.</p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link href="/igreja/grupos/chomneq" className={`${PASTILHA} bg-white text-zinc-900`}>
+                  Conhecer o grupo
+                </Link>
+                <Link href="/igreja/grupos/chomneq#participar" className={`${PASTILHA} border-2 border-white`}>
+                  Quero participar
+                </Link>
+              </div>
+            </div>
+            <Link href={cultoChomneq ? `/agenda/${cultoChomneq.slug}` : "/igreja/grupos/chomneq#culto"} className="flex items-center gap-4 rounded-3xl rounded-br-lg bg-amarelo p-5 text-zinc-900 transition [--icone-corte:var(--amarelo)] active:scale-[0.98]">
+              <Icone nome="calendario" className="h-11 w-11 shrink-0" />
+              <span className="min-w-0">
+                <span className="block font-bold">Próximo culto</span>
+                <span className="block font-titulo text-4xl leading-none tracking-wide first-letter:uppercase">{cultoChomneq ? `${rotuloDia(cultoChomneq.inicio)}, ${hora(cultoChomneq.inicio)}` : "Em breve"}</span>
+              </span>
+            </Link>
+          </div>
         </Container>
       </section>
 

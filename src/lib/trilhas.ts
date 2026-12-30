@@ -129,6 +129,8 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
     };
   };
 
+  // É grupo missionário, mas os cursos de negócios são capacitação
+  const CHOMNEQ = "escola-chomneq";
   return AREAS_TRILHA.map((area) => {
     let subgrupos: Subgrupo[];
     if (area.id === "cidadania") {
@@ -152,11 +154,11 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
         ...classesDoTom("vermelho"),
         cursos: trilhas.filter((t) => t.categoria === "grupos").flatMap((t) => t.cursos.filter((c) => c.para_quem === "lideres")),
       };
-      subgrupos = [lideranca, ...escolas.filter((t) => t.grupos?.tipo === "ministerio").map((t) => subDaTrilha(t, area))];
+      subgrupos = [lideranca, ...escolas.filter((t) => t.grupos?.tipo === "ministerio" || t.slug === CHOMNEQ).map((t) => subDaTrilha(t, area))];
     } else if (area.id === "vida-com-jesus") {
       const temas = TEMAS_FE.map(({ trilhas: slugs, ...tema }) => ({ ...tema, ...classesDoTom(area.tom), cursos: trilhas.filter((t) => slugs.includes(t.slug)).flatMap((t) => t.cursos.filter((c) => c.para_quem !== "lideres")) }));
       // Depois dos temas, os cursos próprios de cada grupo missionário (os de casais já estão em "familia")
-      subgrupos = [...temas, ...trilhas.filter((t) => t.grupos?.tipo === "grupo_missionario" && !usadas.has(t.slug)).map((t) => subDaTrilha(t, area))];
+      subgrupos = [...temas, ...trilhas.filter((t) => t.grupos?.tipo === "grupo_missionario" && t.slug !== CHOMNEQ && !usadas.has(t.slug)).map((t) => subDaTrilha(t, area))];
     } else {
       subgrupos = (area.trilhas ?? []).map((s) => trilhas.find((t) => t.slug === s)).filter((t) => t !== undefined).map((t) => subDaTrilha(t, area));
     }

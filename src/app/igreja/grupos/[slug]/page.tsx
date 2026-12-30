@@ -122,7 +122,10 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const membros = pessoas.filter((l) => l.papel === "membro");
   // O culto do próprio grupo vale mais; sem ele, o próximo culto da igreja
   const semanal = proximoCulto(horarios, daIgreja);
-  const culto = eventos?.find((e) => e.tipo === "culto") ?? eventoDoCulto(daIgreja, semanal);
+  const doGrupo = eventos?.find((e) => e.tipo === "culto");
+  // A CHOMNEQ tem culto próprio: sem data marcada, mostra "em breve" e não o culto da igreja
+  const cultoProprio = g.slug === "chomneq";
+  const culto = doGrupo ?? (cultoProprio ? null : eventoDoCulto(daIgreja, semanal));
   const editar = usuario?.eEditor ? `/painel/conteudo/grupos/${g.id}` : null;
 
   const menu = (
@@ -252,7 +255,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
           <Bloco titulo="Próximo culto" id="culto">
             {culto ? (
               <ItemEvento e={culto} />
-            ) : semanal ? (
+            ) : semanal && !cultoProprio ? (
               <Link href="/igreja" className="flex items-center gap-4 rounded-3xl rounded-br-lg bg-suave p-4 transition hover:bg-linha active:scale-[0.98]">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${cor.claro} ${cor.texto}`}>
                   <Icone nome="igreja" className="h-6 w-6" />
@@ -266,7 +269,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
                 <span aria-hidden>›</span>
               </Link>
             ) : (
-              <EmBreve texto="O próximo culto aparece aqui." editar={null} />
+              <EmBreve texto={cultoProprio ? "Em breve. Quando a data for marcada, ela aparece aqui." : "O próximo culto aparece aqui."} editar={null} />
             )}
           </Bloco>
 
