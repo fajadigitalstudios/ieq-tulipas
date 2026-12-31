@@ -45,7 +45,7 @@ export async function Cabecalho() {
           <BotaoLeitura className="hidden sm:block" />
           <SeletorIdioma compacto />
           {usuario?.eEquipe && (
-            <Link href="/painel" className="hidden rounded-full border border-linha px-4 py-2 text-sm font-semibold sm:inline-block">
+            <Link href="/painel" className="hidden rounded-full border border-linha px-4 py-2 text-sm font-semibold sm:inline-block lg:hidden xl:inline-block">
               Painel
             </Link>
           )}
