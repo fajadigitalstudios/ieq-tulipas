@@ -46,7 +46,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
               <dd>{totalOrei}</dd>
             </div>
             <div>
-              <dt>pedidos</dt>
+              <dt>{pedidos.length === 1 ? "pedido" : "pedidos"}</dt>
               <dd>{pedidos.length}</dd>
             </div>
           </dl>}
