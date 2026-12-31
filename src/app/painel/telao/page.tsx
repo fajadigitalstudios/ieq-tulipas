@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Aviso } from "@/components/aviso";
+import { BaixarTelas } from "@/components/painel/baixar-telas";
 import { EntradaFoto } from "@/components/painel/entrada-foto";
 import { Telao, type Tela } from "@/components/painel/telao";
 import { Container, Vazio, campo } from "@/components/ui";
@@ -28,9 +29,9 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
 
   const telasAvisos: Tela[] = [...avisos.map((a) => ({ alto: "Aviso", linhas: [a.texto] })), ...daSemana.map((e) => ({ alto: quando(e.inicio), linhas: [e.titulo] }))];
   const flyers = (itens ?? []).filter((i) => i.tipo === "flyer");
-  const telasFlyers: Tela[] = [
-    ...flyers.map((i) => ({ alto: "", linhas: [i.texto], imagem: i.imagem! })),
-    ...daSemana.flatMap((e) => (e.arte_url ? [{ alto: "", linhas: [e.titulo], imagem: e.arte_url }] : [])),
+  const telasFlyers = [
+    ...flyers.map((i) => ({ id: i.id, alto: "", linhas: [i.texto], imagem: i.imagem! })),
+    ...daSemana.flatMap((e) => (e.arte_url ? [{ id: e.id, daAgenda: true, alto: "", linhas: [e.titulo], imagem: e.arte_url }] : [])),
   ];
   const telasNomes: Tela[] = [];
   for (let i = 0; i < nomes.length; i += NOMES_POR_TELA) telasNomes.push({ alto: "Que bom ter você aqui!", linhas: nomes.slice(i, i + NOMES_POR_TELA).map((x) => x.texto) });
@@ -58,7 +59,17 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   return (
     <Container className="max-w-3xl py-8 sm:py-10">
       <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Telão do culto</h1>
-      <p className="mt-2">Abra no computador ligado ao telão. A tela troca sozinha a cada 10 segundos e pega o que outra pessoa colocar pelo celular.</p>
+      <p className="mt-2">Monte aqui o que vai para o datashow: nomes, avisos e artes.</p>
+      <div className="mt-5 rounded-3xl rounded-br-lg bg-areia p-5 sm:p-8">
+        <h2 className={titulo}>Para passar no Holyrics</h2>
+        <ol className="mt-3 list-decimal space-y-1 pl-5">
+          <li>Quem faz a arte coloca em “Artes e flyers”, no fim desta página.</li>
+          <li>Quem opera o datashow entra aqui e toca em “Baixar”. Ou recebe por “Mandar”.</li>
+          <li>No Holyrics, coloque os arquivos nas imagens. O fundo animado vai nos vídeos.</li>
+        </ol>
+        <a href="/telao/fundo-animado-ieq-tulipas.mp4" download className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-texto px-5 font-bold">Baixar fundo animado (vídeo)</a>
+        <p className="mt-3">Sem Holyrics? Os botões “Abrir” mostram tudo direto do navegador, trocando a cada 10 segundos.</p>
+      </div>
       {erro && <div className="mt-4"><Aviso tipo="erro">{erro === "flyer" ? "Não consegui enviar o flyer. Use uma imagem JPG ou PNG e tente de novo." : "Não consegui salvar. Tente de novo."}</Aviso></div>}
 
       <section aria-labelledby="visitantes" className={bloco}>
@@ -85,7 +96,7 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
           </div>
         )}
         {nomes.length ? <ul className="mt-5 divide-y divide-linha">{nomes.map((i) => <li key={i.id} className={linha}><span className="min-w-0 break-words font-bold">{i.texto}</span>{tirar(i)}</li>)}</ul> : <div className="mt-5"><Vazio>Nenhum nome para mostrar ainda.</Vazio></div>}
-        <div className="mt-5"><Telao rotulo="Abrir visitantes no telão" telas={telasNomes} /></div>
+        <div className="mt-5 flex flex-wrap items-start gap-3"><Telao rotulo="Abrir visitantes no telão" telas={telasNomes} /><BaixarTelas nome="Visitantes" telas={telasNomes} /></div>
       </section>
 
       <section aria-labelledby="avisos" className={bloco}>
@@ -99,36 +110,40 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
             <ul className="divide-y divide-linha">{daSemana.map((e) => <li key={e.id} className="py-2"><span className="font-bold">{e.titulo}</span><span className="block text-sm">{quando(e.inicio)}</span></li>)}</ul>
           </details>
         )}
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-wrap items-start gap-3">
           <Telao rotulo="Abrir avisos no telão" telas={telasAvisos} />
           {!!telasFlyers.length && <Telao rotulo="Abrir avisos com o flyer" telas={[...telasFlyers, ...telasAvisos]} />}
+          <BaixarTelas nome="Avisos" telas={telasAvisos} />
         </div>
       </section>
 
       <section aria-labelledby="flyer" className={bloco}>
-        <h2 id="flyer" className={titulo}>Flyer do culto</h2>
-        <p className="mt-2">Se o culto já tem arte na agenda, ela entra sozinha. Com um flyer só, ele fica parado na tela. Com mais de um, eles vão se revezando.</p>
+        <h2 id="flyer" className={titulo}>Artes e flyers</h2>
+        <p className="mt-2">Arte deitada de 1920 × 1080 enche a tela. Flyer em pé também serve. A arte que já está na agenda da semana entra sozinha.</p>
         <form action={porFlyerNoTelao} className="mt-5 grid gap-4">
           <label className="font-semibold">
-            Nome do culto ou evento
+            Nome da arte
             <input name="texto" required minLength={2} maxLength={200} autoComplete="off" className={`${campo} mt-1 font-normal`} />
           </label>
           <label className="font-semibold">
-            Imagem do flyer
-            <EntradaFoto nome="flyer" />
+            Imagem (JPG ou PNG)
+            <EntradaFoto nome="flyer" lado={1920} />
           </label>
-          <button className="min-h-12 justify-self-start rounded-full border-2 border-texto px-5 font-bold">Colocar flyer</button>
+          <button className="min-h-12 justify-self-start rounded-full border-2 border-texto px-5 font-bold">Colocar arte</button>
         </form>
-        {!!flyers.length && (
+        {!!telasFlyers.length && (
           <ul className="mt-5 divide-y divide-linha">
-            {flyers.map((i) => (
-              <li key={i.id} className={linha}>
+            {telasFlyers.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span className="flex min-w-0 items-center gap-3 font-bold">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- miniatura do flyer enviado */}
-                  <img src={i.imagem!} alt="" className="h-20 w-16 shrink-0 rounded-lg object-cover" />
-                  <span className="min-w-0 break-words">{i.texto}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- miniatura da arte */}
+                  <img src={x.imagem} alt="" className="h-20 w-20 shrink-0 rounded-lg object-contain" />
+                  <span className="min-w-0 break-words">{x.linhas[0]}{"daAgenda" in x && <span className="block text-sm font-normal">Da agenda</span>}</span>
                 </span>
-                {tirar(i)}
+                <span className="flex flex-wrap items-center gap-4">
+                  <BaixarTelas nome={x.linhas[0]} telas={[x]} />
+                  {!("daAgenda" in x) && tirar({ id: x.id, texto: x.linhas[0] })}
+                </span>
               </li>
             ))}
           </ul>

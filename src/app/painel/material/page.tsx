@@ -38,8 +38,8 @@ export default async function Material({ searchParams }: PageProps<"/painel/mate
           <Link href="/painel/telao" className="flex items-center gap-3 rounded-2xl bg-texto p-4 text-fundo">
             <Icone nome="tela" className="h-7 w-7 shrink-0" />
             <span>
-              <strong className="block">Telão do culto</strong>
-              <span className="text-sm">Avisos da semana e nome dos visitantes.</span>
+              <strong className="block">Telão do culto e Holyrics</strong>
+              <span className="text-sm">Artes, avisos e nomes de visitantes para baixar ou abrir no telão.</span>
             </span>
           </Link>
         )}

@@ -6,7 +6,7 @@ import { reduzirImagem } from "@/lib/reduzir-imagem";
 const kb = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
 
 /** Campo de arquivo que diminui a foto no aparelho antes de enviar (o formulário recebe a versão leve). */
-export function EntradaFoto({ nome }: { nome: string }) {
+export function EntradaFoto({ nome, lado }: { nome: string; lado?: number }) {
   const [info, setInfo] = useState<{ previa: string; antes: number; depois: number } | null>(null);
   const [trabalhando, setTrabalhando] = useState(false);
 
@@ -22,7 +22,7 @@ export function EntradaFoto({ nome }: { nome: string }) {
           const original = input.files?.[0];
           if (!original) return setInfo(null);
           setTrabalhando(true);
-          const { arquivo } = await reduzirImagem(original);
+          const { arquivo } = await reduzirImagem(original, lado);
           if (arquivo !== original) {
             const dt = new DataTransfer();
             dt.items.add(arquivo);
