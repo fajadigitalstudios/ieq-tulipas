@@ -58,7 +58,7 @@ export async function salvarPix(f: FormData) {
   const chave = t(f, "chave", 120);
   const recebedor = t(f, "recebedor", 120);
   const ativo = f.get("ativo") === "on";
-  if (ativo && (!chave || !recebedor)) redirect("/painel/configuracoes?erro=" + encodeURIComponent("Para ativar o Pix, preencha recebedor e chave.") + "#pix");
+  if (ativo && !chave) redirect("/painel/configuracoes?erro=" + encodeURIComponent("Para ativar o Pix, preencha a chave.") + "#pix");
   await gravar("pix", { ativo, recebedor, chave, cidade: t(f, "cidade", 80), copia_e_cola: t(f, "copia_e_cola", 600) }, f.get("demo") === "on");
 }
 

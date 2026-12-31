@@ -103,7 +103,7 @@ export default async function Configuracoes({ searchParams }: PageProps<"/painel
         {!u.eAdmin && <p className="mb-3 text-sm text-apagado">Só administradores podem alterar o Pix.</p>}
         <form action={salvarPix} className="space-y-4">
           <fieldset disabled={!u.eAdmin} className="space-y-4">
-            <Entrada nome="recebedor" rotulo="Nome do recebedor (como aparece no banco)" valor={pix?.recebedor} />
+            <Entrada nome="recebedor" rotulo="Nome do recebedor, como aparece no banco (opcional)" valor={pix?.recebedor} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Entrada nome="chave" rotulo="Chave Pix" valor={pix?.chave} />
               <Entrada nome="cidade" rotulo="Cidade" valor={pix?.cidade} />
