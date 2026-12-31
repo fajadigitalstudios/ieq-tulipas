@@ -27,10 +27,11 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
   if (!grupoId) redirect("/painel/escalas");
   if (!u.eAdmin && !u.gruposEscala.includes(grupoId)) redirect("/painel?sem_permissao=1");
 
-  const [{ data: g }, { data: contas }, { data: outras }] = await Promise.all([
+  const [{ data: g }, { data: contas }, { data: outras }, { data: ocupacao }] = await Promise.all([
     db.from("grupos").select("nome, slug, tipo").eq("id", grupoId).maybeSingle(),
     db.rpc("pessoas_da_escala", { p_grupo: grupoId }),
     db.from("escalas").select("id, titulo, data, atualizado_em, escala_itens(funcao, nome, user_id, ordem)").eq("grupo_id", grupoId).order("data", { ascending: false }).order("ordem", { referencedTable: "escala_itens" }).limit(30),
+    db.rpc("ocupacao_das_pessoas", { p_grupo: grupoId }),
   ]);
   if (!g) notFound();
   const anteriores = (outras ?? []).filter((x) => x.id !== id);
@@ -62,6 +63,7 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
       </Link>
       <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide">Escala: {g.nome}</h1>
       <MontarEscala
+        ocupacao={ocupacao ?? []}
         id={e?.id ?? null}
         site={siteUrl()}
         grupoId={grupoId}
