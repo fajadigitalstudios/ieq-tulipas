@@ -10,10 +10,11 @@ import { alterarColaborador } from "@/lib/acoes/pessoas";
 import { ConteudoGrupo } from "@/components/painel/conteudo-grupo";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 import { Aviso } from "@/components/aviso";
-import { Container, Vazio, botaoForm, campo } from "@/components/ui";
+import { Container, PASTILHA_TOPO, Vazio, botaoForm, campo } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
-import { capaYoutube } from "@/components/player";
-import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
+import { capaYoutube, codigoYoutube } from "@/lib/youtube";
+import { TopoPainel } from "@/components/painel/topo";
+import { iconeDoGrupo, type CorGrupo } from "@/lib/grupos";
 
 export const metadata: Metadata = { title: "Página do líder" };
 
@@ -41,7 +42,6 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
   const itens = (todos ?? []).filter((i) => i.status === "publicado");
   // O colaborador vê só o que ele mesmo mandou e ainda espera aprovação
   const pendentes = (todos ?? []).filter((i) => i.status === "pendente" && (cuida || i.criado_por === u.id));
-  const cor = corDoGrupo(g);
 
   const atalhos: { href: string; icone: NomeIcone; titulo: string; texto: string }[] = colaborador
     ? [{ href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: "Como as pessoas veem" }, { href: "/painel/material", icone: "documento", titulo: "Material de apoio", texto: "Para colaboradores" }]
@@ -49,7 +49,7 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
     { href: `/igreja/grupos/${g.slug}`, icone: "externo", titulo: "Ver no site", texto: g.status === "publicado" ? "Como as pessoas veem" : "Escondido no momento" },
     ...(u.eAdmin || u.gruposEscala.includes(id) ? [{ href: `/painel/escalas?grupo=${g.id}`, icone: "check" as NomeIcone, titulo: "Escala", texto: "Quem serve em cada dia" }] : []),
     { href: `/painel/conteudo/grupos/${g.id}`, icone: "editar", titulo: "Dados do grupo", texto: "Texto, foto de capa, dia, horário, Instagram" },
-    { href: `/painel/conteudo/eventos?f=${encodeURIComponent(`grupo_id:${g.id}`)}`, icone: "calendario", titulo: "Agenda do grupo", texto: `${eventos ?? 0} evento(s) pela frente` },
+    { href: `/painel/conteudo/eventos?f=${encodeURIComponent(`grupo_id:${g.id}`)}`, icone: "calendario", titulo: "Agenda do grupo", texto: eventos === 1 ? "1 evento pela frente" : `${eventos ?? 0} eventos pela frente` },
     ...(escola
       ? [{ href: `/painel/conteudo/cursos?f=${encodeURIComponent(`trilha_id:${escola.id}`)}`, icone: "capelo" as NomeIcone, titulo: "Trilha do ministério", texto: `${cursos ?? 0} curso(s)` }]
       : []),
@@ -58,27 +58,23 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
   ];
 
   return (
-    <Container className="py-10">
-      <Link href="/painel/grupos" className="text-sm font-semibold text-apagado">
-        ← Grupos
-      </Link>
-      <div className="mt-3 flex items-center gap-3">
-        <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${cor.forte}`}>
-          <Icone nome={iconeDoGrupo(g)} className="h-7 w-7" />
-        </span>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-apagado">{colaborador ? "Você colabora com este grupo" : "Página do líder"}</p>
-          <h1 className="font-titulo text-4xl leading-none tracking-wide">{g.nome}</h1>
-        </div>
-      </div>
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo={g.nome} resumo={colaborador ? "Você colabora com este grupo" : "Página do líder"} voltar={{ href: "/painel/grupos", rotulo: "Grupos" }} cor={(g.cor as CorGrupo) ?? "roxo"} icone={iconeDoGrupo(g)}>
+        <nav aria-label="Nesta página" className="mt-4 flex flex-wrap gap-2">
+          {cuida && !!pendentes.length && <a href="#aprovar" className={PASTILHA_TOPO}>Para aprovar ({pendentes.length})</a>}
+          <a href="#adicionar" className={PASTILHA_TOPO}>{colaborador ? "Mandar" : "Adicionar"}</a>
+          {cuida && <a href="#equipe" className={PASTILHA_TOPO}>Colaboradores</a>}
+          <a href="#na-pagina" className={PASTILHA_TOPO}>Já está na página</a>
+        </nav>
+      </TopoPainel>
 
-      <ul className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {atalhos.map((a) => (
           <li key={a.href}>
-            <Link href={a.href} className="flex h-full flex-col gap-1 rounded-2xl border border-linha p-3 transition hover:border-texto">
-              <Icone nome={a.icone} className={`h-5 w-5 ${cor.texto}`} />
-              <span className="font-semibold leading-tight">{a.titulo}</span>
-              <span className="text-xs text-apagado">{a.texto}</span>
+            <Link href={a.href} className="flex h-full flex-col rounded-3xl rounded-br-lg bg-suave p-4 transition hover:bg-linha active:scale-[0.98]">
+              <Icone nome={a.icone} className="h-8 w-8" />
+              <span className="mt-3 text-lg font-bold leading-tight">{a.titulo}</span>
+              <span className="mt-1 text-sm leading-snug">{a.texto}</span>
             </Link>
           </li>
         ))}
@@ -99,16 +95,12 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
         </form>
       )}
 
-      <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">{colaborador ? "Mandar para a página do grupo" : "Adicionar na página do grupo"}</h2>
-      {colaborador && <p className="mb-3 rounded-xl border-l-4 border-roxo bg-roxo-claro p-3 text-sm text-zinc-900">O que você mandar fica esperando o líder do grupo (ou o super admin) aprovar. Depois de aprovado, aparece no site.</p>}
-      <ConteudoGrupo grupoId={g.id} />
-
       {!!pendentes.length && (
         <>
-          <h2 className="mt-10 mb-3 flex items-center gap-2 font-titulo text-3xl tracking-wide">
+          <h2 id="aprovar" className="mt-10 mb-3 flex scroll-mt-36 items-center gap-2 font-titulo text-3xl tracking-wide">
             <span className="h-3 w-3 animate-pulse rounded-full bg-vermelho" aria-hidden /> {cuida ? "Para aprovar" : "Esperando aprovação"} ({pendentes.length})
           </h2>
-          <ul className="divide-y divide-linha rounded-2xl border-2 border-amarelo">
+          <ul className="divide-y divide-linha rounded-3xl rounded-br-lg border-2 border-amarelo">
             {pendentes.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 p-3">
                 {i.tipo === "foto" && i.url ? (
@@ -118,8 +110,8 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
                     <Icone nome={i.tipo === "youtube" ? "play" : i.tipo === "instagram" ? "instagram" : "documento"} className="h-5 w-5" />
                   </span>
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-bold uppercase tracking-widest text-apagado">{NOMES[i.tipo] ?? i.tipo}</span>
+                <span className="min-w-[10rem] flex-1">
+                  <span className="block text-sm text-apagado">{NOMES[i.tipo] ?? i.tipo}</span>
                   {i.url && /^https?:/.test(i.url) ? (
                     <a href={i.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 block text-sm font-semibold underline underline-offset-2">{i.titulo || i.url}</a>
                   ) : (
@@ -132,20 +124,20 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
                       <input type="hidden" name="id" value={i.id} />
                       <input type="hidden" name="grupo_id" value={g.id} />
                       <input type="hidden" name="aprovar" value="1" />
-                      <button className="min-h-10 rounded-full bg-texto px-4 text-sm font-semibold text-fundo">Aprovar</button>
+                      <button className="min-h-11 rounded-full bg-texto px-4 text-sm font-semibold text-fundo">Aprovar</button>
                     </form>
                     <form action={decidirConteudo}>
                       <input type="hidden" name="id" value={i.id} />
                       <input type="hidden" name="grupo_id" value={g.id} />
                       <input type="hidden" name="aprovar" value="0" />
-                      <button className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold">Recusar</button>
+                      <button className="min-h-11 rounded-full border border-linha px-4 text-sm font-semibold">Recusar</button>
                     </form>
                   </span>
                 ) : (
                   <form action={tirarConteudo}>
                     <input type="hidden" name="id" value={i.id} />
                     <input type="hidden" name="grupo_id" value={g.id} />
-                    <button className="min-h-10 rounded-full border border-linha px-4 text-sm font-semibold">Desistir</button>
+                    <button className="min-h-11 rounded-full border border-linha px-4 text-sm font-semibold">Desistir</button>
                   </form>
                 )}
               </li>
@@ -154,9 +146,13 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
         </>
       )}
 
+      <h2 id="adicionar" className="mt-10 mb-3 scroll-mt-36 font-titulo text-3xl tracking-wide">{colaborador ? "Mandar para a página do grupo" : "Adicionar na página do grupo"}</h2>
+      {colaborador && <p className="mb-3 rounded-xl border-l-4 border-roxo bg-roxo-claro p-3 text-sm text-zinc-900">O que você mandar fica esperando o líder do grupo (ou o super admin) aprovar. Depois de aprovado, aparece no site.</p>}
+      <ConteudoGrupo grupoId={g.id} />
+
       {cuida && (
         <>
-          <h2 className="mt-10 mb-1 font-titulo text-3xl tracking-wide">Colaboradores</h2>
+          <h2 id="equipe" className="mt-10 mb-1 scroll-mt-36 font-titulo text-3xl tracking-wide">Colaboradores</h2>
           <p className="mb-3 text-sm text-apagado">Integrantes que ajudam a alimentar a página. Eles mandam fotos, vídeos e materiais, e você aprova antes de aparecer.</p>
           {!membros?.length ? (
             <Vazio>Ainda não há integrantes com conta ligados a este grupo.</Vazio>
@@ -172,7 +168,7 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
                       <input type="hidden" name="grupo" value={g.id} />
                       <input type="hidden" name="conceder" value={eColab ? "0" : "1"} />
                       <input type="hidden" name="voltar" value={`/painel/grupos/${g.id}?`} />
-                      <button aria-pressed={eColab} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${eColab ? "border-roxo bg-roxo-claro text-roxo" : "border-linha text-apagado hover:border-texto"}`}>
+                      <button aria-pressed={eColab} className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${eColab ? "border-roxo bg-roxo-claro text-roxo" : "border-linha text-apagado hover:border-texto"}`}>
                         {eColab ? "✓ " : "+ "}
                         {nome}
                       </button>
@@ -185,13 +181,13 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
         </>
       )}
 
-      <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">O que já está na página</h2>
+      <h2 id="na-pagina" className="mt-10 mb-3 scroll-mt-36 font-titulo text-3xl tracking-wide">O que já está na página</h2>
       {!itens?.length ? (
         <Vazio>Nada ainda. Comece pelas fotos ou por um vídeo.</Vazio>
       ) : (
-        <ul className="divide-y divide-linha rounded-2xl border border-linha">
+        <ul className="divide-y divide-linha rounded-3xl rounded-br-lg bg-suave">
           {itens.map((i) => {
-            const miniatura = i.tipo === "foto" ? i.url : i.tipo === "youtube" && i.url ? capaYoutube(i.url) : null;
+            const miniatura = i.tipo === "foto" ? i.url : i.tipo === "youtube" && i.url ? capaYoutube(codigoYoutube(i.url) ?? "") : null;
             return (
               <li key={i.id} className="flex items-center gap-3 p-3">
                 {miniatura ? (
@@ -201,14 +197,14 @@ export default async function PaginaDoLider({ params, searchParams }: PageProps<
                     <Icone nome={i.tipo === "instagram" ? "instagram" : i.tipo === "material" ? "documento" : "livro"} className="h-5 w-5" />
                   </span>
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-bold uppercase tracking-widest text-apagado">{NOMES[i.tipo] ?? i.tipo}</span>
+                <span className="min-w-[10rem] flex-1">
+                  <span className="block text-sm text-apagado">{NOMES[i.tipo] ?? i.tipo}</span>
                   <span className="line-clamp-2 block text-sm font-semibold">{i.titulo || i.url}</span>
                 </span>
                 <form action={tirarConteudo}>
                   <input type="hidden" name="id" value={i.id} />
                   <input type="hidden" name="grupo_id" value={g.id} />
-                  <BotaoConfirmar pergunta="Tirar este item da página do grupo?" className="flex h-10 w-10 items-center justify-center rounded-full border border-linha">
+                  <BotaoConfirmar pergunta="Tirar este item da página do grupo?" className="flex h-11 w-11 items-center justify-center rounded-full border border-linha">
                     <Icone nome="fechar" className="h-4 w-4" />
                     <span className="sr-only">Tirar</span>
                   </BotaoConfirmar>

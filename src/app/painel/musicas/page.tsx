@@ -7,6 +7,7 @@ import { Container, Vazio, botaoForm, campo } from "@/components/ui";
 import { colocarNaPlaylist, tirarMusicaPedida } from "@/lib/acoes/musicas";
 import { usuarioAtual } from "@/lib/auth";
 import { juntarPedidos } from "@/lib/musicas-pedidas";
+import { TopoPainel } from "@/components/painel/topo";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Músicas pedidas" };
@@ -23,9 +24,9 @@ export default async function MusicasPedidas({ searchParams }: PageProps<"/paine
   const [{ data: lista }, { ok, erro }] = await Promise.all([db.rpc("musicas_a_colocar"), searchParams]);
   const grupos = juntarPedidos(lista ?? []);
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Músicas pedidas</h1>
-      <p className="mt-2">
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Músicas pedidas" resumo="Ache a música, cole o link e ela entra na playlist." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="musica" />
+      <p className="mt-4">
         Ache a música no YouTube, copie o link e cole aqui. Ela entra na playlist <Link href="/assistir/playlists/mais-populares" className="font-bold underline underline-offset-4">Mais populares</Link>, e quem pediu recebe um aviso. Quanto mais pedidos, mais alto ela fica.
       </p>
       {erro && <div className="mt-4"><Aviso tipo="erro">{ERROS[String(erro)] ?? "Não consegui salvar. Tente de novo."}</Aviso></div>}

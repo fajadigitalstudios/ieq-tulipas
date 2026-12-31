@@ -5,9 +5,10 @@ import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { adicionarMaterial, tirarMaterial } from "@/lib/acoes/material";
 import { PUBLICOS_MATERIAL, nomePublico } from "@/lib/material";
-import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
+import { Container, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
+import { TopoPainel } from "@/components/painel/topo";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 
 export const metadata: Metadata = { title: "Material de apoio" };
@@ -25,9 +26,8 @@ export default async function Material({ searchParams }: PageProps<"/painel/mate
   const grupos = PUBLICOS_MATERIAL.map(([id, nome]) => ({ id, nome, itens: (itens ?? []).filter((i) => i.publico[0] === id) })).filter((g) => g.itens.length);
 
   return (
-    <Container className="max-w-3xl py-10">
-      <Subtitulo>Material de apoio</Subtitulo>
-      <p className="mt-1 text-apagado">Guias, modelos, treinamentos e documentos para a sua função. Você vê só o que é para você.</p>
+    <Container className="max-w-3xl py-6 sm:py-10">
+      <TopoPainel titulo="Material de apoio" resumo="Guias, modelos, treinamentos e documentos para a sua função. Você vê só o que é para você." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="areia" icone="documento" />
       <div className="mt-4 space-y-2">
         {sp.ok && <Aviso tipo="ok">Material adicionado.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}

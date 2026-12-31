@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container, Subtitulo } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { DashboardAcessos } from "@/components/painel/dashboard-acessos";
+import { TopoPainel } from "@/components/painel/topo";
 import { ABAS, APARELHOS, PERIODOS, SECOES, type Aba, type AcessoCurso, type AcessoPagina, type AcessoVisita, type ResumoAcessos } from "@/lib/acessos";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -33,8 +34,8 @@ export default async function Acessos({ searchParams }: PageProps<"/painel/acess
 
   return (
     <Container className="py-6 sm:py-10">
-      <Subtitulo>Dashboard do site</Subtitulo>
-      <p className="mb-5 mt-1 text-apagado">Quantas pessoas entram, o que elas abrem e até onde vão.</p>
+      <TopoPainel titulo="Dashboard do site" resumo="Quantas pessoas entram, o que elas abrem e até onde vão." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="roxo" icone="ondas" />
+      <div className="mt-6" />
       {error || !data ? <Aviso tipo="erro">Não deu para carregar os números agora. Tente de novo em instantes.</Aviso> : (
         <DashboardAcessos
           filtros={{ dias, secao, aparelho, ver, curso }}

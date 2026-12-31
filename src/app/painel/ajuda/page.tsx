@@ -8,6 +8,7 @@ import { tipoAjuda } from "@/lib/ajuda";
 import { usuarioAtual } from "@/lib/auth";
 import { linkWhatsapp } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { dataCurta } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Mural de ajuda" };
@@ -28,9 +29,8 @@ export default async function PainelAjuda({ searchParams }: PageProps<"/painel/a
     </form>
   );
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Mural de ajuda</h1>
-      <p className="mt-2">Leia o pedido, tire do texto o que for particular e coloque no mural. Os membros veem só o texto. Quem se oferecer aparece aqui, para você juntar as duas pessoas.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Mural de ajuda" resumo="Tire do texto o que for particular e coloque no mural. Quem se oferecer aparece aqui, para você juntar as duas pessoas." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="vermelho" icone="maos" />
       {erro && <div className="mt-4"><Aviso tipo="erro">Não consegui salvar. Tente de novo.</Aviso></div>}
       <div className="mt-6 space-y-3">
         {!lista?.length && <Vazio>Nenhum pedido ainda.</Vazio>}

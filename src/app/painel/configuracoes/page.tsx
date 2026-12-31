@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "@/components/link";
 import { exigirEditor } from "@/lib/painel";
 import { configuracao, type ConfigIgreja, type ConfigPix, type Horario } from "@/lib/dados";
 import { salvarCalendarioIgreja, salvarHorarios, salvarIgreja, salvarPix } from "@/lib/acoes/configuracoes";
 import { calendarioIgreja } from "@/lib/campanhas";
-import { Container, Subtitulo, botaoForm, campo } from "@/components/ui";
+import { Container, botaoForm, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { TopoPainel } from "@/components/painel/topo";
 import { diasSemana } from "@/config/igreja";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -49,12 +49,8 @@ export default async function Configuracoes({ searchParams }: PageProps<"/painel
   const horarios = [...(hs ?? []), ...Array.from({ length: 3 }, () => ({ dia: NaN, hora: "", nome: "" }))];
 
   return (
-    <Container className="max-w-3xl space-y-8 py-10">
-      <div>
-        <Link href="/painel/conteudo" className="text-sm font-medium text-apagado hover:text-texto">← Conteúdo</Link>
-        <Subtitulo>Dados da igreja</Subtitulo>
-        <p className="text-apagado">Aparecem na página inicial, no rodapé, no Contato e no Sou novo.</p>
-      </div>
+    <Container className="max-w-3xl space-y-8 py-6 sm:py-10">
+      <TopoPainel titulo="Dados da igreja" resumo="Aparecem na página inicial, no rodapé, no Contato e no Sou novo." voltar={{ href: "/painel/conteudo", rotulo: "Conteúdo" }} cor="areia" icone="igreja" />
       {typeof sp.salvo === "string" && <Aviso tipo="ok">Salvo! Já está no site.</Aviso>}
       {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
 

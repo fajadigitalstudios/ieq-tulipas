@@ -6,10 +6,11 @@ import { entidadePorSlug, entidades, novoItem } from "@/config/painel";
 import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
 import { apagarRegistro } from "@/lib/acoes/editor";
 import { FormularioPainel } from "@/components/painel/formulario";
-import { Container, Subtitulo } from "@/components/ui";
+import { Container, PASTILHA_TOPO } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { FotosAlbum } from "@/components/painel/fotos-album";
+import { TopoPainel } from "@/components/painel/topo";
 import { ItensPlaylist } from "@/components/painel/itens-playlist";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
@@ -51,16 +52,13 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
 
   return (
     <Container className="max-w-2xl py-6 sm:py-10">
-      <Link href={voltar} className="text-sm font-medium text-apagado hover:text-texto">
-        ← Voltar para {e.nome.toLowerCase()}
-      </Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? (f?.valor === "celula" ? "Nova célula" : novoItem(e.singular)) : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
+      <TopoPainel titulo={diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? (f?.valor === "celula" ? "Nova célula" : novoItem(e.singular)) : tituloAtual || `Editar ${e.singular}`} voltar={{ href: voltar, rotulo: `Voltar para ${e.nome.toLowerCase()}` }} cor="roxo">
         {linkSite && (
-          <a href={linkSite} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
-            Ver no site           </a>
+          <a href={linkSite} target="_blank" rel="noopener noreferrer" className={`${PASTILHA_TOPO} mt-4`}>
+            Ver no site
+          </a>
         )}
-      </div>
+      </TopoPainel>
 
       <div className="mt-4 space-y-2">
         {diaEscolhido && (

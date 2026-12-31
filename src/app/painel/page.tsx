@@ -3,6 +3,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { usuarioAtual } from "@/lib/auth";
 import { Container } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { TopoPainel } from "@/components/painel/topo";
 import { InicioPainel, type Acao, type Atalho, type Espera } from "@/components/painel/inicio";
 
 export const metadata: Metadata = { title: "Painel" };
@@ -57,22 +58,22 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   // O que se faz toda semana: um toque e já abre a tela de criar
   const acoes: Acao[] = [
-    ...(usuario?.eAdmin ? [{ href: "/painel/resumo", icone: "lista" as const, titulo: "Resumo da semana", texto: "Visitantes, pedidos e escalas com falta", cor: "bg-azul-claro" }] : []),
-    ...(usuario?.eRoteiro ? [{ href: "/painel/roteiro", icone: "relogio" as const, titulo: "Roteiro do culto", texto: "A ordem e quem faz cada parte", cor: "bg-amarelo-claro" }] : []),
-    ...(usuario?.eTelao && !usuario.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", texto: "Artes, avisos e visitantes para o Holyrics", cor: "bg-azul-claro" }] : []),
-    ...(usuario?.ePerguntas && !usuario.eAdmin ? [{ href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", texto: "Escolha a que vai para o telão", cor: "bg-roxo-claro" }] : []),
-    ...(!usuario?.eAdmin && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
-    ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "bg-vermelho-claro" }] : []),
-    ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "bg-amarelo-claro" }] : []),
-    ...(agendaLivre ? [{ href: "/painel/conteudo/galerias", icone: "camera" as const, titulo: "Colocar fotos", texto: "Álbuns de cultos e eventos", cor: "bg-azul-claro" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo/anuario", icone: "pessoas" as const, titulo: "Anuário dos líderes", texto: "Foto, cargos e frase", cor: "bg-areia" }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/resumo", icone: "lista" as const, titulo: "Resumo da semana", texto: "Visitantes, pedidos e escalas com falta", cor: "areia" as const }] : []),
+    ...(usuario?.eRoteiro ? [{ href: "/painel/roteiro", icone: "relogio" as const, titulo: "Roteiro do culto", texto: "A ordem e quem faz cada parte", cor: "amarelo" as const }] : []),
+    ...(usuario?.eTelao && !usuario.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", texto: "Artes, avisos e visitantes para o Holyrics", cor: "azul" as const }] : []),
+    ...(usuario?.ePerguntas && !usuario.eAdmin ? [{ href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", texto: "Escolha a que vai para o telão", cor: "vermelho" as const }] : []),
+    ...(!usuario?.eAdmin && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "amarelo" as const }] : []),
+    ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "roxo" as const }] : []),
+    ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "azul" as const }] : []),
+    ...(editor ? [{ href: "/painel/playlists", icone: "musica" as const, titulo: "Subir playlist", texto: "Só o link e a foto", cor: "vermelho" as const }] : []),
+    ...(agendaLivre ? [{ href: "/painel/conteudo/galerias", icone: "camera" as const, titulo: "Colocar fotos", texto: "Álbuns de cultos e eventos", cor: "amarelo" as const }] : []),
+    ...(editor ? [{ href: "/painel/conteudo/anuario", icone: "pessoas" as const, titulo: "Anuário dos líderes", texto: "Foto, cargos e frase", cor: "areia" as const }] : []),
     ...(!editor && (usuario?.eLider || usuario?.eColaborador)
-      ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "bg-azul-claro" }]
+      ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "azul" as const }]
       : []),
-    ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", icone: "capelo" as const, titulo: "Trilhas e cursos", texto: "Aulas e provas", cor: "bg-vermelho-claro" }] : []),
-    ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "bg-suave" }] : []),
-    ...(usuario?.eAdmin ? [{ href: "/painel/acessos", icone: "ondas" as const, titulo: "Dashboard do site", texto: "Acessos, páginas, cursos e aulas", cor: "bg-suave" }] : []),
+    ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", icone: "capelo" as const, titulo: "Trilhas e cursos", texto: "Aulas e provas", cor: "roxo" as const }] : []),
+    ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "vermelho" as const }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/acessos", icone: "ondas" as const, titulo: "Dashboard do site", texto: "Acessos, páginas, cursos e aulas", cor: "roxo" as const }] : []),
   ];
 
   const esperando: Espera[] = [
@@ -91,33 +92,36 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   ].filter((x) => x.numero > 0);
 
   const resto: Atalho[] = [
-    ...(agenda ? [{ href: "/painel/conteudo/eventos", icone: "lista" as const, titulo: "Cultos e eventos marcados" }] : []),
-    ...(agendaLivre ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Calendário do ano" }] : []),
-    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site" }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios" }] : []),
-    ...(usuario?.eAdmin ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos" }] : []),
-    ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários" }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto" }] : []),
-    ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }] : []),
-    ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Linha privada" : "Mensagens para o líder" }] : []),
-    ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos" }] : []),
-    ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
-    ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Visitantes e novos convertidos" }, { href: "/painel/ajuda", icone: "maos" as const, titulo: "Mural de ajuda" }] : []),
-    ...(editor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist" }] : []),
-    ...(usuario?.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto" }, { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor" }] : []),
-    { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },
-    ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos" }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças" }] : []),
+    ...(agenda ? [{ href: "/painel/conteudo/eventos", icone: "lista" as const, titulo: "Cultos e eventos marcados", area: "Agenda e cultos" as const }] : []),
+    ...(agendaLivre ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Calendário do ano", area: "Agenda e cultos" as const }] : []),
+    ...(editor ? [{ href: "/painel/conteudo", icone: "editar" as const, titulo: "Mudar o conteúdo do site", area: "Página e site" as const }, { href: "/painel/grupos", icone: "pessoas" as const, titulo: "Grupos e ministérios", area: "Página e site" as const }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos", area: "Agenda e cultos" as const }] : []),
+    ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários", area: "Página e site" as const }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto", area: "Agenda e cultos" as const }] : []),
+    ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários", area: "Página e site" as const }] : []),
+    ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Linha privada" : "Mensagens para o líder", area: "Pessoas" as const }] : []),
+    ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos", area: "Pessoas" as const }] : []),
+    ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos", area: "Pessoas" as const }] : []),
+    ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Visitantes e novos convertidos", area: "Pessoas" as const }, { href: "/painel/ajuda", icone: "maos" as const, titulo: "Mural de ajuda", area: "Pessoas" as const }] : []),
+    ...(editor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist", area: "Página e site" as const }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", area: "Agenda e cultos" as const }, { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", area: "Pessoas" as const }] : []),
+    { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio", area: "Equipe" as const },
+    ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos", area: "Equipe" as const }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças", area: "Equipe" as const }] : []),
   ];
+
+  const total = esperando.reduce((t, x) => t + x.numero, 0);
 
   return (
     <Container className="max-w-4xl py-6 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Olá, {usuario?.perfil?.nome?.split(" ")[0] ?? "equipe"}</h1>
-      {papeisTexto && <p className="mb-6 mt-1 text-sm text-apagado">{papeisTexto}</p>}
+      <TopoPainel titulo={`Olá, ${usuario?.perfil?.nome?.split(" ")[0] ?? "equipe"}`} resumo={papeisTexto} icone="tulipa">
+        <p className="mt-4 text-lg font-bold">{total ? (total === 1 ? "1 coisa espera você" : `${total} coisas esperam você`) : "Tudo em dia por aqui"}</p>
+      </TopoPainel>
       {sp.editor && editor && (
-        <div className="mb-4">
+        <div className="mt-4">
           <Aviso tipo="ok">Pronto! Agora você é editor do site. Toque no que quer fazer.</Aviso>
         </div>
       )}
       {sp.sem_permissao && (
-        <div className="mb-4">
+        <div className="mt-4">
           <Aviso tipo="erro">Sua conta não tem permissão para essa tela. Peça a um administrador.</Aviso>
         </div>
       )}

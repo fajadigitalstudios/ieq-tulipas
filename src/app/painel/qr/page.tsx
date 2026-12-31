@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import QRCode from "qrcode";
 import { siteUrl } from "@/lib/dados";
-import { Container, Subtitulo } from "@/components/ui";
+import { TopoPainel } from "@/components/painel/topo";
+import { Container } from "@/components/ui";
 
 export const metadata: Metadata = { title: "QR Code" };
 
@@ -25,9 +26,8 @@ export default async function Qr({ searchParams }: PageProps<"/painel/qr">) {
   const png = await QRCode.toDataURL(url, { width: 1200, margin: 2 });
 
   return (
-    <Container className="py-10">
-      <Subtitulo>QR Code</Subtitulo>
-      <p className="mt-2 max-w-xl text-apagado">O endereço é fixo: imprima uma vez e troque o conteúdo da página pelo painel.</p>
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="QR Code" resumo="O endereço é fixo: imprima uma vez e troque o conteúdo da página pelo painel." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="amarelo" icone="celular" />
       <div className="mt-6 flex flex-wrap gap-2">
         {destinos.map(([c, r]) => (
           <a key={c} href={`?p=${c}`} className={`rounded-full border px-4 py-2 text-sm font-semibold ${c === caminho ? "border-texto bg-texto text-fundo" : "border-linha"}`}>
@@ -42,7 +42,7 @@ export default async function Qr({ searchParams }: PageProps<"/painel/qr">) {
           <a href={png} download={`qr${caminho.replace(/\//g, "-")}.png`} className="mt-4 inline-flex min-h-12 items-center rounded-full bg-texto px-6 font-semibold text-fundo">
             Baixar PNG para impressão
           </a>
-          {url.includes("localhost") && <p className="mt-4 text-sm text-amber-800">Atenção: este QR aponta para o endereço de teste. Defina NEXT_PUBLIC_SITE_URL com o domínio oficial antes de imprimir.</p>}
+          {url.includes("localhost") && <p className="mt-4 text-sm font-semibold">Atenção: este QR aponta para o endereço de teste. Defina NEXT_PUBLIC_SITE_URL com o domínio oficial antes de imprimir.</p>}
         </div>
       </div>
     </Container>

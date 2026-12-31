@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { marcarInteresseAtendido } from "@/lib/acoes/pessoas";
-import { Container, Selo, Subtitulo, Vazio } from "@/components/ui";
+import { TopoPainel } from "@/components/painel/topo";
+import { Container, Selo, Vazio } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Interessados em grupos" };
 
@@ -16,8 +17,8 @@ export default async function Interessados() {
   const nome = new Map((nomes ?? []).map((p) => [p.user_id, p.nome]));
 
   return (
-    <Container className="py-10">
-      <Subtitulo>Quem quer participar ou servir</Subtitulo>
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Interessados" resumo="Quem quer participar ou servir num grupo. Chame a pessoa e marque como atendida." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="ola" />
       <div className="mt-6 space-y-3">
         {!lista?.length && <Vazio>Ninguém por enquanto.</Vazio>}
         {lista?.map((l) => (

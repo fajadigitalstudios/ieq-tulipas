@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container, Selo, Subtitulo, Vazio } from "@/components/ui";
+import { TopoPainel } from "@/components/painel/topo";
+import { Container, Selo, Vazio } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Histórico" };
 
@@ -30,9 +31,8 @@ export default async function Historico() {
   const fmt = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
 
   return (
-    <Container className="py-10">
-      <Subtitulo>Histórico de alterações</Subtitulo>
-      <p className="mt-1 text-apagado">Quem mudou o quê no site, papéis e moderação. Últimas 150.</p>
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Histórico" resumo="Quem mudou o quê no site, papéis e moderação. Últimas 150." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="areia" icone="relogio" />
       <div className="mt-6">
         {!linhas?.length ? (
           <Vazio>Nenhuma alteração registrada ainda.</Vazio>

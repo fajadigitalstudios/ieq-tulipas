@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { alterarColaborador, alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
-import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
+import { Container, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { ConvitesEditor } from "@/components/painel/convites-editor";
 import { siteUrl } from "@/lib/dados";
+import { TopoPainel } from "@/components/painel/topo";
 import Link from "@/components/link";
 
 export const metadata: Metadata = { title: "Pessoas e acessos" };
@@ -82,10 +83,10 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
   const { data: vices } = pessoas?.length ? await supabase.from("grupo_membros").select("user_id, grupos(id, nome)").eq("funcao", "vice_lider").eq("status", "ativo").in("user_id", pessoas.map((p) => p.id)) : { data: [] };
 
   return (
-    <Container className="py-10">
-      <Subtitulo>Pessoas e acessos</Subtitulo>
-      <p className="mt-1 text-apagado">
-        Quem cria conta no site já é <strong className="text-texto">membro</strong>: guarda o próprio progresso, planos, anotações e inscrições. Aqui você dá acessos a mais. Toda mudança fica no histórico.
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Pessoas e acessos" resumo="Aqui você dá acessos a mais. Toda mudança fica no histórico." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="usuario" />
+      <p className="mt-4 text-apagado">
+        Quem cria conta no site já é <strong className="text-texto">membro</strong>: guarda o próprio progresso, planos, anotações e inscrições.
       </p>
       <p className="mt-2 rounded-xl border-l-4 border-amarelo bg-amarelo-claro p-3 text-sm">
         Os acessos se somam: a mesma pessoa pode ser líder de um grupo e secretaria ao mesmo tempo. Tirar um acesso só tira aquele poder. A conta de membro continua igual, com cursos, planos, anotações, documentos e inscrições. A pessoa também continua no grupo, agora como integrante.

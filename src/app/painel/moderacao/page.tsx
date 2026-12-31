@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { moderar } from "@/lib/acoes/painel";
-import { Container, Selo, Subtitulo, Vazio, campo } from "@/components/ui";
+import { Container, Selo, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { TopoPainel } from "@/components/painel/topo";
 import { dataCurta } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Moderação" };
@@ -19,8 +20,7 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
 
   return (
     <Container className="py-6 sm:py-10">
-      <Subtitulo>Moderação</Subtitulo>
-      <p className="mt-1 text-apagado">{pendentes.length ? `${pendentes.length} ${pendentes.length === 1 ? "item aguardando" : "itens aguardando"}. Nada aparece no site antes de aprovar.` : "Tudo em dia."}</p>
+      <TopoPainel titulo="Aprovar pedidos" resumo={pendentes.length ? `${pendentes.length} ${pendentes.length === 1 ? "item aguardando" : "itens aguardando"}. Nada aparece no site antes de aprovar.` : "Tudo em dia."} voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="vermelho" icone="check" />
       <div className="mt-3 space-y-2">
         {sp.ok && <Aviso tipo="ok">Feito.</Aviso>}
         {(sp.erro || error) && <Aviso tipo="erro">Sem permissão ou item inválido. A moderação é de quem tem papel de moderador.</Aviso>}

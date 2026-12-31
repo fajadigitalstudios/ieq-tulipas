@@ -8,6 +8,7 @@ import { Container, Selo, Vazio, botaoForm, campo } from "@/components/ui";
 import { responderPergunta, tirarPergunta } from "@/lib/acoes/telao";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { dataCurta, hora } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Perguntas para o pastor" };
@@ -18,9 +19,8 @@ export default async function Perguntas({ searchParams }: PageProps<"/painel/per
   const db = await criarClienteServidor();
   const [{ data: lista }, { ok, erro }] = await Promise.all([db.rpc("perguntas_para_o_pastor"), searchParams]);
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Perguntas para o pastor</h1>
-      <p className="mt-2">{u.eAdmin ? "Mostre no telão para responder no culto, ou escreva a resposta: só quem perguntou lê." : "Mostre no telão a que o pastor escolher. Quem responde por escrito são os pastores."} Ninguém vê o nome de quem perguntou.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Perguntas para o pastor" resumo={<>{u.eAdmin ? "Mostre no telão para responder no culto, ou escreva a resposta: só quem perguntou lê." : "Mostre no telão a que o pastor escolher. Quem responde por escrito são os pastores."} Ninguém vê o nome de quem perguntou.</>} voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="vermelho" icone="ola" />
       {ok && <div className="mt-4"><Aviso tipo="ok">Resposta enviada. A pessoa recebeu um aviso.</Aviso></div>}
       {erro && <div className="mt-4"><Aviso tipo="erro">Não consegui salvar. Tente de novo.</Aviso></div>}
       <div className="mt-6 space-y-3">

@@ -5,6 +5,7 @@ import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Container } from "@/components/ui";
 import { Icone } from "@/components/icone";
+import { TopoPainel } from "@/components/painel/topo";
 import { ESTADOS_CONVERSA, TIPOS_CONVERSA, quandoConversa, tipoConversa } from "@/lib/conversas";
 
 export const metadata: Metadata = { title: "Linha privada" };
@@ -35,13 +36,10 @@ export default async function Mensagens({ searchParams }: PageProps<"/painel/men
   ];
 
   return (
-    <Container className="py-10">
-      <Link href="/painel" className="text-sm font-semibold text-apagado">
-        ← Painel
-      </Link>
-      <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide">Linha privada</h1>
-      <p className="mt-2 max-w-2xl text-apagado">
-        Mensagens confidenciais das pessoas. {u.eAdmin ? "Pedidos de ajuda, missões e “Falar com o pastor” só os super admins (pastores) veem." : u.eSecretaria ? "Pedidos de ajuda, de missões e “Falar com o pastor” vão direto para os pastores." : "Aqui chega o que escreveram para você como líder. Só você e os pastores leem."}
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Linha privada" resumo="Mensagens confidenciais das pessoas." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="vermelho" icone="envelope" />
+      <p className="mt-4 max-w-2xl text-apagado">
+        {u.eAdmin ? "Pedidos de ajuda, missões e “Falar com o pastor” só os super admins (pastores) veem." : u.eSecretaria ? "Pedidos de ajuda, de missões e “Falar com o pastor” vão direto para os pastores." : "Aqui chega o que escreveram para você como líder. Só você e os pastores leem."}
       </p>
       <nav className="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar">
         {abas.map(([k, r]) => (

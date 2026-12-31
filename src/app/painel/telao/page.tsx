@@ -13,6 +13,7 @@ import { VERSAO_LIVRE, lerCapitulo } from "@/lib/biblia";
 import { proximosEventos, siteUrl } from "@/lib/dados";
 import { lerReferencia } from "@/lib/referencia";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { chaveDia, hora, horasAtras } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Telão do culto" };
@@ -86,9 +87,8 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   );
 
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Telão do culto</h1>
-      <p className="mt-2">Monte aqui o que vai para o datashow: nomes, avisos e artes.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Telão do culto" resumo="Monte aqui o que vai para o datashow: nomes, avisos e artes." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="tela" />
       <div className="mt-5 rounded-3xl rounded-br-lg bg-areia p-5 sm:p-8">
         <h2 className={titulo}>Para passar no Holyrics</h2>
         <ol className="mt-3 list-decimal space-y-1 pl-5">

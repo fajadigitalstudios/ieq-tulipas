@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "@/components/link";
 import { entidadePorSlug, idDoRegistro, novoItem } from "@/config/painel";
 import { colunaImagem, exigirAcesso, lerLista, textoDaLista, type Registro } from "@/lib/painel";
-import { Container, Subtitulo, Vazio, campo } from "@/components/ui";
+import { Container, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { apagarRegistro } from "@/lib/acoes/editor";
 import { ListaRegistros, type ItemLista } from "@/components/painel/lista-registros";
+import { TopoPainel } from "@/components/painel/topo";
 import { hojeChave } from "@/lib/calendario";
 
 export default async function ListaEntidade({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]">) {
@@ -52,21 +53,13 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
 
   return (
     <Container className="max-w-4xl py-6 sm:py-10">
-      <Link href={voltar} className="text-sm font-medium text-apagado hover:text-texto">
-        ← Voltar
-      </Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Subtitulo>{e.nome}</Subtitulo>
-          {e.descricao && <p className="text-apagado">{e.descricao}</p>}
-          {acesso.restrito && <p className="text-apagado">Você vê aqui só o que é dos grupos que você lidera.</p>}
-        </div>
+      <TopoPainel titulo={e.nome} resumo={<>{e.descricao} {acesso.restrito && "Você vê aqui só o que é dos grupos que você lidera."}</>} voltar={{ href: voltar, rotulo: "Voltar" }} cor="roxo" icone="editar">
         {acesso.podeCriar && (
-          <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex min-h-12 w-full items-center justify-center rounded-full bg-texto px-5 text-sm font-semibold text-fundo sm:w-auto">
+          <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex mt-5 min-h-12 w-full items-center justify-center rounded-full bg-white px-6 font-bold text-zinc-900 active:scale-95 sm:w-fit">
             + {novoItem(e.singular)}
           </Link>
         )}
-      </div>
+      </TopoPainel>
 
       {e.slug === "devocionais" && acesso.podeCriar && (
         <form action="/painel/conteudo/devocionais/novo" className="mt-5 rounded-3xl bg-amarelo-claro p-5">
@@ -93,7 +86,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
         {partes.map(([nomeParte, lista]) =>
           lista.length ? (
             <section key={nomeParte}>
-              {nomeParte && <h3 className="mb-2 font-bold">{nomeParte}</h3>}
+              {nomeParte && <h2 className="mb-2 text-lg font-bold">{nomeParte}</h2>}
               <ListaRegistros itens={lista.map(item)} comImagem={!!colunaImagem(e)} />
             </section>
           ) : null,

@@ -11,6 +11,7 @@ import { usuarioAtual } from "@/lib/auth";
 import { PRIMEIRO_MES, ULTIMO_MES, hojeChave, mesValido, nomeDoMes, somarMes } from "@/lib/calendario";
 import { cultosComEscala, faltando, juntarFuncoes, respostasDaEscala } from "@/lib/escalas";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { chaveDia, hora, partesData } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Escala" };
@@ -25,7 +26,7 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   if (!u.eAdmin) q = q.in("id", u.gruposEscala);
   const { data: grupos } = await q;
   const g = grupos?.find((x) => x.id === sp.grupo) ?? grupos?.[0];
-  if (!g) return <Container className="py-10"><Vazio>Nenhum grupo.</Vazio></Container>;
+  if (!g) return <Container className="py-6 sm:py-10"><Vazio>Nenhum grupo.</Vazio></Container>;
 
   const mes = mesValido(sp.mes);
   const hoje = hojeChave();
@@ -41,12 +42,21 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   const lista = cultosComEscala((eventos ?? []).map((e) => ({ id: e.id, titulo: e.titulo, data: chaveDia(e.inicio), hora: hora(e.inicio) })), escalas ?? []);
   const passados = lista.filter((x) => x.data < hoje);
   const proximos = lista.filter((x) => x.data >= hoje);
+  const prontos = proximos.filter((x) => x.escala?.escala_itens.length && !faltando(x.escala.escala_itens)).length;
   const seta = "flex h-11 w-11 items-center justify-center rounded-full bg-suave hover:bg-linha";
 
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-5xl leading-none tracking-wide">Monte a sua escala</h1>
-      <p className="mt-1 text-apagado">Toque num culto e escolha as pessoas.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Escala" resumo="Toque num culto e escolha as pessoas." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="amarelo" icone="check">
+        {!!proximos.length && (
+          <p className="mt-4 text-lg font-bold">
+            {prontos} de {proximos.length} {proximos.length === 1 ? "culto pronto" : "cultos prontos"} em {nomeDoMes(mes).split(" ")[0].toLowerCase()}
+            <span aria-hidden className="mt-2 flex gap-1">
+              {proximos.map((x, i) => <span key={x.chave} className={`h-2.5 flex-1 rounded-full ${i < prontos ? "bg-zinc-900" : "bg-black/20"}`} />)}
+            </span>
+          </p>
+        )}
+      </TopoPainel>
       <div className="mt-3">
         {sp.apagada && <Aviso tipo="ok">Escala apagada.</Aviso>}
         {typeof sp.falha === "string" && <Aviso tipo="erro">{sp.falha}</Aviso>}

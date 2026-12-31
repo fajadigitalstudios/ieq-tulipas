@@ -21,7 +21,7 @@ export const FOLHA = "rounded-[2.25rem] rounded-br-lg";
 export const PASTILHA_TOPO = "inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/15 px-4 text-sm font-bold transition hover:bg-black/25 active:scale-95";
 
 /** Cada cor quer dizer sempre a mesma coisa, igual à flor da página inicial. */
-const CORES_TOPO = {
+export const CORES_TOPO = {
   /** A igreja, a agenda e a conta da pessoa. */
   areia: "bg-areia text-texto [--icone-corte:var(--areia)]",
   /** Orar. */

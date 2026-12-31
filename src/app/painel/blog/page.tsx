@@ -5,8 +5,9 @@ import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { decidirNoticia } from "@/lib/acoes/noticias";
 import { categoriaNoticia, dataNoticia } from "@/lib/noticias";
-import { Container, Vazio } from "@/components/ui";
+import { Container, Vazio, PASTILHA_TOPO } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { TopoPainel } from "@/components/painel/topo";
 import { Icone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Blog" };
@@ -30,23 +31,17 @@ export default async function PainelBlog({ searchParams }: PageProps<"/painel/bl
   const outras = todas.filter((n) => n.status !== "pendente");
 
   return (
-    <Container className="max-w-4xl py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-titulo text-5xl leading-none tracking-wide">Blog e notícias</h1>
-          <p className="mt-1 text-apagado">
-            {u.eEditor ? "Você aprova o que os editores do blog escrevem e pode publicar direto." : "Escreva a notícia e envie. O super admin aprova antes de ir para o site."}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/blog" className="flex min-h-12 items-center gap-2 rounded-full border border-linha px-4 font-semibold">
-            <Icone nome="externo" className="h-4 w-4" /> Ver o blog
-          </Link>
-          <Link href="/painel/blog/nova" className="flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-semibold text-fundo">
+    <Container className="max-w-4xl py-6 sm:py-10">
+      <TopoPainel titulo="Blog e notícias" resumo={u.eEditor ? "Você aprova o que os editores do blog escrevem e pode publicar direto." : "Escreva a notícia e envie. O super admin aprova antes de ir para o site."} voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="roxo" icone="editar">
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href="/painel/blog/nova" className="flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-bold text-zinc-900 active:scale-95">
             <Icone nome="mais" className="h-4 w-4" /> Escrever notícia
           </Link>
+          <Link href="/blog" className={`${PASTILHA_TOPO} min-h-12`}>
+            <Icone nome="externo" className="h-4 w-4" /> Ver o blog
+          </Link>
         </div>
-      </div>
+      </TopoPainel>
       {typeof sp.ok === "string" && OK[sp.ok] && <div className="mt-4"><Aviso tipo="ok">{OK[sp.ok]}</Aviso></div>}
 
       {!!pendentes.length && (

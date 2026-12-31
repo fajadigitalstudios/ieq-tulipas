@@ -4,7 +4,8 @@ import { entidades, type Entidade } from "@/config/painel";
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { escopoDe } from "@/lib/painel";
-import { Container, Subtitulo } from "@/components/ui";
+import { Container } from "@/components/ui";
+import { TopoPainel } from "@/components/painel/topo";
 import { Icone, type NomeIcone } from "@/components/icone";
 
 export const metadata: Metadata = { title: "Conteúdo" };
@@ -23,8 +24,7 @@ export default async function Conteudo() {
 
   return (
     <Container className="max-w-4xl py-6 sm:py-10">
-      <Subtitulo>O que você quer mudar?</Subtitulo>
-      <p className="mt-1 text-apagado">Toque no nome para ver e mudar. Toque no + para criar um novo.</p>
+      <TopoPainel titulo="O que você quer mudar?" resumo="Toque no nome para ver e mudar. Toque no + para criar um novo." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="roxo" icone="editar" />
       <div className="mt-6 grid items-start gap-4 sm:grid-cols-2">
         {grupos.map((g) => (
           <section key={g} className="overflow-hidden rounded-2xl border border-linha">

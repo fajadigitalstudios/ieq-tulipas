@@ -4,7 +4,8 @@ import Link from "@/components/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Container } from "@/components/ui";
 import { Icone } from "@/components/icone";
-import { capaYoutube, usePlayer } from "@/components/player";
+import { usePlayer } from "@/components/player";
+import { capaYoutube } from "@/lib/youtube";
 import { carregarApi } from "@/components/player-youtube";
 import { ESTILOS_KARAOKE, type MusicaKaraoke } from "@/lib/karaoke";
 

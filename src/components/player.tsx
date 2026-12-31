@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { usePathname } from "next/navigation";
+import { capaYoutube } from "@/lib/youtube";
 import { carregarApi } from "@/components/player-youtube";
 import { Icone } from "@/components/icone";
 import { BotaoCurtir } from "@/components/curtidas";
@@ -40,7 +41,6 @@ export const usePlayer = () => {
 
 type YT = { playVideo(): void; pauseVideo(): void; loadVideoById(id: string): void; destroy(): void };
 
-export const capaYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const capaDe = (m: Midia) => m.capa ?? (m.provedor === "youtube" && m.id ? capaYoutube(m.id) : null);
 const ehAudio = (m: Midia | null) => !!m && (m.provedor === "arquivo" || m.provedor === "url");
 

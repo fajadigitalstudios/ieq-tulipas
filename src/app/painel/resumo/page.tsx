@@ -5,6 +5,7 @@ import { Container, Vazio } from "@/components/ui";
 import { usuarioAtual } from "@/lib/auth";
 import { faltando, quandoEscala, respostasDaEscala } from "@/lib/escalas";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { chaveDia, horasAtras } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Resumo da semana" };
@@ -52,9 +53,8 @@ export default async function Resumo() {
     .sort((a, b) => dias.indexOf(a.chave) - dias.indexOf(b.chave));
   const titulo = "font-titulo text-3xl leading-none tracking-wide";
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Resumo da semana</h1>
-      <p className="mt-2">Toque numa linha para abrir. Só os pastores com acesso de super admin veem esta página.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Resumo da semana" resumo="Toque numa linha para abrir. Só os pastores com acesso de super admin veem esta página." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="areia" icone="lista" />
       <ul className="mt-6 divide-y divide-linha">
         {numeros.map((x) => (
           <li key={x.rotulo}>

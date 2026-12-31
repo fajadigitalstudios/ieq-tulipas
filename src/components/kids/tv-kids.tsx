@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { capaYoutube, usePlayer, type Midia } from "@/components/player";
+import { usePlayer, type Midia } from "@/components/player";
+import { capaYoutube } from "@/lib/youtube";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { IconeKids } from "./icone-kids";
 

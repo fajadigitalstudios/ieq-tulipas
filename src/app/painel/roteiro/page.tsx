@@ -5,6 +5,7 @@ import { Container, Selo, Vazio } from "@/components/ui";
 import { usuarioAtual } from "@/lib/auth";
 import { proximosEventos } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { hora, rotuloDia } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Roteiro do culto" };
@@ -17,9 +18,8 @@ export default async function Roteiros() {
   const { data } = await db.from("roteiros").select("evento_id").in("evento_id", eventos.map((e) => e.id));
   const prontos = new Set(data?.map((r) => r.evento_id));
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Roteiro do culto</h1>
-      <p className="mt-2">A ordem do culto e quem faz cada parte. Só os pastores, a Mídia e a Sonoplastia veem e mudam.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Roteiro do culto" resumo="A ordem do culto e quem faz cada parte. Só os pastores, a Mídia e a Sonoplastia veem e mudam." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="amarelo" icone="relogio" />
       {eventos.length ? (
         <ul className="mt-6 space-y-3">
           {eventos.map((e) => (

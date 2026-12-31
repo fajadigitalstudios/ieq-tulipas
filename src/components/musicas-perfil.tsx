@@ -2,7 +2,8 @@
 
 import Link from "@/components/link";
 import { Icone } from "@/components/icone";
-import { capaYoutube, usePlayer, type Midia } from "@/components/player";
+import { usePlayer, type Midia } from "@/components/player";
+import { capaYoutube } from "@/lib/youtube";
 
 /** No perfil: as últimas músicas curtidas, que tocam ali mesmo. */
 export function MusicasPerfil({ musicas, total }: { musicas: Midia[]; total: number }) {

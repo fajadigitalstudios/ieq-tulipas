@@ -9,6 +9,7 @@ import { Aviso } from "@/components/aviso";
 import { Icone } from "@/components/icone";
 import { TIPOS_EVENTO, tipoEvento } from "@/lib/eventos";
 import { chaveDia, hora } from "@/lib/tempo";
+import { TopoPainel } from "@/components/painel/topo";
 import { DIAS_SEMANA_CURTO, PRIMEIRO_MES, ULTIMO_MES, gradeDoMes, hojeChave, mesValido, nomeDoMes, somarMes, todosOsMeses } from "@/lib/calendario";
 
 export const metadata: Metadata = { title: "Calendário da igreja" };
@@ -55,13 +56,10 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
   const aqui = (extra = "") => `/painel/calendario?mes=${mes}${extra}`;
 
   return (
-    <Container className="py-10">
-      <Link href="/painel" className="text-sm font-semibold text-apagado">
-        ← Painel
-      </Link>
-      <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide">Calendário da igreja</h1>
-      <p className="mt-2 max-w-2xl text-apagado">
-        Toque num dia para marcar um culto, encontro ou evento. Vai de dezembro de 2026 até dezembro de 2028.
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Calendário da igreja" resumo="Toque num dia para marcar um culto, encontro ou evento." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="roxo" icone="calendario" />
+      <p className="mt-4 max-w-2xl text-apagado">
+        Vai de dezembro de 2026 até dezembro de 2028.
         {!u.eEditor && " O que você marcar vai para o super admin aprovar antes de aparecer no site."}
       </p>
 
@@ -159,8 +157,8 @@ export default async function Calendario({ searchParams }: PageProps<"/painel/ca
             <Link
               key={k}
               href={aqui(`&dia=${k}#marcar`)}
-              aria-label={`${dataLegivel(k)}${evs.length ? `, ${evs.length} evento(s)` : ""}`}
-              className={`flex min-h-16 flex-col rounded-xl border p-1 text-left transition sm:min-h-24 sm:p-2 ${k === dia ? "border-texto ring-2 ring-texto" : "border-linha hover:border-texto"} ${passado ? "opacity-50" : ""} ${k === hoje ? "bg-amarelo-claro" : ""}`}
+              aria-label={`${dataLegivel(k)}${evs.length ? `, ${evs.length} ${evs.length === 1 ? "evento" : "eventos"}` : ""}`}
+              className={`flex min-h-16 flex-col rounded-xl border p-1 text-left transition sm:min-h-24 sm:p-2 ${k === dia ? "border-texto ring-2 ring-texto" : "border-linha hover:border-texto"} ${passado ? "bg-suave text-apagado" : ""} ${k === hoje ? "bg-amarelo-claro" : ""}`}
             >
               <span className="text-sm font-bold">{Number(k.slice(8))}</span>
               <span className="mt-0.5 flex flex-col gap-0.5">

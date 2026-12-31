@@ -5,8 +5,8 @@ import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { administrarEmpresa } from "@/lib/acoes/empresas";
 import { Container } from "@/components/ui";
-import { SeloComunidade } from "@/components/selo-comunidade";
 import { CartaoEmpresa, type Empresa } from "@/components/cartao-empresa";
+import { TopoPainel } from "@/components/painel/topo";
 import { ESTADOS_EMPRESA } from "@/lib/empresas";
 
 export const metadata: Metadata = { title: "Guia de empresários" };
@@ -57,16 +57,10 @@ export default async function PainelEmpresarios({ searchParams }: PageProps<"/pa
   const nome = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
 
   return (
-    <Container className="py-10">
-      <Link href="/painel" className="text-sm font-semibold text-apagado">
-        ← Painel
-      </Link>
-      <div className="mt-2 flex items-center gap-4">
-        <h1 className="font-titulo text-5xl leading-none tracking-wide">Guia de empresários</h1>
-        <SeloComunidade tamanho={56} />
-      </div>
-      <p className="mt-2 max-w-2xl text-apagado">
-        Aprove os cadastros e dê o selo <strong>“Faz parte da comunidade”</strong> para quem é membro. O selo só a administração coloca e tira, e fica registrado no Histórico.
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo="Guia de empresários" resumo="Aprove os cadastros e veja quem já está no guia." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="caixa" />
+      <p className="mt-4 max-w-2xl text-apagado">
+        Dê o selo <strong>“Faz parte da comunidade”</strong> para quem é membro. O selo só a administração coloca e tira, e fica registrado no Histórico.
       </p>
       <Link href="/igreja/empresarios" className="mt-2 inline-block text-sm font-semibold underline underline-offset-4">
         Ver o guia no site

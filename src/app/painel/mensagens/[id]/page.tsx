@@ -31,7 +31,7 @@ export default async function ConversaPainel({ params, searchParams }: PageProps
   const encerrada = c.status === "encerrada";
 
   return (
-    <Container className="max-w-2xl py-10">
+    <Container className="max-w-2xl py-6 sm:py-10">
       <Link href="/painel/mensagens" className="text-sm font-semibold text-apagado">
         ← Linha privada
       </Link>

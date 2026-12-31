@@ -8,6 +8,7 @@ import { apagarNoticia, salvarNoticia } from "@/lib/acoes/noticias";
 import { CATEGORIAS_NOTICIA } from "@/lib/noticias";
 import { Container, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
+import { TopoPainel } from "@/components/painel/topo";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 
 export const metadata: Metadata = { title: "Escrever notícia" };
@@ -30,9 +31,8 @@ export default async function EditarNoticia({ params, searchParams }: PageProps<
   const travada = !!n && n.status === "publicado" && !u.eEditor;
 
   return (
-    <Container className="max-w-3xl py-10">
-      <Link href="/painel/blog" className="text-sm font-semibold text-apagado">← Blog</Link>
-      <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide">{nova ? "Escrever notícia" : "Editar notícia"}</h1>
+    <Container className="max-w-3xl py-6 sm:py-10">
+      <TopoPainel titulo={nova ? "Escrever notícia" : "Editar notícia"} voltar={{ href: "/painel/blog", rotulo: "Blog" }} cor="roxo" icone="editar" />
       <div className="mt-4 space-y-2">
         {typeof sp.ok === "string" && OK[sp.ok] && <Aviso tipo="ok">{OK[sp.ok]}</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
@@ -75,14 +75,14 @@ export default async function EditarNoticia({ params, searchParams }: PageProps<
 
           <div className="rounded-2xl border border-linha p-4">
             <span className="block text-sm font-semibold">Foto de capa</span>
-            <span className="mb-2 mt-1 block rounded-lg bg-amarelo-claro px-3 py-2 text-xs text-zinc-900">Tamanho ideal: 1600 × 900 px, deitada (16:9). Até 8 MB.</span>
+            <span className="mb-2 mt-1 block rounded-lg bg-suave px-3 py-2 text-sm">Tamanho ideal: 1600 × 900 px, deitada (16:9). Até 8 MB.</span>
             {n?.capa_url && (
               <div className="relative mb-3 aspect-[16/9] w-full max-w-sm overflow-hidden rounded-xl bg-suave">
                 <Image src={n.capa_url} alt="" fill sizes="384px" className="object-cover" />
               </div>
             )}
             <input type="hidden" name="capa_url" value={n?.capa_url ?? ""} />
-            <input type="file" name="capa" accept="image/*" className={campo} />
+            <input type="file" name="capa" aria-label="Foto de capa" accept="image/*" className={campo} />
             <label className="mt-3 block">
               <span className="mb-1 block text-xs font-semibold text-apagado">Crédito da foto (opcional)</span>
               <input name="capa_credito" maxLength={200} defaultValue={n?.capa_credito ?? ""} className={campo} placeholder="Foto: Ministério de Mídia" />

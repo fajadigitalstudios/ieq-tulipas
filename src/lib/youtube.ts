@@ -110,3 +110,6 @@ export async function lerPlaylistYoutube(id: string): Promise<{ titulo: string |
   // Nos limites (15 do feed, 100 da página) pode haver mais vídeos na playlist
   return { titulo, videos: unicos, parcial: soFeed ? unicos.length >= 15 : videos.length >= 100 };
 }
+
+/** Miniatura do vídeo. Fica aqui, e não no player, porque páginas do servidor também usam. */
+export const capaYoutube = (id: string) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
 import { MontarEscala } from "@/components/painel/montar-escala";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
@@ -9,6 +8,7 @@ import { usuarioAtual } from "@/lib/auth";
 import { hojeChave } from "@/lib/calendario";
 import { siteUrl } from "@/lib/dados";
 import { funcoesPadrao, type Linha, type Material } from "@/lib/escalas";
+import { TopoPainel } from "@/components/painel/topo";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Montar escala" };
@@ -57,11 +57,8 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
   const copia = comGente.find((x) => x.titulo === titulo) ?? comGente[0];
 
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <Link href={`/painel/escalas?grupo=${grupoId}&mes=${data.slice(0, 7)}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
-        ← Cultos do mês
-      </Link>
-      <h1 className="mt-1 font-titulo text-5xl leading-none tracking-wide">Escala: {g.nome}</h1>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo={`Escala: ${g.nome}`} resumo="Toque numa função e escolha a pessoa. No fim, salve." voltar={{ href: `/painel/escalas?grupo=${grupoId}&mes=${data.slice(0, 7)}`, rotulo: "Cultos do mês" }} cor="amarelo" icone="check" />
       <MontarEscala
         ocupacao={ocupacao ?? []}
         id={e?.id ?? null}

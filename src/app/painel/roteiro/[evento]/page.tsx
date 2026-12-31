@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Aviso } from "@/components/aviso";
-import Link from "@/components/link";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
 import { EnviarLink } from "@/components/painel/enviar-link";
 import { MontarRoteiro } from "@/components/painel/montar-roteiro";
@@ -11,6 +10,7 @@ import { usuarioAtual } from "@/lib/auth";
 import { siteUrl } from "@/lib/dados";
 import { ROTEIRO_PADRAO, limparRoteiro, textoRoteiro } from "@/lib/roteiro";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { dataLonga, hora } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Roteiro do culto" };
@@ -34,10 +34,8 @@ export default async function Roteiro({ params, searchParams }: PageProps<"/pain
   const base = ultimo ? limparRoteiro(ultimo.itens).map((i) => i.oque) : ROTEIRO_PADRAO;
 
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <Link href="/painel/roteiro" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">‹ Todos os cultos</Link>
-      <h1 className="mt-2 break-words font-titulo text-4xl leading-none tracking-wide sm:text-5xl">{e.titulo}</h1>
-      <p className="mt-2 first-letter:uppercase">{quando}</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo={e.titulo} resumo={<span className="block first-letter:uppercase">{quando}</span>} voltar={{ href: "/painel/roteiro", rotulo: "Todos os cultos" }} cor="amarelo" icone="relogio" />
       {salvo && !editando && <div className="mt-4"><Aviso tipo="ok">Roteiro salvo.</Aviso></div>}
       {editando ? (
         <MontarRoteiro evento={e.id} versao={r?.atualizado_em ?? ""} inicial={r ? itens : base.map((oque) => ({ oque, quem: "", obs: "" }))} />

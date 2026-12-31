@@ -7,6 +7,7 @@ import { acompanharVisitante, anotarPessoa, apagarVisitante, marcarVisitante } f
 import { usuarioAtual } from "@/lib/auth";
 import { linkWhatsapp } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { TopoPainel } from "@/components/painel/topo";
 import { QUER } from "@/lib/visitantes";
 
 export const metadata: Metadata = { title: "Visitantes" };
@@ -21,9 +22,8 @@ export default async function Visitantes({ searchParams }: PageProps<"/painel/vi
   const { data: lista } = await db.from("visitantes").select("*").order("atendido").order("criado_em", { ascending: false }).limit(200);
   const dia = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "2-digit" });
   return (
-    <Container className="max-w-3xl py-8 sm:py-10">
-      <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Visitantes</h1>
-      <p className="mt-2">Quem deixou o cartão. Escolha quem vai cuidar de cada pessoa, chame no WhatsApp e anote o próximo passo. Cada cartão some sozinho depois de 6 meses.</p>
+    <Container className="max-w-3xl py-6 sm:py-10 sm:py-10">
+      <TopoPainel titulo="Visitantes" resumo="Escolha quem cuida de cada pessoa, chame no WhatsApp e anote o próximo passo. Cada cartão some sozinho depois de 6 meses." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="vermelho" icone="coracao" />
       {ok && <div className="mt-4"><Aviso tipo="ok">Salvo.</Aviso></div>}
       {erro && <div className="mt-4"><Aviso tipo="erro">Não consegui salvar. Confira o nome, o WhatsApp com DDD e a autorização.</Aviso></div>}
       <details className="mt-5 rounded-3xl rounded-br-lg bg-areia p-5">

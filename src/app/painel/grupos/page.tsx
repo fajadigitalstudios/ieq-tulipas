@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { alternarVisivel } from "@/lib/acoes/visibilidade";
-import { Container, Subtitulo, Vazio } from "@/components/ui";
+import { Container, Vazio } from "@/components/ui";
 import { Icone } from "@/components/icone";
+import { TopoPainel } from "@/components/painel/topo";
 import { SECOES_GRUPO, corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 export const metadata: Metadata = { title: "Grupos" };
@@ -42,11 +43,11 @@ export default async function PainelGrupos() {
   const { data: grupos } = await q;
 
   return (
-    <Container className="py-10">
-      <Subtitulo>{u.eEditor ? "Grupos e ministérios" : "Meus grupos"}</Subtitulo>
+    <Container className="py-6 sm:py-10">
+      <TopoPainel titulo={u.eEditor ? "Grupos e ministérios" : "Meus grupos"} resumo="Toque no nome para abrir a página do líder." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="pessoas" />
       {u.eEditor && (
-        <p className="mt-2 max-w-2xl text-apagado">
-          Toque no nome para abrir a página do líder. Use as chaves para mostrar ou esconder o grupo e a trilha dele nas Trilhas (por exemplo, quando o grupo está sem líder).
+        <p className="mt-4 max-w-2xl text-apagado">
+          Use as chaves para mostrar ou esconder o grupo e a trilha dele nas Trilhas (por exemplo, quando o grupo está sem líder).
         </p>
       )}
       {u.eEditor && (
@@ -60,19 +61,19 @@ export default async function PainelGrupos() {
         if (!lista.length) return null;
         return (
           <section key={tipo} className="mt-8">
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-apagado">{titulo}</h2>
+            <h2 className="mb-3 font-titulo text-3xl leading-none tracking-wide">{titulo}</h2>
             <ul className="space-y-2">
               {lista.map((g) => {
                 const cor = corDoGrupo(g);
                 const escola = g.trilhas.find((t) => t.categoria === "grupos");
                 const visivel = g.status === "publicado";
                 return (
-                  <li key={g.id} className={`flex flex-wrap items-center gap-3 rounded-2xl border border-linha p-3 ${visivel ? "" : "bg-suave"}`}>
+                  <li key={g.id} className={`flex flex-wrap items-center gap-3 rounded-3xl rounded-br-lg bg-suave p-3`}>
                     <Link href={`/painel/grupos/${g.id}`} className="flex min-w-[15rem] flex-1 items-center gap-3">
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${cor.claro} ${cor.texto}`}>
-                        <Icone nome={iconeDoGrupo(g)} className="h-5 w-5" />
+                      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl rounded-br-md ${cor.forte}`}>
+                        <Icone nome={iconeDoGrupo(g)} className="h-7 w-7" />
                       </span>
-                      <span className={`min-w-0 font-semibold leading-snug ${visivel ? "" : "text-apagado"}`}>{g.nome}</span>
+                      <span className={`min-w-0 text-lg font-bold leading-snug ${visivel ? "" : "text-apagado"}`}>{g.nome}</span>
                     </Link>
                     {u.eEditor && (
                       <div className="flex flex-wrap gap-2">

@@ -1,6 +1,7 @@
 "use client";
 
-import { capaYoutube, usePlayer, type Midia } from "@/components/player";
+import { usePlayer, type Midia } from "@/components/player";
+import { capaYoutube } from "@/lib/youtube";
 import { Icone } from "@/components/icone";
 import { BotaoCurtir } from "@/components/curtidas";
 

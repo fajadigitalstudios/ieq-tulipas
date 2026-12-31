@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "@/components/link";
 import { exigirEditor } from "@/lib/painel";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Container, Subtitulo } from "@/components/ui";
+import { Container } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { SubirPlaylist } from "@/components/painel/subir-playlist";
+import { TopoPainel } from "@/components/painel/topo";
 import { ListaRegistros } from "@/components/painel/lista-registros";
 
 export const metadata: Metadata = { title: "Subir playlist" };
@@ -24,8 +25,7 @@ export default async function PainelPlaylists({ searchParams }: PageProps<"/pain
 
   return (
     <Container className="max-w-3xl py-6 sm:py-10">
-      <Subtitulo>Subir playlist</Subtitulo>
-      <p className="mt-1 text-apagado">Cole o link, escolha a foto e publique. As músicas entram sozinhas.</p>
+      <TopoPainel titulo="Subir playlist" resumo="Cole o link, escolha a foto e publique. As músicas entram sozinhas." voltar={{ href: "/painel", rotulo: "Início do painel" }} cor="azul" icone="musica" />
       {nova && (
         <div className="mt-4">
           <Aviso tipo="ok">
