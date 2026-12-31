@@ -85,7 +85,7 @@ export function BaixarTelas({ telas, nome }: { telas: Tela[]; nome: string }) {
         // O navegador perde downloads disparados no mesmo instante
         await new Promise((ok) => setTimeout(ok, 250));
       }
-      setRecado(`${files.length > 1 ? `${files.length} imagens baixadas.` : "Imagem baixada."}${mandar ? " Agora é só anexar na conversa." : ""}`);
+      setRecado(`${files.length > 1 ? `${files.length} imagens baixadas.` : "Imagem baixada."}${mandar ? " Agora é só anexar na conversa do WhatsApp." : ""}`);
     } catch {
       setRecado("Não consegui criar a imagem. Tente de novo.");
     }
@@ -98,7 +98,7 @@ export function BaixarTelas({ telas, nome }: { telas: Tela[]; nome: string }) {
     <div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => entregar(false)} className={botao}>Baixar{oque}</button>
-        <button type="button" onClick={() => entregar(true)} className={botao}>Mandar{oque}</button>
+        <button type="button" onClick={() => entregar(true)} className={botao}>Mandar no WhatsApp{oque}</button>
       </div>
       <p role="status" className={recado ? "mt-2 text-sm" : ""}>{recado}</p>
     </div>

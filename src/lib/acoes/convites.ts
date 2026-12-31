@@ -41,6 +41,11 @@ export async function criarConviteGrupo(f: FormData) {
   const grupo = String(f.get("grupo") ?? "");
   const db = await criarClienteServidor();
   const { error } = await db.rpc("convite_do_grupo", { p_grupo: grupo, p_novo: true });
+  if (f.get("volta") === "telao") {
+    // Sem isto a tela continua mostrando "Criar o link": só o # do endereço muda
+    revalidatePath("/painel/telao");
+    redirect(`/painel/telao${error ? "?erro=1" : ""}#equipe`);
+  }
   voltarParaEscala(grupo, error);
 }
 

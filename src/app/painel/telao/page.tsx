@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import { Aviso } from "@/components/aviso";
 import { BaixarTelas } from "@/components/painel/baixar-telas";
 import { EntradaFoto } from "@/components/painel/entrada-foto";
+import { EnviarLink } from "@/components/painel/enviar-link";
 import { Telao, type Tela } from "@/components/painel/telao";
 import { Container, Vazio, campo } from "@/components/ui";
+import { criarConviteGrupo } from "@/lib/acoes/convites";
 import { editarNoTelao, mostrarNoTelao, porFlyerNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
 import { usuarioAtual } from "@/lib/auth";
-import { proximosEventos } from "@/lib/dados";
+import { proximosEventos, siteUrl } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { hora, horasAtras } from "@/lib/tempo";
 
@@ -22,6 +24,8 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   if (!u?.eTelao) redirect("/painel?sem_permissao=1");
   const db = await criarClienteServidor();
   const [{ data: itens }, eventos, { erro }] = await Promise.all([db.from("telao_itens").select("*").order("criado_em"), proximosEventos(12), searchParams]);
+  const { data: grupos } = u.eAdmin ? await db.from("grupos").select("id, nome").in("slug", ["midia", "recepcao", "sonoplastia"]).order("ordem") : { data: null };
+  const equipes = await Promise.all((grupos ?? []).map(async (g) => ({ ...g, convite: (await db.rpc("convite_do_grupo", { p_grupo: g.id, p_novo: false })).data })));
   const daSemana = eventos.filter((e) => e.inicio < horasAtras(-7 * 24));
   const avisos = (itens ?? []).filter((i) => i.tipo === "aviso");
   const nomes = (itens ?? []).filter((i) => i.tipo === "visitante" && i.mostrar);
@@ -74,13 +78,36 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
         <h2 className={titulo}>Para passar no Holyrics</h2>
         <ol className="mt-3 list-decimal space-y-1 pl-5">
           <li>Quem faz a arte coloca em “Artes e flyers”, no fim desta página.</li>
-          <li>Quem opera o datashow entra aqui e toca em “Baixar”. Ou recebe por “Mandar”.</li>
+          <li>Quem opera o datashow entra aqui e toca em “Baixar”. Ou recebe pelo WhatsApp.</li>
           <li>No Holyrics, coloque os arquivos nas imagens. O fundo animado vai nos vídeos.</li>
         </ol>
         <a href="/telao/fundo-animado-ieq-tulipas.mp4" download className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-texto px-5 font-bold">Baixar fundo animado (vídeo)</a>
         <p className="mt-3">Sem Holyrics? Os botões “Abrir” mostram tudo direto do navegador, trocando a cada 10 segundos.</p>
       </div>
       {erro && <div className="mt-4"><Aviso tipo="erro">{erro === "flyer" ? "Não consegui enviar o flyer. Use uma imagem JPG ou PNG e tente de novo." : "Não consegui salvar. Tente de novo."}</Aviso></div>}
+
+      {!!equipes.length && (
+        <section id="equipe" aria-labelledby="chamar" className={`${bloco} scroll-mt-32`}>
+          <h2 id="chamar" className={titulo}>Chame a equipe pelo WhatsApp</h2>
+          <p className="mt-2">Quem abre o link e entra no grupo já pode usar esta página. Mande só para quem é da equipe.</p>
+          <ul className="mt-3 divide-y divide-linha">
+            {equipes.map((g) => (
+              <li key={g.id} className="py-4">
+                <h3 className="font-bold">{g.nome}</h3>
+                {g.convite ? (
+                  <EnviarLink url={`${siteUrl()}/convite/grupo/${g.convite}`} texto={`Paz! Entre no grupo ${g.nome} no site da IEQ Tulipas para usar as artes do culto e receber os avisos da escala. Abra o link, entre na sua conta e toque em “Entrar no grupo”. Ele vale por 30 dias e é só para a equipe:`} />
+                ) : (
+                  <form action={criarConviteGrupo} className="mt-3">
+                    <input type="hidden" name="grupo" value={g.id} />
+                    <input type="hidden" name="volta" value="telao" />
+                    <button className="min-h-12 rounded-full border-2 border-texto px-5 font-bold">Criar o link<span className="sr-only"> do grupo {g.nome}</span></button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="visitantes" className={bloco}>
         <h2 id="visitantes" className={titulo}>Visitantes de hoje</h2>

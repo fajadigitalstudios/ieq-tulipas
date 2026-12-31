@@ -30,6 +30,11 @@ export default async function ConviteDoGrupo({ params, searchParams }: PageProps
   if (c.ja_esta)
     return (
       <CaixaAuth titulo="Você está no grupo" icone="check" subtitulo={`${c.grupo}: quando você for escalado(a), o aviso chega aqui no site.`}>
+        {u?.eTelao && (
+          <Link href="/painel/telao" className={`${botaoForm} mb-3 flex w-full items-center justify-center`}>
+            Abrir as artes e o telão do culto
+          </Link>
+        )}
         <Link href="/perfil/escalas" className={`${botaoForm} flex w-full items-center justify-center`}>
           Ver minhas escalas
         </Link>
