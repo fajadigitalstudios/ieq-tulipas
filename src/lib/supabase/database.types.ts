@@ -56,6 +56,12 @@ export type Database = {
         Update: { atualizado_em?: string; criado_por?: string | null; data?: string; grupo_id?: string; hora?: string | null; id?: string; observacao?: string | null; titulo?: string }
         Relationships: [{ foreignKeyName: "escalas_grupo_id_fkey"; columns: ["grupo_id"]; isOneToOne: false; referencedRelation: "grupos"; referencedColumns: ["id"] }]
       }
+      visitantes: {
+        Row: { atendido: boolean; criado_em: string; id: string; nome: string; quer: string; telefone: string }
+        Insert: never
+        Update: { atendido?: boolean }
+        Relationships: []
+      }
       escala_ausencias: {
         Row: { ate: string; de: string; id: string; user_id: string }
         Insert: { ate: string; de: string }
@@ -2805,6 +2811,7 @@ export type Database = {
       convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      deixar_cartao: { Args: { p_nome: string; p_quer: string; p_telefone: string }; Returns: undefined }
       ocupacao_das_pessoas: { Args: { p_grupo: string }; Returns: { ate: string; de: string; escala_id: string | null; grupo: string | null; hora: string | null; user_id: string }[] }
       nomes_de_quem_procurou: { Args: never; Returns: { nome: string; user_id: string }[] }
       pedir_grupo: { Args: { p_grupo: string }; Returns: undefined }

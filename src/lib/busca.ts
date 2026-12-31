@@ -27,6 +27,7 @@ const APELIDOS: Record<string, string> = {
   "/igreja/doutrina": "doutrina crenca fe batismo santa ceia",
   "/igreja/celulas": "celula casa lar reuniao bairro perto",
   "/igreja/grupos": "ministerio jovens mulheres homens casais",
+  "/visitante": "cartão do visitante deixar contato",
   "/sou-novo": "visitante primeira vez conhecer",
   "/fotos": "galeria foto",
   "/estudar/planos": "ler plano",

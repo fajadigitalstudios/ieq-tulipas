@@ -65,6 +65,9 @@ export default async function SouNovo() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2 p-4 sm:p-5">
+            <Link href="/visitante" className="min-h-11 content-center rounded-full bg-amarelo px-4 text-sm font-bold text-zinc-900">
+              Deixar meu contato
+            </Link>
             {whats && (
               <a href={whats} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-11 content-center rounded-full bg-texto px-4 text-sm font-bold text-fundo">
                 <Icone nome="whatsapp" className="h-4 w-4" /> WhatsApp

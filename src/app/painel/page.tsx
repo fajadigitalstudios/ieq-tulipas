@@ -27,6 +27,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const { data: pendGrupos } = usuario?.eEditor || usuario?.eLider ? await qPend : { data: [] };
   const grupoPend = pendGrupos?.[0]?.grupo_id;
   const { count: noticiasPend } = usuario?.eEditor ? await supabase.from("noticias").select("id", { count: "exact", head: true }).eq("status", "pendente") : { count: 0 };
+  const { count: visitantes } = usuario?.eSecretaria ? await supabase.from("visitantes").select("id", { count: "exact", head: true }).eq("atendido", false) : { count: 0 };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   // Quem disse "sou deste grupo" e espera a liderança
@@ -68,6 +69,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   ];
 
   const esperando: Espera[] = [
+    { href: "/painel/visitantes", icone: "coracao" as const, titulo: "Visitantes para chamar no WhatsApp", numero: visitantes ?? 0 },
     { href: `/painel/escalas?grupo=${pedidos?.[0]?.grupo_id}#pessoas`, icone: "ola" as const, titulo: "Pessoas dizendo que são do grupo", numero: pedidos?.length ?? 0 },
     ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Mensagens da linha privada" : "Pessoas que escreveram para você", numero: conversasNovas ?? 0 }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Datas da agenda para aprovar", numero: agendaPendente ?? 0 }] : []),
@@ -88,6 +90,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Linha privada" : "Mensagens para o líder" }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos" }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
+    ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Cartões dos visitantes" }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos" }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças" }] : []),
   ];

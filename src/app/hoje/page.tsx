@@ -1,7 +1,9 @@
 import { noAr } from "@/lib/mensagens";
 import type { Metadata } from "next";
 import { PaginaCms } from "@/components/pagina-cms";
-import { Botao, Cartao, Grade } from "@/components/ui";
+import { Botao, Cartao, Container, Grade } from "@/components/ui";
+import { configuracao, proximosEventos, type Horario } from "@/lib/dados";
+import { proximoCulto } from "@/lib/horarios";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { hora } from "@/lib/tempo";
 
@@ -16,10 +18,20 @@ export default async function Hoje() {
   const fimDia = new Date(inicioDia.getTime() + 86_400_000);
   const { data: eventos } = await supabase.from("eventos").select("slug, titulo, inicio, local").eq("visibilidade", "publico").or(noAr()).gte("inicio", inicioDia.toISOString()).lt("inicio", fimDia.toISOString()).order("inicio");
 
-  return (
-    <PaginaCms icone="sino" slug="hoje">
+  // Dia sem programação: mostra quando é o próximo culto
+  const proximo = eventos?.length ? null : proximoCulto((await configuracao<Horario[]>("horarios")).valor, await proximosEventos(8, "culto"));
+
+  const topo = (
+    <Container className="max-w-3xl pt-6 sm:pt-10">
+      {proximo && (
+        <p className="rounded-3xl rounded-br-lg bg-areia p-5">
+          <span className="block font-semibold">Hoje não tem culto marcado. O próximo é:</span>
+          <span className="mt-1 block font-titulo text-3xl leading-none tracking-wide">{proximo.quando} às {proximo.hora.replace(":", "h")}</span>
+          <span className="mt-1 block">{proximo.nome}</span>
+        </p>
+      )}
       {!!eventos?.length && (
-        <div className="mt-8">
+        <div>
           <Grade colunas={2}>
             {eventos.map((e) => (
               <Cartao key={e.slug} href={`/agenda/${e.slug}`} rotulo={hora(e.inicio)} titulo={e.titulo} texto={e.local} />
@@ -27,12 +39,16 @@ export default async function Hoje() {
           </Grade>
         </div>
       )}
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
-        <Botao href="/sou-novo">É minha primeira vez</Botao>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <Botao href="/visitante">Sou visitante: deixar meu contato</Botao>
+        <Botao href="/sou-novo" variante="contorno">É minha primeira vez</Botao>
+        <Botao href="/estudar/biblia" variante="contorno">Abrir a Bíblia</Botao>
         <Botao href="/oracoes" variante="contorno">Pedido de oração</Botao>
         <Botao href="/kids" variante="contorno">Área Kids</Botao>
         <Botao href="/igreja/contribua" variante="contorno">Contribuir</Botao>
       </div>
-    </PaginaCms>
+    </Container>
   );
+
+  return <PaginaCms icone="sino" slug="hoje" antes={topo} />;
 }

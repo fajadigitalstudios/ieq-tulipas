@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "QR Code" };
 
 const destinos = [
   ["/hoje", "Hoje (culto)"],
+  ["/visitante", "Cartão do visitante"],
   ["/sou-novo", "Sou novo aqui"],
   ["/oracoes", "Pedido de oração"],
   ["/igreja/contribua", "Contribua"],
