@@ -55,7 +55,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         ← Voltar para {e.nome.toLowerCase()}
       </Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? novoItem(e.singular) : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
+        <Subtitulo>{diaEscolhido ? `Devocional de ${diaEscolhido.split("-").reverse().join("/")}` : novo ? (f?.valor === "celula" ? "Nova célula" : novoItem(e.singular)) : tituloAtual || `Editar ${e.singular}`}</Subtitulo>
         {linkSite && (
           <a href={linkSite} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold underline underline-offset-4">
             Ver no site           </a>

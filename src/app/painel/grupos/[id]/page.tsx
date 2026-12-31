@@ -5,10 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { decidirConteudo, tirarConteudo } from "@/lib/acoes/grupo-midias";
+import { salvarEndereco } from "@/lib/acoes/celulas";
 import { alterarColaborador } from "@/lib/acoes/pessoas";
 import { ConteudoGrupo } from "@/components/painel/conteudo-grupo";
 import { BotaoConfirmar } from "@/components/painel/botao-confirmar";
-import { Container, Vazio } from "@/components/ui";
+import { Aviso } from "@/components/aviso";
+import { Container, Vazio, botaoForm, campo } from "@/components/ui";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { capaYoutube } from "@/components/player";
 import { corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
@@ -17,8 +19,8 @@ export const metadata: Metadata = { title: "Página do líder" };
 
 const NOMES: Record<string, string> = { foto: "Foto", youtube: "Vídeo", instagram: "Instagram", material: "Material", devocional: "Devocional" };
 
-export default async function PaginaDoLider({ params }: PageProps<"/painel/grupos/[id]">) {
-  const { id } = await params;
+export default async function PaginaDoLider({ params, searchParams }: PageProps<"/painel/grupos/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const u = await usuarioAtual();
   if (!u) redirect(`/entrar?voltar=/painel/grupos/${id}`);
   const cuida = u.eEditor || u.gruposLiderados.includes(id);
@@ -26,14 +28,15 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
   if (!cuida && !colaborador) redirect("/painel?sem_permissao=1");
 
   const db = await criarClienteServidor();
-  const { data: g } = await db.from("grupos").select("id, slug, nome, status, cor, icone, trilhas(id, categoria)").eq("id", id).maybeSingle();
+  const { data: g } = await db.from("grupos").select("id, slug, nome, tipo, status, cor, icone, trilhas(id, categoria)").eq("id", id).maybeSingle();
   if (!g) notFound();
   const escola = g.trilhas.find((t) => t.categoria === "grupos");
-  const [{ data: todos }, { count: eventos }, { count: cursos }, { data: membros }] = await Promise.all([
+  const [{ data: todos }, { count: eventos }, { count: cursos }, { data: membros }, { data: casa }] = await Promise.all([
     db.from("grupo_midias").select("id, tipo, titulo, url, criado_em, status, criado_por").eq("grupo_id", id).neq("status", "recusado").order("criado_em", { ascending: false }).limit(150),
     db.from("eventos").select("id", { count: "exact", head: true }).eq("grupo_id", id).gte("inicio", new Date().toISOString()),
     escola ? db.from("cursos").select("id", { count: "exact", head: true }).eq("trilha_id", escola.id) : Promise.resolve({ count: 0 }),
     cuida ? db.rpc("membros_do_grupo", { p_grupo: id }) : Promise.resolve({ data: [] }),
+    db.from("grupo_enderecos").select("endereco").eq("grupo_id", id).maybeSingle(),
   ]);
   const itens = (todos ?? []).filter((i) => i.status === "publicado");
   // O colaborador vê só o que ele mesmo mandou e ainda espera aprovação
@@ -50,6 +53,7 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
     ...(escola
       ? [{ href: `/painel/conteudo/cursos?f=${encodeURIComponent(`trilha_id:${escola.id}`)}`, icone: "capelo" as NomeIcone, titulo: "Trilha do ministério", texto: `${cursos ?? 0} curso(s)` }]
       : []),
+    { href: "/painel/mensagens", icone: "envelope", titulo: "Mensagens", texto: "Quem escreveu para o líder" },
     { href: "/painel/interessados", icone: "ola", titulo: "Interessados", texto: "Quem quer participar" },
   ];
 
@@ -79,6 +83,21 @@ export default async function PaginaDoLider({ params }: PageProps<"/painel/grupo
           </li>
         ))}
       </ul>
+
+      {cuida && g.tipo === "celula" && (
+        <form id="endereco" action={salvarEndereco} className="mt-8 rounded-3xl rounded-br-lg bg-areia p-5 text-texto">
+          <h2 className="font-titulo text-3xl leading-none tracking-wide">Endereço da casa</h2>
+          <p id="ajuda-endereco" className="mt-1">Só vê quem você confirmar na célula. No site aparece apenas o bairro, que fica em “Dados do grupo”.</p>
+          {sp.endereco === "ok" && <Aviso tipo="ok">Endereço salvo.</Aviso>}
+          {sp.endereco === "erro" && <Aviso tipo="erro">Não foi possível salvar. Tente de novo.</Aviso>}
+          <input type="hidden" name="grupo" value={g.id} />
+          <label className="mt-3 block font-semibold">
+            Rua, número e complemento
+            <input name="endereco" defaultValue={casa?.endereco ?? ""} maxLength={300} autoComplete="off" aria-describedby="ajuda-endereco" className={`${campo} mt-1`} />
+          </label>
+          <button className={`${botaoForm} mt-3`}>Salvar endereço</button>
+        </form>
+      )}
 
       <h2 className="mt-10 mb-3 font-titulo text-3xl tracking-wide">{colaborador ? "Mandar para a página do grupo" : "Adicionar na página do grupo"}</h2>
       {colaborador && <p className="mb-3 rounded-xl border-l-4 border-roxo bg-roxo-claro p-3 text-sm text-zinc-900">O que você mandar fica esperando o líder do grupo (ou o super admin) aprovar. Depois de aprovado, aparece no site.</p>}

@@ -17,6 +17,7 @@ const CONHECA: Bloco[] = [
   ["/igreja/doutrina", "cruz", "O que cremos", "Evangelho Quadrangular", "vermelho"],
   ["/igreja/valores", "coracao", "Nossos valores", "O que nos guia", "azul"],
   ["/igreja/grupos", "pessoas", "Grupos e ministérios", "Encontre o seu lugar", "azul"],
+  ["/igreja/celulas", "casa", "Células", "A igreja nas casas", "roxo"],
 ];
 const PARTICIPE: Bloco[] = [
   ["/sou-novo", "ola", "Sou novo aqui", "Comece por aqui", "amarelo"],

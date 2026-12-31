@@ -11,11 +11,13 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const sp = await searchParams;
   const supabase = await criarClienteServidor();
   const usuario = await usuarioAtual();
+  let qConversas = supabase.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada");
+  if (!usuario?.eSecretaria) qConversas = qConversas.in("grupo_id", usuario?.gruposLiderados ?? []);
   const [{ data: fila }, { count: interesses }, { count: agendaPendente }, { count: conversasNovas }, { count: empresasPendentes }] = await Promise.all([
     supabase.rpc("fila_moderacao"),
     supabase.from("grupo_interesses").select("id", { count: "exact", head: true }).eq("atendido", false),
     supabase.from("eventos").select("id", { count: "exact", head: true }).eq("aguardando_aprovacao", true),
-    supabase.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada"),
+    qConversas,
     supabase.from("empresas").select("id", { count: "exact", head: true }).eq("status", "pendente"),
   ]);
   // Conteúdo que colaboradores mandaram e espera o líder (ou o super admin)
@@ -67,7 +69,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   const esperando: Espera[] = [
     { href: `/painel/escalas?grupo=${pedidos?.[0]?.grupo_id}#pessoas`, icone: "ola" as const, titulo: "Pessoas dizendo que são do grupo", numero: pedidos?.length ?? 0 },
-    ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Mensagens da linha privada", numero: conversasNovas ?? 0 }] : []),
+    ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Mensagens da linha privada" : "Pessoas que escreveram para você", numero: conversasNovas ?? 0 }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/calendario", icone: "calendario" as const, titulo: "Datas da agenda para aprovar", numero: agendaPendente ?? 0 }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos para aprovar", numero: pendentes }] : []),
     { href: grupoPend ? `/painel/grupos/${grupoPend}` : "/painel/grupos", icone: "pessoas" as const, titulo: "Fotos e materiais de grupos para aprovar", numero: pendGrupos?.length ?? 0 },
@@ -83,7 +85,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(usuario?.eAdmin ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Escalas dos grupos" }] : []),
     ...(editor ? [{ href: "/painel/configuracoes", icone: "igreja" as const, titulo: "Dados da igreja e horários" }, { href: "/painel/qr", icone: "celular" as const, titulo: "QR Code do culto" }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Guia de empresários" }] : []),
-    ...(usuario?.eSecretaria ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: "Linha privada" }] : []),
+    ...(usuario?.eSecretaria || usuario?.eLider ? [{ href: "/painel/mensagens", icone: "envelope" as const, titulo: usuario.eSecretaria ? "Linha privada" : "Mensagens para o líder" }] : []),
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos" }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },

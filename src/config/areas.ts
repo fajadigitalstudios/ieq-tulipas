@@ -38,6 +38,7 @@ export const AREAS: { titulo: string; itens: Atalho[] }[] = [
     itens: [
       ["/agenda", "calendario", "Agenda", "amarelo"],
       ["/igreja/grupos", "pessoas", "Grupos", "vermelho"],
+      ["/igreja/celulas", "casa", "Células", "azul"],
       ["/igreja/pastores", "usuario", "Pastores", "neutro"],
       ["/igreja/lideres", "pessoas", "Nossos líderes", "vermelho"],
       ["/fotos", "camera", "Fotos e vídeos", "azul"],

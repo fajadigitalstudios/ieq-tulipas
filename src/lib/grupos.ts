@@ -4,12 +4,14 @@ export const TIPOS_GRUPO: Record<string, string> = {
   igreja: "A igreja",
   grupo_missionario: "Grupo missionário",
   ministerio: "Ministério",
+  celula: "Célula",
 };
 
 /** Seções da lista de grupos, na ordem em que aparecem. */
 export const SECOES_GRUPO: [string, string][] = [
   ["igreja", "A igreja"],
   ["grupo_missionario", "Grupos missionários"],
+  ["celula", "Células"],
   ["ministerio", "Ministérios"],
 ];
 
@@ -24,7 +26,7 @@ export const COR_GRUPO: Record<CorGrupo, { forte: string; claro: string; texto: 
 };
 
 export const corDoGrupo = (g: { cor?: string | null }) => COR_GRUPO[(g.cor as CorGrupo) ?? "roxo"] ?? COR_GRUPO.roxo;
-export const iconeDoGrupo = (g: { icone?: string | null }) => (g.icone || "pessoas") as NomeIcone;
+export const iconeDoGrupo = (g: { icone?: string | null; tipo?: string }) => (g.icone || (g.tipo === "celula" ? "casa" : "pessoas")) as NomeIcone;
 
 export type TipoConteudo = "foto" | "instagram" | "youtube" | "material" | "devocional";
 

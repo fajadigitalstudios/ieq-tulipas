@@ -4,6 +4,8 @@ import Link from "@/components/link";
 import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
 import { diasSemana } from "@/config/igreja";
 import { Icone } from "@/components/icone";
+import { CartaoCelula } from "@/components/cartao-celula";
+import { celulasNoAr } from "@/lib/celulas";
 import { SECOES_GRUPO, corDoGrupo, iconeDoGrupo } from "@/lib/grupos";
 
 export const metadata: Metadata = { title: "Grupos e ministérios", description: "Grupos de crianças, juniores, adolescentes, jovens, homens, mulheres e casais e os ministérios da IEQ Tulipas, em Jundiaí." };
@@ -13,7 +15,7 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
   const supabase = await criarClienteServidor();
   let q = supabase.from("grupos").select("slug, nome, tipo, proposito, publico, dia_semana, horario, demo, cor, icone").order("ordem");
   if (typeof publico === "string") q = q.contains("publico", [publico]);
-  const { data: grupos } = await q;
+  const [{ data: grupos }, celulas] = await Promise.all([q, celulasNoAr()]);
 
   const filtros = [
     ["", "Todos"],
@@ -30,11 +32,11 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
       <AvisoDemo mostrar={(grupos ?? []).some((g) => g.demo)} />
       <TopoPagina icone="pessoas" titulo="Grupos e ministérios" resumo="Encontre um lugar para servir, crescer e fazer amigos." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
       <Container className="py-8">
-        <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]" role="list" aria-label="Filtrar por público">
+        <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]" role="group" aria-label="Filtrar por público">
           {filtros.map(([v, r]) => {
             const ativo = (publico ?? "") === v;
             return (
-              <a key={v} role="listitem" href={v ? `?publico=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-bold ${ativo ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
+              <a key={v} href={v ? `?publico=${v}` : "?"} aria-current={ativo ? "true" : undefined} className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-bold ${ativo ? "bg-texto text-fundo" : "bg-suave hover:bg-linha"}`}>
                 {r}
               </a>
             );
@@ -46,6 +48,19 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
           SECOES_GRUPO.map(([tipo, titulo]) => {
             const lista = grupos.filter((g) => g.tipo === tipo);
             if (!lista.length) return null;
+            if (tipo === "celula")
+              return (
+                <section key={tipo} className="mb-10">
+                  <h2 className="mb-3 font-titulo text-4xl leading-none tracking-wide">{titulo}</h2>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {celulas.filter((c) => lista.some((g) => g.slug === c.slug)).map((c) => (
+                      <li key={c.id}>
+                        <CartaoCelula c={c} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
             return (
               <section key={tipo} className="mb-10">
                 <h2 className="mb-3 font-titulo text-4xl leading-none tracking-wide">{titulo}</h2>

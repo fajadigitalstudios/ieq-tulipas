@@ -11,10 +11,11 @@ import { BotaoCookies } from "@/components/aviso-privacidade";
 import { FaleConosco } from "@/components/fale-conosco";
 import { InstalarApp } from "@/components/instalar-app";
 import { AtualizarApp } from "@/components/atualizar-app";
+import { BotaoFacil } from "@/components/tema";
 import { AREAS_COMUNIDADE } from "@/lib/cursos-comunidade";
 
 const colunas = [
-  { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/lideres", "Nossos líderes"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/contribua", "Contribua"]] },
+  { titulo: "Igreja", links: [["/igreja/pastores", "Pastores"], ["/igreja/lideres", "Nossos líderes"], ["/igreja/historia", "Nossa história"], ["/igreja/doutrina", "O que cremos"], ["/igreja/grupos", "Grupos"], ["/igreja/celulas", "Células"], ["/igreja/contribua", "Contribua"]] },
   { titulo: "Participe", links: [["/sou-novo", "Sou novo aqui"], ["/me-converti", "Me converti, e agora?"], ["/passeio", "Conheça o site"], ["/agenda", "Agenda"], ["/oracoes", "Pedidos de oração"], ["/testemunhos", "Testemunhos"], ["/fotos", "Fotos e vídeos"], ["/contato", "Contato"]] },
   { titulo: "Conteúdo", links: [["/assistir", "Mensagens"], ["/assistir/louvores", "Louvores"], ["/estudar/trilhas", "Trilhas de cursos"], ["/estudar/biblia", "Bíblia"], ["/kids", "Área Kids"]] },
   { titulo: "Comunidade", links: [...AREAS_COMUNIDADE.map((a) => [`/estudar/trilhas/cidadania/${a.id}`, a.titulo]), ["/igreja/empresarios", "Guia de empresários"]] },
@@ -120,6 +121,9 @@ export async function Rodape() {
           ))}
         </div>
       </nav>
+      <div className="mx-auto mb-4 max-w-6xl px-5">
+        <BotaoFacil className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-texto px-5 font-bold leading-tight [--icone-corte:var(--areia)] sm:w-auto" />
+      </div>
       <InstalarApp />
       <AtualizarApp />
       <div className="mx-auto max-w-6xl px-5 text-center text-xs leading-relaxed md:text-left">

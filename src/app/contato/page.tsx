@@ -70,7 +70,7 @@ export default async function Contato() {
         <Icone nome="cadeado" className="h-10 w-10 text-amarelo" />
         <h2 id="linha-privada" className="mt-1 font-titulo text-4xl tracking-wide sm:text-5xl">Linha privada com a igreja</h2>
         <p className="mt-2 max-w-xl text-zinc-300">
-          Mande uma mensagem, faça uma solicitação ou peça ajuda. Só você e a igreja veem a conversa. Pedidos de ajuda e de missões são lidos apenas pelos pastores.
+          Fale com o líder do seu grupo, com o pastor ou com a secretaria. Só você e quem vai responder veem a conversa.
         </p>
         <ul className="mt-5 grid grid-cols-2 gap-3">
           {Object.entries(TIPOS_CONVERSA).map(([k, t]) => (

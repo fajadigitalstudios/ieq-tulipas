@@ -136,7 +136,7 @@ export function SeletorIdioma({ compacto = false, semTitulo = false, onEscolher 
       <button
         onClick={() => setAberto((a) => !a)}
         aria-expanded={aberto}
-        aria-label={`Idioma: ${idioma.nome}. Trocar idioma`}
+        aria-label={`${idioma.cod.slice(0, 2).toUpperCase()}, idioma ${idioma.nome}. Trocar`}
         className="flex h-10 items-center gap-1.5 rounded-full border border-linha px-3 text-sm font-semibold"
       >
         <Icone nome="globo" className="h-4 w-4" />

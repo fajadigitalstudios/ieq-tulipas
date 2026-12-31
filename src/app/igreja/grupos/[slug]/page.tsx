@@ -22,6 +22,8 @@ import { eventoDoCulto, proximoCulto } from "@/lib/horarios";
 import { linkEmail, mensagemDaPagina } from "@/lib/whatsapp";
 import { MolduraInstagram } from "@/components/moldura-instagram";
 import { fotosDoDrive } from "@/lib/fotos";
+import { CartaoCelula } from "@/components/cartao-celula";
+import { celulasNoAr } from "@/lib/celulas";
 import { TIPOS_GRUPO, corDoGrupo, embedInstagram, iconeDoGrupo, type COR_GRUPO } from "@/lib/grupos";
 
 export async function generateMetadata({ params }: PageProps<"/igreja/grupos/[slug]">) {
@@ -87,7 +89,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
   const { data: g } = await supabase.from("grupos").select("*").eq("slug", slug).maybeSingle();
   if (!g) notFound();
 
-  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, { data: galerias }, { valor: horarios }, daIgreja, usuario] = await Promise.all([
+  const [{ data: lideres }, { data: midias }, { data: eventos }, { data: pregacoes }, { data: escola }, { data: galerias }, { valor: horarios }, daIgreja, usuario, celulas, { data: casa }] = await Promise.all([
     supabase.from("grupo_lideres").select("id, nome, funcao, foto_url, papel, bio, instagram").eq("grupo_id", g.id).eq("autorizado", true).order("ordem"),
     supabase.from("grupo_midias").select("id, tipo, titulo, url, texto, criado_em").eq("grupo_id", g.id).eq("status", "publicado").order("criado_em", { ascending: false }).limit(150),
     supabase.from("eventos").select("*").neq("visibilidade", "interno").or(noAr()).eq("grupo_id", g.id).gte("inicio", horasAtras(6)).order("inicio").limit(6),
@@ -97,7 +99,12 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
     configuracao<Horario[]>("horarios"),
     proximosEventos(8, "culto"),
     usuarioAtual(),
+    // O ministério de células mostra todas; os outros, só as suas
+    g.tipo === "celula" ? [] : celulasNoAr(g.slug === "celulas" ? undefined : g.id),
+    // O banco só entrega o endereço da casa para quem é da célula
+    supabase.from("grupo_enderecos").select("endereco").eq("grupo_id", g.id).maybeSingle(),
   ]);
+  const eCelula = g.tipo === "celula";
 
   // A pasta do Drive ainda sem foto não aparece
   const albuns = (await Promise.all((galerias ?? []).map(async (a) => ({ ...a, capa: a.capa_url ?? a.primeira[0]?.url ?? (await fotosDoDrive(a.drive_pasta_url))[0]?.url })))).filter((a) => a.capa || !a.drive_pasta_url);
@@ -132,9 +139,10 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
     [
       [true, "sobre", "Sobre"],
       [true, "lider", "Líder"],
-      [true, "culto", "Próximo culto"],
-      [true, "agenda", "Agenda"],
-      [true, "fotos", "Fotos"],
+      [!!celulas.length, "celulas", "Células"],
+      [!eCelula, "culto", "Próximo culto"],
+      [!eCelula || !!eventos?.length, "agenda", "Agenda"],
+      [!eCelula || !!fotos.length || !!albuns.length, "fotos", "Fotos"],
       [true, "membros", "Membros"],
       [!!pregacoes?.length || !!videos.length, "videos", "Vídeos"],
       [!!devocionais.length, "devocionais", "Devocionais"],
@@ -149,8 +157,8 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
       <header className={`relative overflow-hidden rounded-b-[2.25rem] rounded-br-lg ${g.foto_url ? "bg-texto text-white" : cor.forte}`}>
         {g.foto_url && <Image src={g.foto_url} alt="" fill priority sizes="100vw" className="object-cover opacity-45" />}
         <Container className="relative pb-8 pt-3 sm:pb-12 sm:pt-6">
-          <Link href="/igreja/grupos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
-            ‹ Grupos
+          <Link href={eCelula ? "/igreja/celulas" : "/igreja/grupos"} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold underline-offset-4 hover:underline">
+            ‹ {eCelula ? "Células" : "Grupos"}
           </Link>
           <div className="mt-2 flex items-end gap-4">
             <Icone nome={iconeDoGrupo(g)} className="order-last ml-auto h-16 w-16 shrink-0 sm:h-32 sm:w-32" />
@@ -208,7 +216,23 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               </span>
             </Link>
           )}
-          <Bloco titulo="Sobre o grupo" id="sobre">
+          {eCelula && (
+            <section aria-labelledby="onde" className="rounded-[2.25rem] rounded-br-lg bg-areia p-6 text-texto [--icone-corte:var(--areia)] sm:p-8">
+              <h2 id="onde" className="font-bold">Quando e onde</h2>
+              <p className="mt-1 font-titulo text-5xl leading-[0.95] tracking-wide sm:text-6xl">{g.dia_semana == null ? "Dia a combinar" : [diasSemana[g.dia_semana], g.horario].filter(Boolean).join(", ")}</p>
+              <p className="mt-3 flex items-start gap-2 text-lg font-semibold leading-snug">
+                <Icone nome="pino" className="mt-0.5 h-6 w-6 shrink-0" /> <span>{[casa?.endereco, g.local].filter(Boolean).join(" · ") || "Pergunte o lugar ao líder"}</span>
+              </p>
+              {casa ? (
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${casa.endereco}, Jundiaí`)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-texto px-6 font-bold text-fundo">
+                  Abrir no mapa
+                </a>
+              ) : (
+                <p className="mt-2">O endereço da casa aparece aqui quando o líder confirmar você na célula.</p>
+              )}
+            </section>
+          )}
+          <Bloco titulo={eCelula ? "Sobre a célula" : "Sobre o grupo"} id="sobre">
               <Markdown texto={g.historia ?? g.proposito ?? "A descrição deste grupo chega em breve."} />
               {!!g.atividades?.length && (
                 <>
@@ -222,7 +246,19 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               )}
           </Bloco>
 
-          <Bloco titulo={chefes.length > 1 ? "Líderes" : "Líder do grupo"} id="lider">
+          {!!celulas.length && (
+            <Bloco titulo={g.slug === "celulas" ? "Quando e onde" : "Células deste grupo"} id="celulas">
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {celulas.map((c) => (
+                  <li key={c.id}>
+                    <CartaoCelula c={c} />
+                  </li>
+                ))}
+              </ul>
+            </Bloco>
+          )}
+
+          <Bloco titulo={chefes.length > 1 ? "Líderes" : eCelula ? "Líder da célula" : "Líder do grupo"} id="lider">
             {chefes.length ? (
               <ul className="space-y-4">
                 {chefes.map((l) => (
@@ -252,7 +288,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             )}
           </Bloco>
 
-          <Bloco titulo="Próximo culto" id="culto">
+          {!eCelula && <Bloco titulo="Próximo culto" id="culto">
             {culto ? (
               <ItemEvento e={culto} />
             ) : semanal && !cultoProprio ? (
@@ -271,9 +307,9 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             ) : (
               <EmBreve texto={cultoProprio ? "Em breve. Quando a data for marcada, ela aparece aqui." : "O próximo culto aparece aqui."} editar={null} />
             )}
-          </Bloco>
+          </Bloco>}
 
-          {!eventos?.length && (
+          {!eCelula && !eventos?.length && (
             <Bloco titulo="Próximas agendas" id="agenda">
               <EmBreve texto="Nenhum encontro marcado por enquanto." editar={null} />
               <Link href="/agenda" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
@@ -335,7 +371,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             </Bloco>
           )}
 
-          <Bloco titulo="Galeria de fotos" id="fotos">
+          {(!eCelula || !!fotos.length || !!albuns.length) && <Bloco titulo="Galeria de fotos" id="fotos">
             {!!albuns.length && (
               <ul className="mb-4 grid gap-3 sm:grid-cols-2">
                 {albuns.map((a) => {
@@ -366,7 +402,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
             <Link href="/fotos" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
               Ver todas as fotos e vídeos da igreja
             </Link>
-          </Bloco>
+          </Bloco>}
 
           <Bloco titulo="Quem faz parte" id="membros">
             {membros.length ? <Pessoas lista={membros} cor={cor} /> : <EmBreve texto="Os membros aparecem aqui com a autorização de cada um." editar={editar} />}
@@ -436,8 +472,13 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
         <aside id="participar" className="h-fit scroll-mt-24 rounded-3xl bg-suave p-6 lg:sticky lg:top-16">
           <h2 className="font-titulo text-3xl tracking-wide">Quero participar</h2>
           {g.tipo !== "igreja" && (
-            <Link href="/perfil/grupos" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full border-2 border-texto px-5 font-semibold">
-              Já sou deste grupo
+            <Link href={`/contato/mensagens/nova?tipo=lider&grupo=${g.id}`} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-texto px-5 font-semibold text-fundo [--icone-corte:var(--texto)]">
+              <Icone nome="balao" className="h-5 w-5" /> Falar com o líder
+            </Link>
+          )}
+          {g.tipo !== "igreja" && (
+            <Link href="/perfil/grupos" className="mt-2 flex min-h-12 w-full items-center justify-center rounded-full border-2 border-texto px-5 font-semibold">
+              {eCelula ? "Já sou desta célula" : "Já sou deste grupo"}
             </Link>
           )}
           {whats && (
@@ -450,7 +491,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               <Icone nome="envelope" className="h-4 w-4" /> Mandar e-mail
             </a>
           )}
-          {whats && <p className="mt-2 text-center text-xs text-apagado">WhatsApp e e-mail já vão com a mensagem: “quero participar do grupo {g.nome}”.</p>}
+          {whats && <p className="mt-2 text-center text-xs text-apagado">WhatsApp e e-mail já vão com a mensagem: “quero participar {/^célula/i.test(g.nome) ? "da" : eCelula ? "da célula" : "do grupo"} {g.nome}”.</p>}
           {sp.ok && <Aviso tipo="ok">Recebemos! A liderança vai falar com você.</Aviso>}
           {sp.erro && <Aviso tipo="erro">Não foi possível enviar. Tente de novo.</Aviso>}
           {usuario ? (

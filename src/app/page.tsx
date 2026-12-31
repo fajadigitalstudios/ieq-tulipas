@@ -11,6 +11,10 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { Miniatura } from "@/components/miniatura-mensagem";
 import { PastorRotativo } from "@/components/pastor-rotativo";
 import { AtalhosInicio } from "@/components/atalhos-inicio";
+import { CartaoCelula } from "@/components/cartao-celula";
+import { InicioFacil } from "@/components/inicio-facil";
+import { BotaoFacil } from "@/components/tema";
+import { celulasNoAr } from "@/lib/celulas";
 import { CartoesAreas } from "@/components/cartoes-areas";
 import { InstagramIgreja } from "@/components/instagram-igreja";
 import { IconeKids } from "@/components/kids/icone-kids";
@@ -77,7 +81,7 @@ function Quadro({ href, icone, cor, children }: { href: string; icone: NomeIcone
 
 export default async function Inicio() {
   const supabase = await criarClienteServidor();
-  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }, { data: negocios }, { data: cultoChomneq }] = await Promise.all([
+  const [{ demo, valor: cfg }, { valor: horarios }, eventos, { data: mensagens }, { data: grupos }, trilhas, devocional, louvores, albuns, { data: destaque }, { data: negocios }, { data: cultoChomneq }, celulas] = await Promise.all([
     configuracao<ConfigIgreja>("igreja"),
     configuracao<Horario[]>("horarios"),
     proximosEventos(20),
@@ -91,6 +95,7 @@ export default async function Inicio() {
     supabase.from("eventos").select("*").eq("destaque", true).eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).limit(1).maybeSingle(),
     supabase.from("empresas").select("ramo").eq("status", "publicado"),
     supabase.from("eventos").select("slug, inicio, grupos!inner(slug)").eq("grupos.slug", "chomneq").eq("tipo", "culto").eq("visibilidade", "publico").or(noAr()).gte("inicio", horasAtras(3)).order("inicio").limit(1).maybeSingle(),
+    celulasNoAr(),
   ]);
 
   const proximo = proximoCulto(horarios, eventos);
@@ -212,6 +217,9 @@ export default async function Inicio() {
 
       {destaque && agenda}
 
+      <InicioFacil />
+
+      <div className="fora-facil">
       {/* A flor: quatro pétalas, quatro escolhas. Ao lado, os atalhos */}
       <section className="pt-8 sm:pt-14">
         <Container className="grid gap-9 lg:grid-cols-[26rem_1fr] lg:items-center lg:gap-14">
@@ -243,9 +251,26 @@ export default async function Inicio() {
                 ›
               </span>
             </Link>
+            <BotaoFacil className="mt-2.5 flex min-h-14 w-full items-center gap-3 rounded-full border-2 border-texto px-4 text-left font-bold leading-tight transition active:scale-[0.98]" />
           </nav>
         </Container>
       </section>
+
+      {/* Célula: quando e onde, só quando a igreja já cadastrou alguma */}
+      {!!celulas.length && (
+        <section className="pt-10 sm:pt-14">
+          <Container>
+            <Cabeca titulo="Tem célula perto de você" href="/igreja/celulas" />
+            <ul className={`${FILEIRA} lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0`}>
+              {celulas.slice(0, 3).map((c) => (
+                <li key={c.id} className="w-[85%] shrink-0 snap-start only:w-full sm:w-96 lg:w-auto">
+                  <CartaoCelula c={c} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
 
       {/* A palavra do dia */}
       {devocional && (
@@ -526,6 +551,7 @@ export default async function Inicio() {
           </div>
         </Container>
       </section>
+      </div>
     </>
   );
 }

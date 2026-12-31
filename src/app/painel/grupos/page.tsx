@@ -49,6 +49,11 @@ export default async function PainelGrupos() {
           Toque no nome para abrir a página do líder. Use as chaves para mostrar ou esconder o grupo e a trilha dele nas Trilhas (por exemplo, quando o grupo está sem líder).
         </p>
       )}
+      {u.eEditor && (
+        <Link href="/painel/conteudo/grupos/novo?f=tipo:celula&voltar=/painel/grupos" className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-semibold text-fundo">
+          <Icone nome="casa" className="h-5 w-5" /> Nova célula
+        </Link>
+      )}
       {!grupos?.length && <Vazio>Nenhum grupo.</Vazio>}
       {SECOES_GRUPO.map(([tipo, titulo]) => {
         const lista = (grupos ?? []).filter((g) => g.tipo === tipo);

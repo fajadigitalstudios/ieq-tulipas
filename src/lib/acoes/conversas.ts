@@ -15,11 +15,14 @@ export async function abrirConversa(formData: FormData) {
   const tipo = String(formData.get("tipo") ?? "");
   const assunto = String(formData.get("assunto") ?? "").trim().slice(0, 150);
   const texto = String(formData.get("texto") ?? "").trim().slice(0, 4000);
-  const volta = `/contato/mensagens/nova?tipo=${encodeURIComponent(tipo)}`;
+  const grupo = String(formData.get("grupo") ?? "");
+  const volta = `/contato/mensagens/nova?tipo=${encodeURIComponent(tipo)}${ehId(grupo) ? `&grupo=${grupo}` : ""}`;
   if (!TIPOS_CONVERSA[tipo] || !assunto || !texto) redirect(`${volta}&erro=${encodeURIComponent("Escreva o assunto e a mensagem.")}`);
 
+  if (tipo === "lider" && !ehId(grupo)) redirect(`${volta}&erro=${encodeURIComponent("Escolha o grupo ou a célula.")}`);
+
   const db = await criarClienteServidor();
-  const { data, error } = await db.from("conversas").insert({ tipo, assunto }).select("id").single();
+  const { data, error } = await db.from("conversas").insert({ tipo, assunto, grupo_id: tipo === "lider" ? grupo : null }).select("id").single();
   if (error || !data) redirect(`${volta}&erro=${encodeURIComponent(error?.message.includes("Muitas") ? error.message : "Não foi possível enviar agora. Tente de novo.")}`);
   await db.from("conversa_mensagens").insert({ conversa_id: data.id, texto, autor: u.id, da_igreja: false });
   revalidatePath("/contato/mensagens");

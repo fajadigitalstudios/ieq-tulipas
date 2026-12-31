@@ -17,7 +17,7 @@ export default async function MinhaConversa({ params, searchParams }: PageProps<
   if (!u) redirect(`/entrar?voltar=/contato/mensagens/${id}`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await criarClienteServidor();
-  const { data: c } = await db.from("conversas").select("id, tipo, assunto, status, user_id").eq("id", id).maybeSingle();
+  const { data: c } = await db.from("conversas").select("id, tipo, assunto, status, user_id, grupos(nome)").eq("id", id).maybeSingle();
   if (!c || c.user_id !== u.id) notFound();
   const [{ data: msgs }] = await Promise.all([
     db.from("conversa_mensagens").select("id, texto, da_igreja, criado_em").eq("conversa_id", id).order("criado_em"),
@@ -31,12 +31,12 @@ export default async function MinhaConversa({ params, searchParams }: PageProps<
         ← Linha privada
       </Link>
       <p className="mt-3 text-sm font-bold text-apagado">
-        {t.rotulo} · {ESTADOS_CONVERSA[c.status]}
+        {t.rotulo} {c.grupos && `· ${c.grupos.nome} `}· {ESTADOS_CONVERSA[c.status]}
       </p>
       <h1 className="notranslate mt-1 text-2xl font-bold leading-tight" translate="no">
         {c.assunto}
       </h1>
-      {sp.ok && <Aviso tipo="ok">Recebemos! {t.soPastores ? "Os pastores" : "A igreja"} vão responder aqui. Volte nesta página para ver a resposta.</Aviso>}
+      {sp.ok && <Aviso tipo="ok">Recebemos! A resposta chega aqui e no sininho do site. Além de você, só {t.leem} leem esta conversa.</Aviso>}
       {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       <div className="mt-6">
         <FioConversa conversa={c.id} mensagens={msgs ?? []} ladoIgreja={false} encerrada={c.status === "encerrada"} />

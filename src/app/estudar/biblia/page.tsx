@@ -44,10 +44,10 @@ function Livros({ titulo, testamento }: { titulo: string; testamento: "AT" | "NT
         {grupos.map((g) => (
           <div key={g.nome}>
             <p className="mb-2 font-bold">{g.nome}</p>
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(calc(6rem*var(--escala-letra,1)),1fr))] gap-2 [overflow-wrap:anywhere] hyphens-auto sm:grid-cols-4 lg:grid-cols-6">
               {g.livros.map((l) => (
                 <li key={l.codigo}>
-                  <Link href={`/estudar/biblia/${l.slug}`} className={`flex min-h-11 items-center justify-center rounded-2xl px-2 py-2 text-center text-sm font-bold leading-tight text-texto transition active:scale-95 ${g.cor}`}>
+                  <Link href={`/estudar/biblia/${l.slug}`} className={`flex min-h-11 items-center justify-center rounded-2xl px-1 py-2 text-center text-sm font-bold leading-tight text-texto transition active:scale-95 ${g.cor}`}>
                     {l.nome}
                   </Link>
                 </li>

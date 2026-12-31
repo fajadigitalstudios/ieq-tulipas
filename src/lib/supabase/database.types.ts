@@ -335,6 +335,7 @@ export type Database = {
           assunto: string
           atualizado_em: string
           criado_em: string
+          grupo_id: string | null
           id: string
           nova_para_igreja: boolean
           nova_para_pessoa: boolean
@@ -346,6 +347,7 @@ export type Database = {
           assunto: string
           atualizado_em?: string
           criado_em?: string
+          grupo_id?: string | null
           id?: string
           nova_para_igreja?: boolean
           nova_para_pessoa?: boolean
@@ -357,6 +359,7 @@ export type Database = {
           assunto?: string
           atualizado_em?: string
           criado_em?: string
+          grupo_id?: string | null
           id?: string
           nova_para_igreja?: boolean
           nova_para_pessoa?: boolean
@@ -364,7 +367,15 @@ export type Database = {
           tipo?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "conversas_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       configuracoes: {
         Row: {
@@ -1028,6 +1039,12 @@ export type Database = {
           },
         ]
       }
+      grupo_enderecos: {
+        Row: { endereco: string; grupo_id: string }
+        Insert: { endereco: string; grupo_id: string }
+        Update: { endereco?: string; grupo_id?: string }
+        Relationships: []
+      }
       grupo_interesses: {
         Row: {
           atendido: boolean
@@ -1203,6 +1220,7 @@ export type Database = {
         Row: {
           atividades: string[]
           atualizado_em: string
+          celula_de: string | null
           demo: boolean
           dia_semana: number | null
           foto_url: string | null
@@ -1227,6 +1245,7 @@ export type Database = {
         Insert: {
           atividades?: string[]
           atualizado_em?: string
+          celula_de?: string | null
           demo?: boolean
           dia_semana?: number | null
           foto_url?: string | null
@@ -1250,6 +1269,7 @@ export type Database = {
         Update: {
           atividades?: string[]
           atualizado_em?: string
+          celula_de?: string | null
           demo?: boolean
           dia_semana?: number | null
           foto_url?: string | null
@@ -2779,6 +2799,7 @@ export type Database = {
       convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      nomes_de_quem_procurou: { Args: never; Returns: { nome: string; user_id: string }[] }
       pedir_grupo: { Args: { p_grupo: string }; Returns: undefined }
       sair_do_grupo: { Args: { p_grupo: string }; Returns: undefined }
       pedidos_do_grupo: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }

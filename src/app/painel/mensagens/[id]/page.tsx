@@ -16,14 +16,15 @@ export default async function ConversaPainel({ params, searchParams }: PageProps
   const sp = await searchParams;
   const u = await usuarioAtual();
   if (!u) redirect(`/entrar?voltar=/painel/mensagens/${id}`);
-  if (!(u.eAdmin || u.eSecretaria)) redirect("/painel?sem_permissao=1");
+  if (!(u.eAdmin || u.eSecretaria || u.eLider)) redirect("/painel?sem_permissao=1");
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await criarClienteServidor();
-  const { data: c } = await db.from("conversas").select("id, user_id, tipo, assunto, status, criado_em").eq("id", id).maybeSingle();
-  if (!c) notFound();
-  const [{ data: msgs }, { data: perfil }] = await Promise.all([
+  const { data: c } = await db.from("conversas").select("id, user_id, tipo, assunto, status, criado_em, grupo_id, grupos(nome)").eq("id", id).maybeSingle();
+  // Quem lidera não abre por aqui a conversa que ele mesmo começou com outra pessoa da igreja
+  if (!c || !(u.eSecretaria || (c.grupo_id && u.gruposLiderados.includes(c.grupo_id)))) notFound();
+  const [{ data: msgs }, { data: nomes }] = await Promise.all([
     db.from("conversa_mensagens").select("id, texto, da_igreja, criado_em").eq("conversa_id", id).order("criado_em"),
-    db.from("perfis").select("nome").eq("id", c.user_id).maybeSingle(),
+    db.rpc("nomes_de_quem_procurou"),
     db.rpc("marcar_conversa_lida", { p_conversa: id }),
   ]);
   const t = tipoConversa(c.tipo);
@@ -35,13 +36,13 @@ export default async function ConversaPainel({ params, searchParams }: PageProps
         ← Linha privada
       </Link>
       <p className="mt-3 text-xs font-bold uppercase tracking-widest text-apagado">
-        {t.rotulo} · {ESTADOS_CONVERSA[c.status]}
+        {c.grupos?.nome ?? t.rotulo} · {ESTADOS_CONVERSA[c.status]}
       </p>
       <h1 className="notranslate mt-1 text-2xl font-bold leading-tight" translate="no">
         {c.assunto}
       </h1>
       <p className="notranslate text-sm text-apagado" translate="no">
-        De {perfil?.nome ?? "pessoa cadastrada"}
+        De {nomes?.find((n) => n.user_id === c.user_id)?.nome ?? "pessoa cadastrada"}
       </p>
       {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       <div className="mt-6">

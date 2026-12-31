@@ -13,7 +13,7 @@ export default async function MinhasConversas() {
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/contato/mensagens");
   const db = await criarClienteServidor();
-  const { data } = await db.from("conversas").select("id, tipo, assunto, status, nova_para_pessoa, atualizado_em").eq("user_id", u.id).order("atualizado_em", { ascending: false });
+  const { data } = await db.from("conversas").select("id, tipo, assunto, status, nova_para_pessoa, atualizado_em, grupos(nome)").eq("user_id", u.id).order("atualizado_em", { ascending: false });
 
   return (
     <Container className="max-w-3xl py-8 sm:py-12">
@@ -21,7 +21,7 @@ export default async function MinhasConversas() {
         ← Contato
       </Link>
       <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide">Linha privada</h1>
-      <p className="mt-2 text-apagado">Só você e a igreja veem estas conversas. Pedidos de ajuda e de missões são lidos apenas pelos pastores.</p>
+      <p className="mt-2 text-apagado">Fale com o líder, com o pastor ou com a secretaria. Só você e quem vai responder veem a conversa.</p>
 
       <h2 className="mt-8 font-bold">Começar uma conversa</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -50,7 +50,7 @@ export default async function MinhasConversas() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{c.assunto}</span>
                   <span className="text-xs text-apagado">
-                    {tipoConversa(c.tipo).rotulo} · {ESTADOS_CONVERSA[c.status]} · {quandoConversa(c.atualizado_em)}
+                    {tipoConversa(c.tipo).rotulo} {c.grupos && `· ${c.grupos.nome} `}· {ESTADOS_CONVERSA[c.status]} · {quandoConversa(c.atualizado_em)}
                   </span>
                 </span>
                 {c.nova_para_pessoa && <span className="rounded-full bg-vermelho px-2 py-0.5 text-xs font-bold text-white">Nova resposta</span>}

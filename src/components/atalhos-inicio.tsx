@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icone, Selo, type Tom } from "@/components/icone";
 import { AREAS, type Atalho } from "@/config/areas";
-import { BotaoTema, ControleLetra } from "@/components/tema";
+import { BotaoFacil, BotaoTema, ControleLetra } from "@/components/tema";
 
 // 14 na tela + "Mais". Com 3 ou 5 colunas fecham 15 lugares; com 4, o "Mais" ocupa dois e fecha 16: a última linha nunca sobra
 const PRINCIPAIS: Atalho[] = [
@@ -117,6 +117,7 @@ export function AtalhosInicio() {
                 ))}
                 <section className="space-y-2 border-t border-linha pt-5">
                   <h3 className="text-sm font-bold text-apagado">Do seu jeito</h3>
+                  <BotaoFacil className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-linha font-semibold" />
                   <BotaoTema comTexto className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-linha font-semibold" />
                   <ControleLetra className="rounded-2xl border border-linha px-4 py-1.5" />
                 </section>

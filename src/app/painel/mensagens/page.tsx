@@ -12,23 +12,24 @@ export const metadata: Metadata = { title: "Linha privada" };
 export default async function Mensagens({ searchParams }: PageProps<"/painel/mensagens">) {
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/painel/mensagens");
-  if (!(u.eAdmin || u.eSecretaria)) redirect("/painel?sem_permissao=1");
+  if (!(u.eAdmin || u.eSecretaria || u.eLider)) redirect("/painel?sem_permissao=1");
   const sp = await searchParams;
   const filtro = typeof sp.ver === "string" ? sp.ver : "abertas";
   const db = await criarClienteServidor();
-  let q = db.from("conversas").select("id, user_id, tipo, assunto, status, nova_para_igreja, atualizado_em").order("atualizado_em", { ascending: false }).limit(200);
+  let q = db.from("conversas").select("id, user_id, tipo, assunto, status, nova_para_igreja, atualizado_em, grupos(nome)").order("atualizado_em", { ascending: false }).limit(200);
+  // O líder vê o que escreveram para os grupos dele (e não as conversas que ele mesmo abriu)
+  if (!u.eSecretaria) q = q.in("grupo_id", u.gruposLiderados);
   if (filtro === "abertas") q = q.neq("status", "encerrada");
   else if (filtro === "encerradas") q = q.eq("status", "encerrada");
   else if (TIPOS_CONVERSA[filtro]) q = q.eq("tipo", filtro);
   const { data: conversas } = await q;
-  const ids = [...new Set((conversas ?? []).map((c) => c.user_id))];
-  const { data: perfis } = ids.length ? await db.from("perfis").select("id, nome").in("id", ids) : { data: [] };
-  const nome = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
+  const { data: nomes } = conversas?.length ? await db.rpc("nomes_de_quem_procurou") : { data: [] };
+  const nome = new Map((nomes ?? []).map((p) => [p.user_id, p.nome]));
 
   const abas = [
     ["abertas", "Abertas"],
     ...Object.entries(TIPOS_CONVERSA)
-      .filter(([, t]) => u.eAdmin || !t.soPastores)
+      .filter(([, t]) => u.eAdmin || (u.eSecretaria && t.secretaria))
       .map(([k, t]) => [k, t.rotulo]),
     ["encerradas", "Encerradas"],
   ];
@@ -40,7 +41,7 @@ export default async function Mensagens({ searchParams }: PageProps<"/painel/men
       </Link>
       <h1 className="mt-2 font-titulo text-5xl leading-none tracking-wide">Linha privada</h1>
       <p className="mt-2 max-w-2xl text-apagado">
-        Mensagens confidenciais das pessoas com a igreja. {u.eAdmin ? "Pedidos de ajuda e missões só os super admins (pastores) veem." : "Pedidos de ajuda e de missões vão direto para os pastores."}
+        Mensagens confidenciais das pessoas. {u.eAdmin ? "Pedidos de ajuda, missões e “Falar com o pastor” só os super admins (pastores) veem." : u.eSecretaria ? "Pedidos de ajuda, de missões e “Falar com o pastor” vão direto para os pastores." : "Aqui chega o que escreveram para você como líder. Só você e os pastores leem."}
       </p>
       <nav className="mt-6 flex gap-2 overflow-x-auto pb-1" aria-label="Filtrar">
         {abas.map(([k, r]) => (
@@ -64,7 +65,7 @@ export default async function Mensagens({ searchParams }: PageProps<"/painel/men
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.assunto}</span>
                     <span className="text-xs text-apagado">
-                      {nome.get(c.user_id) ?? "Pessoa"} · {t.rotulo} · {ESTADOS_CONVERSA[c.status]} · {quandoConversa(c.atualizado_em)}
+                      {nome.get(c.user_id) ?? "Pessoa"} · {c.grupos?.nome ?? t.rotulo} · {ESTADOS_CONVERSA[c.status]} · {quandoConversa(c.atualizado_em)}
                     </span>
                   </span>
                   {c.nova_para_igreja && c.status !== "encerrada" && <span className="h-3 w-3 shrink-0 rounded-full bg-vermelho" aria-label="Nova mensagem" />}

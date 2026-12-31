@@ -12,9 +12,8 @@ export default async function Interessados() {
   if (!u || !(u.eEditor || u.eLider)) redirect("/painel?sem_permissao=1");
   const supabase = await criarClienteServidor();
   const { data: lista } = await supabase.from("grupo_interesses").select("id, contato, mensagem, atendido, criado_em, user_id, grupos(nome)").order("atendido").order("criado_em", { ascending: false }).limit(200);
-  const ids = [...new Set((lista ?? []).map((l) => l.user_id))];
-  const { data: perfis } = ids.length ? await supabase.from("perfis").select("id, nome").in("id", ids) : { data: [] };
-  const nome = new Map((perfis ?? []).map((p) => [p.id, p.nome]));
+  const { data: nomes } = lista?.length ? await supabase.rpc("nomes_de_quem_procurou") : { data: [] };
+  const nome = new Map((nomes ?? []).map((p) => [p.user_id, p.nome]));
 
   return (
     <Container className="py-10">

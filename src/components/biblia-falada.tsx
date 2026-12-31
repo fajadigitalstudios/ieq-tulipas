@@ -7,7 +7,7 @@ import { VOZ_DO_IDIOMA, idiomaDoSite } from "@/lib/idioma-site";
 const VELOCIDADES = [0.8, 1, 1.2, 1.4];
 
 /** Melhor voz do aparelho no idioma (as do Google e as "naturais" falam mais claro e mais alto). */
-function melhorVoz(lang: string) {
+export function melhorVoz(lang: string) {
   const vozes = window.speechSynthesis?.getVoices() ?? [];
   const base = lang.split("-")[0].toLowerCase();
   const doIdioma = vozes.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(base));

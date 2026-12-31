@@ -8,6 +8,7 @@ import { CampoBusca } from "@/components/campo-busca";
 import { AvisoPrivacidade } from "@/components/aviso-privacidade";
 import { MarcarUso } from "@/components/mais-usados";
 import { CaminhoGoogle } from "@/components/caminho-google";
+import { LerPagina } from "@/components/ler-pagina";
 import { Rodape } from "@/components/rodape";
 import { NavInferior } from "@/components/nav-inferior";
 import { PlayerProvider } from "@/components/player";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ForaDoKids>
             <Cabecalho />
             <CampoBusca />
+            <LerPagina />
           </ForaDoKids>
           <main id="conteudo" className="flex-1">
             {children}
