@@ -50,8 +50,12 @@ export default async function Visitante({ searchParams }: PageProps<"/visitante"
               <input type="checkbox" name="aceito" required className="mt-1 h-5 w-5 shrink-0" />
               <span>Tenho 18 anos ou mais e autorizo a igreja a guardar meu contato para falar comigo.</span>
             </label>
+            <label className="flex items-start gap-3">
+              <input type="checkbox" name="telao" className="mt-1 h-5 w-5 shrink-0" />
+              <span>Podem mostrar meu nome no telão do culto (se você quiser).</span>
+            </label>
             <p className="text-sm text-apagado">
-              Só os pastores e a secretaria leem. Apagamos depois de 6 meses. Veja a <Link href="/privacidade" className="font-semibold underline underline-offset-4">política de privacidade</Link>.
+              Só os pastores e a secretaria leem o seu contato. Apagamos depois de 6 meses. Veja a <Link href="/privacidade" className="font-semibold underline underline-offset-4">política de privacidade</Link>.
             </p>
             <button className={`${botaoForm} w-full`}>Enviar meu cartão</button>
           </form>

@@ -14,7 +14,7 @@ export const usuarioAtual = cache(async () => {
   const [{ data: perfil }, { data: papeis }, { data: liderancas }] = await Promise.all([
     supabase.from("perfis").select("id, nome, apelido, avatar_url, idioma").eq("id", id).maybeSingle(),
     supabase.from("papeis_usuarios").select("papel").eq("user_id", id),
-    supabase.from("grupo_membros").select("grupo_id, funcao").eq("user_id", id).in("funcao", ["lider", "vice_lider", "colaborador"]).eq("status", "ativo"),
+    supabase.from("grupo_membros").select("grupo_id, funcao, grupos(slug)").eq("user_id", id).eq("status", "ativo"),
   ]);
 
   const lista = (papeis ?? []).map((p) => p.papel);
@@ -24,7 +24,12 @@ export const usuarioAtual = cache(async () => {
   /** Grupos em que a pessoa colabora: envia conteúdo que o líder aprova. */
   const gruposColaborados = (liderancas ?? []).filter((l) => l.funcao === "colaborador").map((l) => l.grupo_id);
   /** Grupos em que a pessoa monta a escala: líder e vice-líder. */
-  const gruposEscala = (liderancas ?? []).filter((l) => l.funcao !== "colaborador").map((l) => l.grupo_id);
+  const gruposEscala = (liderancas ?? []).filter((l) => l.funcao === "lider" || l.funcao === "vice_lider").map((l) => l.grupo_id);
+  /** Integrante confirmado de um destes ministérios (as mesmas regras de `sou_da_area` no banco). */
+  const daArea = (...slugs: string[]) => eAdmin || (liderancas ?? []).some((l) => slugs.includes(l.grupos?.slug ?? ""));
+  const eTelao = daArea("midia", "recepcao", "sonoplastia");
+  /** Tem acesso por papel ou liderança, não só por servir no culto. */
+  const eLideranca = lista.length > 0 || gruposEscala.length > 0 || gruposColaborados.length > 0;
   return {
     id,
     email: (data?.claims?.email as string | undefined) ?? null,
@@ -33,8 +38,15 @@ export const usuarioAtual = cache(async () => {
     gruposLiderados,
     gruposColaborados,
     gruposEscala,
-    /** Tem acesso ao painel (qualquer papel ou liderança de grupo). */
-    eEquipe: lista.length > 0 || gruposEscala.length > 0 || gruposColaborados.length > 0,
+    /** Todos os grupos em que a pessoa está confirmada. */
+    grupos: (liderancas ?? []).map((l) => l.grupo_id),
+    /** Tem acesso ao painel (qualquer papel, liderança de grupo ou área do culto). */
+    eEquipe: eLideranca || eTelao,
+    eLideranca,
+    /** Avisos e nomes de visitantes no telão: Mídia, Recepção e Sonoplastia. */
+    eTelao,
+    /** Perguntas para o pastor: Mídia e pastores. */
+    ePerguntas: daArea("midia"),
     /** Super admin: tudo, inclusive pessoas e acessos. */
     eAdmin,
     /** Edita o site inteiro (super admin e "editor do site", que entra por convite). */

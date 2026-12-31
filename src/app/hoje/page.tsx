@@ -43,6 +43,7 @@ export default async function Hoje() {
         <Botao href="/visitante">Sou visitante: deixar meu contato</Botao>
         <Botao href="/sou-novo" variante="contorno">É minha primeira vez</Botao>
         <Botao href="/estudar/biblia" variante="contorno">Abrir a Bíblia</Botao>
+        <Botao href="/pergunta-ao-pastor" variante="contorno">Pergunta para o pastor</Botao>
         <Botao href="/oracoes" variante="contorno">Pedido de oração</Botao>
         <Botao href="/kids" variante="contorno">Área Kids</Botao>
         <Botao href="/igreja/contribua" variante="contorno">Contribuir</Botao>

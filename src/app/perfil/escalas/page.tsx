@@ -23,6 +23,9 @@ export default async function MinhasEscalas({ searchParams }: PageProps<"/perfil
     db.from("escalas").select("id, titulo, data, hora, grupos(nome), escala_itens!inner(funcao), escala_respostas(vai)").eq("escala_itens.user_id", u.id).eq("escala_respostas.user_id", u.id).gte("data", hojeChave()).order("data").order("hora").limit(40),
     db.from("escala_ausencias").select("id, de, ate").gte("ate", hojeChave()).order("de"),
   ]);
+  // O banco só entrega a escala para quem é do grupo; o filtro tira da frente do super admin os grupos em que ele não serve
+  const { data: doGrupo } = u.grupos.length ? await db.from("escalas").select("id, titulo, data, hora, grupos(nome)").in("grupo_id", u.grupos).gte("data", hojeChave()).order("data").order("hora").limit(40) : { data: [] };
+  const outras = (doGrupo ?? []).filter((e) => !data?.some((m) => m.id === e.id));
   const dia = (d: string) => d.split("-").reverse().join("/");
   return (
     <>
@@ -52,6 +55,25 @@ export default async function MinhasEscalas({ searchParams }: PageProps<"/perfil
               );
             })}
           </ul>
+        )}
+        {!!outras.length && (
+          <section aria-labelledby="do-grupo" className="mt-8">
+            <h2 id="do-grupo" className="font-titulo text-3xl leading-none tracking-wide">Outras escalas do meu grupo</h2>
+            <p className="mt-1 text-apagado">Só quem é do grupo vê.</p>
+            <ul className="mt-3 divide-y divide-linha">
+              {outras.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/perfil/escalas/${e.id}`} className="flex min-h-16 items-center justify-between gap-3 py-3">
+                    <span className="min-w-0">
+                      <span className="block font-bold">{quandoEscala(e.data, e.hora)}</span>
+                      <span className="block break-words text-sm">{[e.grupos?.nome, e.titulo].filter(Boolean).join(" · ")}</span>
+                    </span>
+                    <Icone nome="seta" className="h-5 w-5 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         <section id="nao-posso" aria-labelledby="nao-posso-titulo" className="mt-8 scroll-mt-24 rounded-[2.25rem] rounded-br-lg bg-areia p-5 text-texto sm:p-8">
           <h2 id="nao-posso-titulo" className="font-titulo text-3xl leading-none tracking-wide">Dias em que não posso</h2>

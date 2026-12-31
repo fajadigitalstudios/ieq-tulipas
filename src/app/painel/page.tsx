@@ -29,6 +29,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const { count: noticiasPend } = usuario?.eEditor ? await supabase.from("noticias").select("id", { count: "exact", head: true }).eq("status", "pendente") : { count: 0 };
   const { count: visitantes } = usuario?.eSecretaria ? await supabase.from("visitantes").select("id", { count: "exact", head: true }).eq("atendido", false) : { count: 0 };
   const { data: pedidas } = usuario?.eEditor ? await supabase.rpc("musicas_a_colocar") : { data: [] };
+  const { data: perguntas } = usuario?.ePerguntas ? await supabase.rpc("perguntas_para_o_pastor") : { data: [] };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   // Quem disse "sou deste grupo" e espera a liderança
@@ -55,6 +56,8 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
 
   // O que se faz toda semana: um toque e já abre a tela de criar
   const acoes: Acao[] = [
+    ...(usuario?.eTelao && !usuario.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", texto: "Avisos e nome dos visitantes", cor: "bg-azul-claro" }] : []),
+    ...(usuario?.ePerguntas && !usuario.eAdmin ? [{ href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", texto: "Escolha a que vai para o telão", cor: "bg-roxo-claro" }] : []),
     ...(!usuario?.eAdmin && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "bg-areia" }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "bg-roxo-claro" }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "bg-vermelho-claro" }] : []),
@@ -80,6 +83,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Notícias para aprovar", numero: noticiasPend ?? 0 }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Empresários para aprovar", numero: empresasPendentes ?? 0 }] : []),
     { href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist", numero: pedidas?.length ?? 0 },
+    { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", numero: perguntas?.filter((p) => !p.respondida).length ?? 0 },
   ].filter((x) => x.numero > 0);
 
   const resto: Atalho[] = [
@@ -94,6 +98,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
     ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Cartões dos visitantes" }] : []),
     ...(editor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist" }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto" }, { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor" }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos" }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças" }] : []),
   ];

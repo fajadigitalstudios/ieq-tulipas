@@ -7,6 +7,9 @@ export const PUBLICOS_MATERIAL: [id: string, nome: string][] = [
   ["professor", "Professores"],
   ["lider", "Líderes de grupo"],
   ["colaborador", "Colaboradores de grupo"],
+  ["midia", "Mídia"],
+  ["recepcao", "Recepção"],
+  ["sonoplastia", "Sonoplastia"],
   ["admin", "Só super admin"],
 ];
 export const nomePublico = (id: string) => PUBLICOS_MATERIAL.find(([p]) => p === id)?.[1] ?? id;

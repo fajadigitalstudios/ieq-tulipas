@@ -12,7 +12,7 @@ export async function deixarCartao(f: FormData) {
   const telefone = t("telefone").replace(/\D/g, "");
   if (t("nome").length < 2 || t("nome").length > 80 || !/^\d{10,13}$/.test(telefone) || f.get("aceito") !== "on") redirect("/visitante?erro=dados");
   const db = await criarClienteServidor();
-  const { error } = await db.rpc("deixar_cartao", { p_nome: t("nome"), p_telefone: telefone, p_quer: t("quer") });
+  const { error } = await db.rpc("deixar_cartao", { p_nome: t("nome"), p_telefone: telefone, p_quer: t("quer"), p_telao: f.get("telao") === "on" });
   redirect(`/visitante?${error ? "erro=envio" : "ok=1"}`);
 }
 
