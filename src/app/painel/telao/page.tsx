@@ -5,7 +5,7 @@ import { BaixarTelas } from "@/components/painel/baixar-telas";
 import { EntradaFoto } from "@/components/painel/entrada-foto";
 import { Telao, type Tela } from "@/components/painel/telao";
 import { Container, Vazio, campo } from "@/components/ui";
-import { mostrarNoTelao, porFlyerNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
+import { editarNoTelao, mostrarNoTelao, porFlyerNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
 import { usuarioAtual } from "@/lib/auth";
 import { proximosEventos } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -38,12 +38,22 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
 
   const bloco = "mt-8 rounded-3xl rounded-br-lg bg-suave p-5 sm:p-8";
   const titulo = "font-titulo text-3xl leading-none tracking-wide";
-  const linha = "flex items-center justify-between gap-3 py-2";
+  const linha = "flex flex-wrap items-center justify-between gap-3 py-2";
   const tirar = (i: { id: string; texto: string }) => (
     <form action={tirarDoTelao}>
       <input type="hidden" name="id" value={i.id} />
       <button className="min-h-11 font-semibold underline underline-offset-4">Tirar<span className="sr-only"> {i.texto}</span></button>
     </form>
+  );
+  const editar = (i: { id: string; texto: string; tipo: string }) => (
+    <details key={i.texto} className="open:order-last open:w-full">
+      <summary className="min-h-11 cursor-pointer list-none content-center font-semibold underline underline-offset-4 [&::-webkit-details-marker]:hidden">Editar<span className="sr-only"> {i.texto}</span></summary>
+      <form action={editarNoTelao} className="flex flex-wrap gap-2 pb-2">
+        <input type="hidden" name="id" value={i.id} />
+        <input name="texto" defaultValue={i.texto} aria-label={`Corrigir ${i.texto}`} required minLength={2} maxLength={i.tipo === "visitante" ? 80 : 200} autoComplete="off" className={`${campo} min-w-0 flex-1 basis-52`} />
+        <button className="min-h-12 rounded-full bg-texto px-5 font-bold text-fundo">Salvar</button>
+      </form>
+    </details>
   );
   const colocar = (tipo: string, rotulo: string, maximo: number) => (
     <form action={porNoTelao} className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -82,7 +92,8 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
             <ul className="divide-y divide-linha">
               {esperando.map((i) => (
                 <li key={i.id} className={linha}>
-                  <span className="min-w-0 break-words">{i.texto}</span>
+                  <span className="min-w-0 flex-1 break-words">{i.texto}</span>
+                  {editar(i)}
                   <span className="flex shrink-0 items-center gap-4">
                     <form action={mostrarNoTelao}>
                       <input type="hidden" name="id" value={i.id} />
@@ -95,7 +106,7 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
             </ul>
           </div>
         )}
-        {nomes.length ? <ul className="mt-5 divide-y divide-linha">{nomes.map((i) => <li key={i.id} className={linha}><span className="min-w-0 break-words font-bold">{i.texto}</span>{tirar(i)}</li>)}</ul> : <div className="mt-5"><Vazio>Nenhum nome para mostrar ainda.</Vazio></div>}
+        {nomes.length ? <ul className="mt-5 divide-y divide-linha">{nomes.map((i) => <li key={i.id} className={linha}><span className="min-w-0 flex-1 break-words font-bold">{i.texto}</span>{editar(i)}{tirar(i)}</li>)}</ul> : <div className="mt-5"><Vazio>Nenhum nome para mostrar ainda.</Vazio></div>}
         <div className="mt-5 flex flex-wrap items-start gap-3"><Telao rotulo="Abrir visitantes no telão" telas={telasNomes} /><BaixarTelas nome="Visitantes" telas={telasNomes} /></div>
       </section>
 
@@ -103,7 +114,7 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
         <h2 id="avisos" className={titulo}>Avisos da semana</h2>
         <p className="mt-2">Os cultos e eventos dos próximos 7 dias entram sozinhos. Escreva aqui só o que não está na agenda.</p>
         {colocar("aviso", "Aviso novo", 200)}
-        {!!avisos.length && <ul className="mt-5 divide-y divide-linha">{avisos.map((i) => <li key={i.id} className={linha}><span className="min-w-0 break-words font-bold">{i.texto}</span>{tirar(i)}</li>)}</ul>}
+        {!!avisos.length && <ul className="mt-5 divide-y divide-linha">{avisos.map((i) => <li key={i.id} className={linha}><span className="min-w-0 flex-1 break-words font-bold">{i.texto}</span>{editar(i)}{tirar(i)}</li>)}</ul>}
         {!!daSemana.length && (
           <details className="mt-3">
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Da agenda ({daSemana.length})</summary>

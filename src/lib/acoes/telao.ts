@@ -41,6 +41,12 @@ export async function mostrarNoTelao(f: FormData) {
   redirect(error ? `${TELAO}?erro=1` : TELAO);
 }
 
+export async function editarNoTelao(f: FormData) {
+  const db = await criarClienteServidor();
+  const { error } = await db.from("telao_itens").update({ texto: t(f, "texto") }).eq("id", t(f, "id"));
+  redirect(error ? `${TELAO}?erro=1` : TELAO);
+}
+
 export async function tirarDoTelao(f: FormData) {
   const db = await criarClienteServidor();
   const { data, error } = await db.from("telao_itens").delete().eq("id", t(f, "id")).select("imagem").maybeSingle();

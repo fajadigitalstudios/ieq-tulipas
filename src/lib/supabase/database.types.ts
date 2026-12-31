@@ -65,7 +65,7 @@ export type Database = {
       telao_itens: {
         Row: { criado_em: string; id: string; mostrar: boolean; texto: string; imagem: string | null; tipo: string }
         Insert: { texto: string; imagem?: string; tipo: string }
-        Update: { mostrar?: boolean }
+        Update: { mostrar?: boolean; texto?: string }
         Relationships: []
       }
       perguntas_pastor: {

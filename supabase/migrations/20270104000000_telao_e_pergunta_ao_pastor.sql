@@ -22,7 +22,7 @@ create table public.telao_itens (
 );
 alter table public.telao_itens enable row level security;
 revoke all on public.telao_itens from anon, authenticated;
-grant select, delete, insert (tipo, texto, imagem), update (mostrar) on public.telao_itens to authenticated;
+grant select, delete, insert (tipo, texto, imagem), update (mostrar, texto) on public.telao_itens to authenticated;
 create policy "telao: só as áreas do culto" on public.telao_itens for all to authenticated
   using ((select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])))
   with check ((select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])));
