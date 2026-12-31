@@ -47,9 +47,9 @@ export default async function Moderacao({ searchParams }: PageProps<"/painel/mod
                 <button name="acao" value="retirado" className="min-h-12 rounded-full bg-texto px-5 font-semibold text-fundo">Retirar do site</button>
               ) : (
                 <div className="grid grid-cols-3 gap-2 sm:flex">
-                  <button name="acao" value="aprovado" className="min-h-12 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white">✓ Aprovar</button>
+                  <button name="acao" value="aprovado" className="min-h-12 rounded-full bg-emerald-700 px-4 text-sm font-bold text-white">{f.entidade === "oracoes" && f.visibilidade === "equipe" ? "✓ Já oramos" : "✓ Aprovar"}</button>
                   <button name="acao" value="devolvido" className="min-h-12 rounded-full border border-texto px-4 text-sm font-semibold">Devolver</button>
-                  <button name="acao" value="rejeitado" className="min-h-12 rounded-full border border-red-700 px-4 text-sm font-semibold text-red-700">✕ Rejeitar</button>
+                  <button name="acao" value="rejeitado" className="min-h-12 rounded-full border border-texto px-4 text-sm font-semibold">✕ Rejeitar</button>
                 </div>
               )}
             </form>

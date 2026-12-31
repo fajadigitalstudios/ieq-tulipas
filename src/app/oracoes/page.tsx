@@ -34,7 +34,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
           <Icone nome="pomba" className="h-16 w-16 sm:h-24 sm:w-24" />
           <h1 className="mt-2 font-titulo text-6xl leading-[0.9] tracking-wide sm:text-8xl">Quarto de Guerra</h1>
           <p className="mt-3 max-w-2xl font-medium sm:text-lg">
-            Escolha um pedido, toque em <strong>Vou orar</strong> e, quando terminar, toque de novo para marcar <strong>Já orei</strong>. Ninguém ora sozinho aqui.
+            Escolha um pedido, toque em <strong>Vou orar</strong> e, quando terminar, toque de novo para marcar <strong>Já orei</strong>. Quem pediu recebe um aviso, sem o seu nome.
           </p>
           {!!pedidos?.length && <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-2 [&>div]:flex [&>div]:flex-row-reverse [&>div]:items-baseline [&>div]:gap-2 [&_dd]:font-titulo [&_dd]:text-4xl [&_dd]:leading-none [&_dt]:font-semibold">
             <div>
@@ -58,7 +58,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
 
       {(sp.ok || sp.erro) && (
         <Container className="pt-6 lg:hidden">
-          {sp.ok ? <Aviso tipo="ok">Recebemos seu pedido. Estamos orando com você.</Aviso> : <Aviso tipo="erro">{sp.erro === "curto" ? "Escreva um pouco mais sobre o pedido." : "Não foi possível enviar."}</Aviso>}
+          {sp.ok ? <Aviso tipo="ok">Recebemos seu pedido. Quando alguém orar por você, a gente avisa.</Aviso> : <Aviso tipo="erro">{sp.erro === "curto" ? "Escreva um pouco mais sobre o pedido." : "Não foi possível enviar."}</Aviso>}
         </Container>
       )}
       <Container className="grid gap-8 py-6 sm:py-12 lg:grid-cols-[1fr_380px] lg:gap-10">
@@ -103,7 +103,7 @@ export default async function Oracoes({ searchParams }: PageProps<"/oracoes">) {
           <p className="mt-1 text-sm text-apagado">Seu pedido passa pela equipe de intercessão antes de aparecer no mural.</p>
           {sp.ok && (
             <div className="mt-3">
-              <Aviso tipo="ok">Recebemos seu pedido. Estamos orando com você.</Aviso>
+              <Aviso tipo="ok">Recebemos seu pedido. Quando alguém orar por você, a gente avisa.</Aviso>
             </div>
           )}
           {sp.erro && (

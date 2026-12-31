@@ -2817,6 +2817,7 @@ export type Database = {
       convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      meus_pedidos_de_oracao: { Args: never; Returns: { criado_em: string; id: string; nota_moderacao: string | null; oramos: number; status: Database["public"]["Enums"]["status_moderacao"]; texto: string; visibilidade: string }[] }
       cuida_do_louvor: { Args: never; Returns: boolean }
       pedir_musica: { Args: { p_artista: string; p_titulo: string }; Returns: undefined }
       musicas_para_o_louvor: { Args: never; Returns: { artista: string | null; criado_em: string; id: string; titulo: string; vai_tocar: boolean }[] }

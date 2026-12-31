@@ -45,7 +45,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
       .order("criado_em", { ascending: false })
       .limit(10),
     supabase.from("matriculas").select("curso_id, concluido_em").eq("user_id", usuario.id),
-    supabase.from("oracoes").select("id, texto, status, visibilidade, oramos, criado_em").eq("autor_id", usuario.id).order("criado_em", { ascending: false }).limit(5),
+    supabase.rpc("meus_pedidos_de_oracao"),
     supabase.from("favoritos").select("caminho, titulo").order("criado_em").limit(60),
     supabase.from("biblia_favoritos").select("referencia, versao").order("criado_em", { ascending: false }).limit(1000),
     supabase.from("musicas_curtidas").select("midia_id, titulo, artista", { count: "exact" }).order("criado_em", { ascending: false }).limit(50),
@@ -206,7 +206,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
             )}
           </section>
 
-          <section>
+          <section id="pedidos" className="scroll-mt-24">
             <div className="mb-3 flex items-end justify-between gap-3">
               <h2 className="font-titulo text-3xl tracking-wide">Meus pedidos de oração</h2>
               <Link href="/oracoes#enviar" className="shrink-0 text-sm font-semibold underline-offset-4 hover:underline">+ Novo</Link>
@@ -225,8 +225,10 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
                       <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-apagado">
                         <Selo cor={p.visibilidade === "publicacao" ? cor : "zinc"}>{p.visibilidade === "publicacao" ? rotulo : "Só a equipe"}</Selo>
                         {dataCurta(p.criado_em)}
-                        {p.oramos > 0 && <span>· {p.oramos} {p.oramos === 1 ? "pessoa orou" : "pessoas oraram"}</span>}
                       </p>
+                      {p.oramos > 0 && <p className="mt-1 font-bold">{p.oramos === 1 ? "1 pessoa orou" : `${p.oramos} pessoas oraram`} por você</p>}
+                      {p.visibilidade === "equipe" && p.status === "aprovado" && <p className="mt-1 font-bold">A equipe de oração orou por você</p>}
+                      {p.nota_moderacao && <p className="mt-1 text-sm">Recado da equipe: {p.nota_moderacao}</p>}
                     </li>
                   );
                 })}
