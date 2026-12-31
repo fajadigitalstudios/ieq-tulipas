@@ -291,7 +291,7 @@ export default async function Inicio() {
       {/* Quem está começando com Jesus */}
       <section className="pt-10 sm:pt-14">
         <Container>
-          <Link href="/me-converti" className={`flex flex-col gap-5 bg-roxo p-6 text-white transition [--icone-corte:var(--roxo)] active:scale-[0.98] sm:flex-row sm:items-center sm:justify-between sm:p-10 ${FOLHA}`}>
+          <Link href="/me-converti" className={`flex flex-col gap-5 bg-roxo p-6 text-white transition [--icone-corte:var(--roxo)] active:scale-[0.98] sm:p-10 md:flex-row md:items-center md:justify-between ${FOLHA}`}>
             <span className="flex items-start justify-between gap-4 sm:items-center sm:gap-8">
               <span>
                 <h2 className="text-balance font-titulo text-[3.2rem] leading-[0.9] tracking-wide sm:text-7xl">Me converti, e agora?</h2>
