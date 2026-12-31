@@ -63,8 +63,8 @@ export type Database = {
         Relationships: []
       }
       telao_itens: {
-        Row: { criado_em: string; id: string; mostrar: boolean; texto: string; tipo: string }
-        Insert: { texto: string; tipo: string }
+        Row: { criado_em: string; id: string; mostrar: boolean; texto: string; imagem: string | null; tipo: string }
+        Insert: { texto: string; imagem?: string; tipo: string }
         Update: { mostrar?: boolean }
         Relationships: []
       }

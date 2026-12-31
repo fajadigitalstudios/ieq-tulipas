@@ -30,7 +30,7 @@ export async function Cabecalho() {
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">
           {/* Em lista: solto, o tradutor junta os links numa frase só */}
-          <ul className="flex items-center gap-5 xl:gap-6">
+          <ul className="flex items-center gap-4 xl:gap-6">
             {navTopo.map((i) => (
               <li key={i.href}>
                 <Link href={i.href} className="whitespace-nowrap text-sm font-semibold hover:underline underline-offset-4">

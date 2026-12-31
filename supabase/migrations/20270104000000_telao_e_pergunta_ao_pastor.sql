@@ -13,17 +13,22 @@ grant execute on function public.sou_da_area(text[]) to authenticated;
 -- O nome que vem do cartão nasce escondido: a equipe confere antes de ir para o telão.
 create table public.telao_itens (
   id uuid primary key default gen_random_uuid(),
-  tipo text not null check (tipo in ('aviso', 'visitante')),
+  tipo text not null check (tipo in ('aviso', 'visitante', 'flyer')),
   texto text not null check (char_length(texto) between 2 and 200),
+  imagem text check (imagem ~ '^https://[a-z0-9]+[.]supabase[.]co/storage/v1/object/public/publico/telao/[A-Za-z0-9._-]+$'),
   mostrar boolean not null default true,
-  criado_em timestamptz not null default now()
+  criado_em timestamptz not null default now(),
+  check ((tipo = 'flyer') = (imagem is not null))
 );
 alter table public.telao_itens enable row level security;
 revoke all on public.telao_itens from anon, authenticated;
-grant select, delete, insert (tipo, texto), update (mostrar) on public.telao_itens to authenticated;
+grant select, delete, insert (tipo, texto, imagem), update (mostrar) on public.telao_itens to authenticated;
 create policy "telao: só as áreas do culto" on public.telao_itens for all to authenticated
   using ((select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])))
   with check ((select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])));
+create policy "publico: áreas do culto cuidam dos flyers do telão" on storage.objects for all to authenticated
+  using (bucket_id = 'publico' and (storage.foldername(name))[1] = 'telao' and (select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])))
+  with check (bucket_id = 'publico' and (storage.foldername(name))[1] = 'telao' and (select public.sou_da_area(array['midia', 'recepcao', 'sonoplastia'])));
 -- Nome de visitante só vale no dia (roda às 3h40 de Brasília)
 select cron.schedule('telao-visitantes', '40 6 * * *', $$delete from public.telao_itens where tipo = 'visitante' and criado_em < date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'$$);
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { botaoForm } from "@/components/ui";
 
-export type Tela = { alto: string; linhas: string[] };
+export type Tela = { alto: string; linhas: string[]; imagem?: string };
 
 /** Letra do maior tamanho que cabe: pela quantidade de texto e pela altura de cada linha. */
 function tamanho(linhas: string[]) {
@@ -97,15 +97,20 @@ export function Telao({ rotulo, telas }: { rotulo: string; telas: Tela[] }) {
               <span className="bg-[#1d4ed8]" />
               <span className="bg-[#6d28d9]" />
             </div>
-            <div key={tela.alto + tela.linhas.join()} className="telao-texto flex min-h-0 flex-1 flex-col items-center justify-center px-[6vw] text-center">
-              <p className="font-bold text-[#f2b705]" style={{ fontSize: "min(4vw, 6vh)" }}>{tela.alto}</p>
-              <div className="mt-[2vh] font-titulo leading-[1.1] tracking-wide [overflow-wrap:anywhere]" style={{ fontSize: tamanho(tela.linhas) }}>
-                {tela.linhas.map((l, i) => (
-                  <p key={i}>{l}</p>
-                ))}
+            {tela.imagem ? (
+              // eslint-disable-next-line @next/next/no-img-element -- flyer inteiro, do tamanho da tela
+              <img key={tela.imagem} src={tela.imagem} alt={tela.linhas.join()} className="telao-texto m-auto h-[94dvh] min-h-0 w-[96vw] object-contain" />
+            ) : (
+              <div key={tela.alto + tela.linhas.join()} className="telao-texto flex min-h-0 flex-1 flex-col items-center justify-center px-[6vw] text-center">
+                <p className="font-bold text-[#f2b705]" style={{ fontSize: "min(4vw, 6vh)" }}>{tela.alto}</p>
+                <div className="mt-[2vh] font-titulo leading-[1.1] tracking-wide [overflow-wrap:anywhere]" style={{ fontSize: tamanho(tela.linhas) }}>
+                  {tela.linhas.map((l, i) => (
+                    <p key={i}>{l}</p>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className={`flex shrink-0 flex-wrap justify-center gap-2 p-4 transition-opacity focus-within:opacity-100 ${controles ? "" : "opacity-0"}`}>
+            )}
+            <div className={`${tela.imagem ? "absolute inset-x-0 bottom-0" : ""} flex shrink-0 flex-wrap justify-center gap-2 p-4 transition-opacity focus-within:opacity-100 ${controles ? "" : "opacity-0"}`}>
               {telas.length > 1 && <button type="button" onClick={() => andar(-1)} className={botao}>Anterior</button>}
               {telas.length > 1 && <button type="button" onClick={() => andar(1)} className={botao}>Próxima</button>}
               <button type="button" onClick={() => caixa.current?.close()} className={botao}>Fechar</button>

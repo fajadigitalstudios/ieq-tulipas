@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Aviso } from "@/components/aviso";
+import { EntradaFoto } from "@/components/painel/entrada-foto";
 import { Telao, type Tela } from "@/components/painel/telao";
 import { Container, Vazio, campo } from "@/components/ui";
-import { mostrarNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
+import { mostrarNoTelao, porFlyerNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
 import { usuarioAtual } from "@/lib/auth";
 import { proximosEventos } from "@/lib/dados";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -26,6 +27,11 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   const esperando = (itens ?? []).filter((i) => i.tipo === "visitante" && !i.mostrar);
 
   const telasAvisos: Tela[] = [...avisos.map((a) => ({ alto: "Aviso", linhas: [a.texto] })), ...daSemana.map((e) => ({ alto: quando(e.inicio), linhas: [e.titulo] }))];
+  const flyers = (itens ?? []).filter((i) => i.tipo === "flyer");
+  const telasFlyers: Tela[] = [
+    ...flyers.map((i) => ({ alto: "", linhas: [i.texto], imagem: i.imagem! })),
+    ...daSemana.flatMap((e) => (e.arte_url ? [{ alto: "", linhas: [e.titulo], imagem: e.arte_url }] : [])),
+  ];
   const telasNomes: Tela[] = [];
   for (let i = 0; i < nomes.length; i += NOMES_POR_TELA) telasNomes.push({ alto: "Que bom ter você aqui!", linhas: nomes.slice(i, i + NOMES_POR_TELA).map((x) => x.texto) });
 
@@ -53,7 +59,7 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
     <Container className="max-w-3xl py-8 sm:py-10">
       <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Telão do culto</h1>
       <p className="mt-2">Abra no computador ligado ao telão. A tela troca sozinha a cada 10 segundos e pega o que outra pessoa colocar pelo celular.</p>
-      {erro && <div className="mt-4"><Aviso tipo="erro">Não consegui salvar. Tente de novo.</Aviso></div>}
+      {erro && <div className="mt-4"><Aviso tipo="erro">{erro === "flyer" ? "Não consegui enviar o flyer. Use uma imagem JPG ou PNG e tente de novo." : "Não consegui salvar. Tente de novo."}</Aviso></div>}
 
       <section aria-labelledby="visitantes" className={bloco}>
         <h2 id="visitantes" className={titulo}>Visitantes de hoje</h2>
@@ -93,7 +99,41 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
             <ul className="divide-y divide-linha">{daSemana.map((e) => <li key={e.id} className="py-2"><span className="font-bold">{e.titulo}</span><span className="block text-sm">{quando(e.inicio)}</span></li>)}</ul>
           </details>
         )}
-        <div className="mt-5"><Telao rotulo="Abrir avisos no telão" telas={telasAvisos} /></div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Telao rotulo="Abrir avisos no telão" telas={telasAvisos} />
+          {!!telasFlyers.length && <Telao rotulo="Abrir avisos com o flyer" telas={[...telasFlyers, ...telasAvisos]} />}
+        </div>
+      </section>
+
+      <section aria-labelledby="flyer" className={bloco}>
+        <h2 id="flyer" className={titulo}>Flyer do culto</h2>
+        <p className="mt-2">Se o culto já tem arte na agenda, ela entra sozinha. Com um flyer só, ele fica parado na tela. Com mais de um, eles vão se revezando.</p>
+        <form action={porFlyerNoTelao} className="mt-5 grid gap-4">
+          <label className="font-semibold">
+            Nome do culto ou evento
+            <input name="texto" required minLength={2} maxLength={200} autoComplete="off" className={`${campo} mt-1 font-normal`} />
+          </label>
+          <label className="font-semibold">
+            Imagem do flyer
+            <EntradaFoto nome="flyer" />
+          </label>
+          <button className="min-h-12 justify-self-start rounded-full border-2 border-texto px-5 font-bold">Colocar flyer</button>
+        </form>
+        {!!flyers.length && (
+          <ul className="mt-5 divide-y divide-linha">
+            {flyers.map((i) => (
+              <li key={i.id} className={linha}>
+                <span className="flex min-w-0 items-center gap-3 font-bold">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- miniatura do flyer enviado */}
+                  <img src={i.imagem!} alt="" className="h-20 w-16 shrink-0 rounded-lg object-cover" />
+                  <span className="min-w-0 break-words">{i.texto}</span>
+                </span>
+                {tirar(i)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-5"><Telao rotulo="Abrir flyer no telão" telas={telasFlyers} /></div>
       </section>
     </Container>
   );
