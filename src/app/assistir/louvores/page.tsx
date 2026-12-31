@@ -94,6 +94,9 @@ export default async function Playlists({ searchParams }: PageProps<"/assistir/l
         </Link>
         <h1 className="mt-2 font-titulo text-5xl tracking-wide sm:text-6xl">Playlists de louvores</h1>
         <p className="text-white/60">Louvor escolhido a dedo pela nossa comunidade. Toque, minimize e continue navegando.</p>
+        <Link href="/assistir/pedir-musica" className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-white px-5 font-bold">
+          Pedir música para o culto
+        </Link>
 
         {(geral.length >= MINIMO_FILTRO || filtrando) && (
           <form action="/assistir/louvores" className="mt-5 flex flex-wrap items-end gap-3">

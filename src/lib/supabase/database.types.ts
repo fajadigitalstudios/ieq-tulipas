@@ -62,6 +62,12 @@ export type Database = {
         Update: { atendido?: boolean }
         Relationships: []
       }
+      musicas_pedidas: {
+        Row: { artista: string | null; criado_em: string; id: string; titulo: string; user_id: string; vai_tocar: boolean }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       escala_ausencias: {
         Row: { ate: string; de: string; id: string; user_id: string }
         Insert: { ate: string; de: string }
@@ -2811,6 +2817,10 @@ export type Database = {
       convite_do_grupo: { Args: { p_grupo: string; p_novo: boolean }; Returns: string | null }
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
+      cuida_do_louvor: { Args: never; Returns: boolean }
+      pedir_musica: { Args: { p_artista: string; p_titulo: string }; Returns: undefined }
+      musicas_para_o_louvor: { Args: never; Returns: { artista: string | null; criado_em: string; id: string; titulo: string; vai_tocar: boolean }[] }
+      responder_musicas: { Args: { p_ids: string[]; p_tocar: boolean }; Returns: undefined }
       deixar_cartao: { Args: { p_nome: string; p_quer: string; p_telefone: string }; Returns: undefined }
       ocupacao_das_pessoas: { Args: { p_grupo: string }; Returns: { ate: string; de: string; escala_id: string | null; grupo: string | null; hora: string | null; user_id: string }[] }
       nomes_de_quem_procurou: { Args: never; Returns: { nome: string; user_id: string }[] }

@@ -27,7 +27,6 @@ const APELIDOS: Record<string, string> = {
   "/igreja/doutrina": "doutrina crenca fe batismo santa ceia",
   "/igreja/celulas": "celula casa lar reuniao bairro perto",
   "/igreja/grupos": "ministerio jovens mulheres homens casais",
-  "/visitante": "cartão do visitante deixar contato",
   "/sou-novo": "visitante primeira vez conhecer",
   "/fotos": "galeria foto",
   "/estudar/planos": "ler plano",
@@ -38,6 +37,8 @@ const PESSOAIS: [href: string, titulo: string, palavras: string][] = [
   ["/perfil/musicas", "Minhas músicas", "curtidas"],
   ["/estudar/biblia/favoritos", "Versículos guardados", "favoritos biblia anotacao"],
   ["/estudar/jogos/karaoke", "Karaokê", "cantar playback"],
+  ["/visitante", "Cartão do visitante", "deixar meu contato"],
+  ["/assistir/pedir-musica", "Pedir música ao louvor", "tocar no culto"],
   ["/privacidade", "Política de privacidade", "lgpd dados cookies"],
 ];
 
