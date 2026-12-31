@@ -17,7 +17,7 @@ const simples = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""
 const ficha = "min-h-12 rounded-full px-4 font-semibold";
 
 /** Montar tocando: toca na função, toca na pessoa e a próxima função vazia já se abre. */
-export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, site }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: Pessoa[]; copia: { titulo: string; data: string; linhas: Linha[] } | null; site: string }) {
+export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, respostas, copia, site }: { inicial: DadosEscala; id: string | null; grupoId: string; pessoas: Pessoa[]; respostas: Record<string, boolean>; copia: { titulo: string; data: string; linhas: Linha[] } | null; site: string }) {
   const [id, setId] = useState(idInicial);
   const [cab, setCab] = useState({ titulo: inicial.titulo, data: inicial.data, hora: inicial.hora?.slice(0, 5) ?? "", observacao: inicial.observacao ?? "" });
   const [linhas, setLinhas] = useState(() => inicial.linhas.map(editavel));
@@ -76,6 +76,8 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, 
     return iguais.length === 1 ? iguais[0].user_id : null;
   };
   const falta = faltando(linhas);
+  const naoPodem = [...new Set(linhas.flatMap((l) => (l.user_id && respostas[l.user_id] === false ? [l.nome] : [])))];
+  const situacao = (conta: string) => (respostas[conta] === false ? "Não pode ir" : respostas[conta] ? "Vai" : salva?.linhas.some((l) => l.user_id === conta) ? "Ainda não respondeu" : "Recebe o aviso no site");
   const ninguem = linhas.every((l) => !l.nome.trim());
 
   return (
@@ -126,6 +128,11 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, 
           </button>
         )}
 
+        {!!naoPodem.length && (
+          <div className="mt-4">
+            <Aviso tipo="erro">{naoPodem.join(", ")} {naoPodem.length === 1 ? "não pode ir" : "não podem ir"}. Toque na função para escolher outra pessoa.</Aviso>
+          </div>
+        )}
         <p className="mt-6 font-semibold" role="status">{falta ? `Falta escolher ${falta} ${falta === 1 ? "pessoa" : "pessoas"}. Toque na função.` : linhas.length ? "Todas as funções têm gente." : "Coloque a primeira função."}</p>
         <ol className="mt-2 space-y-2">
           {linhas.map((l, i) => {
@@ -137,13 +144,13 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, 
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm">{l.funcao || "Função sem nome"}</span>
                     <span className={`block break-words text-lg leading-snug ${nome ? "font-bold" : "font-semibold text-apagado"}`}>{nome || "Escolher pessoa"}</span>
-                    {l.user_id && <span className="block text-sm">Recebe o aviso no site</span>}
+                    {l.user_id && <span className={`block text-sm ${l.user_id in respostas ? "font-bold" : ""}`}>{situacao(l.user_id)}</span>}
                   </span>
-                  <Icone nome={nome ? "check" : "mais"} className="h-6 w-6 shrink-0" />
+                  <Icone nome={nome && !(l.user_id && respostas[l.user_id] === false) ? "check" : "mais"} className="h-6 w-6 shrink-0" />
                 </button>
                 {abrir && (
                   <div className="space-y-4 px-5 pb-5">
-                    <Pessoas pessoas={pessoas} atual={l} jaEsta={(p) => linhas.some((x, k) => k !== i && simples(x.nome) === simples(p.nome))} escolher={(p) => escolher(i, p)} />
+                    <Pessoas pessoas={pessoas} atual={l} respostas={respostas} jaEsta={(p) => linhas.some((x, k) => k !== i && simples(x.nome) === simples(p.nome))} escolher={(p) => escolher(i, p)} />
                     <label className="block text-sm font-semibold">
                       {pessoas.length ? "Ou escreva outro nome" : "Escreva o nome"}
                       <span className="mt-1 flex gap-2">
@@ -212,7 +219,7 @@ export function MontarEscala({ inicial, id: idInicial, grupoId, pessoas, copia, 
 }
 
 /** As pessoas do grupo em fichas. Com muita gente, aparece a busca. */
-function Pessoas({ pessoas, atual, jaEsta, escolher }: { pessoas: Pessoa[]; atual: Linha; jaEsta: (p: Pessoa) => boolean; escolher: (p: Pessoa) => void }) {
+function Pessoas({ pessoas, atual, respostas, jaEsta, escolher }: { pessoas: Pessoa[]; atual: Linha; respostas: Record<string, boolean>; jaEsta: (p: Pessoa) => boolean; escolher: (p: Pessoa) => void }) {
   const [busca, setBusca] = useState("");
   if (!pessoas.length) return null;
   const achadas = pessoas.filter((p) => simples(p.nome).includes(simples(busca)));
@@ -226,6 +233,7 @@ function Pessoas({ pessoas, atual, jaEsta, escolher }: { pessoas: Pessoa[]; atua
             <li key={p.user_id ?? p.nome}>
               <button type="button" aria-pressed={esta} onClick={() => escolher(p)} className={`${ficha} text-left ${esta ? "bg-texto text-fundo" : "bg-fundo"}`}>
                 {p.nome}
+                {p.user_id && respostas[p.user_id] === false && <span className="font-normal"> (não pode)</span>}
                 {jaEsta(p) && <span className="font-normal"> (já está)</span>}
               </button>
             </li>

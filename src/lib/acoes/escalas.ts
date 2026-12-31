@@ -53,7 +53,7 @@ export async function salvarEscala(f: FormData): Promise<Resposta> {
   const db = await criarClienteServidor();
   const antiga = t("id", 36);
   const { data: antes } = antiga ? await db.from("escalas").select("materiais").eq("id", antiga).maybeSingle() : { data: null };
-  const { data: r, error } = await db.rpc("salvar_escala", { p_id: antiga || null, p_grupo: grupo, p_data: data, p_hora: hora || null, p_titulo: titulo, p_observacao: t("observacao", 500) || null, p_itens: itens, p_materiais: materiais });
+  const { data: r, error } = await db.rpc("salvar_escala", { p_id: antiga || null, p_grupo: grupo, p_data: data, p_hora: hora || null, p_titulo: titulo, p_observacao: t("observacao", 1500) || null, p_itens: itens, p_materiais: materiais });
   if (error) return { erro: error.code === "42501" || error.code === "P0001" ? error.message : "Não consegui salvar. Tente de novo." };
   const { id, sem_conta: semConta } = r as { id: string; sem_conta: string[] };
   const { data: linhas } = await db.from("escala_itens").select("funcao, nome, user_id").eq("escala_id", id).order("ordem");
@@ -72,6 +72,15 @@ export async function apagarEscala(f: FormData) {
   if (sobra.length) await db.storage.from("grupos").remove(sobra);
   revalidatePath("/", "layout");
   redirect(`/painel/escalas?grupo=${encodeURIComponent(grupo)}&${data?.length ? "apagada=1" : "erro=1"}`);
+}
+
+/** "Vou" ou "Não posso". O banco confere se a pessoa está na escala e avisa a liderança. */
+export async function responderEscala(id: string, _: string | null, f: FormData): Promise<string | null> {
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("responder_escala", { p_escala: id, p_vai: f.get("vai") === "1" });
+  if (error) return error.code === "P0001" ? error.message : "Não consegui guardar a resposta. Tente de novo.";
+  revalidatePath("/", "layout");
+  return null;
 }
 
 /** A pessoa abriu a escala: o alerta no alto do site some. */

@@ -62,6 +62,12 @@ export type Database = {
         Update: { escala_id?: string; funcao?: string; id?: string; nome?: string; ordem?: number; user_id?: string | null }
         Relationships: [{ foreignKeyName: "escala_itens_escala_id_fkey"; columns: ["escala_id"]; isOneToOne: false; referencedRelation: "escalas"; referencedColumns: ["id"] }]
       }
+      escala_respostas: {
+        Row: { escala_id: string; respondido_em: string; user_id: string; vai: boolean }
+        Insert: { escala_id: string; respondido_em?: string; user_id: string; vai: boolean }
+        Update: { escala_id?: string; respondido_em?: string; user_id?: string; vai?: boolean }
+        Relationships: [{ foreignKeyName: "escala_respostas_escala_id_fkey"; columns: ["escala_id"]; isOneToOne: false; referencedRelation: "escalas"; referencedColumns: ["id"] }]
+      }
       aparelhos: {
         Row: { auth: string; criado_em: string; endpoint: string; p256dh: string; ultima_novidade: number; user_id: string | null }
         Insert: { auth: string; criado_em?: string; endpoint: string; p256dh: string; ultima_novidade?: number; user_id?: string | null }
@@ -2776,6 +2782,7 @@ export type Database = {
       pedir_grupo: { Args: { p_grupo: string }; Returns: undefined }
       sair_do_grupo: { Args: { p_grupo: string }; Returns: undefined }
       pedidos_do_grupo: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }
+      responder_escala: { Args: { p_escala: string; p_vai: boolean }; Returns: undefined }
       responder_pedido_grupo: { Args: { p_aceitar: boolean; p_grupo: string; p_pessoa: string }; Returns: undefined }
       tirar_do_grupo: { Args: { p_grupo: string; p_pessoa: string }; Returns: undefined }
       pessoas_da_escala: { Args: { p_grupo: string }; Returns: { nome: string; user_id: string }[] }

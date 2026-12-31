@@ -9,7 +9,7 @@ import { PessoasGrupo } from "@/components/painel/pessoas-grupo";
 import { siteUrl } from "@/lib/dados";
 import { usuarioAtual } from "@/lib/auth";
 import { PRIMEIRO_MES, ULTIMO_MES, hojeChave, mesValido, nomeDoMes, somarMes } from "@/lib/calendario";
-import { cultosComEscala, faltando, juntarFuncoes } from "@/lib/escalas";
+import { cultosComEscala, faltando, juntarFuncoes, respostasDaEscala } from "@/lib/escalas";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { chaveDia, hora, partesData } from "@/lib/tempo";
 
@@ -31,7 +31,7 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   const hoje = hojeChave();
   const proximoMes = somarMes(mes, 1);
   const [{ data: escalas }, { data: eventos }, { data: pessoas }, { data: convite }, { data: pedidos }] = await Promise.all([
-    db.from("escalas").select("id, titulo, data, hora, escala_itens(funcao, nome, user_id)").eq("grupo_id", g.id).gte("data", `${mes}-01`).lt("data", `${proximoMes}-01`).order("data").order("hora"),
+    db.from("escalas").select("id, titulo, data, hora, escala_itens(funcao, nome, user_id), escala_respostas(user_id, vai)").eq("grupo_id", g.id).gte("data", `${mes}-01`).lt("data", `${proximoMes}-01`).order("data").order("hora"),
     db.from("eventos").select("id, titulo, inicio").eq("status", "publicado").gte("inicio", `${mes}-01T00:00:00-03:00`).lt("inicio", `${proximoMes}-01T00:00:00-03:00`).order("inicio"),
     db.rpc("membros_do_grupo", { p_grupo: g.id }),
     db.rpc("convite_do_grupo", { p_grupo: g.id, p_novo: false }),
@@ -97,7 +97,7 @@ export default async function Escalas({ searchParams }: PageProps<"/painel/escal
   );
 }
 
-type Item = ReturnType<typeof cultosComEscala<{ id: string; titulo: string; data: string; hora: string | null; escala_itens: { funcao: string; nome: string; user_id: string | null }[] }>>[number];
+type Item = ReturnType<typeof cultosComEscala<{ id: string; titulo: string; data: string; hora: string | null; escala_itens: { funcao: string; nome: string; user_id: string | null }[]; escala_respostas: { user_id: string; vai: boolean }[] }>>[number];
 
 function Lista({ itens, grupo }: { itens: Item[]; grupo: string }) {
   return (
@@ -106,6 +106,7 @@ function Lista({ itens, grupo }: { itens: Item[]; grupo: string }) {
         const d = partesData(`${data}T12:00:00-03:00`);
         const falta = escala ? faltando(escala.escala_itens) : 0;
         const nomes = escala ? juntarFuncoes(escala.escala_itens).flatMap(([, n]) => n) : [];
+        const { naoPodem, semResposta } = respostasDaEscala(escala?.escala_itens ?? [], escala?.escala_respostas ?? []);
         return (
           <li key={chave}>
             <Link
@@ -122,8 +123,10 @@ function Lista({ itens, grupo }: { itens: Item[]; grupo: string }) {
                   {h && <span className="font-normal"> · {h.slice(0, 5).replace(":", "h")}</span>}
                 </span>
                 {!!nomes.length && <span className="block truncate text-sm">{nomes.join(", ")}</span>}
-                <span className="mt-1 block">
+                <span className="mt-1 flex flex-wrap gap-1">
+                  {!!naoPodem.length && <Selo cor="vermelho">{naoPodem.length === 1 ? `${naoPodem[0]} não pode ir` : `${naoPodem.length} pessoas não podem ir`}</Selo>}
                   <Selo cor={!escala ? "zinc" : falta || !nomes.length ? "amarelo" : "verde"}>{!escala ? "Sem escala" : falta ? `Falta gente em ${falta} ${falta === 1 ? "função" : "funções"}` : nomes.length ? "Pronta" : "Falta gente"}</Selo>
+                  {!!semResposta && data >= hojeChave() && <Selo>{semResposta === 1 ? "Falta 1 responder" : `Faltam ${semResposta} responderem`}</Selo>}
                 </span>
               </span>
               <span aria-hidden className="pr-1 text-2xl">›</span>

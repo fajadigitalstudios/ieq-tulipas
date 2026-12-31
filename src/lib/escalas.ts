@@ -40,6 +40,13 @@ export function cultosComEscala<E extends EscalaDoMes>(cultos: { id: string; tit
 /** Funções que ainda estão sem ninguém. */
 export const faltando = (itens: { nome: string }[]) => itens.filter((i) => !i.nome.trim()).length;
 
+/** Quem disse que não pode e quantas pessoas com conta ainda não responderam, sem repetir quem está em duas funções. */
+export function respostasDaEscala(itens: Linha[], respostas: { user_id: string; vai: boolean }[]) {
+  const vai = new Map(respostas.map((r) => [r.user_id, r.vai]));
+  const pessoas = [...new Map(itens.flatMap((i) => (i.user_id ? [[i.user_id, i.nome] as const] : [])))];
+  return { naoPodem: pessoas.filter(([id]) => vai.get(id) === false).map(([, nome]) => nome), semResposta: pessoas.filter(([id]) => !vai.has(id)).length };
+}
+
 /** "domingo, 27 de dezembro" + "19h00" */
 export function quandoEscala(data: string, hora: string | null) {
   const dia = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${data}T12:00:00Z`));
@@ -76,7 +83,7 @@ export function textoEscala(e: DadosEscala, link?: string) {
     ...(musicas.length ? ["", "*Músicas*", ...musicas.map((m, i) => `${i + 1}. ${nome(m)}${m.url ? `\n${m.url}` : ""}`)] : []),
     ...(outros.length ? ["", "*Para ver antes*", ...outros.map((m) => (m.url ? `${nome(m)}\n${m.url}` : `${nome(m)}: arquivo no site`))] : []),
     ...(e.observacao ? ["", "*Orientações*", e.observacao] : []),
-    ...(link ? ["", `Ver a escala no site: ${link}`] : []),
+    ...(link ? ["", `Veja a escala e responda se você vai: ${link}`] : []),
   ].join("\n");
 }
 

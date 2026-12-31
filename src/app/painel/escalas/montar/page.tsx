@@ -21,7 +21,7 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
   const u = await usuarioAtual();
   if (!u) redirect("/entrar?voltar=/painel/escalas");
   const db = await criarClienteServidor();
-  const { data: e } = id ? await db.from("escalas").select("id, grupo_id, titulo, data, hora, observacao, materiais, escala_itens(funcao, nome, user_id, ordem)").eq("id", id).order("ordem", { referencedTable: "escala_itens" }).maybeSingle() : { data: null };
+  const { data: e } = id ? await db.from("escalas").select("id, grupo_id, titulo, data, hora, observacao, materiais, escala_itens(funcao, nome, user_id, ordem), escala_respostas(user_id, vai)").eq("id", id).order("ordem", { referencedTable: "escala_itens" }).maybeSingle() : { data: null };
   if (id && !e) notFound();
   const grupoId = e?.grupo_id ?? uuid(sp.grupo);
   if (!grupoId) redirect("/painel/escalas");
@@ -66,6 +66,7 @@ export default async function Montar({ searchParams }: PageProps<"/painel/escala
         site={siteUrl()}
         grupoId={grupoId}
         pessoas={pessoas}
+        respostas={Object.fromEntries((e?.escala_respostas ?? []).map((r) => [r.user_id, r.vai]))}
         copia={copia ? { titulo: copia.titulo, data: copia.data, linhas: limpa(copia.escala_itens) } : null}
         inicial={{ titulo, data, hora: e ? e.hora : texto(sp.hora, /^\d{2}:\d{2}$/), observacao: e?.observacao ?? null, grupo: g.nome, linhas, materiais: (e?.materiais ?? []) as Material[] }}
       />

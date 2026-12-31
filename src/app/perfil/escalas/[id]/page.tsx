@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { EscalaVista, ReceberNoCelular } from "@/components/avisos-escala";
 import { Icone } from "@/components/icone";
+import { ResponderEscala } from "@/components/responder-escala";
 import { Container, TopoPagina } from "@/components/ui";
 import { usuarioAtual } from "@/lib/auth";
+import { hojeChave } from "@/lib/calendario";
 import { juntarFuncoes, quandoEscala, type Material } from "@/lib/escalas";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -16,7 +18,7 @@ export default async function DetalheEscala({ params }: PageProps<"/perfil/escal
   const u = await usuarioAtual();
   if (!u) redirect(`/entrar?voltar=/perfil/escalas/${id}`);
   const db = await criarClienteServidor();
-  const { data: e } = await db.from("escalas").select("id, titulo, data, hora, observacao, materiais, grupos(nome), escala_itens(funcao, nome, user_id, ordem)").eq("id", id).order("ordem", { referencedTable: "escala_itens" }).maybeSingle();
+  const { data: e } = await db.from("escalas").select("id, titulo, data, hora, observacao, materiais, grupos(nome), escala_itens(funcao, nome, user_id, ordem), escala_respostas(vai)").eq("id", id).eq("escala_respostas.user_id", u.id).order("ordem", { referencedTable: "escala_itens" }).maybeSingle();
   if (!e) notFound();
   const materiais = e.materiais as Material[];
   const caminhos = materiais.flatMap((m) => (m.arquivo ? [m.arquivo] : []));
@@ -28,20 +30,24 @@ export default async function DetalheEscala({ params }: PageProps<"/perfil/escal
     { titulo: "Para ver antes", itens: materiais.filter((m) => m.tipo !== "musica") },
   ].filter((p) => p.itens.length);
   const quando = quandoEscala(e.data, e.hora);
+  const vai = e.escala_respostas[0]?.vai ?? null;
 
   return (
     <>
       <EscalaVista id={e.id} />
       <TopoPagina estreito titulo={quando.charAt(0).toUpperCase() + quando.slice(1)} resumo={[e.grupos?.nome, e.titulo].filter(Boolean).join(" · ")} voltar={{ href: "/perfil/escalas", rotulo: "Minhas escalas" }} />
-      <Container className="max-w-3xl space-y-8 py-8">
+      <Container className="max-w-3xl space-y-6 py-6">
         {!!minhas.length && (
           <div className="rounded-3xl rounded-br-lg bg-areia p-5">
             <p>Você está em</p>
             <p className="font-titulo text-4xl leading-none tracking-wide">{minhas.join(", ")}</p>
-            <a href={`/perfil/escalas/agenda?id=${e.id}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
-              <Icone nome="calendario" className="h-5 w-5" /> Colocar na agenda
-            </a>
           </div>
+        )}
+        {!!minhas.length && e.data >= hojeChave() && <ResponderEscala id={e.id} vai={vai} />}
+        {!!minhas.length && vai !== false && (
+          <a href={`/perfil/escalas/agenda?id=${e.id}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-texto px-5 font-bold text-fundo">
+            <Icone nome="calendario" className="h-5 w-5" /> Colocar na agenda
+          </a>
         )}
         {e.observacao && (
           <section>
