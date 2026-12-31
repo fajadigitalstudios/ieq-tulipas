@@ -38,7 +38,8 @@ const PESSOAIS: [href: string, titulo: string, palavras: string][] = [
   ["/estudar/biblia/favoritos", "Versículos guardados", "favoritos biblia anotacao"],
   ["/estudar/jogos/karaoke", "Karaokê", "cantar playback"],
   ["/visitante", "Cartão do visitante", "deixar meu contato"],
-  ["/assistir/pedir-musica", "Pedir música ao louvor", "tocar no culto"],
+  ["/igreja/servir", "Quero servir", "voluntario ajudar ministerio trabalhar equipe"],
+  ["/assistir/pedir-musica", "Pedir uma música", "louvor playlist mais populares"],
   ["/privacidade", "Política de privacidade", "lgpd dados cookies"],
 ];
 

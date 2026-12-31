@@ -256,7 +256,23 @@ export default async function Inicio() {
         </Container>
       </section>
 
-      {/* Célula: quando e onde, só quando a igreja já cadastrou alguma */}
+      {/* Célula: quando e onde. Enquanto a igreja não cadastra nenhuma, uma faixa leva para a página delas */}
+      {!celulas.length && (
+        <section className="pt-8 sm:pt-12">
+          <Container>
+            <Link href="/igreja/celulas" className={`flex items-center gap-4 bg-azul p-5 text-white transition [--icone-corte:var(--azul)] active:scale-[0.98] sm:gap-6 sm:px-8 ${FOLHA}`}>
+              <Icone nome="casa" className="h-14 w-14 shrink-0 sm:h-16 sm:w-16" />
+              <span className="min-w-0 flex-1">
+                <h2 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Células nas casas</h2>
+                <span className="mt-1.5 block font-medium leading-snug">Bíblia, oração e amizade durante a semana.</span>
+              </span>
+              <span className="text-2xl" aria-hidden>
+                ›
+              </span>
+            </Link>
+          </Container>
+        </section>
+      )}
       {!!celulas.length && (
         <section className="pt-10 sm:pt-14">
           <Container>

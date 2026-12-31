@@ -63,7 +63,7 @@ export type Database = {
         Relationships: []
       }
       musicas_pedidas: {
-        Row: { artista: string | null; criado_em: string; id: string; titulo: string; user_id: string; vai_tocar: boolean }
+        Row: { artista: string | null; criado_em: string; id: string; item_id: string | null; titulo: string; user_id: string }
         Insert: never
         Update: never
         Relationships: []
@@ -2818,10 +2818,10 @@ export type Database = {
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
       meus_pedidos_de_oracao: { Args: never; Returns: { criado_em: string; id: string; nota_moderacao: string | null; oramos: number; status: Database["public"]["Enums"]["status_moderacao"]; texto: string; visibilidade: string }[] }
-      cuida_do_louvor: { Args: never; Returns: boolean }
+      musicas_a_colocar: { Args: never; Returns: { artista: string | null; id: string; titulo: string }[] }
       pedir_musica: { Args: { p_artista: string; p_titulo: string }; Returns: undefined }
-      musicas_para_o_louvor: { Args: never; Returns: { artista: string | null; criado_em: string; id: string; titulo: string; vai_tocar: boolean }[] }
-      responder_musicas: { Args: { p_ids: string[]; p_tocar: boolean }; Returns: undefined }
+      colocar_na_playlist: { Args: { p_artista: string; p_ids: string[]; p_titulo: string; p_video: string }; Returns: undefined }
+      tirar_pedidos_de_musica: { Args: { p_ids: string[] }; Returns: undefined }
       deixar_cartao: { Args: { p_nome: string; p_quer: string; p_telefone: string }; Returns: undefined }
       ocupacao_das_pessoas: { Args: { p_grupo: string }; Returns: { ate: string; de: string; escala_id: string | null; grupo: string | null; hora: string | null; user_id: string }[] }
       nomes_de_quem_procurou: { Args: never; Returns: { nome: string; user_id: string }[] }

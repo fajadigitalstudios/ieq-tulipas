@@ -17,7 +17,7 @@ export default async function Interessados() {
 
   return (
     <Container className="py-10">
-      <Subtitulo>Quem quer participar de um grupo</Subtitulo>
+      <Subtitulo>Quem quer participar ou servir</Subtitulo>
       <div className="mt-6 space-y-3">
         {!lista?.length && <Vazio>Ninguém por enquanto.</Vazio>}
         {lista?.map((l) => (

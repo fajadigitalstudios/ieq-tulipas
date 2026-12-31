@@ -13,16 +13,20 @@ async function exigirLogin(voltar: string) {
   return supabase;
 }
 
-/** "Quero participar" de um grupo. */
+/** "Quero participar" de um grupo ou "Quero servir" em um ministério. */
 export async function demonstrarInteresse(formData: FormData) {
   const grupoId = texto(formData, "grupo_id", 64);
   const slug = texto(formData, "slug", 120);
-  const supabase = await exigirLogin(`/igreja/grupos/${slug}`);
+  const servir = formData.get("servir") === "1";
+  const supabase = await exigirLogin(servir ? "/igreja/servir" : `/igreja/grupos/${slug}`);
+  const mensagem = texto(formData, "mensagem", 900);
   const { error } = await supabase.from("grupo_interesses").insert({
     grupo_id: grupoId,
-    mensagem: texto(formData, "mensagem", 1000) || null,
+    mensagem: [servir && "Quero servir.", mensagem].filter(Boolean).join(" ") || null,
     contato: texto(formData, "contato", 200) || null,
   });
+  // 23505: a pessoa já tinha avisado este ministério
+  if (servir) redirect(`/igreja/servir?${error ? `erro=${error.code === "23505" ? "ja" : "1"}` : "ok=1"}`);
   redirect(`/igreja/grupos/${slug}?${error ? "erro=1" : "ok=1"}#participar`);
 }
 

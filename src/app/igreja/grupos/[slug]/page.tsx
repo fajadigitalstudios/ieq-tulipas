@@ -504,7 +504,7 @@ export default async function Grupo({ params, searchParams }: PageProps<"/igreja
               </label>
               <label className="block text-sm font-semibold">
                 Mensagem (opcional)
-                <textarea name="mensagem" rows={3} className={`${campo} mt-1`} maxLength={1000} />
+                <textarea name="mensagem" rows={3} className={`${campo} mt-1`} maxLength={900} />
               </label>
               <button className={`${botaoForm} w-full`}>Enviar</button>
             </form>

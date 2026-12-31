@@ -5,7 +5,7 @@ import { pedirMusica, tirarPedido } from "@/lib/acoes/musicas";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Pedir música ao louvor", description: "Peça um louvor para a equipe da IEQ Tulipas tocar no culto." };
+export const metadata: Metadata = { title: "Pedir uma música", description: "Peça um louvor para a playlist Mais populares da IEQ Tulipas." };
 
 const ERROS: Record<string, string> = {
   dados: "Escreva o nome da música.",
@@ -16,21 +16,21 @@ export default async function PedirMusica({ searchParams }: PageProps<"/assistir
   const { ok, erro } = await searchParams;
   const u = await usuarioAtual();
   const db = await criarClienteServidor();
-  const { data: minhas } = u ? await db.from("musicas_pedidas").select("id, titulo, artista, vai_tocar").order("criado_em", { ascending: false }).limit(50) : { data: [] };
+  const { data: minhas } = u ? await db.from("musicas_pedidas").select("id, titulo, artista, item_id").order("criado_em", { ascending: false }).limit(50) : { data: [] };
   return (
     <>
-      <TopoPagina estreito cor="azul" icone="musica" titulo="Pedir música ao louvor" resumo="Qual louvor você quer cantar no culto?" voltar={{ href: "/assistir/louvores", rotulo: "Louvores" }} />
+      <TopoPagina estreito cor="azul" icone="musica" titulo="Pedir uma música" resumo="Qual louvor não pode faltar na playlist Mais populares do site?" voltar={{ href: "/assistir/louvores", rotulo: "Playlists" }} />
       <Container className="max-w-xl py-8">
         {!u ? (
           <div className="rounded-3xl rounded-br-lg bg-suave p-5">
-            <p>Entre na sua conta para pedir. Assim a gente avisa você quando a equipe escolher a música.</p>
+            <p>Entre na sua conta para pedir. Assim a gente avisa você quando a música entrar na playlist.</p>
             <Botao href="/entrar?voltar=/assistir/pedir-musica" className="mt-4 w-full">Entrar</Botao>
           </div>
         ) : (
           <>
             <form action={pedirMusica} className="space-y-5">
               {erro && <Aviso tipo="erro">{ERROS[String(erro)] ?? "Não consegui enviar agora. Tente de novo."}</Aviso>}
-              {ok && <Aviso tipo="ok">Pedido enviado! A equipe escolhe as músicas de cada culto. Se a sua entrar, você recebe um aviso.</Aviso>}
+              {ok && <Aviso tipo="ok">Pedido enviado! Se a música já está na playlist, ela sobe. Se não está, a equipe do site procura e avisa você quando entrar.</Aviso>}
               <label className="block font-semibold">
                 Nome da música
                 <input name="titulo" required minLength={2} maxLength={100} autoComplete="off" className={`${campo} mt-1 font-normal`} />
@@ -52,8 +52,8 @@ export default async function PedirMusica({ searchParams }: PageProps<"/assistir
                         <span className="font-bold">{m.titulo}</span>
                         {m.artista && <span className="block text-sm">{m.artista}</span>}
                       </span>
-                      {m.vai_tocar ? (
-                        <span className="shrink-0"><Selo cor="verde">vamos tocar</Selo></span>
+                      {m.item_id ? (
+                        <span className="shrink-0"><Selo cor="verde">na playlist</Selo></span>
                       ) : (
                         <form action={tirarPedido}>
                           <input type="hidden" name="id" value={m.id} />

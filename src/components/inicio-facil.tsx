@@ -13,7 +13,7 @@ const BOTOES: [href: string, icone: NomeIcone, nome: string, cor: string][] = [
   ["/contato", "pino", "Endereço e telefone", "bg-areia text-texto [--icone-corte:var(--areia)]"],
 ];
 
-/** Página inicial do modo fácil: poucos botões, grandes, um embaixo do outro. */
+/** Página inicial do Modo Conforto: poucos botões, grandes, um embaixo do outro. */
 export function InicioFacil() {
   return (
     <nav aria-label="O que você quer fazer?" className="so-facil so-inicio mx-auto w-full max-w-3xl px-5 pt-8">

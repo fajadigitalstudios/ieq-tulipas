@@ -24,7 +24,7 @@ function trechosDaPagina() {
   return textos;
 }
 
-/** Só no modo fácil: barra no alto da página para ouvir o texto com a voz do próprio aparelho (grátis) e para sair do modo. */
+/** Só nos modos de leitura: barra no alto da página para ouvir o texto com a voz do próprio aparelho (grátis) e para sair do modo. */
 export function LerPagina() {
   const caminho = usePathname();
   const [lendo, setLendo] = useState(false);

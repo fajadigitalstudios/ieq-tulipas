@@ -46,7 +46,7 @@ function mudarLetra(novo: number) {
   window.dispatchEvent(new Event("letra-mudou"));
 }
 
-type Modo = "sim" | "visual" | null; // "sim" é o modo fácil
+type Modo = "sim" | "visual" | null; // "sim" é o Modo Conforto
 const lerModo = () => (document.documentElement.dataset.facil ?? null) as Modo;
 
 function mudarModo(novo: Modo) {
@@ -60,29 +60,30 @@ function mudarModo(novo: Modo) {
   if (novo) window.scrollTo(0, 0);
 }
 
-/** Liga ou desliga o modo fácil: letra grande, contraste, início com poucos botões e leitura em voz alta. */
+/** Liga ou desliga o Modo Conforto: letra grande, contraste, início com poucos botões e leitura em voz alta. */
 export function BotaoFacil({ curto, className = "" }: { curto?: boolean; className?: string }) {
   const modo = useSyncExternalStore(assinar, lerModo, () => null);
   return (
     <button type="button" onClick={() => mudarModo(modo ? null : "sim")} className={className}>
       {!curto && <span className="text-2xl leading-none" aria-hidden>A+</span>}
-      {curto ? "Modo normal" : modo ? "Voltar ao site normal" : "Modo fácil: letra grande e voz"}
+      {modo ? "Voltar ao site normal" : "Modo Conforto: letra grande e voz"}
     </button>
   );
 }
 
 const MODOS = [
-  ["sim", "Modo fácil", "Para a pessoa idosa: letra grande, voz e poucos botões"],
-  ["visual", "Modo visual", "Para quem tem baixa visão: contraste forte, letra grande e voz"],
+  [null, "Site normal", "Letra e cores de sempre"],
+  ["sim", "Modo Conforto", "Letra grande, leitura em voz alta e poucos botões"],
+  ["visual", "Modo Alto Contraste", "Cores bem fortes, letra grande e leitura em voz alta"],
 ] as const;
 
-/** Os dois modos de leitura; tocar no que está ligado volta ao site normal. */
+/** Site normal, Modo Conforto ou Alto Contraste. "Site normal" também devolve a letra ao tamanho de sempre. */
 export function EscolherModo() {
   const modo = useSyncExternalStore(assinar, lerModo, () => null);
   return (
     <div role="group" aria-label="Modo de leitura" className="grid gap-2">
       {MODOS.map(([m, nome, texto]) => (
-        <button key={m} type="button" aria-pressed={modo === m} onClick={() => mudarModo(modo === m ? null : m)} className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left leading-tight ${modo === m ? "border-texto bg-texto text-fundo [--icone-corte:var(--texto)]" : "border-linha"}`}>
+        <button key={nome} type="button" aria-pressed={modo === m} onClick={() => mudarModo(m)} className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left leading-tight ${modo === m ? "border-texto bg-texto text-fundo [--icone-corte:var(--texto)]" : "border-linha"}`}>
           <span className="flex-1">
             <span className="block font-bold">{nome}</span>
             <span className="block text-sm">{texto}</span>
@@ -94,7 +95,7 @@ export function EscolherModo() {
   );
 }
 
-/** "A+" ao lado do claro/escuro: letra maior, modo fácil e modo visual. */
+/** "A+" ao lado do claro/escuro: letra maior, Modo Conforto e Modo Alto Contraste. */
 export function BotaoLeitura({ className = "" }: { className?: string }) {
   const [aberto, setAberto] = useState(false);
   const caixa = useRef<HTMLDivElement>(null);
@@ -118,7 +119,7 @@ export function BotaoLeitura({ className = "" }: { className?: string }) {
   }, [aberto]);
   return (
     <div ref={caixa} className={`letra-fixa relative shrink-0 ${className}`}>
-      <button ref={botao} type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-label="A+, tamanho da letra, modo fácil e modo visual" title="Letra maior, modo fácil e modo visual" className="grid h-11 w-11 place-items-center rounded-full border border-linha text-lg font-bold sm:h-10 sm:w-10">
+      <button ref={botao} type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-label="A+, tamanho da letra e modos de leitura" title="Tamanho da letra e modos de leitura" className="grid h-11 w-11 place-items-center rounded-full border border-linha text-lg font-bold sm:h-10 sm:w-10">
         A+
       </button>
       {aberto && (

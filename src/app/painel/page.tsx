@@ -28,8 +28,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const grupoPend = pendGrupos?.[0]?.grupo_id;
   const { count: noticiasPend } = usuario?.eEditor ? await supabase.from("noticias").select("id", { count: "exact", head: true }).eq("status", "pendente") : { count: 0 };
   const { count: visitantes } = usuario?.eSecretaria ? await supabase.from("visitantes").select("id", { count: "exact", head: true }).eq("atendido", false) : { count: 0 };
-  // Só a equipe do louvor e os pastores recebem a lista; para os outros ela volta vazia
-  const [{ data: cuidaLouvor }, { data: pedidas }] = await Promise.all([supabase.rpc("cuida_do_louvor"), supabase.rpc("musicas_para_o_louvor")]);
+  const { data: pedidas } = usuario?.eEditor ? await supabase.rpc("musicas_a_colocar") : { data: [] };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   // Quem disse "sou deste grupo" e espera a liderança
@@ -80,7 +79,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Pessoas querendo entrar num grupo", numero: interesses ?? 0 }] : []),
     ...(editor ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Notícias para aprovar", numero: noticiasPend ?? 0 }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Empresários para aprovar", numero: empresasPendentes ?? 0 }] : []),
-    { href: "/painel/musicas", icone: "musica" as const, titulo: "Pedidos de música para o louvor", numero: (pedidas ?? []).filter((m) => !m.vai_tocar).length },
+    { href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist", numero: pedidas?.length ?? 0 },
   ].filter((x) => x.numero > 0);
 
   const resto: Atalho[] = [
@@ -94,7 +93,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(moderador ? [{ href: "/painel/moderacao", icone: "check" as const, titulo: "Orações e testemunhos" }] : []),
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos" }] : []),
     ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Cartões dos visitantes" }] : []),
-    ...(cuidaLouvor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas ao louvor" }] : []),
+    ...(editor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist" }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio" },
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos" }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças" }] : []),
   ];

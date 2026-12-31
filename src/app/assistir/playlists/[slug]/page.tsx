@@ -70,6 +70,11 @@ export default async function PaginaPlaylist({ params }: PageProps<"/assistir/pl
       <section style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${cor} 28%, #121212) 0px, #121212 260px)` }}>
         <div className="mx-auto max-w-6xl px-3 pb-12 sm:px-5">
           <FaixasPlaylist itens={p.playlist_itens.map(paraMidia)} duracoes={p.playlist_itens.map((i) => i.duracao_seg)} fonteUrl={p.fonte_url} />
+          {p.slug === "mais-populares" && (
+            <Link href="/assistir/pedir-musica" className="ml-2 mt-6 inline-flex min-h-12 items-center rounded-full border-2 border-white px-5 font-bold">
+              Pedir uma música
+            </Link>
+          )}
           <p className="mt-8 px-2 text-xs text-white/40">{p.playlist_itens.some((i) => i.provedor === "spotify") ? "Toca pelo Spotify. Sem entrar na sua conta do Spotify, ele pode tocar só um trecho de cada música." : "As músicas tocam pelo YouTube no player do site: dá para minimizar e continuar navegando."}</p>
         </div>
       </section>

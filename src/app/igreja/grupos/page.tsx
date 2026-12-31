@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import Link from "@/components/link";
-import { AvisoDemo, Container, TopoPagina, Vazio } from "@/components/ui";
+import { AvisoDemo, Botao, Container, TopoPagina, Vazio } from "@/components/ui";
 import { diasSemana } from "@/config/igreja";
 import { Icone } from "@/components/icone";
 import { CartaoCelula } from "@/components/cartao-celula";
@@ -32,6 +32,7 @@ export default async function Grupos({ searchParams }: PageProps<"/igreja/grupos
       <AvisoDemo mostrar={(grupos ?? []).some((g) => g.demo)} />
       <TopoPagina icone="pessoas" titulo="Grupos e ministérios" resumo="Encontre um lugar para servir, crescer e fazer amigos." voltar={{ href: "/igreja", rotulo: "Igreja" }} />
       <Container className="py-8">
+        <Botao href="/igreja/servir" className="mb-6 w-full sm:w-auto">Quero servir em um ministério</Botao>
         <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none]" role="group" aria-label="Filtrar por público">
           {filtros.map(([v, r]) => {
             const ativo = (publico ?? "") === v;

@@ -95,7 +95,7 @@ export default async function Playlists({ searchParams }: PageProps<"/assistir/l
         <h1 className="mt-2 font-titulo text-5xl tracking-wide sm:text-6xl">Playlists de louvores</h1>
         <p className="text-white/60">Louvor escolhido a dedo pela nossa comunidade. Toque, minimize e continue navegando.</p>
         <Link href="/assistir/pedir-musica" className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-white px-5 font-bold">
-          Pedir música para o culto
+          Pedir uma música para a playlist
         </Link>
 
         {(geral.length >= MINIMO_FILTRO || filtrando) && (
@@ -126,7 +126,7 @@ export default async function Playlists({ searchParams }: PageProps<"/assistir/l
         {destaque && (
           <div className={`relative mt-6 overflow-hidden rounded-xl ${escuro ? "text-zinc-900" : "text-white"}`} style={{ background: `linear-gradient(135deg, ${cor} 0%, color-mix(in srgb, ${cor} 55%, #121212) 100%)` }}>
             <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-8 sm:p-8">
-              <Link href={`/assistir/playlists/${destaque.slug}`} className="mx-auto block w-48 shrink-0 sm:mx-0 sm:w-56">
+              <Link tabIndex={-1} aria-hidden href={`/assistir/playlists/${destaque.slug}`} className="mx-auto block w-48 shrink-0 sm:mx-0 sm:w-56">
                 <Capa p={destaque} />
               </Link>
               <div className="min-w-0">
