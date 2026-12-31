@@ -446,3 +446,20 @@ html[lang="ru"] .petala-nome { font-size: 1.15rem; }
 /* Sinal de que o toque funcionou, enquanto a página nova chega */
 .barra-carregando { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 2000; background: var(--vermelho); transform-origin: left; animation: barra-carregando 4s cubic-bezier(0.1, 0.7, 0.3, 1) both; pointer-events: none; }
 @keyframes barra-carregando { from { transform: scaleX(0.12); } to { transform: scaleX(0.95); } }
+
+/* Telão do culto: folhas nas cores da igreja se movendo devagar nos cantos. Só transform e opacity, para computador fraco. */
+.telao-fundo { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+/* Escurece o meio, onde fica o texto */
+.telao-fundo::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 66% 62% at 50% 48%, rgb(9 9 11 / 0.94) 45%, rgb(9 9 11 / 0.72) 72%, transparent 100%); }
+.telao-folha { position: absolute; width: 46vmax; height: 46vmax; animation: telao-andar 13s ease-in-out infinite alternate; }
+.telao-folha > span { position: absolute; inset: 0; border-radius: 34% 34% 6% 34%; background: linear-gradient(135deg, var(--c) 35%, var(--f)); animation: telao-girar 17s ease-in-out infinite alternate; }
+.telao-folha > span + span { inset: -9%; background: none; border: 0.35vmax solid var(--c); opacity: 0.9; animation-duration: 21s; animation-direction: alternate-reverse; }
+.telao-azul { --c: #1d4ed8; --f: #0b1f5c; left: -16vmax; top: -22vmax; }
+.telao-vermelho { --c: #d62828; --f: #6e1010; right: -18vmax; top: -24vmax; animation-delay: -9s; animation-duration: 16s; }
+.telao-roxo { --c: #6d28d9; --f: #300f66; left: -20vmax; bottom: -26vmax; animation-delay: -17s; animation-duration: 15s; }
+.telao-amarelo { --c: #f2b705; --f: #a86a00; right: -17vmax; bottom: -27vmax; animation-delay: -5s; animation-duration: 18s; }
+.telao-texto { animation: telao-entrar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes telao-andar { from { transform: translate(-3vmax, 2vmax) scale(0.94); } to { transform: translate(4vmax, -2vmax) scale(1.08); } }
+@keyframes telao-girar { from { transform: rotate(-22deg); } to { transform: rotate(38deg); } }
+@keyframes telao-entrar { from { opacity: 0; transform: translateY(2.5vh); } }
+@media (prefers-reduced-motion: reduce) { .telao-folha, .telao-folha > span, .telao-texto { animation: none; } }

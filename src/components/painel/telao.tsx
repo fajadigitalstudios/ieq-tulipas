@@ -82,14 +82,22 @@ export function Telao({ rotulo, telas }: { rotulo: string; telas: Tela[] }) {
         className={`m-0 h-dvh max-h-none w-screen max-w-none bg-zinc-950 p-0 text-white ${controles ? "" : "cursor-none"}`}
       >
         {aberto && tela && (
-          <div className="flex h-full flex-col">
+          <div className="relative isolate flex h-full flex-col overflow-hidden">
+            <div aria-hidden className="telao-fundo">
+              {["azul", "vermelho", "roxo", "amarelo"].map((cor) => (
+                <span key={cor} className={`telao-folha telao-${cor}`}>
+                  <span />
+                  <span />
+                </span>
+              ))}
+            </div>
             <div aria-hidden className="grid h-[1.2vh] shrink-0 grid-cols-4">
               <span className="bg-[#d62828]" />
               <span className="bg-[#f2b705]" />
               <span className="bg-[#1d4ed8]" />
               <span className="bg-[#6d28d9]" />
             </div>
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[6vw] text-center">
+            <div key={tela.alto + tela.linhas.join()} className="telao-texto flex min-h-0 flex-1 flex-col items-center justify-center px-[6vw] text-center">
               <p className="font-bold text-[#f2b705]" style={{ fontSize: "min(4vw, 6vh)" }}>{tela.alto}</p>
               <div className="mt-[2vh] font-titulo leading-[1.1] tracking-wide [overflow-wrap:anywhere]" style={{ fontSize: tamanho(tela.linhas) }}>
                 {tela.linhas.map((l, i) => (
