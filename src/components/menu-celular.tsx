@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { SeletorIdioma } from "@/components/tradutor";
 import { Icone, type NomeIcone } from "@/components/icone";
 import { sair } from "@/lib/acoes/conta";
-import { BotaoFacil, BotaoTema, ControleLetra } from "@/components/tema";
+import { BotaoTema, ControleLetra, EscolherModo } from "@/components/tema";
 
 // Cada grupo usa a cor de um quadrante do símbolo
 const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][] }[] = [
@@ -126,7 +126,7 @@ export function MenuCelular({ eEquipe, nome }: { eEquipe?: boolean; nome?: strin
                 </form>
               )}
 
-              <BotaoFacil className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-areia px-4 text-left font-bold leading-tight [--icone-corte:var(--areia)]" />
+              <EscolherModo />
 
               {GRUPOS.map((g) => (
                 <div key={g.titulo}>

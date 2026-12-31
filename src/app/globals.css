@@ -321,18 +321,23 @@ body {
 }
 
 /*
- * Modo fácil (idosos e baixa visão): a letra grande vem do mesmo A+; aqui entram o contraste,
+ * Modo fácil (data-facil="sim", pensado para a pessoa idosa) e modo visual (data-facil="visual"): a letra grande vem do mesmo A+; aqui entram o contraste,
  * o tamanho mínimo, o foco bem visível e o que só aparece (ou some) nesse modo.
  */
 .so-facil { display: none; }
 html[data-facil] .so-facil { display: block; }
-html[data-facil] .fora-facil { display: none; }
+html[data-facil="visual"] .so-inicio { display: none; }
+html[data-facil="sim"] .fora-facil { display: none; }
 html[data-facil] {
   --apagado: #2b2824;
   --linha: #6f685e;
   --text-xs: calc(0.875rem * var(--escala-letra));
 }
 html[data-facil][data-tema="escuro"], html[data-facil] .secao-escura { --apagado: #f6f4ef; --linha: #a39c92; }
+/* Modo visual: preto no branco (ou o contrário) e links sublinhados */
+html[data-facil="visual"] { --fundo: #ffffff; --texto: #000000; --apagado: #000000; --linha: #000000; }
+html[data-facil="visual"][data-tema="escuro"], html[data-facil="visual"] .secao-escura { --fundo: #000000; --texto: #ffffff; --apagado: #ffffff; --linha: #ffffff; }
+html[data-facil="visual"] main p a, html[data-facil="visual"] main h3 a { text-decoration: underline; }
 html[data-facil] .letra-fixa { --text-xs: 0.875rem; }
 html[data-facil] .nav-celular a { font-size: 0.875rem; }
 html[data-facil] :focus-visible { outline-width: 5px; }

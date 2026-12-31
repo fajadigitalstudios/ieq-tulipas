@@ -16,7 +16,7 @@ const BOTOES: [href: string, icone: NomeIcone, nome: string, cor: string][] = [
 /** Página inicial do modo fácil: poucos botões, grandes, um embaixo do outro. */
 export function InicioFacil() {
   return (
-    <nav aria-label="O que você quer fazer?" className="so-facil mx-auto w-full max-w-3xl px-5 pt-8">
+    <nav aria-label="O que você quer fazer?" className="so-facil so-inicio mx-auto w-full max-w-3xl px-5 pt-8">
       <h2 className="mb-4 font-titulo text-5xl leading-none tracking-wide">O que você quer fazer?</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {BOTOES.map(([href, icone, nome, cor]) => (

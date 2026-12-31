@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icone } from "@/components/icone";
 
 import { CHAVE_FACIL, CHAVE_LETRA, CHAVE_TEMA as CHAVE, TAMANHOS_LETRA } from "@/lib/tema";
@@ -46,26 +46,89 @@ function mudarLetra(novo: number) {
   window.dispatchEvent(new Event("letra-mudou"));
 }
 
-const lerFacil = () => document.documentElement.dataset.facil === "sim";
+type Modo = "sim" | "visual" | null; // "sim" é o modo fácil
+const lerModo = () => (document.documentElement.dataset.facil ?? null) as Modo;
 
-/** Liga ou desliga o modo fácil: letra grande, mais contraste, início com poucos botões e leitura em voz alta. */
+function mudarModo(novo: Modo) {
+  if (novo) document.documentElement.dataset.facil = novo;
+  else delete document.documentElement.dataset.facil;
+  try {
+    localStorage.setItem(CHAVE_FACIL, novo ?? "nao");
+  } catch {}
+  mudarLetra(novo ? 140 : 100);
+  window.dispatchEvent(new Event("tema-mudou"));
+  if (novo) window.scrollTo(0, 0);
+}
+
+/** Liga ou desliga o modo fácil: letra grande, contraste, início com poucos botões e leitura em voz alta. */
 export function BotaoFacil({ curto, className = "" }: { curto?: boolean; className?: string }) {
-  const facil = useSyncExternalStore(assinar, lerFacil, () => false);
-  const trocar = () => {
-    if (facil) delete document.documentElement.dataset.facil;
-    else document.documentElement.dataset.facil = "sim";
-    try {
-      localStorage.setItem(CHAVE_FACIL, facil ? "nao" : "sim");
-    } catch {}
-    mudarLetra(facil ? 100 : 140);
-    window.dispatchEvent(new Event("tema-mudou"));
-    if (!facil) window.scrollTo(0, 0);
-  };
+  const modo = useSyncExternalStore(assinar, lerModo, () => null);
   return (
-    <button type="button" onClick={trocar} className={className}>
+    <button type="button" onClick={() => mudarModo(modo ? null : "sim")} className={className}>
       {!curto && <span className="text-2xl leading-none" aria-hidden>A+</span>}
-      {curto ? "Modo normal" : facil ? "Voltar ao site normal" : "Modo fácil: letra grande e voz"}
+      {curto ? "Modo normal" : modo ? "Voltar ao site normal" : "Modo fácil: letra grande e voz"}
     </button>
+  );
+}
+
+const MODOS = [
+  ["sim", "Modo fácil", "Para a pessoa idosa: letra grande, voz e poucos botões"],
+  ["visual", "Modo visual", "Para quem tem baixa visão: contraste forte, letra grande e voz"],
+] as const;
+
+/** Os dois modos de leitura; tocar no que está ligado volta ao site normal. */
+export function EscolherModo() {
+  const modo = useSyncExternalStore(assinar, lerModo, () => null);
+  return (
+    <div role="group" aria-label="Modo de leitura" className="grid gap-2">
+      {MODOS.map(([m, nome, texto]) => (
+        <button key={m} type="button" aria-pressed={modo === m} onClick={() => mudarModo(modo === m ? null : m)} className={`flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left leading-tight ${modo === m ? "border-texto bg-texto text-fundo [--icone-corte:var(--texto)]" : "border-linha"}`}>
+          <span className="flex-1">
+            <span className="block font-bold">{nome}</span>
+            <span className="block text-sm">{texto}</span>
+          </span>
+          {modo === m && <Icone nome="check" className="h-6 w-6 shrink-0" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** "A+" ao lado do claro/escuro: letra maior, modo fácil e modo visual. */
+export function BotaoLeitura({ className = "" }: { className?: string }) {
+  const [aberto, setAberto] = useState(false);
+  const caixa = useRef<HTMLDivElement>(null);
+  const botao = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!aberto) return;
+    const fora = (e: MouseEvent) => {
+      if (!caixa.current?.contains(e.target as Node)) setAberto(false);
+    };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAberto(false);
+      botao.current?.focus();
+    };
+    document.addEventListener("mousedown", fora);
+    window.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("mousedown", fora);
+      window.removeEventListener("keydown", tecla);
+    };
+  }, [aberto]);
+  return (
+    <div ref={caixa} className={`letra-fixa relative shrink-0 ${className}`}>
+      <button ref={botao} type="button" onClick={() => setAberto((a) => !a)} aria-expanded={aberto} aria-label="A+, tamanho da letra, modo fácil e modo visual" title="Letra maior, modo fácil e modo visual" className="grid h-11 w-11 place-items-center rounded-full border border-linha text-lg font-bold sm:h-10 sm:w-10">
+        A+
+      </button>
+      {aberto && (
+        <div role="region" aria-label="Letra e leitura" className="absolute right-0 z-50 mt-2 w-72 space-y-3 rounded-2xl border border-linha bg-fundo p-3 text-texto shadow-xl">
+          <ControleLetra className="flex-wrap px-1" />
+          <EscolherModo />
+          <BotaoTema comTexto className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-linha px-4 font-semibold" />
+        </div>
+      )}
+    </div>
   );
 }
 

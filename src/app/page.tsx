@@ -276,7 +276,7 @@ export default async function Inicio() {
       {devocional && (
         <section className="pt-10 sm:pt-14">
           <Container>
-            <Link href="/devocional" className={`flex flex-col gap-5 bg-amarelo-claro p-6 text-texto transition active:scale-[0.98] sm:flex-row sm:items-center sm:justify-between sm:p-10 ${FOLHA}`}>
+            <Link href="/devocional" className={`flex flex-col gap-5 bg-amarelo-claro p-6 text-texto transition active:scale-[0.98] sm:p-10 md:flex-row md:items-center md:justify-between ${FOLHA}`}>
               <span>
                 <span className="font-bold">Devocional de hoje</span>
                 <h2 className="mt-1 text-balance font-titulo text-[2.6rem] leading-[0.95] tracking-wide sm:text-6xl">{devocional.titulo}</h2>
