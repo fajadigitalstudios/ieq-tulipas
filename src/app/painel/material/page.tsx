@@ -43,15 +43,6 @@ export default async function Material({ searchParams }: PageProps<"/painel/mate
             </span>
           </Link>
         )}
-        {u.ePerguntas && (
-          <Link href="/painel/perguntas" className="flex items-center gap-3 rounded-2xl bg-areia p-4 text-texto">
-            <Icone nome="ola" className="h-7 w-7 shrink-0" />
-            <span>
-              <strong className="block">Perguntas para o pastor</strong>
-              <span className="text-sm">O que a igreja perguntou, para o telão ou para responder.</span>
-            </span>
-          </Link>
-        )}
         {u.eLideranca && (
       <Link href="/kids/professor" className="flex items-center gap-3 rounded-2xl bg-amarelo p-4 text-zinc-900">
         <Icone nome="lapis" className="h-7 w-7" />

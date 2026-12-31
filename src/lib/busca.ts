@@ -39,7 +39,6 @@ const PESSOAIS: [href: string, titulo: string, palavras: string][] = [
   ["/estudar/jogos/karaoke", "Karaokê", "cantar playback"],
   ["/visitante", "Cartão do visitante", "deixar meu contato"],
   ["/igreja/servir", "Quero servir", "voluntario ajudar ministerio trabalhar equipe"],
-  ["/pergunta-ao-pastor", "Pergunta para o pastor", "duvida pregacao mensagem perguntar pastor"],
   ["/ajuda", "Mural de ajuda", "carona cesta basica visita preciso ajudar doar doacao"],
   ["/hoje/anotar", "Anotar a pregação", "anotacao anotacoes caderno mensagem culto"],
   ["/assistir/pedir-musica", "Pedir uma música", "louvor playlist mais populares"],

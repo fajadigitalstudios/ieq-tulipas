@@ -47,8 +47,6 @@ export const usuarioAtual = cache(async () => {
     eTelao,
     /** Roteiro do culto: pastores (super admin), Mídia e Sonoplastia. */
     eRoteiro: daArea("midia", "sonoplastia"),
-    /** Perguntas para o pastor: Mídia e pastores. */
-    ePerguntas: daArea("midia"),
     /** Super admin: tudo, inclusive pessoas e acessos. */
     eAdmin,
     /** Edita o site inteiro (super admin e "editor do site", que entra por convite). */

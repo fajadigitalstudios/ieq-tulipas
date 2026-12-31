@@ -18,10 +18,9 @@ export default async function Resumo() {
   const semanaPassada = horasAtras(7 * 24);
   const hoje = chaveDia(new Date());
   const daquiSeteDias = chaveDia(horasAtras(-7 * 24));
-  const [{ data: visitantes }, { data: fila }, { data: perguntas }, { data: ajudas }, { count: conversas }, { data: escalas }, { data: deste }, { data: doOutro }] = await Promise.all([
+  const [{ data: visitantes }, { data: fila }, { data: ajudas }, { count: conversas }, { data: escalas }, { data: deste }, { data: doOutro }] = await Promise.all([
     db.from("visitantes").select("quer, atendido, responsavel, criado_em"),
     db.rpc("fila_moderacao"),
-    db.rpc("perguntas_para_o_pastor"),
     db.rpc("ajudas_da_equipe"),
     db.from("conversas").select("id", { count: "exact", head: true }).eq("nova_para_igreja", true).neq("status", "encerrada"),
     db.from("escalas").select("id, titulo, data, hora, grupos(nome), escala_itens(funcao, nome, user_id), escala_respostas(user_id, vai)").gte("data", hoje).lte("data", daquiSeteDias).order("data").order("hora"),
@@ -37,7 +36,6 @@ export default async function Resumo() {
     { href: "/painel/visitantes", rotulo: "Pessoas esperando contato", n: paraFalar.length },
     { href: "/painel/visitantes", rotulo: "Sem ninguém para cuidar", n: paraFalar.filter((v) => !v.responsavel).length },
     { href: "/painel/moderacao", rotulo: "Orações e testemunhos para ler", n: (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length },
-    { href: "/painel/perguntas", rotulo: "Perguntas sem resposta", n: (perguntas ?? []).filter((p) => !p.respondida).length },
     { href: "/painel/mensagens", rotulo: "Conversas esperando resposta", n: conversas ?? 0 },
     { href: "/painel/ajuda", rotulo: "Pedidos de ajuda em aberto", n: (ajudas ?? []).filter((a) => a.situacao !== "resolvida").length },
   ];

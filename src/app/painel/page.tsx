@@ -31,7 +31,6 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
   const { count: visitantes } = usuario?.eSecretaria ? await supabase.from("visitantes").select("id", { count: "exact", head: true }).eq("atendido", false) : { count: 0 };
   const { data: ajudas } = usuario?.eSecretaria ? await supabase.rpc("ajudas_da_equipe") : { data: [] };
   const { data: pedidas } = usuario?.eEditor ? await supabase.rpc("musicas_a_colocar") : { data: [] };
-  const { data: perguntas } = usuario?.ePerguntas ? await supabase.rpc("perguntas_para_o_pastor") : { data: [] };
   const pendentes = (fila ?? []).filter((f) => f.status === "pendente" || f.pedido_retirada).length;
   const editor = !!usuario?.eEditor;
   // Quem disse "sou deste grupo" e espera a liderança
@@ -61,7 +60,6 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(usuario?.eAdmin ? [{ href: "/painel/resumo", icone: "lista" as const, titulo: "Resumo da semana", texto: "Visitantes, pedidos e escalas com falta", cor: "areia" as const }] : []),
     ...(usuario?.eRoteiro ? [{ href: "/painel/roteiro", icone: "relogio" as const, titulo: "Roteiro do culto", texto: "A ordem e quem faz cada parte", cor: "amarelo" as const }] : []),
     ...(usuario?.eTelao && !usuario.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", texto: "Artes, avisos e visitantes para o Holyrics", cor: "azul" as const }] : []),
-    ...(usuario?.ePerguntas && !usuario.eAdmin ? [{ href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", texto: "Escolha a que vai para o telão", cor: "vermelho" as const }] : []),
     ...(!usuario?.eAdmin && usuario?.gruposEscala.length ? [{ href: "/painel/escalas", icone: "check" as const, titulo: "Monte a sua escala", texto: "Quem serve em cada dia", cor: "amarelo" as const }] : []),
     ...(agenda ? [{ href: "/painel/conteudo/eventos/novo", icone: "calendario" as const, titulo: "Anunciar culto ou evento", texto: "Cole o link do Instagram", cor: "roxo" as const }] : []),
     ...(editor ? [{ href: "/painel/conteudo/pregacoes", icone: "tela" as const, titulo: "Mensagens do culto", texto: "O YouTube entra sozinho", cor: "azul" as const }] : []),
@@ -88,7 +86,6 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Notícias para aprovar", numero: noticiasPend ?? 0 }] : []),
     ...(agendaLivre ? [{ href: "/painel/empresarios", icone: "caixa" as const, titulo: "Empresários para aprovar", numero: empresasPendentes ?? 0 }] : []),
     { href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist", numero: pedidas?.length ?? 0 },
-    { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", numero: perguntas?.filter((p) => !p.respondida).length ?? 0 },
   ].filter((x) => x.numero > 0);
 
   const resto: Atalho[] = [
@@ -103,7 +100,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(editor || usuario?.eLider ? [{ href: "/painel/interessados", icone: "ola" as const, titulo: "Interessados nos grupos", area: "Pessoas" as const }] : []),
     ...(usuario?.eSecretaria ? [{ href: "/painel/visitantes", icone: "coracao" as const, titulo: "Visitantes e novos convertidos", area: "Pessoas" as const }, { href: "/painel/ajuda", icone: "maos" as const, titulo: "Mural de ajuda", area: "Pessoas" as const }] : []),
     ...(editor ? [{ href: "/painel/musicas", icone: "musica" as const, titulo: "Músicas pedidas para a playlist", area: "Página e site" as const }] : []),
-    ...(usuario?.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", area: "Agenda e cultos" as const }, { href: "/painel/perguntas", icone: "ola" as const, titulo: "Perguntas para o pastor", area: "Pessoas" as const }] : []),
+    ...(usuario?.eAdmin ? [{ href: "/painel/telao", icone: "tela" as const, titulo: "Telão do culto", area: "Agenda e cultos" as const }] : []),
     { href: "/painel/material", icone: "documento" as const, titulo: "Guias e material de apoio", area: "Equipe" as const },
     ...(usuario?.eAdmin ? [{ href: "/painel/pessoas", icone: "usuario" as const, titulo: "Pessoas e acessos", area: "Equipe" as const }, { href: "/painel/historico", icone: "relogio" as const, titulo: "Histórico de mudanças", area: "Equipe" as const }] : []),
   ];

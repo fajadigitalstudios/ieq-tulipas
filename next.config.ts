@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
     return [
       // A área de letras e cifras saiu do site: os links antigos caem nos louvores
       { source: "/:area(tocar|assistir/cifras)/:resto*", destination: "/assistir/louvores", permanent: false },
+      // "Pergunta para o pastor" saiu do site: quem tinha o link cai no culto de hoje ou no painel
+      { source: "/pergunta-ao-pastor", destination: "/hoje", permanent: false },
+      { source: "/painel/perguntas", destination: "/painel", permanent: false },
       // Primeiros Passos, Escola da Palavra e Grupos viraram uma área só: Vida com Jesus
       { source: "/estudar/trilhas/:area(ministerios|grupos|vida-com-jesus)/casais", destination: "/estudar/trilhas/vida-com-jesus/familia", permanent: false },
       { source: "/estudar/trilhas/:area(ministerios|grupos)/:slug(gm-[a-z]+|mulheres-gmm)", destination: "/estudar/trilhas/vida-com-jesus/:slug", permanent: false },
