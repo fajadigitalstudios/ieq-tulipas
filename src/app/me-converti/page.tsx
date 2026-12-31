@@ -17,7 +17,7 @@ const biblia = (ref: string) => `/estudar/biblia/ir?ref=${encodeURIComponent(ref
 
 const PASSOS: Passo[] = [
   { id: "orar", icone: "maos", titulo: "Converse com Jesus", texto: "Orar é falar com Deus do seu jeito. Pode ser assim: “Jesus, eu creio no Senhor. Perdoa os meus pecados, entra na minha vida e me ensina a caminhar contigo. Amém.”", links: [["/oracoes", "Pedir oração"]] },
-  { id: "contar", icone: "balao", titulo: "Conte para alguém", texto: "Ninguém caminha sozinho. Conte a novidade para uma pessoa de confiança e avise a igreja, para que alguém possa ajudar você.", links: [["/contato", "Falar com a igreja"]] },
+  { id: "contar", icone: "balao", titulo: "Conte para alguém", texto: "Ninguém caminha sozinho. Conte a novidade para uma pessoa de confiança e avise a igreja, para que alguém possa ajudar você.", links: [["/visitante", "Deixar meu contato"], ["/contato", "Falar com a igreja"]] },
   { id: "biblia", icone: "biblia", titulo: "Leia a Bíblia aos poucos", texto: "Comece pelo Evangelho de João, que mostra quem é Jesus. São 21 capítulos: um por dia dá três semanas. Leia devagar e marque o que tocar você.", links: [["/estudar/biblia/joao/1", "Ler João 1"]] },
   { id: "devocional", icone: "livro", titulo: "Faça um devocional", texto: "É um encontro de 10 minutos por dia: um trecho da Bíblia, um pensamento e uma oração. O plano de 21 dias foi feito para quem está começando.", links: [["/estudar/planos/tema/primeiros-passos-na-fe", "Começar os 21 dias"], ["/devocional/como-fazer", "Como fazer"]] },
   { id: "culto", icone: "igreja", titulo: "Venha ao culto", texto: "É onde a gente canta, ouve a Palavra e ora junto. Venha como está. Se for a primeira vez, veja antes como é e como chegar.", links: [["/sou-novo", "Minha primeira visita"]] },

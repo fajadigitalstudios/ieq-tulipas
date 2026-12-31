@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
 import { usePlayer } from "@/components/player";
+import { avisarVersaoNova } from "@/lib/sino";
 
 type Versao = { versao: string; quando: string };
 const noAr = async (): Promise<Versao> => {
@@ -54,6 +55,10 @@ export function AtualizarSozinho() {
       window.removeEventListener("pageshow", conferir);
     };
   }, []);
+
+  useEffect(() => {
+    if (nova) avisarVersaoNova();
+  }, [nova]);
 
   if (!nova) return null;
   return (

@@ -8,7 +8,7 @@ import { nomeCompleto } from "@/lib/nome";
 import { caminhoInterno, destinoDepoisDeEntrar } from "@/lib/destino-login";
 
 /** Data da versão dos termos e da política que a pessoa aceitou ao criar a conta. Mude junto com os textos. */
-const VERSAO_TERMOS = "2026-12-27";
+const VERSAO_TERMOS = "2026-12-31";
 
 const texto = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 
@@ -83,6 +83,20 @@ export async function salvarPerfil(formData: FormData) {
     .eq("id", uid);
   revalidatePath("/", "layout");
   redirect("/perfil?salvo=1");
+}
+
+/** Aniversário sem o ano. Salvar é autorizar; tirar apaga do banco. */
+export async function salvarAniversario(formData: FormData) {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims?.sub;
+  if (!uid) redirect("/entrar?voltar=/perfil");
+  const tirar = formData.get("tirar") === "1";
+  if (!tirar && formData.get("aceito") !== "on") redirect("/perfil?erro=aniversario#aniversario");
+  const { error } = tirar
+    ? await supabase.from("aniversarios").delete().eq("user_id", uid)
+    : await supabase.from("aniversarios").upsert({ user_id: uid, dia: Number(formData.get("dia")), mes: Number(formData.get("mes")) });
+  redirect(`/perfil?${error ? "erro=aniversario" : "salvo=1"}#aniversario`);
 }
 
 /** Quem entrou sem nome completo (pelo Google ou com conta antiga) completa aqui antes de seguir. */

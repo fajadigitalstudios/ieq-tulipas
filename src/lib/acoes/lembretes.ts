@@ -30,6 +30,13 @@ export async function desligarAparelho(endpoint: string) {
   if (error) throw new Error("não desligou");
 }
 
+/** Assuntos que este aparelho não quer receber. */
+export async function calarNovidades(endpoint: string, calados: string[]) {
+  const db = await criarClienteServidor();
+  const { error } = await db.rpc("calar_novidades", { p_endpoint: endpoint, p_calados: calados });
+  if (error) throw new Error("não guardou");
+}
+
 /** A parte pública da assinatura dos avisos: o celular precisa dela para aceitar. */
 export async function chaveAvisos() {
   const db = await criarClienteServidor();

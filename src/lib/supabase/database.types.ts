@@ -57,9 +57,27 @@ export type Database = {
         Relationships: [{ foreignKeyName: "escalas_grupo_id_fkey"; columns: ["grupo_id"]; isOneToOne: false; referencedRelation: "grupos"; referencedColumns: ["id"] }]
       }
       visitantes: {
-        Row: { atendido: boolean; criado_em: string; id: string; nome: string; quer: string; telefone: string }
+        Row: { atendido: boolean; criado_em: string; id: string; nome: string; proximo: string | null; quer: string; responsavel: string | null; telefone: string }
+        Insert: { nome: string; quer: string; telefone: string }
+        Update: { atendido?: boolean; proximo?: string | null; responsavel?: string | null }
+        Relationships: []
+      }
+      roteiros: {
+        Row: { atualizado_em: string; evento_id: string; itens: Json }
+        Insert: { evento_id: string; itens: Json }
+        Update: { itens?: Json }
+        Relationships: []
+      }
+      ajudas: {
+        Row: { criado_em: string; id: string; situacao: string; telefone: string; texto: string; tipo: string; user_id: string }
         Insert: never
-        Update: { atendido?: boolean }
+        Update: { situacao?: string; texto?: string }
+        Relationships: []
+      }
+      aniversarios: {
+        Row: { dia: number; mes: number; user_id: string }
+        Insert: { dia: number; mes: number; user_id?: string }
+        Update: { dia?: number; mes?: number }
         Relationships: []
       }
       telao_itens: {
@@ -2736,6 +2754,8 @@ export type Database = {
     }
     Functions: {
       escalas_da_agenda: { Args: { p_token: string }; Returns: Json }
+      novidades_do_sino: { Args: never; Returns: { criado_em: string; id: number; link: string; texto: string; tipo: string; titulo: string }[] }
+      calar_novidades: { Args: { p_calados: string[]; p_endpoint: string }; Returns: undefined }
       tirar_aparelho: { Args: { p_endpoint: string }; Returns: undefined }
       salvar_aparelho: { Args: { p_auth: string; p_endpoint: string; p_p256dh: string }; Returns: undefined }
       monta_repertorio: { Args: never; Returns: boolean }
@@ -2830,6 +2850,11 @@ export type Database = {
       ver_convite_grupo: { Args: { p_token: string }; Returns: { grupo: string; ja_esta: boolean }[] }
       aceitar_convite_grupo: { Args: { p_token: string }; Returns: boolean }
       meus_pedidos_de_oracao: { Args: never; Returns: { criado_em: string; id: string; nota_moderacao: string | null; oramos: number; status: Database["public"]["Enums"]["status_moderacao"]; texto: string; visibilidade: string }[] }
+      pedir_ajuda: { Args: { p_telefone: string; p_texto: string; p_tipo: string }; Returns: undefined }
+      mural_de_ajuda: { Args: never; Returns: { id: string; ja_ofereci: boolean; minha: boolean; texto: string; tipo: string }[] }
+      oferecer_ajuda: { Args: { p_id: string; p_telefone: string }; Returns: undefined }
+      ajudas_da_equipe: { Args: never; Returns: { criado_em: string; id: string; nome: string; ofertas: Json; situacao: string; telefone: string; texto: string; tipo: string }[] }
+      aniversariantes: { Args: { p_mes: number }; Returns: { dia: number; nome: string }[] }
       perguntar_ao_pastor: { Args: { p_texto: string }; Returns: undefined }
       perguntas_para_o_pastor: { Args: never; Returns: { criado_em: string; id: string; respondida: boolean; resposta: string | null; texto: string }[] }
       responder_pergunta: { Args: { p_id: string; p_resposta: string }; Returns: undefined }

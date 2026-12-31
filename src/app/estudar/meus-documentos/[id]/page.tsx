@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { Container, TopoPagina } from "@/components/ui";
 import { Icone } from "@/components/icone";
 import { EditorDocumento } from "@/components/editor-documento";
+import { LimparAnotacao } from "@/components/anotar-pregacao";
 import { Aviso } from "@/components/aviso";
 import { EditorDevocional } from "@/components/editor-devocional";
 import { livrosOpcoes } from "@/lib/livros-opcoes";
@@ -25,6 +26,7 @@ export default async function Documento({ params, searchParams }: PageProps<"/es
       <Container className="max-w-3xl py-6 sm:py-10">
         {sp.salvo && (
           <div className="mb-6">
+            <LimparAnotacao />
             <Aviso tipo="ok">✓ Salvo! Toque em “Ver e salvar em PDF” para imprimir ou compartilhar.</Aviso>
           </div>
         )}

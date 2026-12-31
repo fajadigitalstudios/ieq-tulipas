@@ -114,6 +114,9 @@ export default async function Pregacao({ params }: PageProps<"/assistir/[slug]">
               <Link href={`/estudar/meus-documentos/novo?tipo=esboco&modelo=pregacao&pregacao=${p.id}`} className="rounded-full bg-texto px-5 py-3 text-center text-sm font-semibold text-fundo">
                 Montar meu esboço
               </Link>
+              <Link href="/hoje/anotar" className="rounded-full border border-texto px-5 py-3 text-center text-sm font-semibold">
+                Anotar a pregação
+              </Link>
               {devocional && (
                 <Link href={`/devocional/${devocional.slug}`} className="rounded-full bg-amarelo px-5 py-3 text-center text-sm font-semibold text-zinc-900">
                   Devocional da semana: {devocional.titulo}

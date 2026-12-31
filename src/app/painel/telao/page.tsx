@@ -9,13 +9,17 @@ import { Container, Vazio, campo } from "@/components/ui";
 import { criarConviteGrupo } from "@/lib/acoes/convites";
 import { editarNoTelao, mostrarNoTelao, porFlyerNoTelao, porNoTelao, tirarDoTelao } from "@/lib/acoes/telao";
 import { usuarioAtual } from "@/lib/auth";
+import { VERSAO_LIVRE, lerCapitulo } from "@/lib/biblia";
 import { proximosEventos, siteUrl } from "@/lib/dados";
+import { lerReferencia } from "@/lib/referencia";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { hora, horasAtras } from "@/lib/tempo";
+import { chaveDia, hora, horasAtras } from "@/lib/tempo";
 
 export const metadata: Metadata = { title: "Telão do culto" };
 
 const NOMES_POR_TELA = 6;
+const VERSOS_NO_MAXIMO = 12;
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const quando = (iso: string) => `${maiuscula(new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long" }).format(new Date(iso)))} às ${hora(iso)}`;
 
@@ -23,7 +27,15 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   const u = await usuarioAtual();
   if (!u?.eTelao) redirect("/painel?sem_permissao=1");
   const db = await criarClienteServidor();
-  const [{ data: itens }, eventos, { erro }] = await Promise.all([db.from("telao_itens").select("*").order("criado_em"), proximosEventos(12), searchParams]);
+  const [{ data: itens }, eventos, sp] = await Promise.all([db.from("telao_itens").select("*").order("criado_em"), proximosEventos(12), searchParams]);
+  const { erro } = sp;
+  const mes = Number(chaveDia(new Date()).slice(5, 7));
+  const { data: aniversariantes } = await db.rpc("aniversariantes", { p_mes: mes });
+  // Cada versículo vira uma tela, para a letra ficar grande
+  const pedido = typeof sp.versiculo === "string" ? sp.versiculo.slice(0, 60).trim() : "";
+  const ref = pedido ? lerReferencia(pedido) : null;
+  const versos = ref?.inicio ? ((await lerCapitulo(ref.livro, ref.capitulo)) ?? []).filter(([n]) => n >= ref.inicio! && n <= ref.fim!).slice(0, VERSOS_NO_MAXIMO) : [];
+  const telasVersos: Tela[] = versos.map(([n, texto]) => ({ alto: `${ref!.livro.nome} ${ref!.capitulo}:${n} · ${VERSAO_LIVRE.nome}`, linhas: [texto] }));
   const { data: grupos } = u.eAdmin ? await db.from("grupos").select("id, nome").in("slug", ["midia", "recepcao", "sonoplastia"]).order("ordem") : { data: null };
   const equipes = await Promise.all((grupos ?? []).map(async (g) => ({ ...g, convite: (await db.rpc("convite_do_grupo", { p_grupo: g.id, p_novo: false })).data })));
   const daSemana = eventos.filter((e) => e.inicio < horasAtras(-7 * 24));
@@ -39,6 +51,9 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
   ];
   const telasNomes: Tela[] = [];
   for (let i = 0; i < nomes.length; i += NOMES_POR_TELA) telasNomes.push({ alto: "Que bom ter você aqui!", linhas: nomes.slice(i, i + NOMES_POR_TELA).map((x) => x.texto) });
+
+  const telasAniversario: Tela[] = [];
+  for (let i = 0; i < (aniversariantes?.length ?? 0); i += NOMES_POR_TELA) telasAniversario.push({ alto: `Aniversariantes de ${MESES[mes - 1]}`, linhas: aniversariantes!.slice(i, i + NOMES_POR_TELA).map((a) => `${a.dia} · ${a.nome}`) });
 
   const bloco = "mt-8 rounded-3xl rounded-br-lg bg-suave p-5 sm:p-8";
   const titulo = "font-titulo text-3xl leading-none tracking-wide";
@@ -153,6 +168,39 @@ export default async function PainelTelao({ searchParams }: PageProps<"/painel/t
           {!!telasFlyers.length && <Telao rotulo="Abrir avisos com o flyer" telas={[...telasFlyers, ...telasAvisos]} />}
           <BaixarTelas nome="Avisos" telas={telasAvisos} />
         </div>
+      </section>
+
+      <section id="versiculo" aria-labelledby="titulo-versiculo" className={`${bloco} scroll-mt-32`}>
+        <h2 id="titulo-versiculo" className={titulo}>Versículo</h2>
+        <p className="mt-2">Escreva como João 3:16 ou Salmos 23:1-3. Cada versículo vira uma tela.</p>
+        <form action="/painel/telao#versiculo" className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <label className="font-semibold">
+            Livro, capítulo e versículo
+            <input name="versiculo" defaultValue={pedido} required maxLength={60} autoComplete="off" className={`${campo} mt-1 font-normal`} />
+          </label>
+          <button className="min-h-12 rounded-full border-2 border-texto px-5 font-bold">Buscar</button>
+        </form>
+        {pedido && !versos.length && <div className="mt-4"><Aviso tipo="erro">Não achei. Escreva o livro, o capítulo e o versículo, como João 3:16.</Aviso></div>}
+        {!!versos.length && (
+          <>
+            <ul className="mt-5 space-y-2">{versos.map(([n, texto]) => <li key={n}><strong>{n}</strong> {texto}</li>)}</ul>
+            <div className="mt-5 flex flex-wrap items-start gap-3"><Telao rotulo="Abrir versículo no telão" telas={telasVersos} /><BaixarTelas nome={`${ref!.livro.nome} ${ref!.capitulo} ${versos[0][0]}`} telas={telasVersos} /></div>
+            <p className="mt-3 text-sm">{VERSAO_LIVRE.atribuicao}</p>
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="aniversario" className={bloco}>
+        <h2 id="aniversario" className={titulo}>Aniversariantes de {MESES[mes - 1]}</h2>
+        <p className="mt-2">Só aparece quem colocou o aniversário no perfil e autorizou.</p>
+        {aniversariantes?.length ? (
+          <>
+            <ul className="mt-5 divide-y divide-linha">{aniversariantes.map((a, i) => <li key={i} className="flex gap-4 py-2"><span className="w-7 shrink-0 font-bold">{a.dia}</span><span className="min-w-0 break-words">{a.nome}</span></li>)}</ul>
+            <div className="mt-5 flex flex-wrap items-start gap-3"><Telao rotulo="Abrir aniversariantes no telão" telas={telasAniversario} /><BaixarTelas nome="Aniversariantes" telas={telasAniversario} /></div>
+          </>
+        ) : (
+          <div className="mt-5"><Vazio>Ninguém deste mês ainda.</Vazio></div>
+        )}
       </section>
 
       <section aria-labelledby="flyer" className={bloco}>

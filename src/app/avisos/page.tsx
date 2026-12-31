@@ -1,41 +1,49 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { redirect } from "next/navigation";
+import { NovidadesDoSino } from "@/components/sininho";
+import { novidadesDoSino } from "@/lib/novidades";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { marcarAvisosLidos } from "@/lib/acoes/avisos";
-import { Container, Subtitulo, Vazio } from "@/components/ui";
+import { Botao, Container, Vazio } from "@/components/ui";
 import { Icone } from "@/components/icone";
 
-export const metadata: Metadata = { title: "Avisos", robots: { index: false } };
+export const metadata: Metadata = { title: "Avisos e novidades", robots: { index: false } };
 
 const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
-/** Avisos da pessoa: reuniões dos grupos dela e outros recados. */
+/** O que o sininho abre: recados da pessoa e novidades da igreja e do site, com ou sem conta. */
 export default async function Avisos() {
   const u = await usuarioAtual();
-  if (!u) redirect("/entrar?voltar=/avisos");
-  const db = await criarClienteServidor();
-  const { data: avisos } = await db.from("avisos").select("id, titulo, texto, link, lido_em, criado_em").order("criado_em", { ascending: false }).limit(60);
+  const novidades = await novidadesDoSino();
+  const db = u && (await criarClienteServidor());
+  const { data: avisos } = !db ? { data: null } : await db.from("avisos").select("id, titulo, texto, link, lido_em, criado_em").order("criado_em", { ascending: false }).limit(60);
   const novos = (avisos ?? []).filter((a) => !a.lido_em).length;
 
   return (
     <Container className="max-w-2xl py-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Subtitulo>Avisos</Subtitulo>
-          <p className="mt-1 text-apagado">Reuniões e recados dos grupos e ministérios de que você participa.</p>
+          <h1 className="font-titulo text-4xl leading-none tracking-wide sm:text-5xl">Avisos e novidades</h1>
+          <p className="mt-1 text-apagado">Seus recados e o que há de novo na igreja e no site.</p>
           <Link href="/lembretes" className="inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4">
             <Icone nome="sino" className="h-5 w-5" /> Receber na tela do celular
           </Link>
         </div>
         {novos > 0 && (
           <form action={marcarAvisosLidos}>
-            <button className="min-h-11 rounded-full border border-linha px-4 text-sm font-semibold">Marcar tudo como lido</button>
+            <button className="min-h-11 rounded-full border border-linha px-4 text-sm font-semibold">Marcar recados como lidos</button>
           </form>
         )}
       </div>
-      {!avisos?.length ? (
+      <NovidadesDoSino novidades={novidades} />
+      <h2 className="mt-10 font-titulo text-3xl leading-none tracking-wide">Recados para você</h2>
+      {!u ? (
+        <div className="mt-4 rounded-3xl rounded-br-lg bg-suave p-5">
+          <p>Entre na sua conta para ver os recados dos seus grupos e as suas escalas.</p>
+          <Botao href="/entrar?voltar=/avisos" className="mt-4 w-full">Entrar</Botao>
+        </div>
+      ) : !avisos?.length ? (
         <div className="mt-8">
           <Vazio>Nenhum aviso por enquanto. Quando o seu grupo marcar uma reunião, ela aparece aqui.</Vazio>
         </div>

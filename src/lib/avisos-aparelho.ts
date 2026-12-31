@@ -1,4 +1,5 @@
-import { chaveAvisos, desligarAparelho, ligarAparelho } from "@/lib/acoes/lembretes";
+import { calarNovidades, chaveAvisos, desligarAparelho, ligarAparelho } from "@/lib/acoes/lembretes";
+import { lerSino } from "@/lib/sino";
 
 /** Avisos na tela deste aparelho. Só no navegador. */
 export const temAviso = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -9,6 +10,13 @@ export function avisosLigados() {
   } catch {
     return false;
   }
+}
+
+/** Leva para os avisos na tela o que a pessoa desligou no sininho. Sem avisos ligados, não há o que mudar. */
+export async function levarCalados(calados: string[]) {
+  if (!avisosLigados()) return;
+  const s = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  if (s) await calarNovidades(s.endpoint, calados);
 }
 
 /** Guarda (ou renova) o endereço deste aparelho na igreja. */
@@ -23,6 +31,8 @@ export async function registrarAparelho() {
   }
   const k = s.toJSON().keys;
   if (!k || !(await ligarAparelho(s.endpoint, k.p256dh, k.auth))) throw new Error("não guardou");
+  const { calados } = lerSino();
+  if (calados.length) await calarNovidades(s.endpoint, calados);
   return reg;
 }
 

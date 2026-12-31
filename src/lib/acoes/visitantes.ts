@@ -22,6 +22,23 @@ export async function marcarVisitante(f: FormData) {
   revalidatePath("/painel/visitantes");
 }
 
+/** Quem vai falar com a pessoa e o próximo passo. */
+export async function acompanharVisitante(f: FormData) {
+  const db = await criarClienteServidor();
+  const { error } = await db.from("visitantes").update({ responsavel: String(f.get("responsavel") ?? "").trim() || null, proximo: String(f.get("proximo") ?? "").trim() || null }).eq("id", String(f.get("id")));
+  redirect(`/painel/visitantes?${error ? "erro=1" : "ok=1"}`);
+}
+
+/** A equipe anota quem contou no culto, com a autorização da pessoa. */
+export async function anotarPessoa(f: FormData) {
+  const nome = String(f.get("nome") ?? "").trim();
+  const telefone = String(f.get("telefone") ?? "").replace(/\D/g, "");
+  if (nome.length < 2 || !/^\d{10,13}$/.test(telefone) || f.get("aceito") !== "on") redirect("/painel/visitantes?erro=1");
+  const db = await criarClienteServidor();
+  const { error } = await db.from("visitantes").insert({ nome, telefone, quer: String(f.get("quer") ?? "") });
+  redirect(`/painel/visitantes?${error ? "erro=1" : "ok=1"}`);
+}
+
 export async function apagarVisitante(f: FormData) {
   const db = await criarClienteServidor();
   await db.from("visitantes").delete().eq("id", String(f.get("id")));

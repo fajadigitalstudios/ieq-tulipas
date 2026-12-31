@@ -17,6 +17,7 @@ const GRUPOS: { titulo: string; cor: string; itens: [string, NomeIcone, string][
     itens: [
       ["/oracoes", "pomba", "Quarto de Guerra"],
       ["/estudar/meus-documentos/novo?tipo=devocional", "livro", "Devocional"],
+      ["/ajuda", "maos", "Mural de ajuda"],
       ["/testemunhos", "aspas", "Testemunhos"],
       ["/estudar/biblia", "biblia", "Bíblia"],
       ["/estudar/planos", "marcador", "Planos de leitura"],

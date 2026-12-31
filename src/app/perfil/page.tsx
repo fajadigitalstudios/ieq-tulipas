@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { NOME_COMPLETO } from "@/lib/nome";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { sair, salvarPerfil } from "@/lib/acoes/conta";
+import { sair, salvarAniversario, salvarPerfil } from "@/lib/acoes/conta";
 import { Container, Selo, botaoForm, campo } from "@/components/ui";
 import { MeusFavoritos } from "@/components/favoritos";
 import { MusicasPerfil } from "@/components/musicas-perfil";
@@ -25,6 +25,8 @@ async function versiculo(referencia: string, versao: string | null, comTexto: bo
   return { nome: `${livro.nome} ${c}:${v}`, href: `/estudar/biblia/${livro.slug}/${c}${versao && versao !== "NVI" ? `?v=${versao}` : ""}#v${v}`, texto };
 }
 
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
 const ESTADO_PEDIDO: Record<string, [string, "verde" | "amarelo" | "zinc"]> = {
   aprovado: ["No mural", "verde"],
   pendente: ["Em revisão", "amarelo"],
@@ -36,7 +38,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
   if (!usuario) redirect("/entrar?voltar=/perfil");
 
   const supabase = await criarClienteServidor();
-  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }, { data: favoritos }, { data: marcados }, { data: curtidas, count: totalMusicas }] = await Promise.all([
+  const [{ data: inscricoes }, { data: matriculas }, { data: pedidos }, { data: favoritos }, { data: marcados }, { data: curtidas, count: totalMusicas }, { data: aniversario }] = await Promise.all([
     supabase
       .from("inscricoes")
       .select("id, status, eventos(slug, titulo, inicio), turmas(nome, inicio, cursos(slug, titulo))")
@@ -49,6 +51,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
     supabase.from("favoritos").select("caminho, titulo").order("criado_em").limit(60),
     supabase.from("biblia_favoritos").select("referencia, versao").order("criado_em", { ascending: false }).limit(1000),
     supabase.from("musicas_curtidas").select("midia_id, titulo, artista", { count: "exact" }).order("criado_em", { ascending: false }).limit(50),
+    supabase.from("aniversarios").select("dia, mes").eq("user_id", usuario.id).maybeSingle(),
   ]);
 
   const nome = usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "bem-vindo";
@@ -62,13 +65,13 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
 
   const atalhos: [string, NomeIcone, string, string, Tom][] = [
     ["/perfil/cursos", "capelo", "Meus cursos", [cursosAtivos && `${cursosAtivos} em andamento`, cursosFeitos && `${cursosFeitos} ${cursosFeitos === 1 ? "concluído" : "concluídos"}`].filter(Boolean).join(", ") || "Progresso e certificados", "azul"],
-    ["/estudar/meus-documentos", "documento", "Devocionais e esboços", "Só você vê", "amarelo"],
+    ["/estudar/meus-documentos", "documento", "Devocionais e anotações", "Só você vê", "amarelo"],
     ["/estudar/biblia", "biblia", "Bíblia", "Ler e ouvir, livro por livro", "vermelho"],
     ["/estudar/planos", "folha", "Planos de leitura", "Um pouco por dia", "amarelo"],
     ["/oracoes", "pomba", "Quarto de Guerra", "Orar pelos pedidos", "vermelho"],
     ["/perfil/escalas", "calendario", "Minhas escalas", "Os dias em que você serve", "neutro"],
     ["/perfil/grupos", "pessoas", "Meus grupos", "Onde você serve ou participa", "neutro"],
-    ["/avisos", "envelope", "Recados", "O que a igreja mandou para você", "amarelo"],
+    ["/avisos", "envelope", "Avisos e novidades", "O que a igreja mandou para você", "amarelo"],
     ["/lembretes", "sino", "Avisos no celular", "Ligar, desligar e lembretes", "amarelo"],
     ["/estudar/jogos", "controle", "Jogos", "Aprender brincando", "azul"],
   ];
@@ -98,6 +101,7 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
         <div className="min-w-0 space-y-8">
           {sp.senha && <Aviso tipo="ok">Senha alterada.</Aviso>}
           {sp.salvo && <Aviso tipo="ok">Dados salvos.</Aviso>}
+          {sp.erro === "aniversario" && <Aviso tipo="erro">Confira o dia, o mês e a autorização do aniversário.</Aviso>}
           {sp.erro === "nome" && <Aviso tipo="erro">Escreva o seu nome completo: nome e sobrenome.</Aviso>}
 
           {/* O que a pessoa mais procura aqui: o versículo e a música */}
@@ -249,6 +253,30 @@ export default async function Perfil({ searchParams }: PageProps<"/perfil">) {
               <input name="apelido" defaultValue={usuario.perfil?.apelido ?? ""} maxLength={40} className={`${campo} mt-1`} />
             </label>
             <button className={`${botaoForm} w-full`}>Salvar</button>
+          </form>
+          <form id="aniversario" action={salvarAniversario} className="scroll-mt-24 space-y-3 border-t border-linha pt-4">
+            <h3 className="font-bold">Meu aniversário</h3>
+            <div className="grid grid-cols-[5rem_1fr] gap-2">
+              <label className="text-sm font-semibold">
+                Dia
+                <input name="dia" type="number" inputMode="numeric" min={1} max={31} required defaultValue={aniversario?.dia} className={`${campo} mt-1`} />
+              </label>
+              <label className="text-sm font-semibold">
+                Mês
+                <select name="mes" required defaultValue={aniversario?.mes ?? ""} className={`${campo} mt-1`}>
+                  <option value="" disabled>Escolha</option>
+                  {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+                </select>
+              </label>
+            </div>
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" name="aceito" required defaultChecked={!!aniversario} className="mt-0.5 h-5 w-5 shrink-0" />
+              <span>Tenho 18 anos ou mais e autorizo a igreja a mostrar meu nome entre os aniversariantes do mês, também no telão.</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <button className={botaoForm}>Salvar aniversário</button>
+              {aniversario && <button name="tirar" value="1" formNoValidate className="min-h-11 font-semibold underline underline-offset-4">Tirar</button>}
+            </div>
           </form>
           <div className="grid grid-cols-2 gap-2 border-t border-linha pt-4 text-sm">
             <Link href="/redefinir-senha" className="flex min-h-11 items-center justify-center rounded-full border border-linha bg-fundo gap-2 font-semibold">

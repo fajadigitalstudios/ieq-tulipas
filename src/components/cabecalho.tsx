@@ -5,10 +5,10 @@ import { usuarioAtual } from "@/lib/auth";
 import { SeletorIdioma } from "@/components/tradutor";
 import { AvisoEscala } from "@/components/aviso-escala";
 import { LigarAoCelular } from "@/components/avisos-escala";
+import { Sininho } from "@/components/sininho";
 import { MenuCelular } from "@/components/menu-celular";
 import { MenuConta } from "@/components/menu-conta";
 import { BotaoLeitura, BotaoTema } from "@/components/tema";
-import { Icone } from "@/components/icone";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 export async function Cabecalho() {
@@ -26,7 +26,7 @@ export async function Cabecalho() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={`${igreja.sigla}, página inicial`}>
           <Image src={igreja.marca.oficial} alt="" width={1000} height={383} sizes="100px" className="logo-topo h-7 w-auto min-[400px]:h-8 sm:h-9" priority />
-          <span className={`sigla-topo notranslate hidden whitespace-nowrap font-titulo text-xl leading-none min-[400px]:text-2xl tracking-wide ${avisos ? "min-[440px]:inline" : "min-[360px]:inline"}`} translate="no">{igreja.sigla}</span>
+          <span className={`sigla-topo notranslate hidden whitespace-nowrap font-titulo text-xl leading-none min-[400px]:text-2xl tracking-wide min-[440px]:inline`} translate="no">{igreja.sigla}</span>
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">
           {/* Em lista: solto, o tradutor junta os links numa frase só */}
@@ -49,12 +49,7 @@ export async function Cabecalho() {
               Painel
             </Link>
           )}
-          {usuario && avisos > 0 && (
-            <Link href="/avisos" aria-label={`${avisos} aviso(s) novo(s)`} className="relative grid h-10 w-10 place-items-center rounded-full border border-linha">
-              <Icone nome="sino" className="h-5 w-5" />
-              <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-vermelho px-1 text-[11px] font-bold text-white">{avisos > 9 ? "9+" : avisos}</span>
-            </Link>
-          )}
+          <Sininho recados={avisos} />
           {usuario ? (
             <MenuConta nome={usuario.perfil?.apelido || usuario.perfil?.nome?.split(" ")[0] || "Você"} eEquipe={usuario.eEquipe} />
           ) : (
