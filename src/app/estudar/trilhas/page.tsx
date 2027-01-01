@@ -24,7 +24,7 @@ export default async function Trilhas() {
         return cursos.length ? (
           <section key={a.id} className="py-6 sm:py-8">
             <Container>
-              <div className="mb-4 flex items-center justify-between gap-4">
+              <div className="mb-4 flex items-center max-[359px]:flex-wrap justify-between gap-4">
                 <div>
                   <h2 className="font-titulo text-3xl leading-none tracking-wide sm:text-4xl">{a.nome}</h2>
                   <p className="mt-1 text-apagado">{a.chamada}</p>
