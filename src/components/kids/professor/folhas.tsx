@@ -11,12 +11,14 @@ export function DesenhoLinha({ slug, className = "" }: { slug: string; className
   return <div className={`[&>svg]:h-auto [&>svg]:w-full ${className}`} role="img" aria-label={d.nome} dangerouslySetInnerHTML={{ __html: svgDe(d, {}) }} />;
 }
 
+export const Logo = () => <Image src={igreja.marca.oficial} alt={igreja.sigla} width={1000} height={382} loading="eager" sizes="200px" className="h-12 w-auto" />;
+
 function Topo() {
   return (
     <div className="flex items-end justify-between gap-6 text-sm">
       <p className="flex-1 border-b-2 border-zinc-400 pb-1">Nome:</p>
       <p className="w-32 border-b-2 border-zinc-400 pb-1">Data:</p>
-      <Image src={igreja.marca.tulipa} alt="" width={22} height={34} className="h-9 w-auto" />
+      <Logo />
     </div>
   );
 }
@@ -134,7 +136,10 @@ export function Roteiro({ aula }: { aula: AulaKids }) {
 export function FolhaAula({ aula }: { aula: AulaKids }) {
   return (
     <section className="folha text-[15px]">
-      <p className="text-sm font-semibold">Folha do professor · {aula.texto}</p>
+      <div className="flex items-start justify-between gap-4">
+        <p className="text-sm font-semibold">Folha do professor · {aula.texto}</p>
+        <Logo />
+      </div>
       <h2 className="mb-2 font-titulo text-4xl tracking-wide">{aula.titulo}</h2>
       <Roteiro aula={aula} />
     </section>

@@ -3,7 +3,7 @@ import { bancoLivre } from "@/lib/painel";
 import { devocionalGerado } from "@/lib/devocional-dia";
 import Link from "@/components/link";
 import { entidadePorSlug, entidades, novoItem } from "@/config/painel";
-import { exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
+import { escopoDe, exigirAcesso, itemPermitido, lerRegistro, opcoesRelacao } from "@/lib/painel";
 import { apagarRegistro } from "@/lib/acoes/editor";
 import { FormularioPainel } from "@/components/painel/formulario";
 import { Container, PASTILHA_TOPO } from "@/components/ui";
@@ -47,6 +47,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
   const opcoes = Object.fromEntries(
     await Promise.all(campos.filter((c) => c.tipo === "relacao" || c.tipo === "relacaoMulti").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
   );
+  const filhos = (e.filhos ?? []).filter((fi) => escopoDe(acesso.u, entidades.find((x) => x.slug === fi.entidade)!));
   const linkSite = registro && !novo && e.verNoSite ? e.verNoSite(registro) : null;
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";
 
@@ -72,6 +73,8 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
           <Aviso tipo="ok">
             {registro?.aguardando_aprovacao
               ? "Enviado! Aparece no site assim que o super admin aprovar."
+              : e.slug === "atividades"
+                ? "Salvo! Só quem ensina ou lidera a área vê."
               : registro?.status === "rascunho"
                 ? "Guardado como rascunho. Ainda não aparece no site."
                 : registro?.status === "agendado"
@@ -83,9 +86,9 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
 
-      {!novo && !restrito && !!e.filhos?.length && (
+      {!novo && !!filhos.length && (
         <div className="mt-6 flex flex-wrap gap-2">
-          {e.filhos.map((fi) => {
+          {filhos.map((fi) => {
             const valorPai = String(registro![fi.fk === "nivel" ? "nivel" : "id"]);
             const filho = entidades.find((x) => x.slug === fi.entidade)!;
             const aqui = `/painel/conteudo/${e.slug}/${encodeURIComponent(id)}`;
@@ -106,7 +109,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
 
       {!novo && acesso.podeApagar && (
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 p-4">
-          <p className="text-sm text-apagado">Quer só esconder? Use o botão “Tirar do site”. Apagar não tem volta.</p>
+          <p className="text-sm text-apagado">{campos.some((c) => c.nome === "status") && "Quer só esconder? Use o botão “Tirar do site”. "}Apagar não tem volta.</p>
           <BotaoApagar acao={apagarRegistro} entidade={e.slug} id={id} voltar={voltar} nome={`este ${e.singular}`} />
         </div>
       )}

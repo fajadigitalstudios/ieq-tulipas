@@ -45,7 +45,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     usuario?.papeis.includes("secretaria") && !usuario?.eAdmin && "Secretaria",
     usuario?.eLider && `Líder de ${usuario.gruposLiderados.length > 1 ? `${usuario.gruposLiderados.length} grupos` : "grupo"}`,
     usuario?.eVice && "Vice-líder",
-    usuario?.papeis.includes("instrutor") && "Professor",
+    usuario?.papeis.includes("instrutor") ? "Professor de todas as áreas" : !!usuario?.areasEnsino.length && "Professor de área",
     usuario?.eColaborador && "Colaborador de grupo",
     usuario?.papeis.includes("blog") && "Editor do blog",
   ]
@@ -69,6 +69,7 @@ export default async function Painel({ searchParams }: PageProps<"/painel">) {
     ...(!editor && (usuario?.eLider || usuario?.eColaborador)
       ? [{ href: "/painel/grupos", icone: "pessoas" as const, titulo: varios([...usuario.gruposLiderados, ...usuario.gruposColaborados].length) ? "Meus grupos" : "Meu grupo", texto: usuario.eLider ? "Fotos, vídeos, agenda e cursos" : "Mandar fotos, vídeos e materiais", cor: "azul" as const }]
       : []),
+    ...(usuario?.eEnsino ? [{ href: "/painel/professores", icone: "lapis" as const, titulo: "Professores", texto: "Atividades, aulas prontas e cursos", cor: "amarelo" as const }] : []),
     ...(!editor && usuario?.eProfessor ? [{ href: "/painel/conteudo/cursos", icone: "capelo" as const, titulo: "Trilhas e cursos", texto: "Aulas e provas", cor: "roxo" as const }] : []),
     ...(usuario?.eBlog ? [{ href: "/painel/blog", icone: "editar" as const, titulo: "Escrever notícia", texto: editor ? "Blog da igreja" : "Vai para aprovação", cor: "vermelho" as const }] : []),
     ...(usuario?.eAdmin ? [{ href: "/painel/acessos", icone: "ondas" as const, titulo: "Dashboard do site", texto: "Acessos, páginas, cursos e aulas", cor: "roxo" as const }] : []),

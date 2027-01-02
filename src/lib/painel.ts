@@ -26,29 +26,35 @@ export async function exigirEditor() {
 export type Escopo = "tudo" | "meusGrupos";
 
 /** Coluna que liga o item ao grupo, usada para limitar o líder. */
-const COLUNA_GRUPO: Record<string, string> = { eventos: "grupo_id", grupos: "id", cursos: "trilha_id", modulos: "curso_id", aulas: "curso_id" };
+const COLUNA_GRUPO: Record<string, string> = { eventos: "grupo_id", grupos: "id", cursos: "trilha_id", modulos: "curso_id", aulas: "curso_id", atividades: "area_id" };
 /** O que o líder não mexe no próprio grupo/evento. */
 const ESCONDIDO_DO_LIDER: Record<string, string[]> = { grupos: ["slug", "tipo", "ordem", "status", "demo"], eventos: ["demo"], cursos: ["destaque_home", "demo"] };
 
-/** Para o líder: ids que ele pode mexer em cada seção (grupos, ou a escola e os cursos dos grupos dele). */
+/** Para o líder e o professor de área: ids que ele pode mexer em cada seção (grupos, ou a escola e os cursos dos grupos dele). */
 async function idsDoLider(u: Usuario, slug: string): Promise<string[]> {
   if (slug === "grupos" || slug === "eventos") return u.gruposLiderados;
-  if (!u.gruposLiderados.length) return [];
   const db = await bancoLivre();
-  const { data: escolas } = await db.from("trilhas").select("id").eq("categoria", "grupos").in("grupo_id", u.gruposLiderados);
+  if (slug === "atividades") {
+    const { data: doGrupo } = await db.from("areas_ensino").select("id").in("grupo_id", u.gruposLiderados);
+    return [...new Set([...u.areasEnsino, ...((doGrupo ?? []) as { id: string }[])].map((a) => a.id))];
+  }
+  const meus = [...new Set([...u.gruposLiderados, ...u.areasEnsino.flatMap((a) => a.grupo_id ?? [])])];
+  const { data: escolas } = await db.from("trilhas").select("id").eq("categoria", "grupos").in("grupo_id", meus);
   const trilhas = ((escolas ?? []) as { id: string }[]).map((t) => t.id);
   if (slug === "cursos") return trilhas;
-  if (!trilhas.length) return [];
   const { data: cursos } = await db.from("cursos").select("id").in("trilha_id", trilhas);
-  return ((cursos ?? []) as { id: string }[]).map((c) => c.id);
+  // Inglês, Cidadania...: a área cuida das aulas de um curso só
+  return [...((cursos ?? []) as { id: string }[]).map((c) => c.id), ...u.areasEnsino.flatMap((a) => a.curso_id ?? [])];
 }
 
 export function escopoDe(u: Usuario, e: Entidade): Escopo | null {
   if (e.somenteAdmin) return u.eAdmin ? "tudo" : null;
   if (u.eEditor) return "tudo";
-  if ((e.slug.includes("quiz") || ["trilhas", "cursos", "modulos", "aulas"].includes(e.slug)) && u.eProfessor) return "tudo";
+  if ((e.slug.includes("quiz") || ["trilhas", "cursos", "modulos", "aulas", "atividades"].includes(e.slug)) && u.eProfessor) return "tudo";
   if ((e.slug === "eventos" || e.slug === "galerias") && u.eSecretaria) return "tudo";
   if (COLUNA_GRUPO[e.slug] && u.eLider) return "meusGrupos";
+  // Professor de área: só as atividades e os cursos dela, nunca a página do grupo nem a agenda
+  if (["cursos", "modulos", "aulas", "atividades"].includes(e.slug) && u.areasEnsino.length) return "meusGrupos";
   return null;
 }
 

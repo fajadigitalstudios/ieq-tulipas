@@ -1,5 +1,6 @@
 "use client";
 
+import { porLogo } from "@/lib/logo-tela";
 import { chaveDaCrianca } from "@/lib/criancas-kids";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
@@ -135,11 +136,13 @@ function Mesa({ desenho, voltar }: { desenho: Desenho; voltar: () => void }) {
   }
   async function guardar() {
     const c = document.createElement("canvas");
-    c.width = c.height = 800;
+    c.width = 800;
+    c.height = 920;
     const x = c.getContext("2d")!;
     x.drawImage(await imagemDe(svgDe(desenho, cores)), 0, 0, 800, 800);
     x.drawImage(tinta.current!, 0, 0);
     x.drawImage(contorno.current!, 0, 0);
+    await porLogo(c, 800);
     const a = document.createElement("a");
     a.href = c.toDataURL("image/png");
     a.download = `meu-desenho-${desenho.slug}.png`;

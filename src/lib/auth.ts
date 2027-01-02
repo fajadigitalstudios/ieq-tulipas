@@ -11,10 +11,11 @@ export const usuarioAtual = cache(async () => {
   const id = data?.claims?.sub;
   if (!id) return null;
 
-  const [{ data: perfil }, { data: papeis }, { data: liderancas }] = await Promise.all([
+  const [{ data: perfil }, { data: papeis }, { data: liderancas }, { data: ensino }] = await Promise.all([
     supabase.from("perfis").select("id, nome, apelido, avatar_url, idioma").eq("id", id).maybeSingle(),
     supabase.from("papeis_usuarios").select("papel").eq("user_id", id),
     supabase.from("grupo_membros").select("grupo_id, funcao, grupos(slug)").eq("user_id", id).eq("status", "ativo"),
+    supabase.from("professores_area").select("areas_ensino(id, grupo_id, curso_id)").eq("user_id", id),
   ]);
 
   const lista = (papeis ?? []).map((p) => p.papel);
@@ -23,13 +24,15 @@ export const usuarioAtual = cache(async () => {
   const gruposLiderados = (liderancas ?? []).filter((l) => l.funcao === "lider").map((l) => l.grupo_id);
   /** Grupos em que a pessoa colabora: envia conteúdo que o líder aprova. */
   const gruposColaborados = (liderancas ?? []).filter((l) => l.funcao === "colaborador").map((l) => l.grupo_id);
+  /** Áreas em que a pessoa é professora: atividades internas e cursos só delas. */
+  const areasEnsino = (ensino ?? []).flatMap((e) => (e.areas_ensino ? [e.areas_ensino] : []));
   /** Grupos em que a pessoa monta a escala: líder e vice-líder. */
   const gruposEscala = (liderancas ?? []).filter((l) => l.funcao === "lider" || l.funcao === "vice_lider").map((l) => l.grupo_id);
   /** Integrante confirmado de um destes ministérios (as mesmas regras de `sou_da_area` no banco). */
   const daArea = (...slugs: string[]) => eAdmin || (liderancas ?? []).some((l) => slugs.includes(l.grupos?.slug ?? ""));
   const eTelao = daArea("midia", "recepcao", "sonoplastia");
   /** Tem acesso por papel ou liderança, não só por servir no culto. */
-  const eLideranca = lista.length > 0 || gruposEscala.length > 0 || gruposColaborados.length > 0;
+  const eLideranca = lista.length > 0 || gruposEscala.length > 0 || gruposColaborados.length > 0 || areasEnsino.length > 0;
   return {
     id,
     email: (data?.claims?.email as string | undefined) ?? null,
@@ -38,6 +41,7 @@ export const usuarioAtual = cache(async () => {
     gruposLiderados,
     gruposColaborados,
     gruposEscala,
+    areasEnsino,
     /** Todos os grupos em que a pessoa está confirmada. */
     grupos: (liderancas ?? []).map((l) => l.grupo_id),
     /** Tem acesso ao painel (qualquer papel, liderança de grupo ou área do culto). */
@@ -56,7 +60,9 @@ export const usuarioAtual = cache(async () => {
     eLider: gruposLiderados.length > 0,
     /** Vice-líder: só cuida da escala do grupo. */
     eVice: gruposEscala.length > gruposLiderados.length,
-    /** Professor: cuida das Trilhas (cursos, módulos, aulas e provas). */
+    /** Abre a área dos professores: quem ensina ou lidera alguma área, e quem edita o site. */
+    eEnsino: eAdmin || lista.includes("editor") || lista.includes("instrutor") || areasEnsino.length > 0 || gruposLiderados.length > 0,
+    /** Professor de todas as áreas: cuida das Trilhas inteiras (cursos, módulos, aulas e provas). */
     eProfessor: eAdmin || lista.includes("instrutor"),
     eColaborador: gruposColaborados.length > 0,
     /** Editor do blog: escreve notícias que o super admin aprova. Super admin e editor geral também cuidam do blog. */

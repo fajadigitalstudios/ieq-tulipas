@@ -1,5 +1,6 @@
 "use client";
 
+import { porLogo } from "@/lib/logo-tela";
 import { chaveDaCrianca } from "@/lib/criancas-kids";
 import { useState } from "react";
 import { Icone } from "@/components/icone";
@@ -59,11 +60,12 @@ async function guardarFoto() {
   await im.decode();
   const c = document.createElement("canvas");
   c.width = 800;
-  c.height = 1100;
+  c.height = 1220;
   const x = c.getContext("2d")!;
   x.fillStyle = "#fef3c7";
   x.fillRect(0, 0, 800, 1100);
   x.drawImage(im, 85, 25);
+  await porLogo(c, 1100);
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
   a.download = "minha-roupa.png";

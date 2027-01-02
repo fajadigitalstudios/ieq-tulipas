@@ -18,6 +18,7 @@ export type TipoCampo =
   | "listaJson" // uma linha por item (jsonb array)
   | "tags" // separado por vírgula (text[])
   | "imagem" // URL + envio de arquivo
+  | "arquivo" // link + envio de PDF, Office ou foto
   | "relacao" // escolhe um item de outra tabela
   | "relacaoMulti" // marca vários itens de outra tabela (uuid[])
   | "slug"
@@ -46,7 +47,7 @@ export type Campo = {
 export type Filho = { entidade: string; fk: string; rotulo: string };
 
 /** "Novo curso", "Nova aula". */
-export const novoItem = (singular: string) => `${singular !== "dia" && /(a|ão|série|playlist)$/.test(singular) ? "Nova" : "Novo"} ${singular}`;
+export const novoItem = (singular: string) => `${singular !== "dia" && /(a|ão|dade|série|playlist)$/.test(singular) ? "Nova" : "Novo"} ${singular}`;
 
 export type Entidade = {
   slug: string;
@@ -122,6 +123,8 @@ const AVANCADOS: Record<string, string[]> = {
   louvores: ["cifra", "autorizacao"],
 };
 export const ehAvancado = (e: Entidade, c: Campo) => !c.obrigatorio && (AVANCADOS_GERAIS.has(c.nome) || !!AVANCADOS[e.slug]?.includes(c.nome));
+
+export const TIPOS_ATIVIDADE: [string, string][] = [["aula", "Aula"], ["atividade", "Atividade"], ["brincadeira", "Brincadeira"], ["ensaio", "Ensaio"], ["outro", "Outro"]];
 
 // ---------------------------------------------------------------- entidades
 export const entidades: Entidade[] = [
@@ -608,6 +611,44 @@ export const entidades: Entidade[] = [
       { nome: "estilo", rotulo: "Estilo", tipo: "selecao", obrigatorio: true, padrao: "adoracao", opcoes: ESTILOS_KARAOKE.map((e): [string, string] => [e.id, e.nome]) },
       { nome: "youtube_id", rotulo: "Link do vídeo no YouTube", tipo: "youtube", obrigatorio: true, ajuda: "Escolha um vídeo de playback com a letra na tela." },
       status,
+      ordem,
+    ],
+  },
+  {
+    slug: "atividades",
+    tabela: "atividades_area",
+    nome: "Atividades dos professores",
+    singular: "atividade",
+    grupo: "Estudar",
+    descricao: "Atividades internas de cada área. Não aparecem no site.",
+    titulo: "titulo",
+    subtitulo: "passagem",
+    ordem: { coluna: "criado_em", asc: false },
+    campos: [
+      { nome: "titulo", rotulo: "Nome da atividade", tipo: "texto", obrigatorio: true },
+      { nome: "area_id", rotulo: "Área", tipo: "relacao", obrigatorio: true, relacao: rel("areas_ensino", "id, nome", undefined, "ordem") },
+      { nome: "tipo", rotulo: "O que é", tipo: "selecao", pilulas: true, padrao: "aula", opcoes: TIPOS_ATIVIDADE },
+      { nome: "passagem", rotulo: "Texto da Bíblia ou tema", tipo: "texto" },
+      { nome: "idade", rotulo: "Para quem (idade ou turma)", tipo: "texto" },
+      { nome: "materiais", rotulo: "O que separar antes", tipo: "textoLongo", linhas: 3, ajuda: "Uma coisa por linha." },
+      { nome: "roteiro", rotulo: "Como fazer, passo a passo", tipo: "textoLongo", linhas: 14 },
+      { nome: "arquivo_url", rotulo: "Arquivo para imprimir", tipo: "arquivo", ajuda: "PDF, Word, PowerPoint ou foto de até 4 MB. Maior que isso, cole o link do Google Drive." },
+    ],
+  },
+  {
+    slug: "areas-ensino",
+    tabela: "areas_ensino",
+    nome: "Áreas dos professores",
+    singular: "área",
+    grupo: "Estudar",
+    descricao: "As áreas que podem ter professor. Crie quantas precisar.",
+    somenteAdmin: true,
+    titulo: "nome",
+    ordem: { coluna: "ordem", asc: true },
+    campos: [
+      { nome: "nome", rotulo: "Nome da área", tipo: "texto", obrigatorio: true },
+      { nome: "grupo_id", rotulo: "Grupo do site", tipo: "relacao", relacao: rel("grupos", "id, nome", undefined, "ordem"), ajuda: "Se escolher, o professor também mexe nos cursos desse grupo." },
+      { nome: "curso_id", rotulo: "Ou um curso só", tipo: "relacao", relacao: rel("cursos"), ajuda: "Se escolher, o professor mexe nas aulas desse curso." },
       ordem,
     ],
   },

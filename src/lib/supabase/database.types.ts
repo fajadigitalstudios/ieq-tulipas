@@ -1183,6 +1183,134 @@ export type Database = {
           },
         ]
       }
+      areas_ensino: {
+        Row: {
+          curso_id: string | null
+          grupo_id: string | null
+          id: string
+          nome: string
+          ordem: number
+        }
+        ComputedFields: never
+        Insert: {
+          curso_id?: string | null
+          grupo_id?: string | null
+          id?: string
+          nome: string
+          ordem?: number
+        }
+        Update: {
+          curso_id?: string | null
+          grupo_id?: string | null
+          id?: string
+          nome?: string
+          ordem?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "areas_ensino_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "areas_ensino_grupo_id_fkey"
+            columns: ["grupo_id"]
+            isOneToOne: false
+            referencedRelation: "grupos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      atividades_area: {
+        Row: {
+          arquivo_url: string | null
+          atualizado_em: string
+          criado_em: string
+          criado_por: string | null
+          area_id: string
+          id: string
+          idade: string | null
+          materiais: string | null
+          passagem: string | null
+          roteiro: string | null
+          tipo: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_url?: string | null
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          area_id: string
+          id?: string
+          idade?: string | null
+          materiais?: string | null
+          passagem?: string | null
+          roteiro?: string | null
+          tipo?: string
+          titulo: string
+        }
+        Update: {
+          arquivo_url?: string | null
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          area_id?: string
+          id?: string
+          idade?: string | null
+          materiais?: string | null
+          passagem?: string | null
+          roteiro?: string | null
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atividades_area_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas_ensino"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professores_area: {
+        Row: {
+          criado_em: string
+          area_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          area_id: string
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          area_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professores_area_area_id_fkey"
+            columns: ["area_id"]
+            isOneToOne: false
+            referencedRelation: "areas_ensino"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professores_area_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       grupo_membros: {
         Row: {
           bio_autorizada: boolean
@@ -2879,6 +3007,10 @@ export type Database = {
       }
       definir_lider: {
         Args: { p_alvo: string; p_conceder: boolean; p_grupo: string }
+        Returns: undefined
+      }
+      definir_professor_area: {
+        Args: { p_alvo: string; p_area: string; p_conceder: boolean }
         Returns: undefined
       }
       definir_papel: {

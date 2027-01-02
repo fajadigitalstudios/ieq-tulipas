@@ -53,7 +53,7 @@ export default async function ListaEntidade({ params, searchParams }: PageProps<
 
   return (
     <Container className="max-w-4xl py-6 sm:py-10">
-      <TopoPainel titulo={e.nome} resumo={<>{e.descricao} {acesso.restrito && "Você vê aqui só o que é dos grupos que você lidera."}</>} voltar={{ href: voltar, rotulo: "Voltar" }} cor="roxo" icone="editar">
+      <TopoPainel titulo={e.nome} resumo={<>{e.descricao} {acesso.restrito && "Você vê aqui só o que é dos seus grupos."}</>} voltar={{ href: voltar, rotulo: "Voltar" }} cor="roxo" icone="editar">
         {acesso.podeCriar && (
           <Link href={`/painel/conteudo/${e.slug}/novo${f ? `?f=${encodeURIComponent(`${f.coluna}:${f.valor}`)}&voltar=${encodeURIComponent(aqui)}` : ""}`} className="flex mt-5 min-h-12 w-full items-center justify-center rounded-full bg-white px-6 font-bold text-zinc-900 active:scale-95 sm:w-fit">
             + {novoItem(e.singular)}

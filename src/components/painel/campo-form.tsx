@@ -111,6 +111,16 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
 
   if (c.tipo === "imagem") return <CampoImagem key={valor} nome={c.nome} rotulo={c.rotulo} valor={valor} tamanho={c.tamanho} ajuda={c.ajuda} obrigatorio={c.obrigatorio} />;
 
+  if (c.tipo === "arquivo")
+    return (
+      <fieldset className="space-y-2">
+        <legend>{rotulo}</legend>
+        <input type="file" name={`${c.nome}__arquivo`} aria-label={`${c.rotulo}: enviar arquivo`} accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" className={estiloCampo} />
+        <input type="url" name={c.nome} defaultValue={valor} aria-label={`${c.rotulo}: link`} placeholder="ou cole o link: https://" className={estiloCampo} />
+        {ajuda}
+      </fieldset>
+    );
+
   const tipoInput = { numero: "number", data: "date", dataHora: "datetime-local", opcaoCerta: "number" }[c.tipo as string] ?? "text";
   return (
     <label htmlFor={id} className="block">

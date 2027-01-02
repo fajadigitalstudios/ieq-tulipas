@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { alterarColaborador, alterarLider, alterarPapel } from "@/lib/acoes/pessoas";
+import { alterarProfessorArea } from "@/lib/acoes/professores";
 import { Container, Vazio, campo } from "@/components/ui";
 import { Aviso } from "@/components/aviso";
 import { ConvitesEditor } from "@/components/painel/convites-editor";
@@ -17,7 +18,7 @@ const principais = [
   ["admin", "Super admin", "Edita o site inteiro, dá e tira acessos, vê o histórico."],
   ["editor", "Editor do site", "Publica cultos, pregações, playlists, fotos e notícias, e muda o conteúdo do site. Vê quem pediu para entrar nos grupos. Não mexe no Pix nem nos acessos."],
   ["secretaria", "Secretaria", "Cuida da agenda: marca, muda e apaga os eventos da igreja."],
-  ["instrutor", "Professor", "Cuida das Trilhas: cria cursos, aulas e provas, e vê o material de apoio dos professores."],
+  ["instrutor", "Professor de todas as áreas", "Cuida das Trilhas inteiras: cursos, aulas e provas, e das atividades de todas as áreas."],
   ["blog", "Editor do blog", "Escreve notícias para o blog. O super admin aprova antes de ir para o site."],
 ] as const;
 /** Papéis antigos: só aparecem em quem já tem, para poder tirar. */
@@ -25,7 +26,7 @@ const antigos: Record<string, string> = { moderador: "Moderador", lider: "Líder
 
 type Lidera = { id: string; nome: string }[];
 
-const nomesPapel: Record<string, string> = { admin: "Super admin", editor: "Editor do site", secretaria: "Secretaria", instrutor: "Professor", blog: "Editor do blog", ...antigos };
+const nomesPapel: Record<string, string> = { admin: "Super admin", editor: "Editor do site", secretaria: "Secretaria", instrutor: "Professor de todas as áreas", blog: "Editor do blog", ...antigos };
 const quando = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Linha do tempo: quando cada acesso entrou ou saiu, e quem fez. */
@@ -37,7 +38,7 @@ async function Historico({ alvo }: { alvo: string }) {
     <ol className="mt-3 space-y-2 border-l-2 border-linha pl-4 text-sm">
       {data.map((h, i) => {
         const ganhou = h.acao === "conceder_papel" || h.acao.startsWith("nomear_");
-        const oque = h.papel ? nomesPapel[h.papel] ?? h.papel : `${h.acao.endsWith("vice_lider") ? "Vice-líder" : "Líder"} de ${h.grupo ?? "um grupo apagado"}`;
+        const oque = h.papel ? nomesPapel[h.papel] ?? h.papel : `${h.acao.endsWith("professor") ? "Professor" : h.acao.endsWith("vice_lider") ? "Vice-líder" : "Líder"} de ${h.grupo ?? "um grupo apagado"}`;
         return (
           <li key={i} className="relative">
             <span className={`absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full ${ganhou ? "bg-amarelo" : "bg-zinc-400"}`} aria-hidden />
@@ -74,13 +75,16 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
   const q = typeof sp.q === "string" ? sp.q : "";
   const aberto = typeof sp.historico === "string" ? sp.historico : "";
   const supabase = await criarClienteServidor();
-  const [{ data: pessoas }, { data: grupos }, { data: convites }] = await Promise.all([
+  const [{ data: pessoas }, { data: grupos }, { data: areas }, { data: convites }] = await Promise.all([
     supabase.rpc("buscar_pessoas", { p_busca: q }),
     supabase.from("grupos").select("id, nome").order("nome"),
+    supabase.from("areas_ensino").select("id, nome").order("ordem"),
     supabase.from("convites_equipe").select("id, nome, token, vence_em").is("aceito_em", null).is("cancelado_em", null).gt("vence_em", new Date().toISOString()).order("criado_em", { ascending: false }),
   ]);
 
   const { data: vices } = pessoas?.length ? await supabase.from("grupo_membros").select("user_id, grupos(id, nome)").eq("funcao", "vice_lider").eq("status", "ativo").in("user_id", pessoas.map((p) => p.id)) : { data: [] };
+
+  const { data: ensinam } = pessoas?.length ? await supabase.from("professores_area").select("user_id, areas_ensino(id, nome)").in("user_id", pessoas.map((p) => p.id)) : { data: [] };
 
   return (
     <Container className="py-6 sm:py-10">
@@ -107,6 +111,10 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
           Monta a escala do grupo junto com o líder. Não mexe na página do grupo.
         </li>
         <li className="rounded-xl bg-suave p-3">
+          <strong className="block text-texto">Professor de uma área</strong>
+          Cria e muda as atividades e os cursos só daquela área. Não mexe na página do grupo nem na agenda.
+        </li>
+        <li className="rounded-xl bg-suave p-3">
           <strong className="block text-texto">Colaborador de grupo</strong>
           Envia fotos, vídeos e materiais para a página do grupo. Só aparece depois que o líder (ou o super admin) aprova.
         </li>
@@ -127,6 +135,7 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
         {pessoas?.map((p) => {
           const lidera = (Array.isArray(p.lidera) ? p.lidera : []) as Lidera;
           const vice = (vices ?? []).flatMap((v) => (v.user_id === p.id && v.grupos ? [v.grupos] : []));
+          const ensina = (ensinam ?? []).flatMap((v) => (v.user_id === p.id && v.areas_ensino ? [v.areas_ensino] : []));
           const idsLidera = new Set([...lidera, ...vice].map((g) => g.id));
           const livres = (grupos ?? []).filter((g) => !idsLidera.has(g.id));
           const extras = (p.papeis ?? []).filter((x) => x in antigos);
@@ -151,12 +160,15 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                 ))}
               </div>
 
-              {([["lider", "Líder de:", "liderança de", "+ Nomear líder", lidera], ["vice", "Vice-líder de:", "vice-liderança de", "+ Nomear vice-líder", vice]] as const).map(([cargo, rotulo, oque, nomear, dele]) => (
+              {([["lider", "Líder de:", "liderança de", "+ Nomear líder", lidera], ["vice", "Vice-líder de:", "vice-liderança de", "+ Nomear vice-líder", vice], ["professor", "Professor de:", "professor de", "+ Nomear professor", ensina]] as const).map(([cargo, rotulo, oque, nomear, dele]) => {
+              const acao = cargo === "professor" ? alterarProfessorArea : alterarLider;
+              const podem = cargo === "professor" ? (areas ?? []).filter((g) => !ensina.some((x) => x.id === g.id)) : livres;
+              return (
               <div key={cargo} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">{rotulo}</span>
-                {!dele.length && <span className="text-apagado">nenhum grupo</span>}
+                {!dele.length && <span className="text-apagado">{cargo === "professor" ? "nenhuma área" : "nenhum grupo"}</span>}
                 {dele.map((g) => (
-                  <form key={g.id} action={alterarLider}>
+                  <form key={g.id} action={acao}>
                     <input type="hidden" name="cargo" value={cargo} />
                     <input type="hidden" name="alvo" value={p.id} />
                     <input type="hidden" name="grupo" value={g.id} />
@@ -167,15 +179,15 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                     </button>
                   </form>
                 ))}
-                {!!livres.length && (
-                  <form action={alterarLider} className="flex flex-wrap items-center gap-2">
+                {!!podem.length && (
+                  <form action={acao} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="cargo" value={cargo} />
                     <input type="hidden" name="alvo" value={p.id} />
                     <input type="hidden" name="conceder" value="1" />
                     <input type="hidden" name="q" value={q} />
-                    <select name="grupo" aria-label={cargo === "vice" ? "Grupo para ser vice-líder" : "Grupo para liderar"} defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
-                      <option value="">Escolher grupo…</option>
-                      {livres.map((g) => (
+                    <select name="grupo" aria-label={cargo === "professor" ? "Área para ser professor" : cargo === "vice" ? "Grupo para ser vice-líder" : "Grupo para liderar"} defaultValue="" className="rounded-full border border-linha bg-fundo px-3 py-1.5">
+                      <option value="">{cargo === "professor" ? "Escolher área…" : "Escolher grupo…"}</option>
+                      {podem.map((g) => (
                         <option key={g.id} value={g.id}>
                           {g.nome}
                         </option>
@@ -185,7 +197,8 @@ export default async function Pessoas({ searchParams }: PageProps<"/painel/pesso
                   </form>
                 )}
               </div>
-              ))}
+              );
+              })}
 
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold">Colaborador de:</span>

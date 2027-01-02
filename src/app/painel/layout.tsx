@@ -21,6 +21,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
     ...se(u.eEditor || u.eLider || u.eColaborador, ["/painel/grupos", "pessoas", u.eEditor ? "Grupos" : [...u.gruposLiderados, ...u.gruposColaborados].length > 1 ? "Meus grupos" : "Meu grupo"]),
     ...se(u.eBlog, ["/painel/blog", "editar", "Blog"]),
     ...se(u.eEditor, ["/painel/conteudo", "lista", "Site"]),
+    ...se(!u.eEditor && (u.eProfessor || u.areasEnsino.length), ["/painel/professores", "lapis", "Professores"]),
     ...se(!u.eEditor && u.eProfessor, ["/painel/conteudo/cursos", "capelo", "Trilhas"]),
     ...se(!u.eEditor && u.eSecretaria, ["/painel/conteudo/galerias", "camera", "Fotos e vídeos"]),
     ...se(u.eAdmin || u.papeis.includes("moderador"), ["/painel/moderacao", "check", "Aprovar pedidos"]),

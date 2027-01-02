@@ -170,6 +170,7 @@ body {
   .folha { max-width: none; padding: 0; break-after: page; }
   .folha:last-child { break-after: auto; }
   .so-tela { display: none !important; }
+  body:has(.imprime-sozinha) :is(header, nav, footer, .fixed) { display: none !important; }
 }
 
 /* Ícone colorido do Kids: contorno branco de adesivo e balancinho */

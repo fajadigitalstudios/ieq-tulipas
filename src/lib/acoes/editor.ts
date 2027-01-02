@@ -53,6 +53,17 @@ async function converter(c: Campo, f: FormData, tabela: string): Promise<unknown
       if (!codigo) throw new Error("Confira o link do YouTube.");
       return codigo;
     }
+    case "arquivo": {
+      const arquivo = f.get(`${c.nome}__arquivo`);
+      if (arquivo instanceof File && arquivo.size > 0) {
+        if (!/\.(pdf|docx?|pptx?|xlsx?|jpe?g|png|webp)$/i.test(arquivo.name)) throw new Error("Envie PDF, Word, PowerPoint, Excel ou foto.");
+        // A hospedagem recusa envios acima de 4,5 MB
+        if (arquivo.size > 4 * 1024 * 1024) throw new Error("O arquivo passa de 4 MB. Coloque no Google Drive e cole o link.");
+        return enviarImagem(tabela, arquivo);
+      }
+      if (v && !/^https:\/\//.test(v)) throw new Error("O link do arquivo precisa começar com https://");
+      return v === "" ? null : v;
+    }
     case "imagem": {
       const arquivo = f.get(`${c.nome}__arquivo`);
       if (arquivo instanceof File && arquivo.size > 0) return enviarImagem(tabela, arquivo);
@@ -112,7 +123,7 @@ export async function salvarRegistro(formData: FormData) {
   }
 
   if (acesso.restrito && !acesso.restrito.valores.includes(String(dados[acesso.restrito.coluna] ?? id))) {
-    redirect(`${base}/${id}?erro=${encodeURIComponent("Escolha um dos grupos que você lidera.")}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
+    redirect(`${base}/${id}?erro=${encodeURIComponent("Escolha um dos seus grupos.")}${voltar ? `&voltar=${encodeURIComponent(voltar)}` : ""}`);
   }
 
   const faltando = acesso.campos.filter((c) => c.obrigatorio && (novo || !c.soAoCriar) && (dados[c.nome] == null || dados[c.nome] === "" || (Array.isArray(dados[c.nome]) && !(dados[c.nome] as unknown[]).length)));
