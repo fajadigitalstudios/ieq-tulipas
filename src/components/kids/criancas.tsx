@@ -6,7 +6,7 @@ import { ContaAdulto, abrirJanela, janelaKids } from "@/components/saida-kids";
 import { MAX_CRIANCAS, MAX_NOME, ROSTOS, corDa, escolherCrianca, salvarCrianca, tirarCrianca, useCriancas, type Crianca } from "@/lib/criancas-kids";
 import { IconeKids } from "./icone-kids";
 
-const NOME_ROSTO: Record<string, string> = { ovelha: "Ovelha", pomba: "Pomba", peixe: "Peixe", estrela: "Estrela", arcoIris: "Arco-íris", tulipa: "Tulipa", sorriso: "Sol", arca: "Arca" };
+const NOME_ROSTO: Record<string, string> = { ovelha: "Ovelha", pomba: "Pomba", peixe: "Peixe", estrela: "Estrela", arcoIris: "Arco-íris", tulipa: "Tulipa", sorriso: "Sol", arca: "Arca", donut: "Donut", sorvete: "Sorvete", foguete: "Foguete", dinossauro: "Dinossauro" };
 
 /** "Quem vai brincar?": a criança toca no seu desenho. Incluir, mudar e tirar é só com um adulto. */
 export function Criancas() {

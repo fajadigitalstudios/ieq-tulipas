@@ -9,7 +9,7 @@ import { Icone, type NomeIcone } from "@/components/icone";
 import { usePlayer } from "@/components/player";
 import { SaidaKids } from "@/components/saida-kids";
 import { corDa, useCriancas } from "@/lib/criancas-kids";
-import { IconeKids } from "./icone-kids";
+import { IconeKids, type NomeKids } from "./icone-kids";
 
 const LUGARES: [string, NomeIcone, string, string][] = [
   ["/kids/desenhos", "tela", "Desenhos", "bg-[#e5d8ff]"],
@@ -17,6 +17,15 @@ const LUGARES: [string, NomeIcone, string, string][] = [
   ["/kids/jogos", "controle", "Jogos", "bg-[#ffebad]"],
   ["/kids/jogos/pintar", "lapis", "Pintar", "bg-[#cdf0d8]"],
   ["/kids/jogos/vestir", "camiseta", "Vestir", "bg-[#d6e6ff]"],
+];
+
+const ENFEITES: [NomeKids, string][] = [
+  ["donut", "left-5 top-[18%]"],
+  ["balao", "left-8 top-[46%]"],
+  ["dinossauro", "left-5 top-[74%]"],
+  ["sorvete", "right-5 top-[20%]"],
+  ["foguete", "right-8 top-[48%]"],
+  ["melancia", "right-5 top-[76%]"],
 ];
 
 /** Barra sempre à vista: de qualquer tela do Kids, um toque leva a qualquer outra. */
@@ -36,6 +45,13 @@ export function BarraKids() {
   const voltar = caminho.startsWith("/kids/jogos/") ? "/kids/jogos" : "/kids";
 
   return (
+    <>
+    {/* Nas telas largas sobra espaço dos lados do conteúdo */}
+    <div aria-hidden="true" className="hidden xl:block">
+      {ENFEITES.map(([nome, lugar]) => (
+        <span key={nome} className={`pointer-events-none fixed ${lugar}`}><IconeKids nome={nome} className="kids-balancar h-20 w-20" /></span>
+      ))}
+    </div>
     <nav aria-label="Área Kids" className="sticky top-0 z-40 bg-white text-zinc-900 shadow-sm">
       <div className="mx-auto flex max-w-5xl items-center gap-1 px-2 py-1.5 sm:gap-3 sm:px-4">
         {caminho === "/kids" ? (
@@ -65,5 +81,6 @@ export function BarraKids() {
         <SaidaKids cadeado />
       </div>
     </nav>
+    </>
   );
 }

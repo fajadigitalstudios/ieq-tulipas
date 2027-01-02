@@ -18,7 +18,7 @@ export default async function PaginaJogoKids({ params }: PageProps<"/kids/jogos/
   const jogo = JOGOS_KIDS.find((j) => j.slug === slug);
   if (!jogo) notFound();
   return (
-    <div className="min-h-dvh bg-[#eaf3ff] pb-12 text-zinc-900">
+    <div className="min-h-dvh kids-fundo bg-[#eaf3ff] pb-12 text-zinc-900">
       <h1 className="sr-only">{jogo.titulo}</h1>
       <JogoKids slug={slug} />
     </div>

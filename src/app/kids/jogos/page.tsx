@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Jogos bíblicos infantis online e gr
 
 export default function JogosKids() {
   return (
-    <div className="min-h-dvh bg-[#fff7de] pb-12 text-zinc-900">
+    <div className="min-h-dvh kids-fundo bg-[#fff7de] pb-12 text-zinc-900">
       <div className="mx-auto max-w-4xl px-5 pt-5">
-        <h1 className="font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Vamos brincar?</h1>
+        <h1 className="flex items-center justify-between gap-3 font-titulo text-5xl leading-none tracking-wide sm:text-6xl">Vamos brincar? <IconeKids nome="foguete" className="kids-balancar mr-2 h-14 w-14 sm:h-20 sm:w-20 xl:hidden" /></h1>
         <p className="mt-2 text-lg sm:text-xl">Escolha um jogo. Toque no alto-falante para ouvir o que fazer.</p>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
           {JOGOS_KIDS.map((j) => (

@@ -22,22 +22,23 @@ export default async function Kids() {
   const totalDesenhos = desenhos.reduce((n, c) => n + c.itens.length, 0);
 
   const PORTAS = [
-    ["/kids/desenhos", "tela", "Desenhos", `${totalDesenhos} para assistir`, "bg-[#e5d8ff]"],
-    ["/kids/musicas", "musica", "Músicas", `${totalMusicas} para cantar`, "bg-[#ffd9d9]"],
-    ["/kids/jogos", "controle", "Jogos", `${JOGOS_KIDS.length} para brincar`, "bg-[#ffebad]"],
-    ["/kids/jogos/pintar", "lapis", "Pintar", "e desenhar", "bg-[#cdf0d8]"],
+    ["/kids/desenhos", "tela", "Desenhos", `${totalDesenhos} para assistir`, "bg-[#e5d8ff]", "donut"],
+    ["/kids/musicas", "musica", "Músicas", `${totalMusicas} para cantar`, "bg-[#ffd9d9]", "sorvete"],
+    ["/kids/jogos", "controle", "Jogos", `${JOGOS_KIDS.length} para brincar`, "bg-[#ffebad]", "foguete"],
+    ["/kids/jogos/pintar", "lapis", "Pintar", "e desenhar", "bg-[#cdf0d8]", "dinossauro"],
   ] as const;
   const titulo = "flex items-center gap-2 font-titulo text-3xl tracking-wide";
 
   return (
-    <div className="min-h-dvh bg-[#eaf3ff] pb-44 text-zinc-900">
+    <div className="min-h-dvh kids-fundo bg-[#eaf3ff] pb-44 text-zinc-900">
       <div className="mx-auto max-w-5xl px-5 pt-3">
         <Criancas />
 
         {/* As quatro portas grandes: dá para a criança tocar sem ler */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {PORTAS.map(([href, icone, nome, texto, cor]) => (
-            <Link key={href} href={href} className={`flex flex-col items-center justify-center rounded-[2rem] ${cor} px-3 py-5 text-center transition active:scale-95`}>
+          {PORTAS.map(([href, icone, nome, texto, cor, enfeite]) => (
+            <Link key={href} href={href} className={`relative flex flex-col items-center justify-center rounded-[2rem] ${cor} px-3 py-5 text-center transition active:scale-95`}>
+              <span className="absolute -right-2 -top-3"><IconeKids nome={enfeite} className="kids-balancar h-12 w-12" /></span>
               <IconeKids nome={icone} className="h-20 w-20 sm:h-24 sm:w-24" />
               <span className="mt-2 font-titulo text-4xl leading-none tracking-wide">{nome}</span>
               <span className="mt-1 text-sm font-semibold">{texto}</span>
@@ -46,18 +47,18 @@ export default async function Kids() {
         </div>
 
         {/* shortcut: os 12 primeiros de cada; quem quer mais toca em Desenhos ou Músicas */}
-        {([["tela", "Para assistir", desenhos], ["musica", "Para cantar", categorias]] as const).map(([icone, nome, lista]) => {
+        {([["tela", "Para assistir", desenhos, "melancia"], ["musica", "Para cantar", categorias, "balao"]] as const).map(([icone, nome, lista, enfeite]) => {
           const itens = lista.flatMap((c) => c.itens).filter((m, i, t) => m.id && t.findIndex((x) => x.id === m.id) === i).slice(0, 12);
           return !!itens.length && (
             <section key={nome} className="mt-8">
-              <h2 className={titulo}><IconeKids nome={icone} className="h-9 w-9" /> {nome}</h2>
+              <h2 className={titulo}><IconeKids nome={icone} className="h-9 w-9" /> {nome} <IconeKids nome={enfeite} className="ml-auto mr-2 h-12 w-12" /></h2>
               <FileiraVideos itens={itens} />
             </section>
           );
         })}
 
         <section className="mt-8">
-          <h2 className={titulo}><IconeKids nome="estrela" className="h-9 w-9" /> Escolha um tema</h2>
+          <h2 className={titulo}><IconeKids nome="estrela" className="h-9 w-9" /> Escolha um tema <IconeKids nome="cupcake" className="ml-auto mr-2 h-12 w-12" /></h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
             {[...desenhos, ...categorias].map((c) => (
               <li key={c.slug} className="shrink-0">
@@ -71,7 +72,7 @@ export default async function Kids() {
         </section>
 
         <section className="mt-8">
-          <h2 className={titulo}><IconeKids nome="quebraCabeca" className="h-9 w-9" /> Jogar agora</h2>
+          <h2 className={titulo}><IconeKids nome="quebraCabeca" className="h-9 w-9" /> Jogar agora <IconeKids nome="nuvem" className="ml-auto mr-2 h-12 w-12" /></h2>
           <ul className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none]">
             {JOGOS_KIDS.map((j) => (
               <li key={j.slug} className="shrink-0">

@@ -8,9 +8,20 @@ const rosto = (x: number, y: number, d = 5, sono = false) =>
     : `<g stroke="none"><circle cx="${x - d}" cy="${y}" r="2.3" fill="${K}"/><circle cx="${x + d}" cy="${y}" r="2.3" fill="${K}"/><circle cx="${x - d + 0.8}" cy="${y - 0.8}" r=".8" fill="#fff"/><circle cx="${x + d + 0.8}" cy="${y - 0.8}" r=".8" fill="#fff"/></g>`) +
   `<path d="M${x - 2.8} ${y + 2.6}q2.8 3.8 5.6 0" fill="none" stroke-width="2"/><g stroke="none" fill="#fb7185" opacity=".7"><circle cx="${x - d - 3}" cy="${y + 3.6}" r="1.8"/><circle cx="${x + d + 3}" cy="${y + 3.6}" r="1.8"/></g>`;
 
-type Nome = NomeIcone | "formiga";
+/** Desenhos só de enfeite, que também servem de rosto da criança. */
+type Enfeite = "donut" | "sorvete" | "cupcake" | "melancia" | "balao" | "foguete" | "nuvem" | "dinossauro";
+export type NomeKids = NomeIcone | Enfeite;
+type Nome = NomeKids | "formiga";
 const DESENHOS: Partial<Record<Nome, string>> = {
   formiga: `<path d="M24 16Q20 4 10 6M40 16Q44 4 54 6" fill="none"/><circle cx="10" cy="6" r="3.5" fill="#facc15"/><circle cx="54" cy="6" r="3.5" fill="#facc15"/><path d="M20 46L8 52M44 46L56 52M26 56L22 62M38 56L42 62" stroke-width="4.500"/><ellipse cx="32" cy="48" rx="13" ry="11" fill="#22c55e"/><circle cx="32" cy="26" r="17" fill="#f97316"/>${rosto(32, 25, 6)}`,
+  donut: `<circle cx="32" cy="32" r="27" fill="#f5b971"/><path d="M32 8C47 8 56 19 55 32C54 39 50 37 48 43C46 49 41 47 37 52C33 57 29 51 24 51C18 51 18 45 13 42C8 38 9 34 9 30C10 17 19 8 32 8z" fill="#f9a8d4"/><circle cx="32" cy="29" r="7.5" fill="#fff"/><g fill="none" stroke-width="3.6"><path d="M18 20l3 3" stroke="#38bdf8"/><path d="M31 13.500h4" stroke="#facc15"/><path d="M46 20l-2.500 3.500" stroke="#22c55e"/><path d="M49 33v3" stroke="#8b5cf6"/><path d="M15 31l3 2" stroke="#ef4444"/></g>${rosto(32, 42, 6)}`,
+  sorvete: `<path d="M17 34L32 62L47 34z" fill="#f5b971"/><path d="M23 44l12 10M41 44L29 54" stroke-width="2"/><path d="M12 32C8 30 9 24 13 23C13 11 21 3 32 3S51 11 51 23C55 24 56 30 52 32C49 39 43 37 41 34C39 41 32 41 30 35C27 40 21 39 20 34C18 36 14 36 12 32z" fill="#f9a8d4"/><path d="M24 11l3 2M38 9l3-1M43 17l1 3" stroke="#facc15" stroke-width="3.400"/>${rosto(32, 22, 6)}`,
+  cupcake: `<path d="M14 36H50L45 60H19z" fill="#38bdf8"/><path d="M25 40l2 16M39 40l-2 16" stroke-width="2"/><path d="M12 38C5 36 6 26 14 26C14 17 20 14 24 15C26 9 38 9 40 15C45 14 50 18 50 26C58 26 59 36 52 38z" fill="#fde68a"/><circle cx="32" cy="8" r="5" fill="#ef4444"/>${rosto(32, 26, 6)}`,
+  melancia: `<path d="M4 22H60C60 42 48 56 32 56S4 42 4 22z" fill="#22c55e"/><path d="M10 22H54C53 38 45 49 32 49S11 38 10 22z" fill="#fb7185"/><path d="M19 28v2M45 28v2M25 41v1.500M39 41v1.500" stroke-width="3.400"/>${rosto(32, 32, 5)}`,
+  balao: `<path d="M32 46C27 51 37 55 31 62" fill="none"/><path d="M28 47h8l-4-6z" fill="#ef4444"/><ellipse cx="32" cy="24" rx="18" ry="20" fill="#ef4444"/><path d="M21 15q2-5 6-6" stroke="#fff" fill="none" stroke-width="3.400"/>${rosto(32, 25, 6)}`,
+  foguete: `<path d="M25 50Q32 68 39 50z" fill="#fb923c"/><path d="M20 32L8 46V53L22 47zM44 32L56 46V53L42 47z" fill="#ef4444"/><path d="M32 2C43 11 47 24 44 50H20C17 24 21 11 32 2z" fill="#fff"/><path d="M32 2C37 6 40 11 42.500 17H21.500C24 11 27 6 32 2z" fill="#ef4444"/><circle cx="32" cy="31" r="10" fill="#bae6fd"/>${rosto(32, 30, 4.5)}`,
+  nuvem: `<path d="M16 50C4 50 2 35 13 32C12 20 27 15 33 23C42 16 53 23 51 33C63 35 61 50 49 50z" fill="#fff"/>${rosto(32, 36, 6)}`,
+  dinossauro: `<path d="M17 20L11 14L20 12L21 5L29 8L34 2L39 8" fill="#facc15"/><path d="M14 44L3 50Q10 60 20 56" fill="#4ade80"/><path d="M30 6C46 4 59 11 58 22C57 31 49 32 44 32C49 40 48 50 45 58H37V52H28V58H19C10 46 10 10 30 6z" fill="#4ade80"/><ellipse cx="33" cy="44" rx="7" ry="8" fill="#bbf7d0" stroke="none"/><path d="M45 37l5 2" />${rosto(38, 18, 6)}`,
   musica: `<path d="M21 47V16M51 41V10" stroke-width="5.5"/><path d="M19 13L53 6V16L19 23z" fill="#facc15"/><ellipse cx="14" cy="48" rx="12" ry="10" fill="#f472b6"/><ellipse cx="44" cy="43" rx="12" ry="10" fill="#38bdf8"/>${rosto(14, 47, 4)}${rosto(44, 42, 4)}`,
   tela: `<path d="M22 4l10 11L42 4" fill="none"/><circle cx="22" cy="4" r="2.5" fill="#facc15"/><circle cx="42" cy="4" r="2.5" fill="#facc15"/><path d="M18 52l-4 8M46 52l4 8" stroke-width="4"/><rect x="5" y="14" width="54" height="41" rx="10" fill="#fb923c"/><rect x="11" y="20" width="42" height="29" rx="6" fill="#a5f3fc"/>${rosto(32, 32, 8)}`,
   controle: `<path d="M20 16H44C56 16 62 32 60 45C59 54 50 55 46 48L42 42H22L18 48C14 55 5 54 4 45C2 32 8 16 20 16z" fill="#a78bfa"/><path d="M15 23h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#fff"/><circle cx="46" cy="26" r="3.6" fill="#f43f5e"/><circle cx="52" cy="32" r="3.6" fill="#facc15"/><circle cx="45" cy="35" r="3.6" fill="#22c55e"/>${rosto(33, 30, 3.5)}`,
@@ -41,9 +52,9 @@ const DESENHOS: Partial<Record<Nome, string>> = {
 /** Listas de vídeo com desenho próprio (as outras usam o escolhido no painel). */
 const POR_LISTA: Record<string, Nome> = { "kids-desenhos": "arca", "kids-smilinguido": "formiga", "kids-historinhas": "biblia" };
 
-export function IconeKids({ nome, lista, className = "h-12 w-12" }: { nome: NomeIcone; lista?: string; className?: string }) {
+export function IconeKids({ nome, lista, className = "h-12 w-12" }: { nome: NomeKids; lista?: string; className?: string }) {
   const desenho = DESENHOS[POR_LISTA[lista ?? ""] ?? nome];
-  if (!desenho) return <Icone nome={nome} className={className} />;
+  if (!desenho) return <Icone nome={nome as NomeIcone} className={className} />;
   return (
     <svg
       viewBox="0 0 64 64"

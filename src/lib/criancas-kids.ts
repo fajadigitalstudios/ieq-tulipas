@@ -1,14 +1,14 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import type { NomeIcone } from "@/components/icone";
+import type { NomeKids } from "@/components/kids/icone-kids";
 
 /** As crianças da casa. Ficam só neste aparelho: o nome nunca vai para o banco nem para a internet. */
-export type Crianca = { id: string; nome: string; icone: NomeIcone };
+export type Crianca = { id: string; nome: string; icone: NomeKids };
 
 export const MAX_CRIANCAS = 7;
 export const MAX_NOME = 20;
-export const ROSTOS: NomeIcone[] = ["ovelha", "pomba", "peixe", "estrela", "arcoIris", "tulipa", "sorriso", "arca"];
+export const ROSTOS: NomeKids[] = ["ovelha", "pomba", "peixe", "estrela", "arcoIris", "tulipa", "sorriso", "arca", "donut", "sorvete", "foguete", "dinossauro"];
 /** A cor é do lugar (1 a 7), para cada criança ter a sua. */
 export const COR_CRIANCA = ["bg-[#ffd9d9]", "bg-[#d6e6ff]", "bg-[#ffebad]", "bg-[#e5d8ff]", "bg-[#cdf0d8]", "bg-[#ffd9ec]", "bg-[#ffe0c2]"];
 export const corDa = (c: Crianca) => COR_CRIANCA[Number(c.id) - 1];
@@ -46,7 +46,7 @@ function guardar(k: string, v: string) {
 export const escolherCrianca = (id: string) => guardar(ATIVA, id);
 
 /** Sem id, cria no primeiro lugar livre e já escolhe; com id, muda. */
-export function salvarCrianca({ id, nome, icone }: { id?: string; nome: string; icone: NomeIcone }) {
+export function salvarCrianca({ id, nome, icone }: { id?: string; nome: string; icone: NomeKids }) {
   const l = abrir(ler(LISTA)), limpo = nome.trim().replace(/\s+/g, " ").slice(0, MAX_NOME);
   const lugar = id ?? COR_CRIANCA.map((_, i) => String(i + 1)).find((n) => !l.some((c) => c.id === n));
   if (!limpo || !lugar) return false;
