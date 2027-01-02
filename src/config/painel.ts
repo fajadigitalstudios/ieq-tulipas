@@ -18,6 +18,7 @@ export type TipoCampo =
   | "listaJson" // uma linha por item (jsonb array)
   | "tags" // separado por vírgula (text[])
   | "imagem" // URL + envio de arquivo
+  | "passagem" // escolhe na Bíblia ou escreve
   | "arquivo" // link + envio de PDF, Office ou foto
   | "relacao" // escolhe um item de outra tabela
   | "relacaoMulti" // marca vários itens de outra tabela (uuid[])
@@ -369,11 +370,11 @@ export const entidades: Entidade[] = [
     verNoSite: (r) => `/devocional/${r.slug}`,
     campos: [
       { nome: "data", rotulo: "Dia", tipo: "data", obrigatorio: true, ajuda: "Só um devocional por dia. Ele aparece como “Devocional de hoje” nessa data." },
+      { nome: "passagem", rotulo: "Passagem bíblica", tipo: "passagem", obrigatorio: true, ajuda: "Cada versículo vira uma tela. Ideal: até 10 versículos." },
       { nome: "titulo", rotulo: "Tema", tipo: "texto", obrigatorio: true },
       slug,
       { nome: "frase", rotulo: "Frase do dia", tipo: "textoLongo", obrigatorio: true, ajuda: "Curta, para abrir o devocional (até 400 letras)." },
       { nome: "frase_autor", rotulo: "Autor da frase (opcional)", tipo: "texto" },
-      { nome: "passagem", rotulo: "Passagem bíblica", tipo: "texto", obrigatorio: true, ajuda: "Ex.: Salmos 23:1-6. Cada versículo vira uma tela. Ideal: até 10 versículos." },
       { nome: "texto", rotulo: "Devocional", tipo: "textoLongo", obrigatorio: true },
       { nome: "oracao", rotulo: "Oração", tipo: "textoLongo", obrigatorio: true },
       { nome: "capa_url", rotulo: "Foto de fundo da oração (opcional)", tipo: "imagem", tamanho: "1080 × 1920 px, em pé (tela de celular)" },
@@ -406,7 +407,7 @@ export const entidades: Entidade[] = [
       { nome: "data", rotulo: "Data", tipo: "data", obrigatorio: true },
       { nome: "serie_id", rotulo: "Série", tipo: "relacao", relacao: rel("series") },
       { nome: "grupo_id", rotulo: "Grupo (opcional)", tipo: "relacao", relacao: rel("grupos", "id, nome", undefined, "ordem"), ajuda: "Mostra a mensagem também na página do grupo." },
-      { nome: "passagem_principal", rotulo: "Passagem principal", tipo: "texto" },
+      { nome: "passagem_principal", rotulo: "Passagem principal", tipo: "passagem" },
       { nome: "resumo", rotulo: "Resumo", tipo: "textoLongo" },
       { nome: "pontos", rotulo: "Pontos principais (um por linha)", tipo: "lista" },
       { nome: "estilo", rotulo: "Estilo do culto", tipo: "selecao", opcoes: [["", "—"], ...ESTILOS_CULTO], ajuda: "Usado no filtro da página de mensagens." },
@@ -435,7 +436,7 @@ export const entidades: Entidade[] = [
     ordem: { coluna: "ordem", asc: true },
     campos: [
       { nome: "pregacao_id", rotulo: "Pregação", tipo: "relacao", obrigatorio: true, relacao: rel("pregacoes", "id, titulo", undefined, "data") },
-      { nome: "referencia", rotulo: "Referência", tipo: "texto", obrigatorio: true, ajuda: "Ex.: João 3:16" },
+      { nome: "referencia", rotulo: "Referência", tipo: "passagem", obrigatorio: true },
       { nome: "minuto_seg", rotulo: "Momento no vídeo (segundos)", tipo: "numero" },
       { nome: "frase", rotulo: "Frase", tipo: "texto" },
       { nome: "revisada", rotulo: "Revisada", tipo: "booleano" },
@@ -628,7 +629,7 @@ export const entidades: Entidade[] = [
       { nome: "titulo", rotulo: "Nome da atividade", tipo: "texto", obrigatorio: true },
       { nome: "area_id", rotulo: "Área", tipo: "relacao", obrigatorio: true, relacao: rel("areas_ensino", "id, nome", undefined, "ordem") },
       { nome: "tipo", rotulo: "O que é", tipo: "selecao", pilulas: true, padrao: "aula", opcoes: TIPOS_ATIVIDADE },
-      { nome: "passagem", rotulo: "Texto da Bíblia ou tema", tipo: "texto" },
+      { nome: "passagem", rotulo: "Texto da Bíblia ou tema", tipo: "passagem" },
       { nome: "idade", rotulo: "Para quem (idade ou turma)", tipo: "texto" },
       { nome: "materiais", rotulo: "O que separar antes", tipo: "textoLongo", linhas: 3, ajuda: "Uma coisa por linha." },
       { nome: "roteiro", rotulo: "Como fazer, passo a passo", tipo: "textoLongo", linhas: 14 },
@@ -832,7 +833,6 @@ export const entidades: Entidade[] = [
     subtitulo: "descricao",
     ordem: { coluna: "ordem", asc: true },
     verNoSite: (r) => `/estudar/planos/${r.slug}`,
-    filhos: [{ entidade: "dias-plano", fk: "plano_id", rotulo: "Leituras de cada dia" }],
     campos: [
       { nome: "titulo", rotulo: "Título", tipo: "texto", obrigatorio: true },
       slug,

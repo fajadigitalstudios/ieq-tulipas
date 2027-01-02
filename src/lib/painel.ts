@@ -39,7 +39,7 @@ async function idsDoLider(u: Usuario, slug: string): Promise<string[]> {
     return [...new Set([...u.areasEnsino, ...((doGrupo ?? []) as { id: string }[])].map((a) => a.id))];
   }
   const meus = [...new Set([...u.gruposLiderados, ...u.areasEnsino.flatMap((a) => a.grupo_id ?? [])])];
-  const { data: escolas } = await db.from("trilhas").select("id").eq("categoria", "grupos").in("grupo_id", meus);
+  const { data: escolas } = await db.from("trilhas").select("id").in("grupo_id", meus);
   const trilhas = ((escolas ?? []) as { id: string }[]).map((t) => t.id);
   if (slug === "cursos") return trilhas;
   const { data: cursos } = await db.from("cursos").select("id").in("trilha_id", trilhas);

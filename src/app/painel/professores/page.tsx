@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { usuarioAtual } from "@/lib/auth";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { copiarAulaPronta } from "@/lib/acoes/professores";
+import { alternarVisivel } from "@/lib/acoes/visibilidade";
 import { TIPOS_ATIVIDADE } from "@/config/painel";
 import { AULAS_KIDS } from "@/config/aulas-kids";
 import { DesenhoLinha } from "@/components/kids/professor/folhas";
@@ -23,7 +24,7 @@ export default async function Professores({ searchParams }: PageProps<"/painel/p
   const u = await usuarioAtual();
   if (!u?.eEnsino) redirect("/painel?sem_permissao=1");
   const db = await criarClienteServidor();
-  const { data: lista } = await db.from("areas_ensino").select("id, nome, grupo_id, curso_id, grupos(slug)").order("ordem");
+  const { data: lista } = await db.from("areas_ensino").select("id, nome, grupo_id, curso_id, grupos(slug, status)").order("ordem");
   const areas = lista?.filter((a) => u.eEditor || u.eProfessor || u.areasEnsino.some((e) => e.id === a.id) || (a.grupo_id && u.gruposLiderados.includes(a.grupo_id)));
   // Uma área só: abre direto
   const area = areas?.find((a) => a.id === sp.area) ?? (areas?.length === 1 ? areas[0] : undefined);
@@ -73,8 +74,11 @@ export default async function Professores({ searchParams }: PageProps<"/painel/p
 
   const aqui = `/painel/professores?area=${area.id}`;
   const { data: atividades } = await db.from("atividades_area").select("id, titulo, tipo, passagem, idade").eq("area_id", area.id).order("criado_em", { ascending: false });
-  const { data: escola } = area.grupo_id ? await db.from("trilhas").select("id").eq("grupo_id", area.grupo_id).eq("categoria", "grupos").maybeSingle() : { data: null };
-  const cursos = escola ? `cursos?f=trilha_id:${escola.id}` : area.curso_id ? `aulas?f=curso_id:${area.curso_id}` : null;
+  const { data: trilhas } = area.grupo_id ? await db.from("trilhas").select("id, titulo, categoria").eq("grupo_id", area.grupo_id).order("ordem") : { data: [] };
+  const cursos = [
+    ...(trilhas ?? []).map((t) => ({ nome: t.categoria === "grupos" ? "Cursos da área" : t.titulo, href: `cursos?f=trilha_id:${t.id}` })),
+    ...(area.curso_id ? [{ nome: "Aulas do curso", href: `aulas?f=curso_id:${area.curso_id}` }] : []),
+  ];
   const titulo = "font-titulo text-3xl leading-none tracking-wide";
 
   return (
@@ -88,6 +92,20 @@ export default async function Professores({ searchParams }: PageProps<"/painel/p
         {sp.apagado && <Aviso tipo="ok">Atividade apagada.</Aviso>}
         {typeof sp.erro === "string" && <Aviso tipo="erro">{sp.erro}</Aviso>}
       </div>
+
+      {/* A Escola Bíblica começa escondida: um toque libera, outro esconde */}
+      {u.eEditor && area.grupo_id && (area.grupos?.status === "rascunho" || area.grupos?.slug === "ensino-biblico") && (
+        <form action={alternarVisivel} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amarelo-claro p-4">
+          <input type="hidden" name="tabela" value="grupos" />
+          <input type="hidden" name="id" value={area.grupo_id} />
+          <input type="hidden" name="mostrar" value={area.grupos.status === "publicado" ? "0" : "1"} />
+          <p className="min-w-0 flex-1 basis-56">
+            <strong className="block">{area.grupos.status === "publicado" ? "O grupo está no site" : "O grupo está escondido"}</strong>
+            <span className="block text-sm">{area.grupos.status === "publicado" ? "Todos veem a página dele em Grupos." : "Só a equipe vê. Os cursos continuam no site."}</span>
+          </p>
+          <button className="min-h-12 w-full rounded-full bg-texto px-6 font-semibold text-fundo sm:w-auto">{area.grupos.status === "publicado" ? "Esconder do site" : "Mostrar no site"}</button>
+        </form>
+      )}
 
       <section className="mt-6">
         <h2 className={titulo}>Atividades da área</h2>
@@ -137,16 +155,20 @@ export default async function Professores({ searchParams }: PageProps<"/painel/p
         </section>
       )}
 
-      {cursos && (
+      {!!cursos.length && (
         <section className="mt-10">
-          <h2 className={titulo}>{escola ? "Cursos da área" : "Curso da área"}</h2>
-          <Link href={`/painel/conteudo/${cursos}&voltar=${encodeURIComponent(aqui)}`} className="mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-linha p-4 hover:border-texto">
-            <span>
-              <strong className="block">{escola ? "Criar e mudar cursos" : "Criar e mudar aulas"}</strong>
-              <span className="block text-sm text-apagado">O que você publicar aqui aparece no site, nas Trilhas.</span>
-            </span>
-            <Icone nome="seta" className="h-5 w-5 shrink-0" />
-          </Link>
+          <h2 className={titulo}>Trilhas e cursos</h2>
+          <p className="mt-1 text-apagado">O que você publicar aqui aparece no site, nas Trilhas.</p>
+          <ul className="mt-3 divide-y divide-linha rounded-2xl border border-linha">
+            {cursos.map((c) => (
+              <li key={c.href}>
+                <Link href={`/painel/conteudo/${c.href}&voltar=${encodeURIComponent(aqui)}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 font-semibold hover:bg-suave">
+                  {c.nome}
+                  <Icone nome="seta" className="h-5 w-5 shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </Container>

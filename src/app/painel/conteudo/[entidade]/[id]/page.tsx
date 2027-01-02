@@ -11,6 +11,9 @@ import { Aviso } from "@/components/aviso";
 import { BotaoApagar } from "@/components/painel/botao-apagar";
 import { FotosAlbum } from "@/components/painel/fotos-album";
 import { TopoPainel } from "@/components/painel/topo";
+import { DiasPlano } from "@/components/painel/dias-plano";
+import { livrosOpcoes } from "@/lib/livros-opcoes";
+import { criarClienteServidor } from "@/lib/supabase/server";
 import { ItensPlaylist } from "@/components/painel/itens-playlist";
 
 export default async function EditarRegistro({ params, searchParams }: PageProps<"/painel/conteudo/[entidade]/[id]">) {
@@ -48,6 +51,7 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
     await Promise.all(campos.filter((c) => c.tipo === "relacao" || c.tipo === "relacaoMulti").map(async (c) => [c.nome, await opcoesRelacao(c, restrito && c.nome === restrito.coluna ? restrito.valores : undefined)] as const)),
   );
   const filhos = (e.filhos ?? []).filter((fi) => escopoDe(acesso.u, entidades.find((x) => x.slug === fi.entidade)!));
+  const diasPlano = e.slug === "planos" && !novo ? ((await (await criarClienteServidor()).from("plano_dias").select("dia, leituras, reflexao").eq("plano_id", id)).data ?? []) : null;
   const linkSite = registro && !novo && e.verNoSite ? e.verNoSite(registro) : null;
   const tituloAtual = registro ? String(registro[e.titulo] ?? "") : "";
 
@@ -104,6 +108,20 @@ export default async function EditarRegistro({ params, searchParams }: PageProps
       {e.slug === "galerias" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie o álbum primeiro. Depois de salvar, aparece aqui o botão para enviar as fotos.</p> : <FotosAlbum galeriaId={id} />)}
 
       {e.slug === "playlists" && (novo ? <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Crie a playlist primeiro. Depois de salvar, aparece aqui o espaço para colar os links dos vídeos.</p> : <ItensPlaylist playlistId={id} />)}
+
+      {e.slug === "planos" && novo && <p className="mt-6 rounded-2xl bg-suave p-4 text-sm">Escreva o nome e quantos dias o plano tem. Depois de salvar, aparecem aqui os dias para você escolher as leituras na Bíblia.</p>}
+      {diasPlano && (
+        <DiasPlano
+          key={JSON.stringify([registro!.dias, diasPlano])}
+          planoId={id}
+          livros={livrosOpcoes()}
+          inicial={Array.from({ length: Math.min(400, Math.max(Number(registro!.dias) || 1, ...diasPlano.map((d) => d.dia))) }, (_, i) => {
+            const d = diasPlano.find((x) => x.dia === i + 1);
+            return { leituras: d?.leituras ?? [], reflexao: d?.reflexao ?? "" };
+          })}
+        />
+      )}
+      {diasPlano && <h2 className="mt-12 font-titulo text-3xl leading-none tracking-wide">Nome, capa e quantidade de dias</h2>}
 
       <FormularioPainel e={e} id={novo ? "novo" : id} voltar={voltar} campos={campos} registro={registro} opcoes={opcoes} fixo={f} pedeAprovacao={e.slug === "eventos" && acesso.u.eSecretaria && !acesso.u.eEditor} />
 

@@ -1,6 +1,8 @@
 import type { Campo } from "@/config/painel";
 import { campo as estiloCampo } from "@/components/ui";
 import { isoParaLocal, type Registro } from "@/lib/painel";
+import { CampoPassagem } from "@/components/painel/escolher-passagem";
+import { livrosOpcoes } from "@/lib/livros-opcoes";
 import { CampoImagem } from "@/components/painel/campo-imagem";
 
 function valorInicial(c: Campo, r: Registro | null): string {
@@ -110,6 +112,8 @@ export function CampoForm({ c, registro, opcoes, fixo }: { c: Campo; registro: R
   }
 
   if (c.tipo === "imagem") return <CampoImagem key={valor} nome={c.nome} rotulo={c.rotulo} valor={valor} tamanho={c.tamanho} ajuda={c.ajuda} obrigatorio={c.obrigatorio} />;
+
+  if (c.tipo === "passagem") return <CampoPassagem key={valor} nome={c.nome} rotulo={c.rotulo} valor={valor} ajuda={c.ajuda} obrigatorio={c.obrigatorio} livros={livrosOpcoes()} />;
 
   if (c.tipo === "arquivo")
     return (

@@ -1,5 +1,6 @@
 import Link from "@/components/link";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { MaisAberto } from "@/components/painel/mais-aberto";
 import { CORES_TOPO, FOLHA, type CorTopo } from "@/components/ui";
 
 export type Acao = { href: string; icone: NomeIcone; titulo: string; texto: string; cor: CorTopo };
@@ -10,7 +11,9 @@ const AREAS: Atalho["area"][] = ["Agenda e cultos", "Pessoas", "Página e site",
 const titulo = "mb-3 font-titulo text-3xl leading-none tracking-wide sm:text-4xl";
 
 /** Tela inicial do painel: primeiro o que espera resposta, depois o que se faz toda semana e, por último, o resto separado por assunto. */
-export function InicioPainel({ acoes, esperando, resto }: { acoes: Acao[]; esperando: Espera[]; resto: Atalho[] }) {
+export function InicioPainel({ acoes, esperando, resto, pessoa }: { pessoa: string; acoes: Acao[]; esperando: Espera[]; resto: Atalho[] }) {
+  // Só o que ainda não está nos destaques
+  const livres = resto.filter((r) => !acoes.some((a) => a.href === r.href));
   return (
     <div className="mt-8 space-y-10">
       {!!esperando.length && (
@@ -45,6 +48,11 @@ export function InicioPainel({ acoes, esperando, resto }: { acoes: Acao[]; esper
                 </Link>
               </li>
             ))}
+            {!!livres.length && (
+              <li>
+                <MaisAberto pessoa={pessoa} atalhos={livres} />
+              </li>
+            )}
           </ul>
         </section>
       )}

@@ -17,7 +17,7 @@ const ler = () => {
     return "{}";
   }
 };
-function contagem(texto: string): Record<string, number> {
+export function contagem(texto: string): Record<string, number> {
   try {
     const v = JSON.parse(texto);
     return v && typeof v === "object" ? v : {};

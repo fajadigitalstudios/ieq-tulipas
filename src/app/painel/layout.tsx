@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { usuarioAtual } from "@/lib/auth";
+import { MarcarPainel } from "@/components/painel/mais-aberto";
 import { PainelNav } from "@/components/painel-nav";
 
 /** Painel da equipe: super admin, secretaria, líderes de grupo (e papéis antigos). Cada um vê só o que pode mexer. */
@@ -33,6 +34,7 @@ export default async function LayoutPainel({ children }: LayoutProps<"/painel">)
   ];
   return (
     <>
+      <MarcarPainel pessoa={u.id} />
       <PainelNav itens={itens.slice(0, u.eAdmin ? 6 : 5)} />
       {children}
     </>

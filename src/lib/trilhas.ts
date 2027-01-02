@@ -115,7 +115,8 @@ export async function montarTrilhas(): Promise<AreaMontada[]> {
 
   const usadas = new Set(AREAS_TRILHA.flatMap((a) => a.trilhas ?? []));
   const subDaTrilha = (t: (typeof trilhas)[number], area: (typeof AREAS_TRILHA)[number]): Subgrupo => {
-    const g = t.grupos;
+    // Nas trilhas de negócios e da comunidade o grupo só diz quem cuida; o nome é o da trilha
+    const g = t.categoria === "grupos" ? t.grupos : null;
     const cor = g ? corDoGrupo(g) : null;
     return {
       id: t.slug.replace(/^(escola|emp)-/, ""),

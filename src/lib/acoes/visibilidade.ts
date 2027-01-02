@@ -16,4 +16,5 @@ export async function alternarVisivel(formData: FormData) {
   revalidatePath("/igreja/grupos", "layout");
   revalidatePath("/estudar/trilhas", "layout");
   revalidatePath("/painel/grupos");
+  revalidatePath("/painel/professores");
 }
