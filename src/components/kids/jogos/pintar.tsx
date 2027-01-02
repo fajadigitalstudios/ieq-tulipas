@@ -1,5 +1,6 @@
 "use client";
 
+import { chaveDaCrianca } from "@/lib/criancas-kids";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/icone";
 import { MoldeJogo, falar, fogos, som } from "../kit";
@@ -16,7 +17,7 @@ const N = 400;
 
 const guardado = (slug: string): Acao[] => {
   try {
-    return JSON.parse(localStorage.getItem(`kids:pintar:${slug}`) ?? "[]");
+    return JSON.parse(localStorage.getItem(chaveDaCrianca(`kids:pintar:${slug}`)) ?? "[]");
   } catch {
     return [];
   }
@@ -93,7 +94,7 @@ function Mesa({ desenho, voltar }: { desenho: Desenho; voltar: () => void }) {
     c.clearRect(0, 0, N, N);
     acoes.forEach((a) => riscar(c, a));
     try {
-      localStorage.setItem(`kids:pintar:${desenho.slug}`, JSON.stringify(acoes));
+      localStorage.setItem(chaveDaCrianca(`kids:pintar:${desenho.slug}`), JSON.stringify(acoes));
     } catch {
       // aparelho sem espaço: o desenho continua na tela
     }

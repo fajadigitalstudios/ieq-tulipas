@@ -1,5 +1,9 @@
 import type { NomeIcone } from "@/components/icones-desenho";
 
+/** Cor forte (do painel e do catálogo) na versão clara que a Área Kids usa de fundo. */
+const CLARAS: Record<string, string> = { vermelho: "bg-[#ffd9d9]", amarelo: "bg-[#ffebad]", azul: "bg-[#d6e6ff]", roxo: "bg-[#e5d8ff]" };
+export const claro = (cor: string) => CLARAS[/bg-(\w+)/.exec(cor)?.[1] ?? ""] ?? "bg-[#cdf0d8]";
+
 export type JogoKids = { slug: string; titulo: string; icone: NomeIcone; historia: string; idade: string; cor: string };
 
 /** Os jogos da Área Kids (3 a 7 anos). Ordem = do mais fácil ao mais difícil. */

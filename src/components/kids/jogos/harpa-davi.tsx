@@ -76,7 +76,7 @@ function HarpaDavi({ onReiniciar }: PropsJogo) {
           </button>
         ))}
       </div>
-      <p className="mt-3 text-center text-lg font-semibold text-apagado">
+      <p className="mt-3 text-center text-lg font-semibold text-zinc-600">
         Notas: {Math.min(seq.length, META)} de {META}
       </p>
     </MoldeJogo>

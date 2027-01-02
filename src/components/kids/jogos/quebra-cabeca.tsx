@@ -106,9 +106,9 @@ function QuebraCabeca({ onReiniciar }: PropsJogo) {
             ))}
           </div>
           <div className="mt-4 flex items-center justify-center gap-3">
-            <span className="font-semibold text-apagado">Modelo:</span>
+            <span className="font-semibold text-zinc-600">Modelo:</span>
             <span className="h-20 w-20 rounded-lg" style={{ backgroundImage: FUNDO, backgroundSize: "cover" }} aria-hidden="true" />
-            <span className="font-semibold text-apagado">· Fase {nivel + 1} de {FASES.length}</span>
+            <span className="font-semibold text-zinc-600">· Fase {nivel + 1} de {FASES.length}</span>
           </div>
         </>
       )}

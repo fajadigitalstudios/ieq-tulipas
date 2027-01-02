@@ -1,5 +1,6 @@
 "use client";
 
+import { chaveDaCrianca } from "@/lib/criancas-kids";
 import { useState } from "react";
 import { Icone } from "@/components/icone";
 import { MoldeJogo, comemorar, falar, fogos, som } from "../kit";
@@ -25,14 +26,14 @@ const CHAVE = "kids:vestir";
 
 const lerFeitas = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem(CHAVE) ?? "[]");
+    return JSON.parse(localStorage.getItem(chaveDaCrianca(CHAVE)) ?? "[]");
   } catch {
     return [];
   }
 };
 const guardarFeitas = (f: string[]) => {
   try {
-    localStorage.setItem(CHAVE, JSON.stringify(f));
+    localStorage.setItem(chaveDaCrianca(CHAVE), JSON.stringify(f));
   } catch {
     // sem espaço no aparelho: só não lembra depois
   }

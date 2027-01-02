@@ -4,12 +4,48 @@ import { useState } from "react";
 import { usePlayer, type Midia } from "@/components/player";
 import { capaYoutube } from "@/lib/youtube";
 import { Icone, type NomeIcone } from "@/components/icone";
+import { claro } from "./catalogo";
 import { IconeKids } from "./icone-kids";
 
 export type CategoriaKids = { slug: string; nome: string; icone: NomeIcone; cor: string; itens: (Midia & { seg: number | null })[] };
 
 const dois = (n: number) => String(n).padStart(2, "0");
 const tempo = (s: number) => (s >= 3600 ? `${Math.floor(s / 3600)}:${dois(Math.floor((s % 3600) / 60))}:${dois(s % 60)}` : `${Math.floor(s / 60)}:${dois(s % 60)}`);
+
+function CartaoVideo({ m, tocar, tocando }: { m: CategoriaKids["itens"][number]; tocar: () => void; tocando: boolean }) {
+  return (
+    <button onClick={tocar} className="group w-full text-left transition active:scale-95">
+      <span className="relative block overflow-hidden rounded-3xl bg-white shadow-sm">
+        {m.id && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={capaYoutube(m.id)} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover transition group-hover:scale-105" />
+        )}
+        {m.seg ? <span className="absolute bottom-2 right-2 rounded-lg bg-black/75 px-1.5 text-xs font-bold text-white">{tempo(m.seg)}</span> : null}
+        {tocando && (
+          <span className="absolute inset-0 grid place-items-center bg-black/50 text-white">
+            <Icone nome="som" className="h-10 w-10" />
+          </span>
+        )}
+      </span>
+      <span className="mt-2 line-clamp-2 font-bold leading-snug">{m.titulo}</span>
+      {m.subtitulo && <span className="block text-xs text-zinc-700">{m.subtitulo}</span>}
+    </button>
+  );
+}
+
+/** Fileira de vídeos grandes da página inicial do Kids. */
+export function FileiraVideos({ itens }: { itens: CategoriaKids["itens"] }) {
+  const { tocarLista, atual } = usePlayer();
+  return (
+    <ul className="-mx-5 mt-3 flex snap-x gap-4 overflow-x-auto scroll-pl-5 px-5 pb-2 [scrollbar-width:none]">
+      {itens.map((m, i) => (
+        <li key={m.id} className="w-[70%] shrink-0 snap-start sm:w-72">
+          <CartaoVideo m={m} tocar={() => tocarLista(itens, i)} tocando={atual?.id === m.id} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
  * TV de músicas no estilo YouTube Kids: categorias grandes e capas grandes.
@@ -24,7 +60,7 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
 
   return (
     <div>
-      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none]" role="tablist" aria-label="Escolha o que assistir">
+      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-3 pt-2 [scrollbar-width:none]" role="tablist" aria-label="Escolha o que assistir">
         {abas.map((c) => (
           <button
             key={c.slug}
@@ -32,7 +68,7 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
             aria-selected={cat === c.slug}
             ref={c.slug === inicial && inicial !== "todas" ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
             onClick={() => setCat(c.slug)}
-            className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold shadow-lg transition active:scale-95 ${c.cor} ${cat === c.slug ? "ring-4 ring-white" : "ring-2 ring-white/50"}`}
+            className={`flex shrink-0 flex-col items-center gap-1 rounded-3xl px-4 py-3 font-bold transition active:scale-95 ${claro(c.cor)} ${cat === c.slug ? "ring-4 ring-zinc-900" : ""}`}
           >
             <IconeKids nome={c.icone} lista={c.slug} className="h-14 w-14" />
             <span className="text-sm">{c.nome}</span>
@@ -41,34 +77,19 @@ export function TvKids({ categorias, inicial = "todas", todasNome = "Todas", vaz
       </div>
 
       {lista.length > 1 && (
-        <button onClick={() => tocarLista(lista, 0)} className="mt-3 inline-flex min-h-14 items-center gap-2 rounded-full bg-white px-6 text-lg font-bold text-[#6d28d9] shadow-lg active:scale-95">
+        <button onClick={() => tocarLista(lista, 0)} className="mt-3 inline-flex min-h-14 items-center gap-2 rounded-full bg-zinc-900 px-6 text-lg font-bold text-white active:scale-95">
           <Icone nome="play" className="h-6 w-6" /> Tocar {todasNome.toLowerCase()}
         </button>
       )}
 
-      <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3">
         {lista.map((m, i) => (
           <li key={`${i}-${m.id}`} className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
-            <button onClick={() => tocarLista(lista, i)} className="group w-full text-left transition active:scale-95">
-              <span className="relative block overflow-hidden rounded-3xl border-4 border-white/80 shadow-lg">
-                {m.id && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={capaYoutube(m.id)} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover transition group-hover:scale-105" />
-                )}
-                {m.seg ? <span className="absolute bottom-2 right-2 rounded-lg bg-black/75 px-1.5 text-xs font-bold">{tempo(m.seg)}</span> : null}
-                {atual?.id === m.id && (
-                  <span className="absolute inset-0 grid place-items-center bg-black/50">
-                    <Icone nome="som" className="h-10 w-10" />
-                  </span>
-                )}
-              </span>
-              <span className="mt-2 line-clamp-2 font-bold leading-snug">{m.titulo}</span>
-              {m.subtitulo && <span className="block text-xs opacity-80">{m.subtitulo}</span>}
-            </button>
+            <CartaoVideo m={m} tocar={() => tocarLista(lista, i)} tocando={atual?.id === m.id} />
           </li>
         ))}
       </ul>
-      {!lista.length && <p className="mt-6 rounded-3xl bg-white/15 p-5 text-lg font-semibold">{vazio}</p>}
+      {!lista.length && <p className="mt-6 rounded-3xl bg-white p-5 text-lg font-semibold">{vazio}</p>}
     </div>
   );
 }

@@ -81,7 +81,7 @@ export function Progresso({ feitos, total }: { feitos: number; total: number }) 
 }
 
 export const Fase = ({ atual, total }: { atual: number; total: number }) => (
-  <p className="mt-4 text-center text-lg font-bold text-apagado">
+  <p className="mt-4 text-center text-lg font-bold text-zinc-600">
     Fase {atual + 1} de {total}
   </p>
 );

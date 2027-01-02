@@ -234,7 +234,7 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
 
   useEffect(() => () => pararFala(), []);
 
-  const botao = "flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-white/20 px-4 text-lg font-bold text-white hover:bg-white/30";
+  const botao = "flex h-14 min-w-14 items-center justify-center gap-2 rounded-full bg-white px-4 text-lg font-bold text-zinc-900 shadow-sm hover:bg-zinc-100";
 
   return (
     <div className="mx-auto max-w-3xl px-4">
@@ -249,8 +249,8 @@ export function MoldeJogo({ titulo, instrucao, chaveInstrucao, venceu, mensagemV
           </button>
         </span>
       </div>
-      <p className="mb-3 rounded-3xl bg-white/15 px-4 py-2 text-center text-lg sm:text-xl font-semibold">{instrucao}</p>
-      <div className="relative rounded-[2rem] bg-white p-4 text-zinc-900 shadow-2xl sm:p-6">
+      <p className="mb-3 rounded-3xl bg-white/70 px-4 py-2 text-center text-lg sm:text-xl font-semibold">{instrucao}</p>
+      <div className="relative rounded-[2rem] bg-white p-4 text-zinc-900 shadow-lg sm:p-6">
         {children}
         {venceu && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-[2rem] bg-white/95 p-6 text-center">
