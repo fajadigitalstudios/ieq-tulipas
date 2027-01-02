@@ -21,21 +21,19 @@ function escrevendoOuVendo() {
   return campos.some((c) => c.value) || !!document.querySelector("iframe, dialog[open], [aria-modal=true], [contenteditable=true]");
 }
 
-/** Quem deixa o aplicativo aberto volta com a versão velha: ao voltar, confere e atualiza sozinho. Se a pessoa estiver no meio de algo, mostra o botão. */
+/** Confere ao voltar, a cada troca de página e de 5 em 5 minutos, e atualiza sozinho. Se a pessoa estiver no meio de algo, o aviso fica na tela até ela atualizar ou sair dali. */
 export function AtualizarSozinho() {
   const caminho = usePathname();
   const { atual } = usePlayer();
   const [nova, setNova] = useState(false);
   const ocupado = useRef(false);
-  useEffect(() => {
-    ocupado.current = !!atual || NO_MEIO.test(caminho);
-  }, [atual, caminho]);
+  const ultima = useRef(0);
 
   useEffect(() => {
-    let ultima = 0;
+    ocupado.current = !!atual || NO_MEIO.test(caminho);
     const conferir = async () => {
-      if (document.visibilityState !== "visible" || Date.now() - ultima < 30_000) return;
-      ultima = Date.now();
+      if (document.visibilityState !== "visible" || Date.now() - ultima.current < 30_000) return;
+      ultima.current = Date.now();
       try {
         const v = await noAr();
         if (!atrasado(v)) return;
@@ -50,11 +48,13 @@ export function AtualizarSozinho() {
     void conferir();
     document.addEventListener("visibilitychange", conferir);
     window.addEventListener("pageshow", conferir);
+    const relogio = setInterval(conferir, 5 * 60_000);
     return () => {
+      clearInterval(relogio);
       document.removeEventListener("visibilitychange", conferir);
       window.removeEventListener("pageshow", conferir);
     };
-  }, []);
+  }, [atual, caminho]);
 
   useEffect(() => {
     if (nova) avisarVersaoNova();
@@ -62,9 +62,12 @@ export function AtualizarSozinho() {
 
   if (!nova) return null;
   return (
-    <div role="status" className="fixed inset-x-2 top-20 z-[46] mx-auto flex max-w-md items-center gap-3 rounded-full bg-texto p-2 pl-5 text-fundo shadow-xl">
-      <p className="flex-1 text-sm font-semibold">Tem versão nova do aplicativo.</p>
-      <button type="button" onClick={() => window.location.reload()} className="min-h-11 rounded-full bg-amarelo px-4 font-bold text-zinc-900">Atualizar</button>
+    <div role="status" className="fixed inset-x-3 top-20 z-[46] mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-3xl rounded-br-lg border-2 border-amarelo bg-zinc-900 p-4 text-white shadow-2xl">
+      <p className="min-w-0 flex-1 basis-48">
+        <strong className="block font-titulo text-2xl font-normal leading-none tracking-wide">Atualize o aplicativo</strong>
+        <span className="mt-1 block text-sm">Tem versão nova. Leva um segundo.</span>
+      </p>
+      <button type="button" onClick={() => window.location.reload()} className="min-h-12 flex-auto rounded-full bg-amarelo px-6 font-bold text-zinc-900">Atualizar agora</button>
     </div>
   );
 }
